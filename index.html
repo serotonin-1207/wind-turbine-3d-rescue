@@ -142,7 +142,6 @@ body.ui-hidden #routePanel,body.iso #routePanel{display:none!important}
 #liftBtns button{width:46px;height:40px;border-radius:12px;background:rgba(8,18,27,.65);
   border:1.5px solid rgba(190,215,230,.55);color:#eaf6fc;font-size:15px;font-weight:900;touch-action:none}
 #liftBtns button:active{background:var(--accent)}
-@media (hover:none) and (pointer:coarse){#joyWrap{display:flex}}
 body.ui-hidden #joyWrap,body.iso #joyWrap,body.picker-open #joyWrap{display:none!important}
 #rescueStage{position:fixed;z-index:11;left:50%;transform:translateX(-50%);
   bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 112px);
@@ -273,7 +272,20 @@ body:not(.iso) #info.collapsed .info-head{position:static}
 #zoomCtl{left:14px;right:auto;top:52%;bottom:auto;transform:translateY(-50%)}
 #camHint{bottom:calc(var(--foot) + 12px);left:16px;transform:none;transition:opacity .4s;border-color:#ffffff40}
 body.rescue-on #camHint,body.iso #camHint,body.picker-open #camHint,#joyWrap,body.rescue-on #joyWrap,body.move-on #zoomCtl{display:none}
-body.move-on:not(.rescue-on) #joyWrap{display:flex}
+body.move-on:not(.rescue-on,.walking,.route-open) #joyWrap{display:flex;top:auto;bottom:calc(var(--foot) + 12px);left:max(10px,env(safe-area-inset-left));transform:none}
+body.move-on #camHint{display:none}
+@media(max-width:900px),(max-height:500px){
+ body:has(#tour:not([hidden])) #joyWrap{display:none!important}
+}
+@media(max-width:650px){
+ body:has(#info:not(.collapsed)) #joyWrap{display:none!important}
+ body.move-on #info.collapsed{max-width:calc(100vw - 128px)}
+}
+@media(max-height:560px){
+ #joyWrap{flex-direction:row}
+ #joyLbl{display:none}
+ #liftBtns{flex-direction:column}
+}
 #rescueStage{top:auto;bottom:calc(var(--foot) + 10px);width:min(610px,96vw);padding:12px 14px 16px;background:#102334f7;flex-direction:column;align-items:stretch;gap:9px;border-color:#79cec8}
 .story,.playback{display:flex;align-items:center;gap:8px}
 #rescueStage .step{background:#224755;color:#98f3e8;border-radius:7px;white-space:nowrap}
@@ -367,7 +379,7 @@ body.rescue-on #info{max-height:calc(100dvh - var(--top) - var(--foot) - 160px)}
 #keyGuide{position:fixed;z-index:9;left:14px;top:50%;transform:translateY(-50%);background:#102334f2;border:1px solid #b7e5ff38;border-radius:14px;padding:8px;box-shadow:0 8px 28px #061a3133;width:164px;user-select:none}
 #keyHead{display:flex;width:100%;gap:7px;align-items:center;min-height:30px;padding:0 4px;font-size:13px;font-weight:800;color:var(--sea)}
 #keyHead span{margin-left:auto;font-size:17px}
-#keyHead[aria-expanded=false]+#keyBody,body:is(.ui-hidden,.iso,.picker-open,.move-on,.route-open) #keyGuide{display:none}
+#keyHead[aria-expanded=false]+#keyBody,body:is(.ui-hidden,.iso,.picker-open,.route-open) #keyGuide,body.move-on:not(.walking) #keyGuide{display:none}
 #keyGuide:has([aria-expanded=false]){width:106px;padding:4px 7px}
 #navKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
 #navKeys button{padding:5px 0;min-height:42px;display:grid;place-items:center;gap:2px;touch-action:none;font-size:10px;background:#223f53;color:#cad9e7;border:1px solid #b3d6f41c;border-bottom:2px solid #64839a;border-radius:7px}
@@ -428,7 +440,7 @@ body:has(#tour:not([hidden])):not(.iso) #info{max-height:calc(100dvh - var(--top
 #quick #embark,#walkDock #act{background:#8be6d9;color:#0a2b35}
 #quick #embark{width:100%;margin-bottom:6px;font-size:15px}
 #quick button:hover,#walkTop button:hover,#walkDock button:hover{filter:brightness(1.18)}
-body:is(.ui-hidden,.rescue-on,.iso,.picker-open,.walking,.route-open,.move-on) #quick,body:has(#alert.show) #quick,
+body:is(.ui-hidden,.rescue-on,.iso,.picker-open,.walking,.route-open) #quick,body:has(#alert.show) #quick,
 body:not(.walking) :is(#walkTop,#walkDock),body.walking :is(#topbar,#info,#bottom,#tour,#zoomCtl,#labels,#camHint,#alert,#showUi,#routePanel,#selectionTag){display:none!important}
 #walkTop{inset:10px 12px auto;display:flex;justify-content:space-between;align-items:center}
 #walkTop.section #walkPlace::after{content:' · 단면';color:#a9cedb}
@@ -453,11 +465,12 @@ body.walking #keyGuide{top:48%}
 body.walking .keyNotes{display:none}
 @media(max-height:755px) and (min-width:781px){#quick{display:flex;width:306px;gap:6px}#quick #embark{margin:0;width:107px}#quick>div{flex:1}}
 @media(max-width:780px),(max-height:600px){
+ body.move-on #quick{top:calc(var(--top) + 9px);left:max(8px,env(safe-area-inset-left))}
  #quick{top:calc(var(--top) + 56px);left:8px;width:98px;padding:5px}
  #quick #embark{font-size:13px;min-height:30px;margin-bottom:4px;padding:4px}
  #quick>div{flex-wrap:wrap;gap:3px}
  #quick button[data-car]{min-width:38px;font-size:11px;min-height:28px}
- body:has(#keyHead[aria-expanded=true],#info:not(.collapsed),#tour:not([hidden])) #quick{display:none}
+ body:not(.move-on):has(#keyHead[aria-expanded=true]) #quick,body:has(#info:not(.collapsed),#tour:not([hidden])) #quick{display:none}
  body.walking #keyGuide{top:auto;bottom:151px;left:7px;padding:5px;width:141px;max-height:calc(100dvh - 215px)}
  body.walking #keyGuide:has([aria-expanded=false]){width:94px}
  body.walking #navKeys button{min-height:36px;font-size:9px}
@@ -5059,7 +5072,7 @@ document.getElementById('tgls').addEventListener('click',function(e){
   if(t==='water')toggleWater(!waterOn);
   if(t==='joy'){
     if(ropeOn)showAlert('구조 시연 종료 후 이동 패드를 사용할 수 있습니다.',3000);
-    else b.classList.toggle('on',document.body.classList.toggle('move-on'));
+    else setMovePad(!document.body.classList.contains('move-on'));
   }
   if(t==='droneWater')toggleDroneWater(!droneWaterOn);
   if(t==='droneRescue')toggleDroneRescue(!droneRescueOn);
@@ -5085,8 +5098,7 @@ ui('resetScene').onclick=function(){
   rescueCond={conscious:true,smoke:false,space:true};
   rescueRoute='lift';rescueVer='A';rotor.rotation.z=0.82;
   setLabels(true);fitGuide();
-  document.body.classList.remove('move-on');
-  document.querySelectorAll('[data-tgl=joy]').forEach(function(b){b.classList.remove('on');});
+  setMovePad(null);
   setScenario('none');updateRouteVerdict();frameOverview();
 };
 /* ---------- part drag-out & isolation viewer ----------
@@ -6047,7 +6059,7 @@ function setKeyGuide(open){
   keyHead.querySelector('span').textContent=open?'−':'+';
 }
 keyHead.onclick=function(){setKeyGuide(keyHead.getAttribute('aria-expanded')!=='true');};
-function fitGuide(){setKeyGuide(!compactGuide.matches);}
+function fitGuide(){if(!document.body.classList.contains('walking'))setKeyGuide(!compactGuide.matches);}
 compactGuide.addEventListener('change',fitGuide);
 fitGuide();
 var pressedPointers=new Map(), padKeys={};
@@ -6134,7 +6146,18 @@ function updateKeyboardMove(dt){
     camera.position.y-=dy; controls.target.y-=dy;
   }
 }
-/* touch joystick + rise/sink buttons (shown on coarse pointers only) */
+/* null follows the device default until a manual selection or scene reset. */
+var mobilePad=matchMedia('(pointer:coarse),(max-width:780px)'), padChoice=null;
+function setMovePad(choice){
+  padChoice=choice;
+  var on=choice===null?mobilePad.matches:choice, button=document.querySelector('[data-tgl=joy]');
+  document.body.classList.toggle('move-on',on);
+  button.classList.toggle('on',on);
+  button.setAttribute('aria-pressed',String(on));
+}
+mobilePad.addEventListener('change',function(){if(padChoice===null)setMovePad(null);});
+setMovePad(null);
+/* touch joystick + rise/sink buttons */
 (function(){
   var joy=document.getElementById('joy'), knob=document.getElementById('joyKnob');
   if(!joy)return;
@@ -6162,6 +6185,7 @@ function updateKeyboardMove(dt){
   }
   joy.addEventListener('pointerup',joyEnd);
   joy.addEventListener('pointercancel',joyEnd);
+  joy.addEventListener('lostpointercapture',joyEnd);
   [['joyUp',1],['joyDown',-1]].forEach(function(pair){
     var b=document.getElementById(pair[0]);
     if(!b)return;
@@ -7332,9 +7356,8 @@ function beginWalk(){
   if(iso.active||walk.active)return;
   var oldRotor=rotorOn,oldGuide=keyHead.getAttribute('aria-expanded')==='true';
   closeMenus();togglePartPicker(false);routePanel(false);setScenario('none');setRotor(false);manualCamera();
-  walk={active:true,stride:0,oldGuide:oldGuide,oldRotor:oldRotor,first:false,phase:0,openness:0,open:false,liftY:lower,link:0,lid:0,lidGoal:0,sky:0,glass:0,glassGoal:0};
-  document.body.classList.remove('move-on');document.body.classList.add('walking');
-  document.querySelector('[data-tgl=joy]').classList.remove('on');
+  walk={active:true,stride:0,oldGuide:oldGuide,oldCompact:compactGuide.matches,oldRotor:oldRotor,first:false,phase:0,openness:0,open:false,liftY:lower,link:0,lid:0,lidGoal:0,sky:0,glass:0,glassGoal:0};
+  document.body.classList.add('walking');
   clearViewPointers();stopOrbitInertia();controls.enabled=false;controls.autoRotate=false;moveKeys={};pressedPointers.clear();syncKeyState();
   setKeyGuide(true);setView('outside');
   cutLandingRails(true);
@@ -7354,7 +7377,7 @@ function leaveWalk(){
   cutLandingRails(false);deckConfig(false);hatchG.visible=floorHatch.visible=true;
   rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
   p1.visible=p2.visible=true;
-  document.body.classList.remove('walking');setKeyGuide(walk.oldGuide);
+  document.body.classList.remove('walking');setKeyGuide(walk.oldCompact===compactGuide.matches?walk.oldGuide:!compactGuide.matches);
   controls.enabled=true;camera.near=.08;fitOverview();setView('outside');
   setScenario('none');setRotor(walk.oldRotor);frameOverview();manualCamera();
   document.querySelector('[data-cam=all]').classList.add('on');
