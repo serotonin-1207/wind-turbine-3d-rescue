@@ -518,6 +518,44 @@ body.iso #selectionTag:has(.expandTouch){top:96px!important}
  body.walking.move-on #walkDock{width:calc(100vw - 140px)}
  body.walking.move-on #statusWalk{font-size:12px}
 }
+body:not(.walking) #walkNav,#walkPrefs[hidden]{display:none}
+#walkTop{align-items:center}
+#walkTop #walkOptions{display:grid;place-items:center;min-width:36px}
+#walkNav{position:fixed;z-index:16;inset:0;pointer-events:none;touch-action:none;user-select:none}
+#walkNav button{font-weight:750;line-height:1.25;color:#effbff;font-size:13px;touch-action:manipulation}
+#alignView,#walkPrefs{position:absolute;pointer-events:auto;top:calc(var(--walk-head,68px) + 8px);box-shadow:0 4px 15px #09193233;border:1px solid #bbede941;background:#0b2131ee;color:#edfaff}
+#alignView[hidden]{display:none}
+#alignView{left:50%;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;gap:7px;padding:6px 12px 6px 7px;border-radius:24px;min-height:40px}
+#alignView .alignLabel{padding-left:9px;border-left:1px solid #ffffff40;color:#91ede2;font-size:12px}
+#alignView:disabled .alignLabel{display:none}
+#alignView:disabled{cursor:default}
+#alignView:not(:disabled):active{background:#155159}
+#walkDistance{color:#ffda94;font-variant-numeric:tabular-nums}
+#walkDistance:empty{display:none}
+#walkArrow{transform-origin:12px 12px}
+#walkPrefs{background:#102333;right:max(8px,env(safe-area-inset-right));width:min(278px,96vw);padding:12px;border-radius:16px;max-height:calc(100dvh - var(--walk-head,68px) - 18px);overflow:auto;touch-action:pan-y}
+#walkPrefs>div{display:flex;justify-content:space-between;align-items:center}
+#walkPrefs fieldset{padding:0;border:none;margin:10px 0}
+#walkPrefs legend{color:#acbfcc;font-size:12px;padding:0;margin-bottom:5px}
+#walkPrefs button{background:#294457;padding:8px 12px;border-radius:9px;min-height:38px}
+#walkPrefs fieldset button{width:32%;padding-inline:0}
+#walkPrefs #trailToggle{width:100%}
+#walkPrefs button[aria-pressed=true],#walkTop #walkOptions[aria-expanded=true]{background:#89eadb;color:#082638}
+body:has(#walkPrefs:not([hidden])) #alignView{visibility:hidden}
+@media(max-height:520px){body:has(#walkPrefs:not([hidden])) #walkDock{visibility:hidden}}
+@media(max-height:540px){
+ #walkTop>div:first-child::after{display:none}
+ #walkTop{min-height:50px}
+ #alignView{top:10px;min-height:38px;border-color:transparent;box-shadow:none}
+ #walkPrefs{padding:8px}
+ #walkPrefs fieldset{margin:5px 0}
+}
+@media(max-height:540px) and (max-width:650px){#alignView{top:calc(var(--walk-head,52px) + 5px)}}
+@media(max-width:370px){
+ #walkTop.section #walkPlace::after{display:none}
+ #walkTop>div:last-child{flex-shrink:0}
+ #alignView{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -617,7 +655,24 @@ body.iso #selectionTag:has(.expandTouch){top:96px!important}
   <div id="tourStops"></div>
 </section>
 <nav id="quick" aria-label="체험 및 차량 보기"><button id="embark">대원 체험</button><div><button data-car="pump">펌프차</button><button data-car="van">구급차</button><button data-car="bay">환자실</button></div></nav>
-<header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
+<header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="walkOptions" aria-label="이동 설정" aria-expanded="false" aria-controls="walkPrefs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
+<div id="walkNav">
+  <button id="alignView" title="시점 맞춤 (C)" aria-label="안내 방향으로 시점 맞춤">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#173e49" stroke="#68dbcc"/><path id="walkArrow" d="M12 3.5 19 19 12 15.5 5 19Z" fill="#8dffea"/></svg>
+    <strong id="walkGoal"></strong><span id="walkDistance"></span>
+    <span class="alignLabel">시점 맞춤</span>
+  </button>
+  <section id="walkPrefs" hidden aria-label="대원 체험 설정">
+    <div><b>이동 설정</b><button id="prefsClose">닫기</button></div>
+    <fieldset><legend>걷기 속도</legend>
+      <button data-pace="0">천천히</button><button data-pace="1">기본</button><button data-pace="2">빠르게</button>
+    </fieldset>
+    <fieldset><legend>터치 감도</legend>
+      <button data-gain="0">미세</button><button data-gain="1">낮음</button><button data-gain="2">보통</button>
+    </fieldset>
+    <button id="trailToggle">바닥 경로 표시</button>
+  </section>
+</div>
 <section id="walkDock">
   <div id="statusWalk"><b id="walkHeight"></b><span id="walkText" role="status"></span></div>
   <div id="walkActions"><button id="act"></button><button id="other"></button><button id="backWalk"></button></div>
@@ -6261,7 +6316,7 @@ stick.addEventListener('pointermove',function(e){if(thumb&&e.pointerId===thumb.i
 });
 addEventListener('keydown',function(e){
   if(e.key==='Escape'){
-    if(walk.active){leaveWalk();return;}
+    if(walk.active){if(!ui('walkPrefs').hidden)showWalkPrefs(false);else leaveWalk();return;}
     closeMenus();routePanel(false);document.body.classList.remove('ui-hidden');
     if(viewMode==='inside'&&!iso.active){goCam('nacelle');return;}
     if(selection.root)clearSelection();
@@ -6476,10 +6531,46 @@ var ray=new THREE.Raycaster(), downPos=null, downTime=0, controlsLock=false;
    handlers out of these gestures, including drags that start over labels. */
 var viewTouches=new Map(),touchSelection=false;
 var touchGains=[.00115,.00185,.0028],touchGainIndex=1;
-function changeSensitivity(){
-  touchGainIndex=(touchGainIndex+1)%touchGains.length;
+var walkPace=1,trailOn=true;
+var prefsKey='wt.walk.v1';
+try{
+  var savedWalk=JSON.parse(localStorage.getItem(prefsKey)||'{}');
+  if([0,1,2].includes(savedWalk.gain))touchGainIndex=savedWalk.gain;
+  if([0,1,2].includes(savedWalk.pace))walkPace=savedWalk.pace;
+  trailOn=savedWalk.trail!==false;
+}catch(ignore){}
+function syncWalkPrefs(save){
   document.querySelector('[data-tgl=sensitivity]').textContent='터치 감도 · '+['미세','낮음','보통'][touchGainIndex];
+  ui('walkPrefs').querySelectorAll('[data-pace],[data-gain]').forEach(function(b){
+    var picked=b.hasAttribute('data-pace')?+b.dataset.pace===walkPace:+b.dataset.gain===touchGainIndex;
+    b.setAttribute('aria-pressed',String(picked));
+  });
+  ui('trailToggle').setAttribute('aria-pressed',String(trailOn));
+  ui('trailToggle').textContent='바닥 경로 · '+(trailOn?'켜짐':'꺼짐');
+  if(save)try{localStorage.setItem(prefsKey,JSON.stringify({gain:touchGainIndex,pace:walkPace,trail:trailOn}));}catch(ignore){}
 }
+function changeSensitivity(){
+  touchGainIndex=(touchGainIndex+1)%touchGains.length;syncWalkPrefs(true);
+}
+function showWalkPrefs(open){
+  ui('walkOptions').setAttribute('aria-expanded',String(open));
+  ui('walkPrefs').hidden=!open;
+  if(open){resetTouches();walk.auto=0;walk.align=null;if(walk.drop)walk.drop.paused=true;}
+}
+ui('walkOptions').onclick=function(){showWalkPrefs(ui('walkPrefs').hidden);};
+ui('walkPrefs').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.id==='prefsClose'){showWalkPrefs(false);return;}
+  if(b.hasAttribute('data-pace'))walkPace=+b.dataset.pace;
+  if(b.hasAttribute('data-gain'))touchGainIndex=+b.dataset.gain;
+  if(b.id==='trailToggle')trailOn=!trailOn;
+  syncWalkPrefs(true);
+};
+document.addEventListener('pointerdown',function(e){
+  if(!ui('walkPrefs').hidden&&!e.target.closest('#walkPrefs,#walkOptions'))showWalkPrefs(false);
+},true);
+new ResizeObserver(function(){ui('walkNav').style.setProperty('--walk-head',ui('walkTop').getBoundingClientRect().bottom+'px');}).observe(ui('walkTop'));
+syncWalkPrefs(false);
 function resetTouches(){
   viewTouches.clear();releaseThumb();liftPointer=null;joyLift=0;
 }
@@ -6492,7 +6583,7 @@ function rotateTouch(dx,dy){
   var gain=touchGains[touchGainIndex];
   if(walk.active){
     if(walk.busy)return;
-    walk.yaw-=dx*gain;
+    walk.align=null;walk.yaw-=dx*gain;
     walk.pitch=clamp(walk.pitch-dy*gain*.86,walk.first?-1.4:-.95,walk.first?1.43:.49);
     return;
   }
@@ -6507,6 +6598,7 @@ function rotateTouch(dx,dy){
 }
 function zoomTouch(factor){
   if(walk.active){
+    walk.align=null;
     if(!walk.first&&!walk.busy)walk.zoom=clamp((walk.zoom||1)*factor,.68,1.35);
     return;
   }
@@ -7490,7 +7582,7 @@ function inspectMachine(){
 }
 function walkMode(mode){
   if(walk.jumpTime&&mode==='yard')walk.y=.35;
-  walk.mode=mode;walk.jumpTime=0;walk.pitch=mode==='yard'?-.11:mode==='ladder'?.15:-.08;
+  walk.mode=mode;walk.jumpTime=0;walk.align=null;walk.pitch=mode==='yard'?-.11:mode==='ladder'?.15:-.08;
   walk.yaw=mode==='ladder'&&walk.first?2.356:0;walk.auto=0;walk.busy=null;walk.drag=null;
   walk.inspect=false;walk.lookX=walk.lookY=0;
   var upper=mode!=='yard';
@@ -7520,6 +7612,7 @@ function arrive(mode){
   if(mode==='landing'){walk.x=0;walk.z=.22;walk.y=towerTop;walk.face=Math.PI;}
   if(mode==='yard'){walk.x=0;walk.z=7;walk.y=.35;walk.face=Math.PI;}
   if(mode==='lift'||mode==='ladder'){
+    walk.vertical=walk.y>lower+.01?-1:1;
     walk.x=mode==='lift'?.74:-.47;walk.z=mode==='lift'?.36:.47;
     walk.face=mode==='lift'?Math.PI:-Math.PI/4;
     if(mode==='lift')walk.liftY=walk.y;
@@ -7551,7 +7644,7 @@ function leaveWalk(){
   cutLandingRails(false);deckConfig(false);hatchG.visible=floorHatch.visible=true;
   rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
   p1.visible=p2.visible=true;
-  document.body.classList.remove('walking');setKeyGuide(walk.oldCompact===compactGuide.matches?walk.oldGuide:!compactGuide.matches);
+  showWalkPrefs(false);document.body.classList.remove('walking');setKeyGuide(walk.oldCompact===compactGuide.matches?walk.oldGuide:!compactGuide.matches);
   controls.enabled=true;camera.near=.08;fitOverview();setView('outside');
   setScenario('none');setRotor(walk.oldRotor);frameOverview();manualCamera();
   document.querySelector('[data-cam=all]').classList.add('on');
@@ -7617,6 +7710,8 @@ function walkUI(){
   }
   if(m==='deck'&&walk.inspect&&!atRoofFoot())
     txt=walk.x<1.735&&abs(walk.z-.12)<1.5?'계단 옆 노란 선 바깥쪽으로 돌아가세요.':'기계 단면 · 화면 기준 방향키 이동 · Q/E로 회전';
+  if(m==='deck'&&walk.returning)
+    txt=abs(walk.z-.12)<1.26?'‘승강장으로’를 누르세요.':'계단 옆 통로를 따라 승강장으로 돌아가세요.';
   if(walk.drop){
     var dd=walk.drop;
     where=dd.glide?'낙하산 · 게임 전용':'로프 · 가상 체험';
@@ -7628,7 +7723,7 @@ function walkUI(){
     a=b='';back='B · 지붕 다시 체험';
   }
   var flightMenu=m==='roof'&&!walk.busy&&walk.glass===walk.glassGoal;
-  ui('airChoices').hidden=!flightMenu;
+  if(ui('airChoices').hidden===flightMenu)ui('airChoices').hidden=!flightMenu;
   if(walk.busy){txt=walk.busy.label;a=b=back='';}
   function set(id,t){if(ui(id).textContent!==t)ui(id).textContent=t;}
   var touchPad=document.body.classList.contains('move-on');
@@ -7637,11 +7732,11 @@ function walkUI(){
   if(touchPad){
     if(jump){a='점프';no=false;}
     if(!walk.busy&&!walk.drop&&!walk.landed){
-      if(m==='yard')txt=walk.open?'입장을 누르거나 문 안으로 걸어가세요.':near?'문 열기를 누르세요.':'왼손으로 이동하고 오른손으로 화면을 돌려 출입문에 접근하세요.';
+      if(m==='yard')txt=walk.open?'입장을 누르거나 문 안으로 걸어가세요.':near?'문 열기를 누르세요.':'왼손으로 걷고 오른손으로 시점을 돌리세요.';
       if(m==='landing')txt='연결 사다리를 누르고 스틱을 위로 밀어 해치까지 오르세요.';
       if(m==='ladder')txt='스틱을 위아래로 밀어 오르내리세요.';
-      if(m==='deck'&&atRoofFoot())txt='지붕 사다리를 누르세요.';
-      if(m==='roof'&&atSkylight()&&walk.glass===walk.glassGoal)txt='해치를 열고 내려가면 나셀로 돌아갑니다.';
+      if(m==='deck'&&!walk.returning&&atRoofFoot())txt='지붕 사다리를 누르세요.';
+      if(m==='roof'&&atSkylight()&&walk.glass===walk.glassGoal)txt=walk.glass?'내려가기를 누르면 나셀로 돌아갑니다.':'해치를 열고 나셀로 내려가세요.';
       if(m==='link'||m==='skyladder'){
         if(txt.includes('F로'))txt='해치 열기를 누르세요.';
         if(txt.includes('R로'))txt='해치를 닫고 스틱을 아래로 미세요.';
@@ -7655,6 +7750,7 @@ function walkUI(){
   set('pov',(touchPad?'':'V · ')+(walk.first?'3인칭':'1인칭'));
   set('glideBtn',touchPad?'낙하산':'P · 낙하산');set('lineBtn',touchPad?'로프':'G · 로프');
   set('walkPlace',where);set('walkText',txt);
+  updateWalkNav(m,near);
   var linkKeys=m==='drop'||m==='link'||m==='skyladder'||m==='ladder'||m==='lift';
   if(linkKeys!==walk.linkKeys){
     walk.linkKeys=linkKeys;
@@ -7693,6 +7789,7 @@ function takeLink(fromDeck){
     label:fromDeck?'하강 지점으로 이동 중':'연결 사다리를 잡는 중'};
 }
 function endLink(mode){
+  if(mode==='deck')walk.returning=walk.mode==='skyladder'&&walk.sky===0;
   walk.mode=mode;walk.auto=0;walk.waitForRelease=true;walk.face=Math.PI;
 }
 function linkAction(k){
@@ -7741,6 +7838,178 @@ var roofLimits=[[skyX-.8,skyX+.8,skyZ-.807,skyZ+.828],[-3.34,1.93,-6,-4.06],
 function canStep(x,z,blocks){
   return !blocks.some(function(b){return x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];});
 }
+// Visibility graphs use the same exclusion rectangles as the walking controller.
+// Reuse the static graph and only re-evaluate the first leg after a step.
+var walkGraphs={};
+function clearLeg(a,b,mode){
+  var dx=b[0]-a[0],dz=b[1]-a[1];
+  if(mode==='yard'){
+    var k=clamp(-(a[0]*dx+a[1]*dz)/(dx*dx+dz*dz||1),0,1);
+    return Math.hypot(a[0]+dx*k,a[1]+dz*k)>=2.729;
+  }
+  var blocks=mode==='deck'?deckLimits:roofLimits;
+  for(var i=0;i<blocks.length;i++){
+    var r=blocks[i],lo=0,hi=1;
+    if(dx){
+      var ax=(r[0]-a[0])/dx,bx=(r[1]-a[0])/dx;
+      lo=Math.max(lo,Math.min(ax,bx));hi=Math.min(hi,Math.max(ax,bx));
+    }else if(a[0]<=r[0]||a[0]>=r[1])continue;
+    if(dz){
+      var az=(r[2]-a[1])/dz,bz=(r[3]-a[1])/dz;
+      lo=Math.max(lo,Math.min(az,bz));hi=Math.min(hi,Math.max(az,bz));
+    }else if(a[1]<=r[2]||a[1]>=r[3])continue;
+    if(hi-lo>1e-7)return false;
+  }
+  return true;
+}
+function legLength(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
+function walkGraph(mode,returning){
+  var key=mode+(returning?'Back':'');
+  if(walkGraphs[key])return walkGraphs[key];
+  var deck=mode==='deck',yard=mode==='yard';
+  var points=[yard?[0,3.19]:deck?(returning?[1.83,.12]:[skyX,-2.21]):[.29,skyZ]];
+  if(yard){
+    for(var i=0;i<20;i++)points.push([3.08*Math.sin(i*Math.PI/10),3.08*Math.cos(i*Math.PI/10)]);
+  }else{
+    var blocks=deck?deckLimits:roofLimits;
+    blocks.forEach(function(r){
+      [r[0]-.071,r[1]+.071].forEach(function(x){
+        [r[2]-.071,r[3]+.071].forEach(function(z){
+          if(x>=(deck?-.017:-3.835)&&x<=(deck?2.024:2.002)&&z>=(deck?-4.12:-4.025)&&
+             z<=(deck?4.26:4.047)&&canStep(x,z,blocks))points.push([x,z]);
+        });
+      });
+    });
+  }
+  var cost=points.map(function(){return Infinity;}),next=[],used=[];
+  cost[0]=0;
+  for(var count=0;count<points.length;count++){
+    var pick=-1;
+    for(var j=0;j<points.length;j++)if(!used[j]&&cost[j]<Infinity&&(pick<0||cost[j]<cost[pick]))pick=j;
+    if(pick<0)break;
+    used[pick]=true;
+    for(var n=0;n<points.length;n++){
+      if(used[n])continue;
+      var total=cost[pick]+legLength(points[pick],points[n]);
+      if(total<cost[n]&&clearLeg(points[pick],points[n],mode)){cost[n]=total;next[n]=pick;}
+    }
+  }
+  return walkGraphs[key]={points:points,cost:cost,next:next};
+}
+function walkingPath(mode,returning){
+  var start=[walk.x,walk.z],g=walkGraph(mode,returning),idx=-1,best=Infinity;
+  for(var i=0;i<g.points.length;i++){
+    var d=g.cost[i]+legLength(start,g.points[i]);
+    if(d<best&&clearLeg(start,g.points[i],mode)){best=d;idx=i;}
+  }
+  var pts=[start];
+  while(idx>=0){pts.push(g.points[idx]);idx=g.next[idx];}
+  return {pts:pts,length:best};
+}
+// Two-tone chevrons are a single instanced draw call on the walkable floor.
+var footTrail=(function(){
+  var shape=new THREE.Shape();
+  shape.moveTo(-.15,-.1);shape.lineTo(0,.065);shape.lineTo(.15,-.1);
+  shape.lineTo(.15,-.008);shape.lineTo(0,.15);shape.lineTo(-.15,-.008);shape.closePath();
+  var geo=new THREE.ShapeGeometry(shape);geo.rotateX(-Math.PI/2);
+  var arrows=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,toneMapped:false}),48);
+  arrows.frustumCulled=false;arrows.visible=false;arrows.userData.noIso=true;
+  rooms.add(arrows);return arrows;
+})();
+// Show a faint continuation through the avatar when a close third-person
+// camera hides the entire aisle. Share transforms and colors with the floor pass.
+var trailEcho=new THREE.InstancedMesh(footTrail.geometry,new THREE.MeshBasicMaterial({
+  toneMapped:false,transparent:true,opacity:.49,depthFunc:THREE.GreaterDepth,
+  side:THREE.DoubleSide,depthWrite:false
+}),48);
+trailEcho.instanceMatrix=footTrail.instanceMatrix;trailEcho.frustumCulled=false;
+trailEcho.visible=false;trailEcho.renderOrder=15;trailEcho.userData.noIso=true;rooms.add(trailEcho);
+var stepStamp=new THREE.Object3D(),trailInk=new THREE.Color(0x07343c),trailMint=new THREE.Color(0x64ffde);
+function stampTrail(path,m){
+  var y=m==='yard'?.384:m==='roof'?roofY+.053:railFloor+.049;
+  var gap=m==='yard'?.64:.43,offset=.36,n=0;
+  for(var i=1;i<path.length&&n<48;i++){
+    var a=path[i-1],b=path[i],length=legLength(a,b);
+    stepStamp.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1]);
+    while(offset<length&&n<48){
+      var t=offset/length;
+      stepStamp.position.set(a[0]+t*(b[0]-a[0]),y,a[1]+t*(b[1]-a[1]));
+      for(var k=0;k<2;k++){
+        stepStamp.position.y=y+k*.004;stepStamp.scale.setScalar(k?1:1.32);stepStamp.updateMatrix();
+        footTrail.setMatrixAt(n,stepStamp.matrix);footTrail.setColorAt(n++,k?trailMint:trailInk);
+      }
+      offset+=gap;
+    }
+    offset-=length;
+  }
+  trailEcho.instanceColor=footTrail.instanceColor;trailEcho.count=footTrail.count=n;footTrail.visible=n>0;footTrail.instanceMatrix.needsUpdate=true;
+  if(footTrail.instanceColor)footTrail.instanceColor.needsUpdate=true;
+}
+function updateWalkNav(m,near){
+  var goal='',range='',angle=0,yaw=0,down=false,dir=walk.auto||walk.vertical||1;
+  var free=m==='yard'||m==='deck'||m==='roof',returning=m==='deck'&&walk.returning;
+  var ready=m==='yard'?near:m==='deck'?(returning?abs(walk.z-.12)<1.26:atRoofFoot()):m==='roof'&&atSkylight();
+  var showPath=free&&!walk.busy&&!ready&&!walk.landed;
+  var key=showPath?m+(returning?'Back':''):'';
+  if(walk.pathKey!==key||walk.showTrail!==trailOn||showPath&&Math.hypot(walk.x-walk.pathX,walk.z-walk.pathZ)>.045){
+    walk.pathKey=key;walk.showTrail=trailOn;walk.pathX=walk.x;walk.pathZ=walk.z;
+    walk.path=showPath?walkingPath(m,returning):null;
+    if(walk.path&&trailOn)stampTrail(walk.path.pts,m);
+    else footTrail.visible=false;
+  }
+  trailEcho.visible=footTrail.visible&&!walk.first;
+  if(free){
+    goal=m==='yard'?'출입문':m==='roof'?'상부 해치':returning?'승강장 계단':'지붕 사다리';
+    var target=walk.path&&walk.path.pts[1];
+    if(!target)target=m==='yard'?[0,2.3]:m==='roof'?[skyX,skyZ]:returning?[1.52,.12]:[skyX,skyZ];
+    yaw=Math.atan2(walk.x-target[0],walk.z-target[1]);
+    angle=(walk.yaw-yaw)*180/Math.PI;
+    if(walk.path&&isFinite(walk.path.length))range=(walk.path.length*UNIT_M).toFixed(1)+' m';
+    else if(ready)range='도착';
+  }else if(m==='base')goal='리프트 · 사다리';
+  else if(m==='landing')goal='연결 사다리';
+  else if(m==='lift'||m==='ladder'){
+    down=dir<0;goal=down?'하부 전기실':'상부 승강장';
+    range=Math.round(abs((down?lower:towerTop)-walk.y)*UNIT_M)+' m';
+    if(m==='ladder'&&walk.first)yaw=2.356;
+  }else if(m==='link'||m==='skyladder'){
+    var sky=m==='skyladder',at=sky?walk.sky:walk.link,stop=sky?skyStop:linkStop;
+    down=sky?walk.skyDown:walk.descending;
+    var open=sky?walk.glass:walk.lid;
+    var hatch=down?(at>stop||at===stop&&!!open):at<=stop&&!open;
+    goal=hatch?(sky?'상부 해치':'요 해치'):down?(sky?'나셀 통로':'상부 승강장'):(sky?'나셀 지붕':'나셀 통로');
+  }
+  if(down)angle=180;
+  walk.guideYaw=yaw;
+  var hidden=!!(walk.drop||walk.busy||walk.landed);
+  if(ui('alignView').hidden!==hidden)ui('alignView').hidden=hidden;
+  if(hidden)return;
+  if(ui('walkGoal').textContent!==goal)ui('walkGoal').textContent=goal;
+  if(ui('walkDistance').textContent!==range)ui('walkDistance').textContent=range;
+  var heading=Math.round(angle);
+  if(heading!==walk.heading){walk.heading=heading;ui('walkArrow').style.transform='rotate('+heading+'deg)';}
+}
+function alignWalkView(){
+  if(!walk.active||walk.busy||walk.drop||walk.landed)return;
+  var delta=walk.guideYaw-walk.yaw;
+  releaseWalkDrag();
+  walk.align={mode:walk.mode,t:0,yaw:walk.yaw,delta:Math.atan2(Math.sin(delta),Math.cos(delta)),pitch:walk.pitch,zoom:walk.zoom||1};
+  if(reduced)stepAlignment(1);
+}
+function stepAlignment(dt){
+  var a=walk.align;
+  if(a.mode!==walk.mode){walk.align=null;return;}
+  a.t=Math.min(1,a.t+dt/.36);
+  var k=easeBetween(a.t,0,1);
+  walk.yaw=a.yaw+a.delta*k;
+  var ideal=walk.mode==='ladder'&&walk.first?.95:walk.mode==='deck'||walk.mode==='roof'?-.19:-.1;
+  walk.pitch=a.pitch+(ideal-a.pitch)*k;walk.zoom=a.zoom+(1-a.zoom)*k;
+  if(a.t===1)walk.align=null;
+}
+ui('alignView').onclick=alignWalkView;
+addEventListener('keydown',function(e){
+  if(walk.active&&!e.repeat&&e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!isTypingTarget(e))alignWalkView();
+});
 function atRoofFoot(){return walk.z<=-1.55&&walk.x>.22&&walk.z>=-2.57;}
 function atSkylight(){return walk.x<=skyX-.79&&Math.hypot(walk.x-.32,walk.z-skyZ)<.85;}
 function toSky(fromRoof){
@@ -7966,6 +8235,7 @@ function advanceDrop(dt,f,r){
 }
 function doWalk(k){
   if(!walk.active||walk.busy)return;
+  walk.align=null;
   var m=walk.mode;
   if(walk.drop){
     if(k==='f')walk.drop.paused=!walk.drop.paused;
@@ -8022,6 +8292,8 @@ function stepWalk(dt){
   var turn=+(!!down('q'))-+(!!down('e'));
   if(!f)walk.waitForRelease=false;
   if(walk.waitForRelease)f=0;
+  if(walk.busy||walk.drop||turn||walk.lookX||walk.lookY)walk.align=null;
+  if(walk.align)stepAlignment(dt);
   if(!walk.busy){
     turnWalker(dt);
     walk.yaw+=turn*dt*1.78;
@@ -8074,6 +8346,7 @@ function stepWalk(dt){
   }else if(m==='lift'||m==='ladder'){
     climb=m==='ladder';
     if(f)walk.auto=0;
+    if(f||walk.auto)walk.vertical=Math.sign(f||walk.auto);
     var dy=(f||walk.auto)*(climb?(walk.auto?1.42:.63):3.75)*(down('shift')?3:1)*dt,old=walk.y;
     walk.y=clamp(walk.y+dy,lower,towerTop);
     if(climb)travel=(walk.y-old)*1.32;
@@ -8082,7 +8355,8 @@ function stepWalk(dt){
       transfer(dy>0?'landing':'base');walk.waitForRelease=true;
     }
   }else if(f||r){
-    var speed=(down('shift')?2:1)*dt*(m==='yard'?1.68:1.28)/Math.max(1,Math.hypot(f,r));
+    var pace=down('shift')?2:[.52,1,1.58][walkPace];
+    var speed=pace*dt*(m==='yard'?1.68:1.28)/Math.max(1,Math.hypot(f,r));
     var dx=(r*Math.cos(walk.yaw)-f*Math.sin(walk.yaw))*speed;
     var dz=(-f*Math.cos(walk.yaw)-r*Math.sin(walk.yaw))*speed;
     var nx=walk.x+dx,nz=walk.z+dz;
@@ -8188,6 +8462,12 @@ function stepWalk(dt){
     pitch=clamp(pitch,-1.18,Math.min(.31,1.08/dist));
     camera.position.set(walk.x+Math.sin(yaw)*Math.cos(pitch)*dist,walk.y+1.22-Math.sin(pitch)*dist,walk.z+Math.cos(yaw)*Math.cos(pitch)*dist);
     aim.copy(sight);
+    // Offset eye and target together, keeping the walking basis parallel to the view.
+    var guideFloor=(m==='yard'||m==='roof'||m==='deck'&&!walk.inspect)&&!walk.busy;
+    var sideGoal=guideFloor&&trailOn?Math.min(.58,.31*dist*camera.aspect)*(m==='deck'||m==='yard'?-1:1):0;
+    walk.shoulder=dt?THREE.MathUtils.damp(walk.shoulder||0,sideGoal,9,dt):sideGoal;
+    var sx=Math.cos(yaw)*walk.shoulder,sz=-Math.sin(yaw)*walk.shoulder;
+    camera.position.x+=sx;camera.position.z+=sz;aim.x+=sx;aim.z+=sz;
   }
   camera.lookAt(aim);controls.target.copy(aim);
   walkUI();
@@ -8238,6 +8518,7 @@ renderer.domElement.addEventListener('contextmenu',function(e){if(walk.active)e.
         if(!renderer.domElement.hasPointerCapture(e.pointerId)||(e.pointerType==='mouse'&&!(e.buttons&1))){releaseWalkDrag();return;}
         var delta=pointerStep(e,walk.drag);
         if(walk.busy)return;
+        walk.align=null;
         walk.lookX=clamp((walk.lookX||0)+delta[0]*.004,-.32,.32);
         walk.lookY=clamp((walk.lookY||0)+delta[1]*.0036,-.28,.28);
       }else if(name==='pointerup'){
