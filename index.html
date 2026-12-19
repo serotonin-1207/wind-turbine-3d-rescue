@@ -2047,39 +2047,16 @@ function person(suit,helmet){
   g.scale.setScalar(0.9);
   return g;
 }
-function addBA(g){ /* 공기호흡기: backplate + cylinder + facepiece mask + hose */
-  box(0.32,0.52,0.07,MAT.black,0,1.06,-0.2,g);
-  var bottle=cyl(0.115,0.115,0.56,M(0xd8dee2,0.28,0.85),0,1.07,-0.31,g,18);
-  var domeTop=mesh(new THREE.SphereGeometry(0.115,16,10),M(0xd8dee2,0.28,0.85),0,1.35,-0.31,g);
-  domeTop.scale.y=0.62;
-  [0.92,1.22].forEach(function(y){
-    var band=mesh(new THREE.TorusGeometry(0.118,0.022,7,20),MAT.black,0,y,-0.31,g);
-    band.rotation.x=Math.PI/2;
-  });
-  cyl(0.045,0.045,0.13,MAT.copper,0,1.44,-0.31,g,10);
-  var wheel=mesh(new THREE.TorusGeometry(0.055,0.018,7,16),MAT.red,0.07,1.46,-0.31,g);
-  wheel.rotation.y=Math.PI/2;
-  var baPatch=ffPatch(0.19,0.095); baPatch.position.set(0,1.07,-0.432);
-  baPatch.rotation.y=Math.PI; g.add(baPatch);
-  /* 면체 (facepiece): seal, wide lens, regulator, head straps */
-  var mask=mesh(new THREE.SphereGeometry(0.138,18,14),M(0x1c1f22,0.72,0.05),0,1.53,0.085,g);
-  mask.scale.set(0.96,1.08,0.82);
-  var lens=box(0.21,0.1,0.035,M(0x9fc6d8,0.08,0.25,{transparent:true,opacity:0.62}),0,1.585,0.185,g);
-  lens.rotation.x=-0.12; lens.castShadow=false;
-  var reg=cyl(0.058,0.066,0.09,MAT.cabinetD,0,1.45,0.2,g,14); reg.rotation.x=Math.PI/2;
-  cyl(0.03,0.03,0.04,MAT.red,0,1.45,0.25,g,10).rotation.x=Math.PI/2;
-  var headStrap=mesh(new THREE.TorusGeometry(0.16,0.02,7,22),MAT.black,0,1.57,0,g);
-  headStrap.rotation.x=Math.PI/2.15;
-  tube([[0.05,1.44,0.2],[0.24,1.3,0.16],[0.27,1.42,-0.08],[0.1,1.47,-0.28]],0.03,MAT.black,g);
-  /* chest pressure gauge + PASS alarm on the shoulder strap */
-  var gauge=cyl(0.045,0.045,0.035,MAT.white,0.13,1.02,0.21,g,14); gauge.rotation.x=Math.PI/2;
-  var pass=box(0.09,0.13,0.045,MAT.red,-0.13,1.0,0.2,g);
-  var passLamp=mesh(new THREE.SphereGeometry(0.02,8,8),
-    M(0xff2a1a,0.3,0,{emissive:0xff1a08,emissiveIntensity:1.8}),-0.13,1.05,0.23,g);
-  passLamp.castShadow=false;
+function firefighter(helmet){
+  var unit=suitedWalker(helmet);
+  unit.scale.setScalar(.88);
+  var p=unit.userData.parts;
+  p.armL.rotation.z=-.104;p.armR.rotation.z=.104;
+  p.elbowL.rotation.x=p.elbowR.rotation.x=-.22;
+  return unit;
 }
-var p1=person(0x35424e,0xd2a128); addBA(p1); p1.position.set(3.4,0.35,4.6); p1.rotation.y=-0.7; scene.add(p1);
-var p2=person(0xa83c26,0xe8ecec); addBA(p2); p2.position.set(4.3,0.35,3.4); p2.rotation.y=-1.1; scene.add(p2);
+var p1=firefighter(0xffad0a);p1.position.set(3.4,.35,4.6);p1.rotation.y=-.7;scene.add(p1);
+var p2=firefighter(0xf3f5fa);p2.position.set(4.3,.35,3.4);p2.rotation.y=-1.1;scene.add(p2);
 var pNac=person(0x35577e,0xe8ecec); pNac.position.set(0.85,TOWER_H+1.28,-0.6); pNac.rotation.y=2.6; scene.add(pNac);
 // fire truck — Korean pump truck, rebuilt part by part (cab, shutters, pump panel, ladder)
 var truck=new THREE.Group(); truck.position.set(21.5,0,2.5); truck.rotation.y=-0.5; truck.scale.set(.915,.774,.852); scene.add(truck); /* clear of the stretcher route */
@@ -2582,8 +2559,8 @@ var segSeatL=ropeSeg(0.03,0x2b3a4a), segSeatR=ropeSeg(0.03,0x2b3a4a);
 var segLink=ropeSeg(0.028,0x2e8b57);
 var segBridle=[ropeSeg(0.03,0x2b3a4a),ropeSeg(0.03,0x2b3a4a),ropeSeg(0.03,0x2b3a4a),ropeSeg(0.03,0x2b3a4a)];
 /* people: R1 rides/guides, R2 operates at the top, casualty for route A */
-var rescuer1=person(0,0xffc21c); addBA(rescuer1); rescueG.add(rescuer1);
-var rescuer2=person(0,0xffffff); addBA(rescuer2); rescueG.add(rescuer2);
+var rescuer1=firefighter(0xffad0a); rescueG.add(rescuer1);
+var rescuer2=firefighter(0xf3f5fa); rescueG.add(rescuer2);
 rescuer1.rotation.order='YXZ'; rescuer2.rotation.order='YXZ';
 /* harness seat board + personal descender that appear while riding */
 var seatBoard=box(0.44,0.05,0.42,MAT.darkSteel,0,0.6,-0.04,rescuer1);
@@ -2623,8 +2600,7 @@ var masterRing=mesh(new THREE.TorusGeometry(0.13,0.035,8,18),MAT.steel,0,-60,0,r
 /* ground receiving team + landing zone (repositioned per route) */
 var groundTeam=[];
 for(var gi2=0;gi2<3;gi2++){
-  var gp=person(0,gi2===2?0xffc21c:0xffffff);
-  if(gi2<2)addBA(gp);
+  var gp=firefighter(gi2===2?0xffad0a:0xf3f5fa);
   gp.rotation.order='YXZ'; gp.userData.noIso=true;
   rescueG.add(gp); groundTeam.push(gp);
 }
@@ -6119,6 +6095,7 @@ var pressedPointers=new Map(), padKeys={};
 function syncKeyState(){
   padKeys={};
   pressedPointers.forEach(function(key){padKeys[key]=true;});
+  if(walk&&walk.active&&!['w','s','arrowup','arrowdown'].some(function(k){return moveKeys[k]||padKeys[k];}))walk.waitForRelease=false;
   navKeys.querySelectorAll('button').forEach(function(b){
     b.classList.toggle('held',!!(moveKeys[b.dataset.move]||padKeys[b.dataset.move]));
   });
@@ -6627,8 +6604,198 @@ pNac.visible=false;
 
 
 // Interactive inspection, separate from the rescue timeline.
-var walk={active:false}, walker=person(0xcba473,0xf8bf27);
-addBA(walker);walker.scale.setScalar(.76);walker.visible=false;scene.add(walker);
+// Close-range rig for the playable firefighter. Garment sections follow
+// elliptical cross sections, with shallow pleats at elbows, knees and hems.
+function suitedWalker(helmet){
+  var root=new THREE.Group(),parts={},body=new THREE.Group(),head=new THREE.Group();
+  body.position.y=.85;root.add(body);head.position.y=.64;body.add(head);
+  var coat=surfMat(0xb79a70,.94,.01,SURF.generic,{bumpScale:.025});
+  var seam=M(0x76624b,.84),trim=M(0x272d32,.77),rubber=M(0x151a20,.65);
+  var silver=M(0xdce4df,.42,.38,{emissive:0x354144}),lime=M(0xd9eb40,.46,.05,{emissive:0x474711});
+  var helm=M(helmet||0xffad0a,.23,.24),metal=MAT.steel,scarlet=M(0xc53317,.45),strap=M(0x343d41,.88);
+  var glass=M(0x18303b,.14,.68),bottle=M(0xe4e9e5,.32,.26);
+  function group(parent,x,y,z){var g=new THREE.Group();parent.add(g);g.position.set(x,y,z);return g;}
+  function soft(p,m,x,y,z,w,h,d,r){
+    return mesh(new THREE.RoundedBoxGeometry(w,h,d,2,r||.014),m,x,y,z,p);
+  }
+  function shape(p,m,rows,fold){
+    var vs=[],idx=[],n=32;
+    rows.forEach(function(row,j){
+      for(var i=0;i<n;i++){
+        var a=i*Math.PI*2/n,k=1+(fold||0)*(Math.sin(a*7+j*.6)+.55*Math.cos(a*4-j*.8));
+        vs.push(row[1]*Math.cos(a)*k,row[0]+(fold||0)*.17*Math.sin(a*3+j),row[2]*Math.sin(a)*k+(row[3]||0));
+        if(j){var c=(j-1)*n+i,b=(j-1)*n+(i+1)%n;idx.push(c,c+n,b,b,c+n,b+n);}
+      }
+    });
+    var geom=new THREE.BufferGeometry();
+    geom.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));geom.setIndex(idx);geom.computeVertexNormals();
+    return mesh(geom,m,0,0,0,p);
+  }
+  function band(p,y,w,d,h){
+    [[lime,0,h],[silver,.22*h,.56*h]].forEach(function(v,i){
+      var a=y+v[1],r=.003*i;
+      shape(p,v[0],[[a,w+r,d+r],[a+v[2],w+r,d+r]]);
+    });
+  }
+  function badge(p,w,x,y,z,rot){
+    var panel=ffPatch(w,w*.5);panel.position.set(x,y,z);panel.rotation.y=rot||0;p.add(panel);
+  }
+  shape(body,coat,[[-.17,0,0],[-.166,.224,.155],[-.14,.236,.168],[-.06,.213,.16],[-.041,.235,.158],[.021,.207,.145],[.085,.212,.14],[.117,.222,.153],[.152,.213,.143],[.303,.232,.158],[.416,.245,.144],[.512,.211,.12],[.55,.118,.104],[.55,0,0]],.024);
+  band(body,-.125,.241,.173,.069);band(body,.26,.249,.169,.073);
+  shape(body,trim,[[.434,.139,.106],[.55,.152,.148],[.61,.141,.137],[.62,.116,.117]]);
+  shape(body,strap,[[.02,.226,.163],[.098,.224,.161]]);
+  soft(body,metal,0,.06,.169,.097,.065,.028);
+  soft(body,seam,0,.303,.157,.032,.377,.017);
+  [-1,1].forEach(function(d){
+    var k=d<0?'L':'R';
+    var a=parts['arm'+k]=group(body,.234*d,.419,0);
+    var e=parts['elbow'+k]=group(a,0,-.311,0);
+    var l=parts['leg'+k]=group(root,.112*d,.854,0);
+    var s=parts['shin'+k]=group(l,0,-.376,0);
+    var boot=parts['boot'+k]=group(s,0,-.372,0);
+    shape(a,coat,[[-.332,.078,.076],[-.294,.101,.093],[-.264,.089,.091],[-.234,.105,.099],[-.161,.096,.096],[-.074,.108,.11],[.009,.115,.115],[.069,.093,.091],[.101,.054,.053],[.108,0,0]],.037);
+    band(a,-.224,.107,.105,.065);
+    badge(a,.123,d*.116,-.078,.01,d*Math.PI/2);
+    shape(e,coat,[[-.303,.076,.078],[-.248,.085,.082],[-.19,.084,.079],[-.164,.096,.094],[-.123,.088,.089],[-.089,.104,.097],[-.038,.09,.092],[.031,.094,.089],[.073,0,0]],.039);
+    band(e,-.245,.094,.094,.06);
+    soft(e,trim,0,-.039,-.075,.135,.174,.042,.021);
+    soft(e,rubber,0,-.285,0,.148,.105,.156,.036);
+    soft(e,trim,0,-.36,.017,.11,.142,.122,.037);
+    soft(e,rubber,-.045*d,-.363,.079,.061,.096,.061,.024).rotation.x=-.48;
+    for(var t=0;t<4;t++)soft(e,rubber,0,-.412,.064-t*.032,.089,.082,.03,.014).rotation.x=-.26;
+    shape(l,coat,[[-.428,.087,.086],[-.384,.107,.119],[-.313,.11,.11],[-.283,.117,.119],[-.248,.104,.11],[-.224,.114,.127],[-.118,.119,.13],[.03,.108,.114],[.085,0,0]],.026);
+    // Reinforced trouser seams, folded cargo flap and stitched elbow guard.
+    soft(a,trim,0,-.232,-.081,.138,.114,.044,.018);
+    soft(e,seam,0,-.164,-.086,.112,.018,.019);
+    soft(l,seam,d*.097,-.206,0,.057,.185,.173,.019);
+    soft(l,coat,d*.117,-.151,0,.05,.068,.184);
+    shape(s,coat,[[-.313,.098,.105],[-.247,.111,.102],[-.191,.102,.104],[-.109,.107,.101],[-.078,.096,.093],[-.055,.114,.113],[.017,.108,.106],[.07,.085,.08]],.034);
+    band(s,-.248,.113,.114,.071);
+    soft(s,trim,0,-.023,.09,.165,.196,.068,.032);
+    soft(s,rubber,0,-.027,.123,.115,.153,.034);
+    soft(boot,rubber,0,.019,.007,.172,.195,.187,.039);
+    soft(boot,trim,0,-.029,.053,.174,.111,.307,.042);
+    soft(boot,rubber,0,-.085,.053,.18,.042,.321,.015);
+    soft(boot,helm,0,-.065,-.097,.1,.019,.015);
+    tube([[d*.133,.087,.124],[d*.171,.29,.127],[d*.137,.512,.075],[d*.14,.524,-.08],[d*.154,.233,-.188]],.032,trim,body);
+    soft(body,trim,.212*d,.063,-.023,.103,.144,.132);
+    soft(body,metal,.214*d,.038,-.097,.072,.041,.018);
+    soft(body,rubber,d*.106,.276,-.166,.058,.506,.064);
+  });
+  [-1,1].forEach(function(d){
+    soft(body,strap,d*.157,.314,-.15,.062,.184,.047);
+    soft(body,metal,d*.157,.265,-.181,.07,.05,.016);
+    soft(body,strap,d*.157,.265,-.191,.04,.029,.009);
+    soft(body,seam,d*.136,-.019,.142,.14,.136,.041);
+    soft(body,coat,d*.136,.011,.165,.145,.043,.026);
+    soft(body,trim,d*.128,.009,.184,.028,.038,.01);
+    soft(body,strap,d*.168,.362,.136,.062,.171,.049);
+  });
+  soft(body,rubber,-.146,.33,.164,.099,.164,.061);
+  cyl(.009,.011,.207,trim,-.18,.499,.167,body,8);
+  soft(body,helm,-.146,.372,.198,.069,.026,.012);
+  badge(body,.105,.096,.366,.168);
+  // Fire hood, swept helmet brim, crown ridge, rear reflective strips and facepiece.
+  shape(head,trim,[[-.21,.172,.159,-.023],[-.16,.149,.146,-.019],[-.098,.127,.13],[.025,.132,.14],[.12,.094,.114],[.14,0,0]],.024);
+  var rim=group(head,0,0,0);rim.rotation.x=-.135;
+  shape(rim,rubber,[[.033,.144,.175],[.039,.174,.219,-.007],[.049,.176,.218,-.007],[.058,.159,.202]]);
+  shape(rim,helm,[[.047,.175,.213,-.007],[.065,.161,.193],[.091,.155,.172],[.132,.148,.159],[.174,.125,.14],[.207,.085,.095],[.222,0,0]]);
+  shape(rim,lime,[[.077,.161,.184],[.101,.157,.174]]);
+  soft(rim,helm,0,.21,0,.05,.039,.199,.018);
+  [-1,1].forEach(function(d){
+    tube([[d*.08,.133,-.132],[d*.078,.187,-.071],[d*.069,.204,.012],[d*.079,.158,.124]],.009,helm,rim);
+    soft(rim,trim,d*.146,.078,-.012,.039,.071,.121);
+    soft(head,trim,d*.116,-.048,-.022,.027,.211,.125,.013);
+  });
+  badge(rim,.138,0,.135,.17);badge(rim,.135,0,.135,-.17,Math.PI);
+  soft(head,rubber,0,-.041,.116,.221,.223,.134,.062);
+  soft(head,glass,0,-.011,.157,.211,.137,.084,.04);
+  soft(head,M(0x829da4,.22,.57),0,.026,.198,.129,.008,.006);
+  cyl(.058,.061,.083,rubber,0,-.109,.206,head,18).rotation.x=Math.PI/2;
+  cyl(.034,.035,.01,scarlet,0,-.109,.249,head,18).rotation.x=Math.PI/2;
+  soft(head,trim,.162,.064,.018,.041,.063,.161);
+  cyl(.031,.033,.041,metal,.162,.064,.093,head,12).rotation.x=Math.PI/2;
+  // Contoured cylinder, webbing, low valve and regulator supply hose.
+  soft(body,trim,0,.215,-.178,.274,.545,.075,.032);
+  shape(body,bottle,[[-.026,0,0,-.261],[-.01,.071,.071,-.261],[.04,.105,.105,-.261],[.411,.105,.105,-.261],[.445,.099,.099,-.261],[.49,.067,.067,-.261],[.502,0,0,-.261]]);
+  [-.006,.086,.332,.405].forEach(function(y,i){
+    cyl(.11,.11,i===0?.053:.041,i===3?lime:rubber,0,y,-.261,body,22);
+  });
+  soft(body,rubber,0,.207,-.361,.152,.104,.019);
+  badge(body,.143,0,.207,-.373,Math.PI);
+  cyl(.043,.044,.089,metal,0,-.058,-.261,body,12);
+  cyl(.042,.042,.052,scarlet,.062,-.075,-.261,body,14).rotation.z=Math.PI/2;
+  tube([[-.03,-.063,-.263],[-.17,.067,-.245],[-.187,.439,-.144],[-.141,.507,-.075],[-.108,.41,.176],[-.084,.372,.244],[0,.532,.221]],.016,rubber,body);
+  root.userData.parts=parts;root.userData.body=body;root.userData.head=head;
+  // Batch only the rigid pieces attached directly to each moving joint.
+  [body,head,rim].concat(Object.values(parts)).forEach(function(g){
+    var rigid=new THREE.Group();g.children.slice().forEach(function(o){if(o.isMesh)rigid.add(o);});
+    g.add(rigid);mergeStaticMeshes(rigid,false);
+  });
+  return root;
+}
+// Solve two hinged links in the sagittal plane. Hands and boots alternate
+// between fixed rung targets, rather than sliding at the character speed.
+function animateSuit(stance,weight,travel,dt){
+  var p=walker.userData.parts,body=walker.userData.body,head=walker.userData.head;
+  var ladder=walk.mode==='skyladder',link=walk.mode==='link';
+  var t=walk.phase*2.81;
+  var stride=abs(travel)>.0001?1:0;
+  walk.stride=THREE.MathUtils.damp(walk.stride,stride,16,dt);
+  var move=walk.stride*(1-weight);
+  body.rotation.y=Math.sin(t)*.092*move;
+  body.rotation.x=.065+.078*move+.018*weight;
+  body.position.x=.016*move*Math.cos(t);
+  body.position.y=.85+.018*move*Math.cos(2*t)+.0035*Math.sin(3*elapsed);
+  body.rotation.z=.021*move*Math.sin(t)+.023*weight*Math.sin((walk.y-.2)*Math.PI/.253);
+  head.rotation.x=-body.rotation.x-.31*weight;
+  head.rotation.y=THREE.MathUtils.damp(head.rotation.y,.08*Math.sin(t)*move,12,dt);
+  var pose=[];
+  function solve(down,forward,a,b,bend){
+    var r=clamp(Math.hypot(down,forward),abs(a-b)+.001,a+b-.001);
+    var angle=Math.acos(clamp((a*a+r*r-b*b)/(2*a*r),-1,1));
+    return [-Math.atan2(forward,down)-bend*angle,bend*Math.acos(clamp((r*r-a*a-b*b)/(2*a*b),-1,1))];
+  }
+  for(var i=0;i<2;i++){
+    var side=i?1:-1,k=i?'R':'L',swing=side*Math.sin(t);
+    var u=move*Math.max(0,side*Math.cos(t)),j=i*2;
+    var leg=-.13+.36*swing*move-.42*u,knee=.24+.69*u;
+
+    if(link&&walk.link>linkRise+.62&&walk.link<linkRise+2){leg=stance[4+j]-.13;knee=stance[5+j];}
+    var arm=.108-.34*swing*move,elbow=-.49-.16*move;
+    if(weight){
+      var gap=ladder?roofPitch:link?linkRise/11:.263;
+      var origin=ladder?railFloor:link?towerTop-.075:.58;
+      var sy=walker.scale.y,step=(walk.y-origin)/gap;
+      function target(index,offset){
+        var pos=(step-index+(offset||.85))*.5,frac=pos-Math.floor(pos);
+        return (index+2*(Math.floor(pos)+easeBetween(frac,.49,.99))-step)*gap/sy;
+      }
+      var fy=target(i,1.04),hy=target(1-i)+5*gap/sy;
+      // Cap overhead reach at the last rail. As the chest emerges, brace on the sill.
+      if(ladder||link){
+        var sill=((ladder?roofY:yawFloor)-walk.y)/sy;
+        hy=Math.min(hy,Math.max(.91,sill-.086));
+      }
+      var legs=solve(.854+.045/sy-.106-fy,.291,.376,.372,1);
+      var arms=solve(1.269+.045/sy-hy,ladder?.498:.431,.311,.368,-1);
+      leg+=(legs[0]-leg)*weight;knee+=(legs[1]-knee)*weight;
+      arm+=(arms[0]-body.rotation.x-arm)*weight;elbow+=(arms[1]-elbow)*weight;
+      if(link||ladder){
+        var distance=abs((link?walk.link:walk.sky)-(link?linkStop:skyStop));
+        var hand=(1-easeBetween(distance,.02,.29))*(1-easeBetween(link?walk.lid:walk.glass,.15,.76));
+        if(!i){arm+=(-2.64-arm)*hand;elbow+=(-.29-elbow)*hand;}
+      }
+    }
+    pose[j]=arm;pose[j+1]=side*(.104-.079*weight);pose[4+j]=leg;pose[5+j]=knee;
+    p['elbow'+k].rotation.x=elbow;
+    p['boot'+k].rotation.x=-leg-knee+.25*u;
+  }
+  posePerson(walker,pose);
+  p.legL.rotation.z=-(.057-.045*move-.052*weight);
+  p.legR.rotation.z=-p.legL.rotation.z;
+}
+var walk={active:false},walker=suitedWalker();walker.scale.setScalar(.79);walker.visible=false;scene.add(walker);
 var rooms=new THREE.Group();scene.add(rooms);rooms.visible=false;
 var entryLeaf=new THREE.Group(),passage=new THREE.Group(),upperDeck=new THREE.Group();
 rooms.add(entryLeaf,passage,upperDeck);
@@ -6752,10 +6919,27 @@ throat.add(yawLid);yawLid.position.set(-.49,.024,.12);
     box(2.2,.105,len,MAT.grate,.42,railFloor-.052,z,upperDeck);
     box(.046,.018,len,trim,1.28,railFloor+.012,z,upperDeck);
     box(2.21,.106,.072,beam,.415,railFloor-.046,.12+d*.538,upperDeck);
-    box(.065,3.25,9.58,MAT.cabinet,d>0?2.413:-4.23,railFloor+1.52,0,cabinWalls);
+    box(.065,4.31,9.58,MAT.cabinet,d>0?2.413:-4.23,railFloor+2.032,0,cabinWalls);
     box(6.65,3.25,.066,MAT.cabinet,-.905,railFloor+1.52,d*4.825,upperDeck);
   });
-  box(6.65,.083,9.7,MAT.cabinet,-.905,64.49,0,upperDeck);
+  box(.82,.024,.554,MAT.yellow,1.33,railFloor+.01,-2.245,upperDeck);
+  for(var j=0;j<6;j++)box(.057,.012,.504,beam,1.02+.124*j,railFloor+.026,-2.245,upperDeck).rotation.y=-.12;
+  walkSign('지붕 출입 ↑',.727,.212,.55,63.283,-2.865,0,upperDeck,'#116959');
+  box(.779,.244,.054,MAT.darkSteel,.55,63.277,-2.898,upperDeck);
+  box(.32,.036,.04,steel,.931,63.259,-2.912,upperDeck);
+  // Identification plates and louvres facing the inspection aisle.
+  [[-3.01,'발전기'],[-1.4,'제어반'],[2.19,'유압장치']].forEach(function(item){
+    var z=item[0],x=-.348;
+    box(.039,.159,.615,beam,x,62.59,z,upperDeck);
+    walkSign(item[1],.589,.141,x+.024,62.59,z,Math.PI/2,upperDeck);
+    if(z<0){
+      for(var j=0;j<5;j++)box(.044,.028,.619,MAT.cabinetD,x,61.65+j*.064,z,upperDeck);
+      box(.065,.176,.04,steel,x,62.266,z+.407,upperDeck);
+      box(.048,.057,.065,led,x,62.848,z+.277,upperDeck);
+    }
+  });
+  box(6.65,1.056,.064,MAT.cabinet,-.905,65.016,-4.825,upperDeck);
+  box(6.65,1.056,.064,MAT.cabinet,-.905,65.016,4.825,upperDeck);
   box(.045,.018,9.4,trim,2.27,railFloor+.012,0,upperDeck);
   box(3.2,1.29,.071,MAT.cabinetD,0,.48,-1.4,throat);
   box(.07,1.29,2.91,MAT.cabinetD,1.66,yawFloor+.48,.04,cabinWalls);
@@ -6771,7 +6955,7 @@ throat.add(yawLid);yawLid.position.set(-.49,.024,.12);
 })();
 for(var wi=0;wi<5;wi++){
   var z=wi*1.9-3.8;
-  box(.48,.07,.58,led,1.4,64.29,z,upperDeck);
+  box(.48,.07,.58,led,wi===0?-.12:1.4,65.31,z,upperDeck);
   box(.045,2.77,.066,MAT.steel,2.305,62.699,z+.36,cabinWalls);
   box(.052,.066,1.9,MAT.orange,2.285,62.03,z,cabinWalls);
 }
@@ -6800,7 +6984,156 @@ function cutLandingRails(on){
     else if(o.userData.walkMat){o.material=o.userData.walkMat;delete o.userData.walkMat;}
   });
 }
+// Walk-only GRP roof. The glazed personnel skylight is separate from the
+// equipment hatch used by the rescue timeline. Local y=0 is roof level.
+var skyX=1.33,skyZ=-3.13,roofY=65.62,roofRise=roofY-railFloor;
+var roofPitch=roofRise/17,skyStop=roofRise-1.57,skyEnd=roofRise+1.06;
+var skyRoof=new THREE.Group(),roofEdge=new THREE.Group(),glassLeaf=new THREE.Group();
+rooms.add(skyRoof);skyRoof.position.set(0,roofY,0);
+skyRoof.add(roofEdge,glassLeaf);glassLeaf.position.set(skyX,.081,skyZ-.554);
+var roofCut=new THREE.Plane(new THREE.Vector3(-1,0,0),10);
+var breezes=new THREE.Group(),windTail=new THREE.Group();
+var braces=[];
+(function buildSky(){
+  var rim=MAT.darkSteel,steel=MAT.steel,yellow=MAT.yellow,white=M(0xdce2e3,.49,.093);
+  var pane=M(0x5994a8,.13,.4,{transparent:true,opacity:.47,side:THREE.DoubleSide,depthWrite:false});
+  var skid=surfMat(0x51666f,.86,.1,SURF.cast),strip=M(0x177775,.68);
+  function lidPart(w,h,d,m,x,y,z){return box(w,h,d,m,x,y,z,glassLeaf);}
+  function cover(left,right,back,front){
+    box(right-left,.159,front-back,white,(left+right)/2,-.08,(front+back)/2,roofEdge);
+  }
+  cover(-4.29,skyX-.574,-5.99,4.92);
+  cover(skyX+.574,2.49,-5.99,4.92);
+  cover(skyX-.574,skyX+.574,-5.99,skyZ-.554);
+  cover(skyX-.574,skyX+.574,skyZ+.554,4.92);
+  for(var i=0;i<8;i++){
+    var z=-5.64+i*1.41;
+    if(Math.abs(z-skyZ)<.7)continue;
+    box(6.64,.017,.021,MAT.cabinet,-.9,0,z,roofEdge);
+    box(6.56,.098,.075,steel,-.89,-.197,z,roofEdge);
+  }
+  [-4.24,2.44].forEach(function(x){
+    box(.113,.235,10.83,white,x,-.112,-.55,roofEdge);
+  });
+  // Shallow bevels and mould seams on the GRP fairing.
+  [-1,1].forEach(function(d){
+    var x=-.9+d*3.32;
+    box(.37,.187,10.91,white,x,-.132,-.535,roofEdge).rotation.z=-d*.62;
+    box(.195,.32,10.88,white,x+d*.13,-.308,-.535,roofEdge);
+    for(var n=0;n<22;n++)cyl(.026,.026,.024,steel,x-d*.187,.01,-5.73+n*.485,roofEdge,6);
+  });
+  box(6.62,.33,.115,white,-.9,-.185,-5.953,roofEdge);
+  box(6.62,.33,.115,white,-.9,-.185,4.88,roofEdge);
+  box(1.06,.012,7.78,skid,-.04,.006,.05,roofEdge);
+  for(var i=0;i<23;i++)box(.79,.013,.019,MAT.cabinetD,-.04,.012,-3.54+i*.332,roofEdge);
+  [-1,1].forEach(function(d){
+    var x=skyX+d*.574;
+    box(.068,.225,1.174,rim,x,-.028,skyZ,roofEdge);
+    box(1.19,.212,.061,rim,skyX,-.024,skyZ+d*.554,roofEdge);
+    box(.074,.026,1.188,yellow,x,.08,skyZ,roofEdge);
+    box(1.14,.026,.061,yellow,skyX,.08,skyZ+d*.552,roofEdge);
+    lidPart(.074,.078,1.098,white,d*.501,.038,.555);
+    lidPart(.963,.078,.073,white,0,.038,.554+d*.495);
+    lidPart(.022,.047,.958,rim,d*.46,.04,.554);
+    lidPart(.919,.047,.026,rim,0,.04,.554+d*.451);
+    tube([[.157,d*.038+.035,.47],[.157,d*.133+.035,.47],[.157,d*.133+.035,.791],[.157,d*.038+.035,.791]],.022,rim,glassLeaf);
+    cyl(.045,.045,.237,steel,skyX+d*.353,.102,skyZ-.561,skyRoof,16).rotation.z=Math.PI/2;
+    braces.push({base:new THREE.Vector3(skyX+d*.511,.026,skyZ+.31),end:new THREE.Vector3(),
+      tube:cyl(.022,.022,1,rim,0,0,0,skyRoof,10),rod:cyl(.014,.014,1,steel,0,0,0,skyRoof,10)});
+    var x=skyX+d*.289;
+    // Rear folding ladder with stabilisers, non-slip rungs and grab rails.
+    tube([[x,-roofRise,.218+skyZ],[x,-.215,skyZ-.312]],.032,steel,skyRoof);
+    tube([[x,-roofRise,skyZ-1.024],[x,-.215,skyZ-.312]],.025,steel,skyRoof);
+    tube([[x,-roofRise+.94,skyZ+.097],[x,-roofRise+.94,skyZ-.86]],.019,rim,skyRoof);
+    box(.096,.118,.131,MAT.red,x,-roofRise+.055,skyZ+.218,skyRoof);
+    box(.089,.107,.107,MAT.red,x,-roofRise+.047,skyZ-1.018,skyRoof);
+    cyl(.068,.068,.094,rim,x,-.218,skyZ-.321,skyRoof,14).rotation.z=Math.PI/2;
+    tube([[x,-.24,skyZ-.313],[x,-.06,skyZ-.42],[x,-.06,skyZ-.541]],.026,yellow,skyRoof);
+    box(.16,.059,.159,steel,skyX+d*.664,.035,skyZ+.269,roofEdge);
+    mesh(new THREE.TorusGeometry(.067,.018,8,18),yellow,skyX+d*.665,.1,skyZ+.269,roofEdge);
+    box(.04,.017,7.76,strip,-.04+d*.533,.012,.05,roofEdge);
+    for(var j=0;j<3;j++){
+      var zz=-2.39+j*2.304,xx=-2.41+d*.508;
+      box(.963,.08,1.329,rim,xx,.04,zz,roofEdge);
+      box(.89,.06,1.256,MAT.genBlue,xx,.09,zz,roofEdge);
+      box(.044,.042,1.28,white,xx,.137,zz,roofEdge);
+    }
+  });
+  lidPart(.919,.026,.922,pane,0,.039,.559);
+  lidPart(.319,.035,.117,strip,-.209,.047,.641);
+  walkSign('지붕  ↑',.316,.113,-.209,.026,.641,0,glassLeaf,'#0b5d5c').rotation.x=Math.PI/2;
+  for(var n=1;n<=16;n++){
+    var y=roofPitch*n,z=skyZ+.218-.53*y/(roofRise-.215);
+    box(.57,.049,.081,steel,skyX,y-roofRise,z,skyRoof);
+    box(.502,.013,.018,rim,skyX,y-roofRise+.023,z+.034,skyRoof);
+  }
+  box(.596,.042,.252,steel,skyX,-.065,skyZ-.353,skyRoof);
+  box(.673,.058,.177,steel,skyX-.105,-.022,skyZ-.263,skyRoof);
+  box(.673,.017,.037,yellow,skyX-.105,.009,skyZ-.186,skyRoof);
+  box(.96,.281,.064,strip,skyX,-1.569,skyZ-.858,skyRoof);
+  walkSign('지붕 사다리 ↑',.931,.251,skyX,-1.569,skyZ-.824,0,skyRoof,'#096855');
+  var roofLabel=walkSign('↓  나셀',.651,.185,1.31,.048,skyZ+.78,0,roofEdge,'#095e5d');
+  roofLabel.rotation.x=-Math.PI/2;
+  // Wind instruments and rooftop service fittings.
+  var mastX=-.81,mastZ=-4.66;
+  box(4.95,.149,1.21,MAT.cabinet,-.895,.063,-4.96,roofEdge);
+  box(3.06,.104,.868,rim,-1.071,.165,-5.01,roofEdge);
+  for(var i=0;i<23;i++)box(.061,.074,.819,steel,-2.539+.131*i,.242,-5.01,roofEdge);
+  for(var d of [-1,1]){
+    var x=mastX+d*.94;
+    box(.354,.101,.313,rim,x,.156,mastZ,roofEdge);
+    cyl(.049,.076,1.437,steel,x,.924,mastZ,roofEdge,14);
+    cyl(.11,.105,.23,white,x,1.646,mastZ,roofEdge);
+    tube([[x,.95,mastZ],[x+d*.399,.128,mastZ-.318]],.023,rim,roofEdge);
+    tube([[x,.89,mastZ],[x-d*.413,.1,mastZ+.391]],.021,rim,roofEdge);
+  }
+  breezes.position.set(mastX+.94,1.83,mastZ);
+  windTail.position.set(mastX-.94,1.83,mastZ);
+  roofEdge.add(breezes,windTail);
+  [breezes,windTail].forEach(function(g){cyl(.056,.046,.23,rim,0,0,0,g,12);});
+  for(var n=0;n<3;n++){
+    var arm=new THREE.Group();breezes.add(arm);arm.rotation.y=n*Math.PI*2/3;
+    box(.441,.024,.026,rim,.22,0,0,arm);
+    mesh(new THREE.SphereGeometry(.104,14,9,0,Math.PI),rim,.437,0,0,arm);
+  }
+  box(1.022,.03,.03,rim,0,0,0,windTail);
+  box(.291,.323,.029,MAT.orange,-.364,.071,0,windTail);
+  mesh(new THREE.ConeGeometry(.08,.231,12),steel,.44,0,0,windTail).rotation.z=-Math.PI/2;
+  cyl(.19,.235,.471,rim,-3.473,.233,-4.71,roofEdge);
+  cyl(.166,.166,.259,beaconMat,-3.473,.6,-4.71,roofEdge);
+  // Only the camera-side roof skin is cut away in third person while climbing.
+  var mats=new Map();
+  roofEdge.traverse(function(o){
+    if(!o.isMesh)return;
+    if(!mats.has(o.material)){
+      var mat=o.material.clone();mat.clippingPlanes=[roofCut];mat.side=THREE.DoubleSide;
+      mats.set(o.material,mat);
+    }
+    o.material=mats.get(o.material);
+  });
+  // The cup rotor and vane must remain independent of the fixed roof.
+  roofEdge.remove(breezes,windTail);mergeStaticMeshes(roofEdge,true);roofEdge.add(breezes,windTail);
+  mergeStaticMeshes(glassLeaf,true);
+})();
+function swingGlass(){
+  var a=1.686*easeBetween(walk.glass,0,1);
+  glassLeaf.rotation.x=-a;
+  braces.forEach(function(b){
+    b.end.set(b.base.x,.109+.293*Math.sin(a),skyZ-.554+.293*Math.cos(a));
+    var mid=b.mid||(b.mid=new THREE.Vector3());mid.copy(b.base).lerp(b.end,.54);
+    setSeg(b.tube,b.base,mid);setSeg(b.rod,mid,b.end);
+  });
+}
 var bodyLight=new THREE.PointLight(0xfff3da,0,6,1.7);rooms.add(bodyLight);
+// Soft contact under the boots where large-scene shadow maps lack resolution.
+var bootShade=(function(){
+  var c=document.createElement('canvas');c.width=c.height=96;
+  var g=c.getContext('2d'),grad=g.createRadialGradient(48,48,4,48,48,48);
+  grad.addColorStop(0,'rgba(7,14,20,.61)');grad.addColorStop(.55,'rgba(7,14,20,.28)');grad.addColorStop(1,'rgba(7,14,20,0)');
+  g.fillStyle=grad;g.fillRect(0,0,96,96);
+  var s=mesh(new THREE.PlaneGeometry(.878,.733),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}),0,0,0,rooms);
+  s.rotation.x=-Math.PI/2;s.castShadow=false;return s;
+})();
 var walkDir=new THREE.Vector3(),sight=new THREE.Vector3(),aim=new THREE.Vector3();
 var abs=Math.abs, clamp=THREE.MathUtils.clamp;
 function walkLens(){camera.fov=walk.first?79:innerWidth<700?74:63;camera.near=.026;camera.updateProjectionMatrix();}
@@ -6836,11 +7169,12 @@ function walkMode(mode){
   lining.side=mode==='yard'||walk.first?THREE.DoubleSide:THREE.BackSide;
   lining.needsUpdate=true;
   deckConfig(upper);
-  shellG.visible=yawG.visible=!upper;
+  shellG.visible=yawG.visible=hatchG.visible=floorHatch.visible=!upper;
+  skyRoof.visible=upper;
   cabinWalls.visible=walk.first;
   interior.visible=true;
   baseG.visible=ground;gearG.visible=genG.visible=shaftG.visible=frameG.visible=craneG.visible=transformerG.visible=sideG.visible=brakeG.visible=radG.visible=upper;
-  liftGate.visible=mode!=='base'&&mode!=='landing'&&mode!=='link'&&mode!=='deck';
+  liftGate.visible=mode!=='base'&&mode!=='landing'&&mode!=='link'&&mode!=='deck'&&mode!=='skyladder'&&mode!=='roof';
   entryLeaf.visible=mode==='yard'||(mode==='base'&&walk.first);
   walker.visible=!walk.first;
   if(mode==='ladder'&&walk.first)walk.pitch=.95;
@@ -6863,7 +7197,7 @@ function beginWalk(){
   if(iso.active||walk.active)return;
   var oldRotor=rotorOn,oldGuide=keyHead.getAttribute('aria-expanded')==='true';
   closeMenus();togglePartPicker(false);routePanel(false);setScenario('none');setRotor(false);manualCamera();
-  walk={active:true,oldGuide:oldGuide,oldRotor:oldRotor,first:false,phase:0,openness:0,open:false,liftY:lower,link:0,lid:0,lidGoal:0};
+  walk={active:true,stride:0,oldGuide:oldGuide,oldRotor:oldRotor,first:false,phase:0,openness:0,open:false,liftY:lower,link:0,lid:0,lidGoal:0,sky:0,glass:0,glassGoal:0};
   document.body.classList.remove('move-on');document.body.classList.add('walking');
   document.querySelector('[data-tgl=joy]').classList.remove('on');
   controls.enabled=false;controls.autoRotate=false;moveKeys={};pressedPointers.clear();syncKeyState();
@@ -6882,7 +7216,7 @@ function leaveWalk(){
   navKeys.querySelector('[data-move=q]').lastChild.textContent='하강';
   navKeys.querySelector('[data-move=e]').lastChild.textContent='상승';
   walk.active=false;walk.drag=null;walk.busy=null;moveKeys={};pressedPointers.clear();syncKeyState();
-  cutLandingRails(false);deckConfig(false);
+  cutLandingRails(false);deckConfig(false);hatchG.visible=floorHatch.visible=true;
   rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
   p1.visible=p2.visible=true;
   document.body.classList.remove('walking');setKeyGuide(walk.oldGuide);
@@ -6915,8 +7249,33 @@ function walkUI(){
       back=walk.link===0?'B · 놓기':walk.link===linkEnd?'B · 통로로':'';
     }
   }else if(m==='deck'){
-    where='나셀 통로';txt=walk.z < -2.5?'발전기와 뒤쪽 변압기실입니다.':walk.z>1.9?'주축과 주베어링이 보입니다.':'W/S 이동 · 드래그로 증속기와 발전기를 살펴보세요.';
-    a='F · 사다리로';b=walk.inspect?'R · 통로 보기':'R · 기계 단면';
+    where=walk.z>1.7?'나셀 · 주축':walk.z<-1.55?'나셀 · 발전기':'나셀 · 증속기';
+    txt=atRoofFoot()?'F로 지붕 사다리를 잡으세요.':walk.z<-2.56?'사다리 앞 노란 표시로 이동하세요.':
+      walk.x<1.735&&abs(walk.z-.12)<1.5?'계단 옆 노란 선을 따라 통로로 나가세요.':
+      'W로 뒤쪽 지붕 사다리 · S로 허브 방향 · A/D로 좌우 이동';
+    a=atRoofFoot()?'F · 지붕 사다리':abs(walk.z-.12)<1.26?'F · 승강장으로':'';
+    b=walk.inspect?'R · 통로 보기':'R · 기계 단면';
+    back=atRoofFoot()?'B · 승강장으로':'';
+  }else if(m==='skyladder'){
+    var stop=walk.sky===skyStop;
+    where=stop?'상부 해치':'지붕 사다리';
+    txt=walk.glass!==walk.glassGoal?(walk.glassGoal?'채광창이 열리고 있습니다.':'채광창이 닫히고 있습니다.'):
+      stop&&walk.skyDown?(walk.glass?'R로 닫고 S로 내려가세요.':'S로 나셀 내부까지 내려가세요.'):
+      stop?(walk.glass?'W로 지붕 위까지 올라가세요.':'F로 상부 해치를 여세요.'):
+      walk.sky===skyEnd?'S로 나셀에 내려가세요.':'W로 올라가기 · S로 내려가기';
+    if(walk.glass===walk.glassGoal){
+      a=stop&&!walk.glass?'F · 해치 열기':walk.auto?'F · 정지':walk.sky===skyEnd?'F · 하강':'F · 상승';
+      b=stop&&walk.glass?'R · 해치 닫기':walk.sky>0&&walk.sky<skyEnd?'R · 하강':'';
+      back=walk.sky===0?'B · 놓기':walk.sky===skyEnd?'B · 지붕으로':'';
+    }
+  }else if(m==='roof'){
+    where='나셀 지붕';
+    txt=walk.glass!==walk.glassGoal?'상부 해치 작동 중':atSkylight()?'WASD로 둘러보기 · F로 나셀 복귀':
+      walk.z<-3.64?'풍속계와 풍향계 · 청록색 통로를 따라 해치로 복귀':
+      walk.z>2.5?'허브 방향 · 로터 정지 상태':'청록색 통로 뒤쪽의 상부 해치로 복귀하세요.';
+    if(atSkylight()&&walk.glass===walk.glassGoal){
+      a=walk.glass?'F · 내려가기':'F · 해치 열기';b=walk.glass?'R · 해치 닫기':'';
+    }
   }else{
     where=m==='lift'?'서비스 리프트':'수직 사다리';
     txt=m==='lift'?'상승·하강 또는 정지를 누르세요.':'W/S를 누르는 동안 오르내립니다. Shift로 빠르게 이동합니다.';
@@ -6928,7 +7287,7 @@ function walkUI(){
   if(walk.busy){txt=walk.busy.label;a=b=back='';}
   function set(id,t){if(ui(id).textContent!==t)ui(id).textContent=t;}
   set('walkPlace',where);set('walkText',txt);
-  var linkKeys=m==='link'||m==='ladder'||m==='lift';
+  var linkKeys=m==='link'||m==='skyladder'||m==='ladder'||m==='lift';
   if(linkKeys!==walk.linkKeys){
     walk.linkKeys=linkKeys;
     navKeys.querySelector('[data-move=w]').lastChild.textContent=linkKeys?'상승':'전진';
@@ -6937,7 +7296,7 @@ function walkUI(){
   set('walkHeight',Math.round(Math.max(0,walk.y-lower)*UNIT_M)+' m');
   [['act',a],['other',b],['backWalk',back]].forEach(function(o){set(o[0],o[1]);ui(o[0]).hidden=!o[1];});
   ui('act').disabled=no||(m==='yard'&&walk.open&&walk.openness<=.74);
-  ui('walkTrack').firstElementChild.style.width=clamp((walk.y-lower)/(railFloor-lower)*100,0,100)+'%';
+  ui('walkTrack').firstElementChild.style.width=clamp((walk.y-lower)/(roofY-lower)*100,0,100)+'%';
 }
 function transfer(target){
   var toLift=target==='lift',lad=target==='ladder';
@@ -6961,7 +7320,7 @@ function takeLink(fromDeck){
   }
   var x=fromDeck?1.78:0,z=fromDeck?.12:.22;
   walk.auto=0;walk.descending=fromDeck;walk.link=fromDeck?linkEnd:0;
-  walk.busy={to:'link',t:0,x:walk.x,z:walk.z,endX:x,endZ:z,
+  walk.busy={to:'link',corner:fromDeck&&walk.x<1.736,t:0,x:walk.x,z:walk.z,endX:x,endZ:z,
     yaw:Math.atan2(Math.sin(walk.yaw),Math.cos(walk.yaw)),pitch:walk.pitch,
     dur:.42+Math.hypot(x-walk.x,z-walk.z)*.66,
     label:fromDeck?'하강 지점으로 이동 중':'연결 사다리를 잡는 중'};
@@ -7006,13 +7365,74 @@ function advanceLink(input,dt){
   if((next===0&&direction<0)||(next===linkEnd&&direction>0))endLink(next?'deck':'landing');
   return next-prev;
 }
+// Walkable floor and exclusion rectangles, including the open yaw well.
+// Resolve one axis at a time to slide along the equipment instead of jumping.
+var deckLimits=[[-1,1.735,-.686,.897],[-1,.257,-1.26,-.68],
+  [.49,1.764,-4.8,-3.835],[.817,1.845,-4.4,-2.56],[-1,.249,.85,1.48]];
+var roofLimits=[[skyX-.8,skyX+.8,skyZ-.807,skyZ+.828],[-3.34,1.93,-6,-4.06],
+  [-3.674,-1.135,-3.335,-1.45],[-3.674,-1.135,-1.022,.83],[-3.674,-1.135,1.299,3.15]];
+function canStep(x,z,blocks){
+  return !blocks.some(function(b){return x>b[0]&&x<b[1]&&z>b[2]&&z<b[3];});
+}
+function atRoofFoot(){return walk.z<=-1.55&&walk.x>.22&&walk.z>=-2.57;}
+function atSkylight(){return walk.x<=skyX-.79&&Math.hypot(walk.x-.32,walk.z-skyZ)<.85;}
+function toSky(fromRoof){
+  if(walk.inspect){
+    walk.inspect=false;inspectMachine();
+    if(!walk.first)walk.yaw-=1.17;
+  }
+  var x=fromRoof?.32:skyX,z=fromRoof?skyZ:skyZ+.6;
+  walk.sky=fromRoof?skyEnd:0;walk.auto=0;walk.skyDown=fromRoof;
+  walk.busy={to:'skyladder',t:0,x:walk.x,z:walk.z,endX:x,endZ:z,
+    yaw:Math.atan2(Math.sin(walk.yaw),Math.cos(walk.yaw)),pitch:walk.pitch,
+    dur:.41+Math.hypot(x-walk.x,z-walk.z)*.68,
+    label:fromRoof?'지붕 출입구로 이동 중':'지붕 사다리를 잡는 중'};
+}
+function skylightAction(k){
+  if(walk.glass!==walk.glassGoal)return;
+  if(walk.mode==='roof'){
+    if(!atSkylight())return;
+    if(k==='r'&&walk.glass)walk.glassGoal=0;
+    if(k==='f'){if(!walk.glass)walk.glassGoal=1;else toSky(true);}
+    return;
+  }
+  var atLid=walk.sky===skyStop;
+  if(atLid&&((!walk.glass&&k==='f')||(walk.glass&&k==='r'))){
+    walk.glassGoal=1-walk.glass;walk.auto=0;
+    if(!walk.glass)walk.skyDown=false;
+    return;
+  }
+  if(k==='b'&&(walk.sky===0||walk.sky===skyEnd))endLink(walk.sky?'roof':'deck');
+  if(k==='f')walk.auto=walk.auto?0:walk.sky===skyEnd?-1:1;
+  if(k==='r'&&walk.sky>0)walk.auto=-1;
+}
+function climbSkylight(f,dt){
+  if(f)walk.auto=0;
+  var dir=walk.glass===walk.glassGoal?f||walk.auto:0,prev=walk.sky;
+  if(dir>0&&!walk.glass&&prev===skyStop)dir=0;
+  var next=clamp(prev+.827*dir*dt,0,walk.glass===1?skyEnd:skyStop);
+  if(prev>skyStop&&next<=skyStop)next=skyStop;
+  if(next===skyStop&&prev!==next){walk.auto=0;walk.waitForRelease=true;}
+  if(dir)walk.skyDown=dir<0;
+  walk.sky=next;
+  var rise=Math.min(roofRise,next),exit=easeBetween(next,roofRise-.05,skyEnd);
+  walk.x=skyX-1.01*exit;
+  walk.z=skyZ+.6-.6*rise/roofRise;
+  walk.y=railFloor+rise+.15*easeBetween(next,roofRise-.23,roofRise+.17)*(1-easeBetween(next,roofRise+.69,skyEnd));
+  var edge=easeBetween(next,roofRise-.25,roofRise+.14)*(1-easeBetween(next,roofRise+.45,skyEnd));
+  walk.z-=.199*edge;
+  walk.face=Math.PI+1.48*Math.sin(exit*Math.PI);
+  if(next===0&&dir<0)endLink('deck');
+  if(next===skyEnd&&dir>0)endLink('roof');
+  return next-prev;
+}
 function doWalk(k){
   if(!walk.active||walk.busy)return;
   var m=walk.mode;
-  if(k==='v'){var yaw=walk.yaw,pitch=walk.pitch,auto=walk.auto;
+  if(k==='v'){var yaw=walk.yaw,pitch=walk.pitch,auto=walk.auto,inspecting=walk.inspect;
     walk.first=!walk.first;walkMode(m);
-    walk.yaw=m==='ladder'?(walk.first?2.356:0):m==='deck'?0:yaw;
-    walk.pitch=m==='ladder'?(walk.first?.95:.12):m==='deck'?-.08:pitch;walk.auto=auto;return;}
+    walk.yaw=m==='ladder'?(walk.first?2.356:0):inspecting?0:yaw;
+    walk.pitch=m==='ladder'?(walk.first?.95:.12):inspecting?-.08:clamp(pitch,-.95,.49);walk.auto=auto;return;}
   if(m==='yard'){
     if(k!=='f'||ui('act').disabled||(!walk.open&&abs(walk.x)>.94))return;
     if(walk.open){if(walk.openness>.74)transfer('base');return;}
@@ -7024,8 +7444,11 @@ function doWalk(k){
   }else if(m==='link'){
     linkAction(k);
   }else if(m==='deck'){
-    if(k==='f')takeLink(true);
+    if(k==='f'&&atRoofFoot())toSky(false);
+    else if((k==='b'&&atRoofFoot())||(k==='f'&&abs(walk.z-.12)<1.26))takeLink(true);
     if(k==='r'){walk.inspect=!walk.inspect;inspectMachine();walk.yaw=walk.inspect?Math.PI/2:0;walk.pitch=walk.inspect?.09:-.08;}
+  }else if(m==='skyladder'||m==='roof'){
+    skylightAction(k);
   }else{
     if(k==='f')walk.auto=walk.auto?0:walk.y>=towerTop-.005?-1:1;
     if(k==='r'&&walk.y>lower+.005)walk.auto=walk.auto?-walk.auto:-1;
@@ -7046,6 +7469,8 @@ function stepWalk(dt){
   walk.openness=clamp(walk.openness+(walk.open?1:-1)*dt*2.5,0,1);
   entryLeaf.rotation.y=-1.76*walk.openness;
   walk.lid=clamp(walk.lid+Math.sign(walk.lidGoal-walk.lid)*dt*1.08,0,1);
+  walk.glass=clamp(walk.glass+Math.sign(walk.glassGoal-walk.glass)*dt*.95,0,1);
+  swingGlass();breezes.rotation.y+=dt*2.28;windTail.rotation.y=.28+.093*Math.sin(elapsed*.56);
   yawLid.rotation.z=1.68*easeBetween(walk.lid,0,1);
   var t=walk.busy,k=0;
   if(t){
@@ -7055,20 +7480,28 @@ function stepWalk(dt){
     }else{
       t.t=Math.min(1,t.t+dt/t.dur);k=t.t*t.t*(3-2*t.t);
       walk.x=t.x+(t.endX-t.x)*k;walk.z=t.z+(t.endZ-t.z)*k;
-      if(t.to==='link'){
+      if(t.corner){
+        var corner=Math.abs(t.endX-t.x)/(Math.abs(t.endX-t.x)+Math.abs(t.endZ-t.z));
+        walk.x=t.x+(t.endX-t.x)*Math.min(k/corner,1);
+        walk.z=t.z+(t.endZ-t.z)*Math.max(0,(k-corner)/(1-corner));
+      }
+      if(t.to==='link'||t.to==='skyladder'){
         walk.yaw=t.yaw*(1-k);walk.pitch=t.pitch+(-.08-t.pitch)*k;
         travel=Math.hypot(t.endX-t.x,t.endZ-t.z)*dt/t.dur;
       }else travel=dt*1.38;
-      if(travel>.001)walk.face=Math.atan2(t.endX-t.x,t.endZ-t.z);
+      if(travel>.001)walk.face=t.corner?(k<corner?Math.PI/2:t.endZ<t.z?Math.PI:0):Math.atan2(t.endX-t.x,t.endZ-t.z);
       if(t.to==='yard'){walk.open=true;entryLeaf.visible=true;}
       if(t.t===1){
         if(t.to==='base')walk.open=false;
-        if(t.to==='link'){walk.busy=null;endLink('link');}
+        if(t.to==='link'||t.to==='skyladder'){walk.busy=null;endLink(t.to);}
         else arrive(t.to);
         if(t.to==='yard'){walk.z=3.8;walk.open=false;walk.face=0;}
         m=walk.mode;k=0;
       }
     }
+  }else if(m==='skyladder'){
+    travel=climbSkylight(f,dt);m=walk.mode;
+    climb=m==='skyladder'&&walk.sky<roofRise+.17;
   }else if(m==='link'){
     travel=advanceLink(f,dt);m=walk.mode;
     climb=m==='link'&&walk.link<linkRise+.19;
@@ -7100,30 +7533,53 @@ function stepWalk(dt){
       if(nz>-.28)nx=clamp(nx,m==='base'&&nz>1.12?-.34:-.31,.02);
       if(m==='base'&&nz>1.57&&dz>0)transfer('yard');
     }else{
-      nx=clamp(nx,1.67,2.01);nz=clamp(nz,-3.88,4.26);
+      var onRoof=m==='roof',blocks=onRoof?roofLimits:deckLimits;
+      nx=clamp(nx,onRoof?-3.835:-.017,onRoof?2.002:2.024);
+      nz=clamp(nz,onRoof?-4.025:-4.12,onRoof?4.047:4.26);
+      if(!canStep(nx,walk.z,blocks))nx=walk.x;
+      if(!canStep(nx,nz,blocks))nz=walk.z;
     }
     travel=Math.hypot(nx-walk.x,nz-walk.z);
     walk.x=nx;walk.z=nz;
     if(travel>.0001)walk.face=Math.atan2(dx,dz);
   }
   walk.phase+=travel*2.25;
-  var reach=Math.sin((walk.y-.45)*Math.PI/.263);
-  var grip=[-2.03+.48*reach,.12,-2.03-.48*reach,-.12,-.79+.44*reach,1.01-.54*reach,-.79-.44*reach,1.01+.54*reach];
-  var weight=!climb?0:m==='link'?easeBetween(walk.link,0,.18)*(1-easeBetween(walk.link,linkRise-.12,linkRise+.19)):1;
-  if(m==='link'&&abs(walk.link-linkStop)<.32){
-    var reachLid=1-easeBetween(abs(walk.link-linkStop),0,.32);
-    grip[0]+=(-2.56-grip[0])*reachLid*(1-easeBetween(walk.lid,.16,.73));
-    grip[1]=.08*reachLid;
-  }
+  var weight=!climb?0:m==='skyladder'?easeBetween(walk.sky,0,.22)*(1-easeBetween(walk.sky,roofRise-.12,roofRise+.17)):m==='link'?easeBetween(walk.link,0,.18)*(1-easeBetween(walk.link,linkRise-.12,linkRise+.19)):1;
   var onSteps=m==='link'&&walk.link>linkRise+.62&&walk.link<linkRise+2;
   var gait=onSteps?(walk.link-linkRise-.62)*5*Math.PI/(1.38*4.6):walk.phase*.75;
   var stance=abs(travel)>.00001||onSteps?walkPose(gait):[-.12,.03,-.12,-.03,-.055,.1,-.055,.1];
-  posePerson(walker,blendPose(stance,grip,weight));
-  walker.position.set(walk.x,walk.y+weight*.045,walk.z);walker.rotation.y=walk.face;
+  animateSuit(stance,weight,travel,dt);
+  walker.position.set(walk.x,walk.y+weight*.045+.023*walk.stride*(1-weight)*Math.abs(Math.sin(walk.phase*2.81)),walk.z);
+  var turnDelta=walk.face-walker.rotation.y;
+  if(m==='yard'&&dt===0)walker.rotation.y=walk.face;
+  else walker.rotation.y+=Math.atan2(Math.sin(turnDelta),Math.cos(turnDelta))*(1-Math.exp(-16*dt));
+  bootShade.visible=!walk.first&&['base','deck','roof','landing'].includes(m);
+  bootShade.position.set(walk.x,walk.y+(m==='roof'?.027:.032),walk.z);
   liftCage.position.y=walk.liftY+1.01;
   bodyLight.position.set(walk.x,walk.y+1.57,walk.z+.075);
+  bodyLight.intensity=m==='yard'||m==='roof'?0:4.6*(1-easeBetween(walk.y,roofY-1.4,roofY));
   var pitch=walk.pitch,yaw=walk.yaw;
-  var along=m==='link'?walk.link:m==='deck'?linkEnd:0;
+  var upperWalk=m==='skyladder'||m==='roof';
+  var along=m==='link'?walk.link:m==='deck'||upperWalk?linkEnd:0;
+  var progress=m==='roof'?skyEnd:m==='skyladder'?walk.sky:0;
+  var outside=easeBetween(progress,roofRise-.86,skyEnd);
+  var atGlass=easeBetween(progress,.05,skyStop)*(1-easeBetween(progress,skyStop+.16,roofRise));
+  roofCut.constant=walk.first?10:skyX+.403+7*easeBetween(progress,roofRise-.82,roofRise+.21);
+  // Keep the cutaway from exposing a floating camera-side strut.
+  braces[1].rod.visible=braces[1].tube.visible=walk.first||roofCut.constant>skyX+.574;
+  if(walk.first){
+    // On tall phone screens, keep the handle and its frame within view.
+    var portrait=clamp((.92-camera.aspect)*2.2,0,1);
+    var zoom=atGlass+(m==='link'?easeBetween(along,0,linkStop)*(1-easeBetween(along,linkStop,linkRise)):0);
+    var fov=79+portrait*zoom*32;
+    if(abs(fov-camera.fov)>.001){camera.fov=fov;camera.updateProjectionMatrix();}
+  }
+  if(walk.first&&m==='skyladder'){
+    pitch=clamp(pitch+1.42*atGlass-.43*outside*(1-outside),-1.48,1.48);
+    yaw+=1.23*Math.sin(Math.PI*easeBetween(progress,roofRise-.31,skyEnd));
+  }
+  ui('walkTop').classList.toggle('section',!walk.first&&m!=='yard'&&m!=='roof');
+  cabinWalls.visible=walk.first||outside>.6;
   var topBlend=easeBetween(along,linkRise+.12,linkEnd);
   nearCut.constant=walk.first?10:.45+8*(1-easeBetween(walk.y,54,56))+8*easeBetween(along,linkRise+1.25,linkEnd);
   if(walk.first&&m==='link'){
@@ -7141,12 +7597,18 @@ function stepWalk(dt){
     sight.set(walk.x,walk.y+.87,walk.z);
     if(m==='ladder'){yaw+=3.08;pitch-=.24;dist=2.22;}
     if(m==='lift'){yaw-=.31;pitch-=.04;dist=2.7;}
-    if(m==='deck'||m==='link'){
+    if(m==='deck'||m==='link'||upperWalk){
       yaw=walk.inspect?Math.PI/2:yaw+1.17*topBlend;
       dist=2.38+1.18*topBlend;
       var atLid=easeBetween(along,0,linkStop)*(1-easeBetween(along,linkStop,linkRise));
       pitch+=.31*atLid-.32*topBlend;
       sight.y+=.32*atLid;
+      if(upperWalk){
+        yaw-=1.17*outside;
+        pitch+=.565*atGlass-.047*outside;
+        sight.y+=.32*atGlass;
+        dist-=.7*atGlass;
+      }
     }
     camera.position.set(walk.x+Math.sin(yaw)*Math.cos(pitch)*dist,walk.y+1.22-Math.sin(pitch)*dist,walk.z+Math.cos(yaw)*Math.cos(pitch)*dist);
     aim.copy(sight);
