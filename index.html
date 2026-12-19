@@ -526,7 +526,7 @@ body.walking .keyNotes{display:none}
 <div id="routePanel" aria-label="구조 시연 조건">
   <div class="rp-title">구조 시연 조건 <button id="closeRoute" aria-label="조건 닫기">×</button></div>
   <div class="rp-row" id="rpConscious">
-    <button data-cond="conscious" class="on">의식·이동 가능</button>
+    <button data-cond="conscious" class="on">이동 가능 · 리프트</button>
     <button data-cond="unconscious">무의식·들것</button>
   </div>
   <div class="rp-row">
@@ -1445,8 +1445,8 @@ var liftGate=new THREE.Group();liftCage.add(liftGate);
 box(.032,1.8,.9,cageGlass,-.45,-.02,0,liftGate);
 [-.91,.82].forEach(function(y){box(.045,.064,.91,MAT.orange,-.45,y,0,liftGate);});
 for(var rail=0;rail<4;rail++)box(.04,.028,.86,MAT.darkSteel,-.45,-.51+rail*.29,0,liftGate);
-box(.11,.39,.17,MAT.yellow,.346,-.045,.34,liftCage);
-[-1,1].forEach(function(sd){cyl(.036,.036,.04,sd>0?MAT.red:MAT.black,.29,sd*.085-.045,.34,liftCage,12).rotation.z=Math.PI/2;});
+box(.078,.278,.108,MAT.yellow,.372,-.088,.397,liftCage);
+[-1,1].forEach(function(sd){cyl(.026,.026,.04,sd>0?MAT.red:MAT.black,.331,sd*.068-.088,.397,liftCage,12).rotation.z=Math.PI/2;});
 tag(liftG,'ladder');
 // One continuous three-phase run per phase. Offset the yaw slack from both access paths.
 var feeders=new THREE.Group();interior.add(feeders);
@@ -1940,118 +1940,49 @@ function ffPatch(w,h){
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     new THREE.MeshStandardMaterial({map:ffPatchTex(),roughness:0.75,metalness:0.02}));
 }
-function person(suit,helmet){
-  var g=new THREE.Group();
-  var coat=surfMat(0xcdb691,0.9,0.02,SURF.generic,{bumpScale:0.035});
-  var pants=surfMat(0xc4ab84,0.92,0.02,SURF.generic,{bumpScale:0.035});
-  var skin=M(0xc99b78,0.68,0);
-  var reflY=M(0xf2c21c,0.42,0.08,{emissive:0x6a4d00,emissiveIntensity:0.38});
-  var reflS=M(0xd7dde1,0.3,0.55,{emissive:0x3d454b,emissiveIntensity:0.3});
-  var strap=M(0x14181c,0.85,0.05);
-  function tripleBand(y,w,d){
-    box(w,0.032,d,reflY,0,y+0.045,0,g);
-    box(w+0.006,0.05,d+0.006,reflS,0,y,0,g);
-    box(w,0.032,d,reflY,0,y-0.045,0,g);
+// A maintenance worker shares only the joint names with the rescue crew.
+function maintenanceWorker(){
+  var g=new THREE.Group(),parts=g.userData.parts={};
+  var blue=M(0x2367ac,.86,.01),navy=M(0x173050,.91,0),vest=M(0xff6b17,.79,.01);
+  var skin=M(0xd69b73,.71,0),silver=M(0xdde4db,.51,.14),cap=M(0xf6f6ed,.33,.08);
+  function round(parent,m,x,y,z,w,h,d,r){
+    return mesh(new THREE.RoundedBoxGeometry(w,h,d,3,r),m,x,y,z,parent);
   }
-  /* torso: turnout coat with flared hem, collar, zip, pockets */
-  var torso=mesh(new THREE.CapsuleGeometry(0.19,0.4,6,18),coat,0,1.07,0,g);
-  torso.scale.set(1.1,1,0.84);
-  var hem=cyl(0.215,0.24,0.26,coat,0,0.82,0,g,22); hem.scale.z=0.84;
-  var pelvis=mesh(new THREE.CapsuleGeometry(0.17,0.16,5,16),pants,0,0.68,0,g);
-  pelvis.scale.set(1.05,1,0.82);
-  var collar=cyl(0.13,0.16,0.14,coat,0,1.42,0,g,18); collar.scale.z=0.88;
-  box(0.035,0.52,0.02,strap,0,1.1,0.165,g);                 /* front zip */
-  [-0.11,0.11].forEach(function(x){
-    box(0.13,0.15,0.035,coat,x,0.98,0.155,g);               /* bellows pockets */
-    box(0.13,0.04,0.04,strap,x,1.06,0.16,g);
+  function joint(p,k,x,y,z){var j=new THREE.Group();p.add(j);j.position.set(x,y,z);parts[k]=j;return j;}
+  round(g,navy,0,.794,0,.395,.242,.28,.085);
+  round(g,blue,0,1.112,0,.436,.598,.307,.119);
+  round(g,vest,0,1.09,0,.447,.543,.319,.083);
+  round(g,silver,0,1.015,0,.452,.05,.326,.015);
+  round(g,navy,0,1.09,.163,.027,.515,.01,.004);
+  cyl(.094,.09,.16,skin,0,1.421,0,g,16);
+  var head=mesh(new THREE.SphereGeometry(.151,24,18),skin,0,1.569,.009,g);
+  head.scale.set(.848,1.134,.965);
+  mesh(new THREE.SphereGeometry(.148,24,18),navy,0,1.594,-.035,g).scale.set(.872,1,.87);
+  var dome=mesh(new THREE.SphereGeometry(.173,28,18,0,Math.PI*2,0,1.59),cap,0,1.644,0,g);
+  dome.scale.set(.946,.9,1.13);
+  round(g,cap,0,1.643,.067,.328,.027,.326,.013);
+  round(g,cap,0,1.784,0,.064,.047,.185,.018);
+  round(g,skin,0,1.535,.15,.04,.05,.04,.019);
+  round(g,M(0x8c4534,.74,0),0,1.486,.135,.053,.008,.007,.003);
+  [-1,1].forEach(function(d){
+    var k=d<0?'L':'R';
+    round(g,navy,d*.052,1.577,.147,.023,.012,.008,.004);
+    round(g,skin,d*.125,1.548,.004,.036,.082,.052,.018);
+    round(g,silver,.117*d,1.211,0,.047,.271,.322,.013);
+    var arm=joint(g,'arm'+k,d*.241,1.303,0);
+    mesh(new THREE.CapsuleGeometry(.079,.214,5,16),blue,0,-.109,0,arm);
+    var fore=mesh(new THREE.CapsuleGeometry(.071,.215,5,16),blue,0,-.425,.052,arm);
+    fore.rotation.x=-.294;
+    round(arm,navy,0,-.608,.104,.128,.161,.14,.055);
+    var thigh=joint(g,'leg'+k,d*.102,.804,0);
+    mesh(new THREE.CapsuleGeometry(.101,.242,6,16),navy,0,-.166,0,thigh);
+    round(thigh,blue,.084*d,-.17,0,.058,.168,.161,.02);
+    var shin=joint(thigh,'shin'+k,0,-.363,0);
+    mesh(new THREE.CapsuleGeometry(.087,.232,5,16),navy,0,-.146,0,shin);
+    round(shin,MAT.black,0,-.353,.059,.163,.139,.284,.041);
+    round(shin,MAT.darkSteel,0,-.417,.05,.17,.044,.299,.012);
   });
-  tripleBand(1.16,0.43,0.335);                              /* chest stripe */
-  tripleBand(0.8,0.47,0.39);                                /* coat-hem stripe */
-  /* 소방 patches: chest, back, both shoulders */
-  var chestPatch=ffPatch(0.17,0.085); chestPatch.position.set(-0.115,1.31,0.172);
-  chestPatch.rotation.x=-0.08; g.add(chestPatch);
-  var backPatch=ffPatch(0.3,0.15); backPatch.position.set(0,1.3,-0.175);
-  backPatch.rotation.y=Math.PI; backPatch.rotation.x=0.06; g.add(backPatch);
-  box(0.11,0.035,0.015,MAT.white,0.12,1.31,0.17,g);        /* name tag */
-  /* head + Korean fire helmet: dome, wide brim, front shield, neck curtain */
-  var head=mesh(new THREE.SphereGeometry(0.15,22,16),skin,0,1.56,0,g);
-  head.scale.set(0.92,1.08,0.98);
-  var helmMat=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:helmet,roughness:0.3,
-    metalness:0.04,clearcoat:0.6,clearcoatRoughness:0.25,envMapIntensity:0.7});
-  var helm=mesh(new THREE.SphereGeometry(0.205,26,16,0,Math.PI*2,0,Math.PI*0.6),helmMat,0,1.62,0,g);
-  helm.scale.set(1,0.94,1.1);
-  var ridge=box(0.07,0.07,0.34,helmMat,0,1.8,-0.01,g); ridge.rotation.x=0.06;
-  var brim=cyl(0.25,0.27,0.032,helmMat,0,1.605,-0.02,g,30); brim.scale.z=1.18;
-  var shield=ffPatch(0.13,0.15); shield.position.set(0,1.69,0.205);
-  shield.rotation.x=-0.28; g.add(shield);
-  var curtain=mesh(new THREE.CylinderGeometry(0.215,0.255,0.3,22,1,true,0.62,Math.PI*2-1.24),
-    M(0xb7a078,0.92,0,{side:THREE.DoubleSide}),0,1.44,-0.01,g);
-  var curtainEdge=mesh(new THREE.TorusGeometry(0.252,0.018,6,26,Math.PI*2-1.24),reflY,0,1.3,-0.01,g);
-  curtainEdge.rotation.x=Math.PI/2; curtainEdge.rotation.z=0.62+Math.PI/2;
-  var visor=box(0.3,0.15,0.02,M(0xbfe0ee,0.12,0.2,{transparent:true,opacity:0.5}),0,1.58,0.185,g);
-  visor.rotation.x=0.32; visor.castShadow=false;
-  box(0.09,0.07,0.09,MAT.black,0.2,1.66,0.08,g);           /* helmet lamp */
-  var lampFace=cyl(0.032,0.032,0.02,M(0xfff3cf,0.25,0.1,{emissive:0xffe9a8,emissiveIntensity:1.4}),
-    0.2,1.66,0.13,g,12); lampFace.rotation.x=Math.PI/2; lampFace.castShadow=false;
-  /* arms on shoulder pivots and legs on hip/knee pivots, so the rescue
-     animation can pose a seated harness descent, climbing, operating and
-     landing instead of a figure standing in mid-air. */
-  var parts={};
-  [-1,1].forEach(function(sd){
-    var arm=new THREE.Group(); arm.position.set(sd*0.24,1.34,0); g.add(arm);
-    mesh(new THREE.SphereGeometry(0.105,14,10),coat,0,0,0,arm);
-    var upper=mesh(new THREE.CapsuleGeometry(0.075,0.26,5,14),coat,sd*0.06,-0.19,0.01,arm);
-    upper.rotation.z=sd*0.22;
-    var fore=mesh(new THREE.CapsuleGeometry(0.068,0.24,5,14),coat,sd*0.115,-0.47,0.07,arm);
-    fore.rotation.z=sd*0.1; fore.rotation.x=-0.38;
-    var sleeveBand=cyl(0.082,0.082,0.075,reflS,sd*0.125,-0.54,0.11,arm,14);
-    sleeveBand.rotation.z=sd*0.1; sleeveBand.rotation.x=-0.38;
-    var cuff=cyl(0.078,0.088,0.11,M(0xa98f68,0.88,0),sd*0.13,-0.64,0.15,arm,14);
-    cuff.rotation.x=-0.38;
-    var glove=mesh(new THREE.SphereGeometry(0.082,12,10),M(0x9a7f5c,0.9,0),sd*0.135,-0.74,0.19,arm);
-    glove.scale.set(0.9,1.15,1.05);
-    var shPatch=ffPatch(0.11,0.055);
-    shPatch.position.set(sd*0.105,-0.06,0.02); shPatch.rotation.y=sd*Math.PI/2; arm.add(shPatch);
-    parts[sd<0?'armL':'armR']=arm;
-  });
-  [-0.115,0.115].forEach(function(x,i){
-    var leg=new THREE.Group(); leg.position.set(x,0.72,0); g.add(leg);
-    var thigh=mesh(new THREE.CapsuleGeometry(0.095,0.3,5,14),pants,0,-0.2,0,leg);
-    thigh.scale.z=0.9;
-    var shinP=new THREE.Group(); shinP.position.set(0,-0.3,0.01); leg.add(shinP);
-    var shin=mesh(new THREE.CapsuleGeometry(0.082,0.26,5,14),pants,0,-0.18,0,shinP);
-    shin.scale.z=0.9;
-    box(0.15,0.19,0.055,MAT.black,0,0,0.09,shinP);          /* knee pad */
-    cyl(0.098,0.102,0.032,reflY,0,-0.22,0,shinP,14);
-    cyl(0.104,0.104,0.05,reflS,0,-0.265,0,shinP,14);
-    cyl(0.098,0.102,0.032,reflY,0,-0.31,0,shinP,14);
-    cyl(0.092,0.1,0.2,MAT.black,0,-0.29,-0.01,shinP,14);    /* boot shaft */
-    box(0.155,0.085,0.32,MAT.black,0,-0.37,0.055,shinP);    /* boot foot */
-    var toe=mesh(new THREE.SphereGeometry(0.082,12,9),MAT.black,0,-0.365,0.19,shinP);
-    toe.scale.set(0.95,0.62,1);
-    box(0.165,0.035,0.34,M(0x101214,0.95,0),0,-0.402,0.055,shinP); /* sole */
-    parts[i===0?'legL':'legR']=leg;
-    parts[i===0?'shinL':'shinR']=shinP;
-  });
-  g.userData.parts=parts;
-  /* full-body harness over the coat */
-  [-0.1,0.1].forEach(function(x){
-    box(0.075,0.5,0.035,strap,x,1.12,0.175,g);
-    box(0.075,0.5,0.035,strap,x,1.12,-0.175,g);
-    var loop=mesh(new THREE.TorusGeometry(0.115,0.026,7,18),strap,x,0.6,0,g);
-    loop.rotation.x=Math.PI/2.25;
-  });
-  box(0.44,0.085,0.37,strap,0,0.9,0,g);
-  box(0.12,0.09,0.04,MAT.steel,0,0.9,0.195,g);
-  mesh(new THREE.TorusGeometry(0.065,0.02,7,18),MAT.steel,0,1.36,-0.2,g);   /* dorsal ring */
-  mesh(new THREE.TorusGeometry(0.055,0.018,7,18),MAT.steel,0,1.24,0.2,g);   /* chest ring */
-  /* radio on the chest strap + antenna, right-angle torch */
-  box(0.115,0.19,0.06,MAT.black,-0.19,1.2,0.17,g);
-  cyl(0.035,0.035,0.035,MAT.cabinetD,-0.215,1.32,0.17,g,10);
-  cyl(0.011,0.011,0.34,MAT.black,-0.235,1.5,0.17,g,6);
-  var torch=cyl(0.042,0.052,0.17,reflY,0.19,1.16,0.18,g,12); torch.rotation.x=0.45;
-  g.traverse(function(o){if(o.isMesh)o.castShadow=true;});
-  g.scale.setScalar(0.9);
+  g.scale.setScalar(.842);
   return g;
 }
 function firefighter(helmet){
@@ -2064,7 +1995,7 @@ function firefighter(helmet){
 }
 var p1=firefighter(0xffad0a);p1.position.set(3.4,.35,4.6);p1.rotation.y=-.7;scene.add(p1);
 var p2=firefighter(0xf3f5fa);p2.position.set(4.3,.35,3.4);p2.rotation.y=-1.1;scene.add(p2);
-var pNac=person(0x35577e,0xe8ecec); pNac.position.set(0.85,TOWER_H+1.28,-0.6); pNac.rotation.y=2.6; scene.add(pNac);
+var pNac=maintenanceWorker(); pNac.position.set(-1.08,TOWER_H+1.28,2.51); pNac.rotation.y=2.6; scene.add(pNac);
 // fire truck — Korean pump truck, rebuilt part by part (cab, shutters, pump panel, ladder)
 var truck=new THREE.Group(); truck.position.set(21.5,0,2.5); truck.rotation.y=-0.5; truck.scale.set(.915,.774,.852); scene.add(truck); /* clear of the stretcher route */
 var truckBeaconMat=M(0xb83a30,0.25,0,{emissive:0x9c180c,emissiveIntensity:2.0});
@@ -2496,7 +2427,7 @@ var tailgate;
 tag(ambulance,'ambulance');
 /* ---------- rescue: two versions, three routes ----------
    Version A (internal, the default): a conscious casualty descends by the
-   tower ladder / service lift; an unconscious stretcher case is lowered
+   service lift together with an escort; an unconscious stretcher case is lowered
    inside the tower when the internal space allows it.
    Version B (external): stretcher lowered through the nacelle rear service
    hatch — used when fire/smoke blocks the tower interior or the internal
@@ -2575,7 +2506,7 @@ var rideDevice=new THREE.Group(); rideDevice.position.set(0.3,1.52,0.3); rescuer
 box(0.16,0.24,0.12,M(0xc23a1e,0.4,0.5),0,0,0,rideDevice);
 var rdWheel=cyl(0.085,0.085,0.06,MAT.darkSteel,0,0.02,0.08,rideDevice,16); rdWheel.rotation.x=Math.PI/2;
 seatBoard.visible=false; rideDevice.visible=false;
-var casualty=person(0,0xff7a1a); casualty.rotation.order='YXZ'; rescueG.add(casualty);
+var casualty=maintenanceWorker(); casualty.rotation.order='YXZ'; rescueG.add(casualty);
 /* stretcher: rigid litter, blanket, head blocks, 4 bridle attachment points */
 var stretcher=new THREE.Group(); rescueG.add(stretcher);
 box(0.68,0.13,2.15,MAT.orange,0,0,0,stretcher);
@@ -2643,10 +2574,6 @@ function posePerson(g,pose){
 function blendPose(a,b,k){
   var out=[]; for(var i=0;i<8;i++)out.push(a[i]+(b[i]-a[i])*k); return out;
 }
-function climbPose(t){
-  var s=Math.sin(t*2.6);
-  return [-2.35+s*0.4,0.25, -2.35-s*0.4,-0.25, -0.75+s*0.35,0.85, -0.75-s*0.35,0.85];
-}
 /* carrying a stretcher: arms down-forward gripping the rail, walking legs */
 function carryPose(t){
   var s=Math.sin(t*4.6);
@@ -2659,24 +2586,24 @@ function walkPose(t){
 /* ---- route state + judgement ---- */
 var rescueVer='A';
 var rescueCond={conscious:true,smoke:false,space:true};
-var rescueRoute='ladder'; /* ladder | internal | external */
+var rescueRoute='lift'; /* lift | internal | external */
 function recommendedRoute(){
   if(rescueCond.smoke)return 'external';
-  if(rescueCond.conscious)return 'ladder';
+  if(rescueCond.conscious)return 'lift';
   return rescueCond.space?'internal':'external';
 }
 var ROUTE_NAME={
-  ladder:'내부 사다리 (A)',
+  lift:'동반 리프트 (A · 가상)',
   internal:'내부 들것 (A)',
   external:'외부 해치 (B)'
 };
 var ROUTE_STAGES={
-  ladder:[
-    {until:0.10,step:'A-1/7 · 상태 확인',txt:'스스로 이동할 수 있는 상황입니다. 사다리와 동행 대원의 위치를 확인하세요.'},
-    {until:0.14,step:'A-2/7 · 사다리 하강 준비',txt:'요구조자와 동행 대원이 사다리에 붙고 추락방지 레일·안전 로프를 연결합니다'},
-    {until:0.40,step:'A-3/7 · 사다리 하강',txt:'두 사람이 사다리 가로대를 밟으며 함께 내려갑니다 — 동행 대원이 아래에서 발 위치를 잡아줍니다'},
-    {until:0.56,step:'A-4/7 · 플랫폼 통과',txt:'중간 플랫폼 해치를 지나 계속 사다리로 하강합니다. 계단이 아니라 사다리·리프트가 기본 동선입니다'},
-    {until:0.68,step:'A-5/7 · 하부 도착',txt:'지상 수신팀이 하부 전기실을 지나 출입문으로 안내합니다'},
+  lift:[
+    {until:.055,step:'A-1/7 · 상부 승강장',txt:'화재·연기가 없고 2인 동승이 허용된 리프트가 정상 작동하는 가상 상황입니다.'},
+    {until:.17,step:'A-2/7 · 함께 탑승',txt:'주황색 조끼의 작업자와 방화복을 입은 대원 한 명이 차례로 탑승합니다.'},
+    {until:.36,step:'A-3/7 · 리프트 하강',txt:'문이 닫히고 두 사람이 같은 리프트로 내려갑니다. 다른 대원은 승강장에 남습니다.'},
+    {until:.54,step:'A-4/7 · 중간 발판 통과',txt:'작업자와 대원이 안내 레일을 따라 하부 승강장까지 함께 이동합니다.'},
+    {until:.68,step:'A-5/7 · 지상 도착',txt:'리프트가 멈추고 문이 열리면 작업자와 대원이 지상 인계 지점으로 이동합니다.'},
     {until:0.86,step:'A-6/7 · 들것 이동',txt:'요구조자를 들것에 눕혀 지상팀이 구급차 후면까지 운반합니다'},
     {until:1.01,step:'A-7/7 · 구급차 인계',txt:'후면 도어를 열고 들것을 적재한 뒤 도어를 닫아 인계를 마칩니다'}],
   internal:[
@@ -2728,7 +2655,7 @@ function placeGroundTeam(route,receiveK,t){
     posePerson(gp,i===2?blendPose(POSE.tagline,POSE.receive,receiveK)
                        :blendPose(POSE.stand,POSE.receive,receiveK));
   });
-  var lx=route==='external'?3.0:0, lz=route==='external'?HATCH_Z:3.6;
+  var lx=route==='external'?3.0:0, lz=route==='external'?HATCH_Z:route==='lift'?4.6:3.6;
   landMat.position.set(lx,0.4,lz); landRing.position.set(lx,0.46,lz);
   landCones.forEach(function(c,i){
     var a=i/6*Math.PI*2;
@@ -2749,7 +2676,7 @@ var HANDOVER_PATHS={
     new THREE.Vector3(0,0,0.8),new THREE.Vector3(0,0,3.9),
     new THREE.Vector3(4.0,0,6.8),new THREE.Vector3(8.0,0,9.8),
     new THREE.Vector3(9.68,0,12.83),AMB_APPROACH.clone()]),
-  ladder:new THREE.CatmullRomCurve3([
+  lift:new THREE.CatmullRomCurve3([
     new THREE.Vector3(0.4,0,4.6),new THREE.Vector3(4.0,0,7.2),
     new THREE.Vector3(8.0,0,10.0),
     new THREE.Vector3(9.68,0,12.83),AMB_APPROACH.clone()])
@@ -2819,8 +2746,8 @@ function updateHandover(route,u,t){
     (walkK>0&&walkK<1?Math.abs(Math.sin(t*4.6))*0.045:0),oPos.z);
   opener.rotation.set(0,walkK<1?Math.atan2(doorSpot.x-oPos.x,doorSpot.z-oPos.z):AMB_YAW,0);
   posePerson(opener,walkK<1?walkPose(t):(doorK>0&&doorK<1?POSE.receive:POSE.stand));
-  /* conscious casualty (ladder route) lies down on the stretcher */
-  if(route==='ladder'){
+  /* conscious casualty (lift route) lies down on the stretcher */
+  if(route==='lift'){
     var lieK=smooth(0.68,0.72,u);
     var headDir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
     var lying=spos.clone().addScaledVector(headDir,-0.82);
@@ -2829,6 +2756,35 @@ function updateHandover(route,u,t){
     casualty.rotation.set(-Math.PI/2*lieK,0.4+(yaw+Math.PI-0.4)*lieK,0);
     posePerson(casualty,blendPose(POSE.land,POSE.stand,lieK));
   }
+}
+// Two occupants share one moving cabin. All transforms depend only on stage time
+// so seeking backwards restores the same doors, footing and passenger positions.
+function liftEvacuation(u,t){
+  var boarding=smooth(.054,.110,u),behind=smooth(.096,.151,u);
+  var down=smooth(.17,.54,u),floorY=57.50+(.35-57.50)*down;
+  var open=1-smooth(.15,.17,u)+smooth(.54,.557,u)-smooth(.617,.642,u);
+  liftCage.position.y=floorY+1.01;
+  liftCage.scale.z=1.34;
+  liftGate.scale.y=Math.max(.02,1-open);
+  liftGate.position.y=.957*open;
+  liftGate.visible=true;
+  [segMain,segBackup,segMainTop,segBackupTop,segGuide,segTag1,segTag2,segTether,seatBoard,rideDevice]
+    .forEach(function(m){m.visible=false;});
+  var out1=smooth(.556,.595,u),out2=smooth(.586,.62,u);
+  var path1=smooth(.585,.652,u),path2=smooth(.611,.68,u);
+  function rider(person,k,z,x0,z0,exit,street,x1,z1,phase){
+    var x=x0+(.75-x0)*k-.75*exit+x1*smooth(.31,.69,street);
+    var depth=z0+(z-z0)*k+(.30-z)*exit+(z1-.30)*street;
+    var moving=clamp(4*(k*(1-k)+exit*(1-exit)+street*(1-street)),0,1);
+    person.position.set(x,floorY+moving*.028*Math.abs(Math.sin(t*5+phase)),depth);
+    person.rotation.set(0,Math.PI*.5-Math.PI*smooth(.54,.565,u)+Math.PI*.5*smooth(.75,1,exit)+.4*street,0);
+    posePerson(person,blendPose(POSE.stand,walkPose(t*1.35+phase),moving));
+  }
+  rider(casualty,boarding,.655,-.065,.38,out1,path1,.4,3.55,0);
+  rider(rescuer1,behind,.075,-.13,-.274,out2,path2,1.1,4.6,.6);
+  rescuer2.position.set(-.66,57.5,-.49);
+  rescuer2.rotation.set(0,1.13,0);
+  posePerson(rescuer2,POSE.operate);
 }
 function updateRescue(dt,t){
   if(!rescuePaused)rescueT=Math.min(rescueDuration,rescueT+dt);
@@ -2841,47 +2797,18 @@ function updateRescue(dt,t){
   extRig.visible=(route==='external');
   intRig.visible=(route==='internal');
   hatchLid.rotation.x=(route==='external')?-1.9:0;
-  casualty.visible=(route==='ladder');
-  stretcher.visible=(route!=='ladder'||u>=0.68);
-  stretcherPatient.visible=(route!=='ladder');
-  masterRing.visible=(route!=='ladder'&&u<0.69);
-  segBridle.forEach(function(m){m.visible=(route!=='ladder'&&u<0.69);});
-  [segSeatL,segSeatR,segLink].forEach(function(m){m.visible=(route!=='ladder'&&u<0.69);});
+  casualty.visible=(route==='lift');
+  stretcher.visible=(route!=='lift'||u>=0.68);
+  stretcherPatient.visible=(route!=='lift');
+  masterRing.visible=(route!=='lift'&&u<0.69);
+  segBridle.forEach(function(m){m.visible=(route!=='lift'&&u<0.69);});
+  [segSeatL,segSeatR,segLink].forEach(function(m){m.visible=(route!=='lift'&&u<0.69);});
   var swayAmp,sway,sp,master,r1;
-  if(route==='ladder'){
-    /* BOTH people descend the ladder itself, stepping rung to rung:
-       the casualty above, R1 just below guiding their feet, offset
-       sideways so neither hides the other. The empty service lift
-       travels down beside them; R2 belays from the top platform. */
-    var feetY=keyLerp([[0,53.5,0,0],[0.14,53.5,0,0],[0.56,2.4,0,0],[0.64,0.35,0,0],[1,0.35,0,0]],u).x;
-    liftCage.position.y=Math.min(feetY+4.5,57.5);
-    var exitK=smooth(0.58,0.66,u);
-    var stepPhase=feetY*1.35; /* feet alternate with the rungs passed */
-    /* ladder front-left wall; climbers hang on its centre-facing side */
-    var ladX=-0.52, ladZ=0.52, faceYaw=-0.785;
-    casualty.position.set(ladX+0.035+exitK*0.885,feetY,ladZ+0.035+exitK*2.995);
-    if(u>0.61)casualty.position.y=0.35;
-    casualty.rotation.set(0.1*(1-exitK),faceYaw+exitK*1.19,0);
-    posePerson(casualty,u<0.56?climbPose(stepPhase)
-      :blendPose(climbPose(stepPhase),POSE.land,smooth(0.56,0.63,u)));
-    var r1Y=Math.max(feetY-2.05,0.35);
-    rescuer1.position.set(ladX-0.035+exitK*1.665,r1Y,ladZ-0.035+exitK*2.715);
-    rescuer1.rotation.set(0.1*(1-exitK),faceYaw+exitK*1.19,0);
-    posePerson(rescuer1,u<0.56?climbPose(stepPhase+1.2)
-      :blendPose(climbPose(stepPhase+1.2),POSE.stand,smooth(0.56,0.63,u)));
-    seatBoard.visible=false; rideDevice.visible=false;
-    rescuer2.position.set(0.15,TOWER_H+1.3,1.15);
-    rescuer2.rotation.set(0.14,-2.6,0);
-    posePerson(rescuer2,POSE.operate);
-    segMain.visible=true; segBackup.visible=false;
-    segMainTop.visible=false; segBackupTop.visible=false;
-    segGuide.visible=false; segTag1.visible=false; segTag2.visible=false;
-    segTether.visible=true;
-    setSeg(segTether,new THREE.Vector3(-0.82,TOWER_H-0.4,0.82),
-      new THREE.Vector3(casualty.position.x,casualty.position.y+1.15,casualty.position.z));
-    setSeg(segMain,new THREE.Vector3(-0.82,TOWER_H-0.4,0.82),
-      new THREE.Vector3(rescuer1.position.x,rescuer1.position.y+1.2,rescuer1.position.z));
+  if(route==='lift'){
+    liftEvacuation(u,t);
   }else{
+    segTether.visible=u<.69;
+    liftCage.scale.z=1;liftGate.scale.y=1;liftGate.position.y=0;
     liftCage.position.y=52; /* parked clear of the lowering path */
     var internal=(route==='internal');
     if(internal){
@@ -2989,16 +2916,23 @@ function updateRescue(dt,t){
     syncPlayback();
   }
   if(followRescue){
-    var walking=route==='ladder'&&u<0.68;
-    followTarget.copy(walking?casualty.position:stretcher.position);
-    followTarget.y+=walking?-0.34:0.02;
+    if(route==='lift'&&u<.68){
+      var boardFocus=smooth(.548,.68,u);
+      followTarget.set(.68,casualty.position.y+.76,.36).lerp(new THREE.Vector3(.4,1.17,4.6),boardFocus);
+    }else{followTarget.copy(stretcher.position);followTarget.y+=.02;}
     var ground=smooth(0.57,0.74,u);
     if(route==='external'){
       followOffset.set(6.2,2.8,-7).lerp(groundOffset,ground);
-    }else{
-      var angle=route==='ladder'?2.65:2.5;
-      angle+=(2.23-angle)*ground;
+    }else if(route==='internal'){
+      var angle=2.5-.27*ground;
       followOffset.set(9.7*Math.sin(angle),2+ground*2,9.7*Math.cos(angle));
+    }else{
+      var close=smooth(.552,.74,u);
+      var cabinEye=new THREE.Vector3(5.2,.66,1.27);
+      // Swing around to the open side during the stop, before the passengers exit.
+      var off=smooth(.472,.564,u)*(1-smooth(.606,.73,u));
+      cabinEye.set(5.2-4.24*off,.66+1.05*off,1.27+4.05*off);
+      followOffset.lerpVectors(cabinEye,groundOffset,close);
     }
     if(camera.aspect<0.8)followOffset.multiplyScalar(1.14);
     if(innerHeight<500)followOffset.multiplyScalar(1.25);
@@ -3625,6 +3559,11 @@ genCore.scale.copy(genG.scale);
 var rotatingGears=[];
 function coreWheel(parent,x,y,z,r,count,depth,mat,ratio){
   var g=gearMesh(parent,'기어',x,y,z,r,count,depth,mat);
+  // Asymmetric index marks make rotation readable even on the smaller wheels.
+  for(var side of [-1,1]){
+    box(.42*r,.108*r,.017,MAT.yellow,.55*r,0,side*(depth*.5+.01),g);
+  }
+  box(.068*r,.186*r,depth*.94,MAT.yellow,1.074*r,0,0,g);
   rotatingGears.push({wheel:g,ratio:ratio});
   return g;
 }
@@ -3651,7 +3590,7 @@ function coreWheel(parent,x,y,z,r,count,depth,mat,ratio){
   var copper=M(0xce672f,.34,.45);
   for(var j=0;j<24;j++){
     var theta=j*Math.PI/12,co=Math.cos(theta),si=Math.sin(theta);
-    box(.025,.043,2.32,brass,.59*co,.59*si,0,armature).rotation.z=theta;
+    box(.025,.043,2.32,j===0||j===1?MAT.yellow:brass,.59*co,.59*si,0,armature).rotation.z=theta;
     if(co>.1)continue;
     box(.24,.18,2.4,steel,.86*co,.86*si,0,genCore).rotation.z=theta;
     var turns=[];
@@ -3933,8 +3872,8 @@ function updateDroneSpray(t){
 /* ---------- part data (training content) ---------- */
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
-    desc:'아래 <b>내부</b>를 누르면 주축부터 하부 전기실까지 일곱 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시로 내부를 살펴보고 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 사다리 하강을 멈추고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>드래그로 회전하고 두 손가락이나 휠로 확대합니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
+    desc:'아래 <b>내부</b>를 누르면 주축부터 하부 전기실까지 일곱 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 작업자와 대원의 리프트 동승을 보고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>드래그로 회전하고 두 손가락이나 휠로 확대합니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
     note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 장비 비교 자료의 대형 기종 수치와 구조 시연은 별도 예시입니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','doeWind','oshaWind','gwoArt']},
   nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
@@ -3990,7 +3929,7 @@ var PARTS={
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
     act:['내부 진입 전 상·하부 연기 상황과 작업자 위치 파악','진입조는 공기호흡기·열화상카메라·유도 로프 준비']},
   ladder:{k:'타워 내부',name:'사다리 · 서비스 리프트',loc:'타워 내부 벽면 · 전 구간',
-    desc:'작업자는 보통 소형 리프트나 사다리로 오르내립니다. 화재 시 리프트는 전원 차단으로 멈출 수 있어, 사다리 하강이 기본 탈출 동선입니다. 추락방지 레일이 사다리 중앙에 있습니다.',
+    desc:'작업자는 보통 소형 리프트나 사다리로 오르내립니다. A 내부 시연은 화재와 연기가 없고 2인 동승이 허용된 정상 리프트를 가정합니다. 실제 이용 여부는 해당 설비의 운행 조건과 현장 구조계획에 따릅니다. 추락방지 레일이 사다리 중앙에 있습니다.',
     haz:['장거리 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
     act:['구조대상자 체력·부상 상태에 따라 로프 하강·들것 구조 선택','사다리 구간별 플랫폼에서 휴식·교대 지점 설정']},
   baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 하단 · 배전반과 제어 설비',
@@ -4000,8 +3939,8 @@ var PARTS={
     desc:'타워 내부로 들어가는 유일한 문입니다. 내부 화재 시 이 문이 연기 배출구이자 진입구가 되므로, 개방 시 백드래프트·연기 분출에 주의해야 합니다.',
     haz:['문 개방 순간 연기·화염 분출 가능','내부 압력·굴뚝 효과로 연기 흐름 급변'],
     act:['문 개방 전 내부 상황 확인, 풍상측에서 서서히 개방','진입조·안전조 편성 후 진입']},
-  rescue:{k:'구조 시연 · 7단계',name:'구조 경로 비교',loc:'사다리 · 내부 들것 · 외부 해치',
-    desc:'A 내부에서 이동 가능 여부에 따라 사다리나 들것을 비교하세요. B 해치에서는 외부로 이동합니다. 조건에서 타워 내부 연기를 선택하면 이 모형은 내부 경로를 제외합니다. 이전·다음은 해당 단계를 멈춰 보여 주며, 화면을 직접 돌린 뒤 따라보기를 누르면 다시 대원을 따라갑니다.',
+  rescue:{k:'구조 시연 · 7단계',name:'구조 경로 비교',loc:'동반 리프트 · 내부 들것 · 외부 해치',
+    desc:'A 내부에서 작업자와 대원의 동반 리프트 이동과 들것 하강을 비교하세요. 리프트는 정상 운행과 2인 탑승 허가를 가정한 모형입니다. B 해치에서는 외부로 이동합니다. 조건에서 타워 내부 연기를 선택하면 이 모형은 내부 경로를 제외합니다. 이전·다음은 해당 단계를 멈춰 보여 주며, 화면을 직접 돌린 뒤 따라보기를 누르면 다시 대원을 따라갑니다.',
     extra:'<table><tr><th>시스템 구성</th><th>역할</th></tr>'
      +'<tr><td><b>인증 하강/인양장치</b></td><td>원심 브레이크 등으로 하강 속도를 자동 제어하고, 필요하면 짧게 인양해 하중을 옮김</td></tr>'
      +'<tr><td><b>주 로프 + 백업 로프</b></td><td>한 줄이 끊기거나 장치가 고장 나도 다른 줄이 잡음 — 단일 실패점 제거</td></tr>'
@@ -4222,8 +4161,8 @@ var PLANS={
    +'<tr><td><b>LUF 60 소방 로봇</b></td><td>원격 궤도형, 2,400L/min 분무, 도달 60m 초과, 폼 35m, 원격 300m, 30° 계단, 자중 2,200kg. 나셀에 못 올라가므로 지상 노출 보호·하부 화재·낙하물 구역 내 무인 방수용. 타워 내부 진입 불가.</td></tr></table></details>',
   note:'확인 못 한 것: 중국 장비 고도별 유량·바람 한계 독립 검증, SDIS 소화 드론 실전 운용, 외부 장비의 풍력 화재 실전 사례, 고정식 소화 성공률 통계, 가스측정 드론 대표 제원. 없는 것을 있는 것처럼 쓰지 않았습니다.',
   src:['aoqinOff','aoqinYouth','aoqinTech','aoqinTrain','aoqinProc','guofei30','guofeiList','guofei75','chongqing','shanhe','ehangCaixin','ehangElec','ehangEk','aeronesRosen','aeronesInter','aeronesWind','sdis64','sdis11','bambi','seoulHeli','hoist','magirus','magirusSeoul','bronto','brontoSpec','osha','gwoArt','tractel','rollgliss','milan','petzl','sked','avanti','avantiProd','m30t','flycart','droneLaw','evtol','marioff','marioffMau','nitrogen','aerosol','fpa','bs9990','dryriser','cafsCube','cafsCompact','luf60']},
- rescue:{k:'구조 계획 · 토의 자료',name:'세 경로의 차이와 제약',loc:'사다리 · 내부 들것 · 후방 해치',
-  desc:'스스로 움직일 수 있는지, 들것이 통과할 공간이 있는지, 연기가 내부 통로를 막는지 비교합니다. A 내부 또는 B 해치를 누르면 지상 인계까지 7단계로 재생됩니다. 화면의 예시만으로 실제 경로를 결정할 수 없습니다.',
+ rescue:{k:'구조 계획 · 토의 자료',name:'세 경로의 차이와 제약',loc:'동반 리프트 · 내부 들것 · 후방 해치',
+  desc:'작업자가 동반 리프트를 이용할 수 있는지, 들것이 통과할 공간이 있는지, 연기가 내부 통로를 막는지 비교합니다. A 내부 또는 B 해치를 누르면 지상 인계까지 7단계로 재생됩니다. 화면의 예시만으로 실제 경로를 결정할 수 없습니다.',
   extra:'<table><tr><th>단계</th><th>방법과 물리</th></tr>'
    +'<tr><td><b>1 자력 탈출</b></td><td>Milan 2.0은 데이터시트 기준 2인 최대 280kg(버전에 따라 260kg 표기, 280kg 하강은 편향 조건), 0.9m/s 정속이면 150m 하강 약 167초. 하중 260kg 예시로 제동 발열은 위치에너지 mgh = 260×9.81×150 ≈ <b>382kJ</b>, 제동 출력 약 2.3kW를 장치가 흡수. 하강장치 상시 비치·훈련이 전제.</td></tr>'
    +'<tr><td><b>2 구조팀 들것 하강</b></td><td>GWO ART 팀이 들것 포장 후 해치 하강. I’D 계열은 250kg 구조 하중, 중하중 시 0.5m/s 이하라 150m에 300초 이상. Sked 들것은 230~260°C에서 녹기 시작해 고열 근접 불가. 포장 시간 실측은 없어 좁은 나셀 10~20분은 설계 가정 — 실측 검증 필요. 측풍 10m/s에서 들것(면적 약 1.5m² 가정) 항력은 수백 N 수준이라 태그라인 없이는 타워 충돌·회전 발생, 태그라인 인원과 지상 경계구역 진입의 충돌을 계획해야 함.</td></tr>'
@@ -4508,7 +4447,7 @@ interiorLights.forEach(function(l){l.visible=false;scene.add(l);});
    (2) fades every opaque fitting riding on the nacelle/hub shell,
    (3) draws cyan wire outlines where the shell was, and
    (4) adds bold proxies for the thin ladder / lift / drivetrain parts. */
-var interiorRoots=[interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,yawG];
+var interiorRoots=[interior,internals,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,yawG];
 var glowCache={}, fadeCache={};
 function glowMat(mat){
   if(Array.isArray(mat))return mat.map(glowMat);
@@ -4778,7 +4717,14 @@ ui('tourPrev').onclick=function(){visitStop(tourIndex-1);};
 ui('tourNext').onclick=function(){visitStop(tourIndex+1);};
 var camTween=null;
 // Local clones keep the slice off shared vehicle, rescuer and landscape materials.
-var sliceCache=new Map();
+var sliceCache=new Map(),housingCache=new Map();
+function xrayHousing(m){
+  if(Array.isArray(m))return m.map(xrayHousing);
+  if(housingCache.has(m))return housingCache.get(m);
+  var c=m.clone();
+  c.transparent=true;c.depthWrite=false;c.opacity=Math.min(.065,m.opacity);
+  housingCache.set(m,c);return c;
+}
 function sectionMaterial(m){
   if(sliceCache.has(m))return sliceCache.get(m);
   var c=m.clone();
@@ -4789,7 +4735,9 @@ function sectionMaterial(m){
 function applySection(mode){
   var inside=mode==='inside',cut=mode==='cut';
   var expose=inside||cut;
-  internals.visible=expose;
+  // In X-ray, keep the entire rotating train opaque inside translucent casings.
+  var through=mode==='xray'&&!(ropeOn&&rescueRoute!=='external');
+  internals.visible=expose||through;
   shellG.visible=!inside;
   doorG.visible=!inside;
   blades.forEach(function(h){h.visible=!inside;});
@@ -4817,7 +4765,10 @@ function applySection(mode){
       if(!o.isMesh||o.userData.noIso||o.userData.selectionOutline)return;
       var slicing=expose&&(group===towerShell||group===gearG||group===genG||group===sideG||
         (group===frameG&&inside)||(!inside&&(group===shellG||group===doorG||group===hubG)));
-      if(slicing){
+      if(through&&(group===gearG||group===genG||group===sideG||group===frameG)){
+        o.userData.fullMaterial=o.material;
+        o.material=xrayHousing(o.material);
+      }else if(slicing){
         if(!o.userData.fullMaterial)o.userData.fullMaterial=o.material;
         o.material=sectionMaterial(o.userData.fullMaterial);
       }else if(o.userData.fullMaterial){
@@ -4963,6 +4914,7 @@ function toggleRope(on){
   rescueT=0;rescueStageIdx=-1;rescuePaused=false;
   if(!on){
     followRescue=false;routePanel(false);
+    liftCage.scale.z=1;liftGate.scale.y=1;liftGate.position.y=0;
     tailgate.rotation.x=0;
     setView(viewMode);clearSelection();renderInfo(PARTS.overview,false);
   }
@@ -4972,7 +4924,7 @@ function toggleRope(on){
   if(on){clearSelection();renderInfo(PARTS.rescue,false);}
 }
 /* Version A internal / Version B external hatch, with route judgement:
-   conscious -> ladder/lift; unconscious -> internal lowering if the tower
+   mobile worker -> simulated two-person lift; unconscious -> internal lowering if the tower
    space allows; fire/smoke in the tower -> internal routes forbidden. */
 function applyRescueCam(){
   camTween=null;
@@ -5013,7 +4965,7 @@ function setRescueVersion(v,opts){
     v='B';
   }
   rescueVer=v;
-  rescueRoute=(v==='B')?'external':(rescueCond.conscious?'ladder':'internal');
+  rescueRoute=(v==='B')?'external':(rescueCond.conscious?'lift':'internal');
   if(v==='A'&&rescueRoute==='internal'&&!rescueCond.space){
     showAlert('내부 공간 부족 — 들것은 외부 해치로 내립니다',5200);
     rescueVer='B'; rescueRoute='external';
@@ -5131,7 +5083,7 @@ document.addEventListener('click',function(e){
 });
 ui('resetScene').onclick=function(){
   rescueCond={conscious:true,smoke:false,space:true};
-  rescueRoute='ladder';rescueVer='A';rotor.rotation.z=0.82;
+  rescueRoute='lift';rescueVer='A';rotor.rotation.z=0.82;
   setLabels(true);fitGuide();
   document.body.classList.remove('move-on');
   document.querySelectorAll('[data-tgl=joy]').forEach(function(b){b.classList.remove('on');});
@@ -6112,7 +6064,7 @@ navKeys.addEventListener('pointerdown',function(e){
   if(!b||e.button!==0)return;
   b.setPointerCapture(e.pointerId);
   pressedPointers.set(e.pointerId,b.dataset.move);
-  syncKeyState();
+  syncKeyState();if(lookPointer)startCombinedLook();
 });
 function releasePad(e){if(pressedPointers.delete(e.pointerId))syncKeyState();}
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(name){navKeys.addEventListener(name,releasePad);});
@@ -6135,7 +6087,9 @@ addEventListener('keydown',function(e){
   if(k===' '||k.indexOf('arrow')===0)e.preventDefault();
   if(k==='control'&&e.repeat)return;
   moveKeys[k]=true; syncKeyState();
-  manualCamera();
+  if(walk.active)return;
+  if(lookPointer)startCombinedLook();
+  if(!e.repeat)manualCamera();
 });
 addEventListener('keyup',function(e){
   var k=movementKey(e);
@@ -6153,7 +6107,7 @@ function updateKeyboardMove(dt){
   camera.getWorldDirection(fwd);
   if(fwd.lengthSq()<0.0001)fwd.set(0,0,-1);
   fwd.normalize();
-  var right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0).normalize();
+  var right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
   var dist=camera.position.distanceTo(controls.target);
   var speed=THREE.MathUtils.clamp(dist*0.85,14,46)*((moveKeys.shift||padKeys.shift)?2.6:1);
   var move=new THREE.Vector3().addScaledVector(fwd,f).addScaledVector(right,r);
@@ -6166,15 +6120,17 @@ function updateKeyboardMove(dt){
     var lift=0.5-camera.position.y;
     camera.position.y+=lift; controls.target.y+=lift;
   }
-  var flatR=Math.hypot(controls.target.x,controls.target.z);
+  // Bound the eye, never the focus point: turning a long view vector
+  // upward or sideways must not move the camera across the site.
+  var flatR=Math.hypot(camera.position.x,camera.position.z);
   if(flatR>340){
     var s=340/flatR;
-    var dx=controls.target.x*(1-s), dz=controls.target.z*(1-s);
+    var dx=camera.position.x*(1-s), dz=camera.position.z*(1-s);
     camera.position.x-=dx; camera.position.z-=dz;
     controls.target.x-=dx; controls.target.z-=dz;
   }
-  if(controls.target.y>190){
-    var dy=controls.target.y-190;
+  if(camera.position.y>190){
+    var dy=camera.position.y-190;
     camera.position.y-=dy; controls.target.y-=dy;
   }
 }
@@ -6379,9 +6335,66 @@ function cancelDrag(){
    click/tap selects (outline + name). Only a drag that starts on the
    already-selected part can lift it into the enlarged view. Every other
    drag belongs to OrbitControls: rotate, pan and pinch stay untouched. */
+// A drag belongs to one interaction. Walking must never start a part pull or an orbit.
+function movingView(){
+  return MOVE_KEY_NAMES.some(function(k){return k!=='shift'&&(moveKeys[k]||padKeys[k]);})||
+    !!(joyVec.x||joyVec.y||joyLift);
+}
+var combinedLook=false,skipFocusUntil=0;
+function stopOrbitInertia(){
+  // Flush OrbitControls' pending rotation/pan without applying the tail to this view.
+  var eye=camera.position.clone(),target=controls.target.clone(),q=camera.quaternion.clone();
+  var damping=controls.enableDamping,auto=controls.autoRotate;
+  controls.enableDamping=false;controls.autoRotate=false;controls.update();
+  camera.position.copy(eye);camera.quaternion.copy(q);camera.updateMatrixWorld();
+  controls.target.copy(target);controls.enableDamping=damping;controls.autoRotate=auto;
+}
+function startCombinedLook(){
+  if(combinedLook||walk.active||!lookPointer||!movingView())return;
+  if(dragState&&dragState.engaged)return;
+  dragState=null;downPos=null;combinedLook=true;
+  stopOrbitInertia();controls.enableDamping=false;
+}
+function releaseViewDrag(){
+  if(combinedLook){
+    combinedLook=false;controls.enableDamping=true;
+    skipFocusUntil=performance.now()+350;
+  }
+}
+// Shift accelerates and Ctrl descends. Keep the same left/right mouse bindings
+// even though OrbitControls normally swaps rotate and pan on a modifier.
+function orbitButtons(e){
+  var modified=e.pointerType==='mouse'&&(e.shiftKey||e.ctrlKey||e.metaKey);
+  controls.mouseButtons.LEFT=modified?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+  controls.mouseButtons.RIGHT=modified?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
+}
+var lookPointer=null;
+function pointerStep(e,p){
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;
+  p.x=e.clientX;p.y=e.clientY;
+  var scale=Math.min(1,84/Math.max(1,Math.hypot(dx,dy)));
+  return [dx*scale,dy*scale];
+}
+function endViewPointer(e){
+  activePointers.delete(e.pointerId);
+  if(lookPointer&&lookPointer.id===e.pointerId)lookPointer=null;
+  if(!activePointers.size)releaseViewDrag();
+}
+function clearViewPointers(){
+  cancelDrag();activePointers.clear();downPos=lookPointer=null;controlsLock=false;
+  releaseViewDrag();
+  if(walk){walk.drag=null;walk.lookX=walk.lookY=0;}
+}
 var ray=new THREE.Raycaster(), downPos=null, downTime=0, controlsLock=false;
 renderer.domElement.addEventListener('pointerdown',function(e){
+  if(walk.active)return;
+  orbitButtons(e);
   activePointers.add(e.pointerId);
+  if(activePointers.size===1&&e.pointerType==='mouse'&&e.button===0)
+    lookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+  if(activePointers.size>1){lookPointer=null;releaseViewDrag();}
+  if(lookPointer)startCombinedLook();
+  if(combinedLook||movingView()){downPos=null;return;}
   downPos=[e.clientX,e.clientY]; downTime=performance.now();
   if(activePointers.size>1){
     if(dragState&&dragState.engaged){cancelDrag();controlsLock=true;controls.enabled=false;}
@@ -6416,6 +6429,23 @@ renderer.domElement.addEventListener('pointerdown',function(e){
     camTarget:controls.target.clone(),dist:camera.position.distanceTo(hit.point)};
 },true);
 renderer.domElement.addEventListener('pointermove',function(e){
+  if(walk.active)return;
+  if(lookPointer&&lookPointer.id===e.pointerId){
+    var delta=pointerStep(e,lookPointer);
+    if(combinedLook){
+      // OrbitControls handles release. During a combined left drag we turn in place.
+      e.stopImmediatePropagation();
+      if(!(e.buttons&1))return;
+      var dir=new THREE.Vector3().subVectors(controls.target,camera.position);
+      var spherical=new THREE.Spherical().setFromVector3(dir);
+      spherical.theta-=delta[0]*.004;
+      spherical.phi=THREE.MathUtils.clamp(spherical.phi+delta[1]*.0036,
+        Math.PI-controls.maxPolarAngle,Math.PI-controls.minPolarAngle);
+      controls.target.copy(camera.position).add(dir.setFromSpherical(spherical));
+      camera.lookAt(controls.target);camera.updateMatrixWorld();
+      return;
+    }
+  }
   if(!dragState||e.pointerId!==dragState.pointerId)return;
   var dx=e.clientX-dragState.startX;
   var dy=dragState.startY-e.clientY;
@@ -6474,7 +6504,8 @@ renderer.domElement.addEventListener('pointermove',function(e){
     :dragState.title+' — 더 위로 드래그하세요';
 });
 function endPointer(e){
-  activePointers.delete(e.pointerId);
+  if(walk.active)return;
+  endViewPointer(e);
   if(controlsLock&&activePointers.size===0){controlsLock=false;controls.enabled=true;}
   var wasDown=downPos;downPos=null;
   var moved=wasDown?Math.hypot(e.clientX-wasDown[0],e.clientY-wasDown[1]):99;
@@ -6535,13 +6566,14 @@ function endPointer(e){
 }
 renderer.domElement.addEventListener('pointerup',endPointer);
 renderer.domElement.addEventListener('pointercancel',function(e){
-  activePointers.delete(e.pointerId);
+  endViewPointer(e);
   if(controlsLock&&activePointers.size===0){controlsLock=false;controls.enabled=true;}
   if(dragState&&e.pointerId===dragState.pointerId)cancelDrag();
   downPos=null;
 });
 // double-click: move the focus to the clicked point and move in close
 renderer.domElement.addEventListener('dblclick',function(e){
+  if(walk.active||movingView()||performance.now()<skipFocusUntil)return;
   var nd=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(nd,camera);
   var hits=ray.intersectObjects(iso.active?[iso.group]:scene.children,true);
@@ -6589,7 +6621,7 @@ function frameOverview(){
 addEventListener('resize',function(){
   fitOverview();
   renderer.setSize(innerWidth,innerHeight);
-  if(walk.active){walkLens();return;}
+  if(walk.active){releaseWalkDrag();walkLens();return;}
   if(iso.active)frameIso(true);
   else if(viewMode==='inside')visitStop(tourIndex);
   else if(document.querySelector('[data-cam="all"].on'))frameOverview();
@@ -7262,7 +7294,7 @@ function inspectMachine(){
 function walkMode(mode){
   walk.mode=mode;walk.pitch=mode==='yard'?-.11:mode==='ladder'?.15:-.08;
   walk.yaw=mode==='ladder'&&walk.first?2.356:0;walk.auto=0;walk.busy=null;walk.drag=null;
-  walk.inspect=false;
+  walk.inspect=false;walk.lookX=walk.lookY=0;
   var upper=mode!=='yard';
   ui('walkTop').classList.toggle('section',!walk.first&&mode!=='yard');
   var ground=mode==='yard'||mode==='base';
@@ -7303,7 +7335,7 @@ function beginWalk(){
   walk={active:true,stride:0,oldGuide:oldGuide,oldRotor:oldRotor,first:false,phase:0,openness:0,open:false,liftY:lower,link:0,lid:0,lidGoal:0,sky:0,glass:0,glassGoal:0};
   document.body.classList.remove('move-on');document.body.classList.add('walking');
   document.querySelector('[data-tgl=joy]').classList.remove('on');
-  controls.enabled=false;controls.autoRotate=false;moveKeys={};pressedPointers.clear();syncKeyState();
+  clearViewPointers();stopOrbitInertia();controls.enabled=false;controls.autoRotate=false;moveKeys={};pressedPointers.clear();syncKeyState();
   setKeyGuide(true);setView('outside');
   cutLandingRails(true);
   rooms.visible=true;towerShell.visible=doorG.visible=footing.visible=false;
@@ -7318,7 +7350,7 @@ function leaveWalk(){
   navKeys.querySelector('[data-move=s]').lastChild.textContent='후진';
   navKeys.querySelector('[data-move=q]').lastChild.textContent='하강';
   navKeys.querySelector('[data-move=e]').lastChild.textContent='상승';
-  resetDescent();walk.active=false;walk.drag=null;walk.busy=null;moveKeys={};pressedPointers.clear();syncKeyState();
+  clearViewPointers();resetDescent();walk.active=false;walk.drag=null;walk.busy=null;moveKeys={};pressedPointers.clear();syncKeyState();
   cutLandingRails(false);deckConfig(false);hatchG.visible=floorHatch.visible=true;
   rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
   p1.visible=p2.visible=true;
@@ -7762,7 +7794,10 @@ function stepWalk(dt){
   var turn=+(!!down('q'))-+(!!down('e'));
   if(!f)walk.waitForRelease=false;
   if(walk.waitForRelease)f=0;
-  walk.yaw+=turn*dt*1.78;
+  if(!walk.busy){
+    turnWalker(dt);
+    walk.yaw+=turn*dt*1.78;
+  }else walk.lookX=walk.lookY=0;
   walk.openness=clamp(walk.openness+(walk.open?1:-1)*dt*2.5,0,1);
   entryLeaf.rotation.y=-1.76*walk.openness;
   walk.lid=clamp(walk.lid+Math.sign(walk.lidGoal-walk.lid)*dt*1.08,0,1);
@@ -7915,6 +7950,8 @@ function stepWalk(dt){
         dist-=.7*atGlass;
       }
     }
+    // Stay above the floor, even while dragging down from an angled deck view.
+    pitch=clamp(pitch,-1.18,.31);
     camera.position.set(walk.x+Math.sin(yaw)*Math.cos(pitch)*dist,walk.y+1.22-Math.sin(pitch)*dist,walk.z+Math.cos(yaw)*Math.cos(pitch)*dist);
     aim.copy(sight);
   }
@@ -7928,23 +7965,56 @@ addEventListener('keydown',function(e){
   if((e.code==='KeyP'||e.code==='KeyG')&&walk.mode!=='roof')return;
   e.preventDefault();if(!e.repeat)doWalk(e.code.slice(3).toLowerCase());
 });
-addEventListener('blur',function(){walk.auto=0;walk.drag=null;});
+addEventListener('blur',function(){walk.auto=0;clearViewPointers();});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    moveKeys={};pressedPointers.clear();syncKeyState();walk.auto=0;clearViewPointers();
+  }
+});
+function turnWalker(dt){
+  // Consume drag once per render even if the browser coalesced mouse events.
+  if(!dt)return;
+  var x=walk.lookX||0,y=walk.lookY||0;
+  var k=Math.min(1,Math.min(dt,.05)*5.6/Math.max(.00001,Math.hypot(x,y)));
+  walk.yaw-=x*k;
+  walk.pitch=clamp(walk.pitch-y*k,walk.first?-1.4:-.95,walk.first?1.43:.49);
+  walk.lookX=x*(1-k);walk.lookY=y*(1-k);
+}
+function releaseWalkDrag(){
+  walk.drag=null;walk.lookX=walk.lookY=0;
+}
+renderer.domElement.addEventListener('lostpointercapture',function(e){
+  if(walk.active){
+    if(walk.drag&&walk.drag.id===e.pointerId)releaseWalkDrag();
+  }else if(activePointers.has(e.pointerId)){
+    endViewPointer(e);downPos=null;cancelDrag();
+  }
+});
+renderer.domElement.addEventListener('contextmenu',function(e){if(walk.active)e.preventDefault();});
 ['pointerdown','pointermove','pointerup','pointercancel','dblclick','wheel'].forEach(function(name){
   renderer.domElement.addEventListener(name,function(e){
     if(!walk.active)return;
     e.stopImmediatePropagation();e.preventDefault();
     if(name==='pointerdown'){
-      walk.drag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);
+      if(walk.drag||e.button!==0)return;
+      walk.drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+      renderer.domElement.setPointerCapture(e.pointerId);
     }else if(walk.drag&&walk.drag.id===e.pointerId){
       if(name==='pointermove'){
-        walk.yaw-=(e.clientX-walk.drag.x)*.007;
-        walk.pitch=clamp(walk.pitch-(e.clientY-walk.drag.y)*.006,walk.first?-1.4:-.95,walk.first?1.43:.49);
-        walk.drag.x=e.clientX;walk.drag.y=e.clientY;
-      }else walk.drag=null;
+        if(!renderer.domElement.hasPointerCapture(e.pointerId)||(e.pointerType==='mouse'&&!(e.buttons&1))){releaseWalkDrag();return;}
+        var delta=pointerStep(e,walk.drag);
+        if(walk.busy)return;
+        walk.lookX=clamp((walk.lookX||0)+delta[0]*.004,-.32,.32);
+        walk.lookY=clamp((walk.lookY||0)+delta[1]*.0036,-.28,.28);
+      }else if(name==='pointerup'){
+        // Keep at most one short final movement for a click-drag between frames.
+        walk.drag=null;
+        walk.lookX=clamp(walk.lookX||0,-.065,.065);
+        walk.lookY=clamp(walk.lookY||0,-.065,.065);
+      }else if(name==='pointercancel')releaseWalkDrag();
     }
   },{capture:true,passive:false});
 });
-
 document.querySelectorAll('[data-car]').forEach(function(b){b.onclick=function(){goCam(b.dataset.car);};});
 /* ---------- animation ---------- */
 var lastFrame=performance.now(), elapsed=0, frameNo=0;
@@ -8052,8 +8122,8 @@ function animate(){
       dropKit.rotation.z=Math.sin(t*0.9)*0.12;
     }
     if(renderer.shadowMap.enabled&&frameNo%4===0)renderer.shadowMap.needsUpdate=true;
-    if(walk.active)stepWalk(Math.min(rawDt,.12));
-    else if(!(dragState&&dragState.engaged))updateKeyboardMove(Math.min(rawDt,0.1));
+    if(walk.active)stepWalk(Math.min(rawDt,.08));
+    else if(!(dragState&&dragState.engaged))updateKeyboardMove(Math.min(rawDt,combinedLook?.05:.1));
     if(!walk.active&&!(dragState&&dragState.engaged))controls.update();
     if(camera.position.y<0.5){var gy=0.5-camera.position.y;camera.position.y+=gy;controls.target.y+=gy;} // never sink under the ground, keep pitch
     rulerG.visible=labelsOn&&!iso.active&&!ropeOn&&viewMode==='outside'&&camera.position.distanceTo(controls.target)>80;
