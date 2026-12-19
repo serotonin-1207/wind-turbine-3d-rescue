@@ -438,7 +438,12 @@ body:not(.walking) :is(#walkTop,#walkDock),body.walking :is(#topbar,#info,#botto
 #walkPlace{padding-left:10px;font-size:14px}
 #walkDock{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(475px,96vw);padding:13px 16px}
 #statusWalk{justify-content:center;gap:12px;font-size:14px;word-break:keep-all;line-height:1.45}
-#walkActions{justify-content:center;margin-top:9px}
+#walkActions{justify-content:center;margin-top:9px;flex-wrap:wrap}
+#walkActions:not(:has(button:not([hidden]))){display:none}
+#airChoices:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid #577987;color:#ffd697;font-size:12px}
+#airChoices button{background:#284857;color:#fff6da;min-height:35px;font-size:13px;border:1px solid #74929b}
+#airChoices button:hover{background:#416373}
+@media(max-width:700px) and (min-height:561px){body.walking:has(#airChoices:not([hidden])) #keyGuide{bottom:220px}}
 #walkActions button{min-height:37px;font-size:14px}
 #walkActions button:disabled{opacity:.64}
 #walkTrack{margin-top:10px;background:#456174;height:4px;border-radius:4px;overflow:hidden}
@@ -572,6 +577,8 @@ body.walking .keyNotes{display:none}
 <section id="walkDock">
   <div id="statusWalk"><b id="walkHeight"></b><span id="walkText" role="status"></span></div>
   <div id="walkActions"><button id="act"></button><button id="other"></button><button id="backWalk"></button></div>
+  <div id="airChoices" hidden><span>게임 전용 하강 · 실제 구조 절차와 다름</span>
+    <div><button id="glideBtn">P · 낙하산</button><button id="lineBtn">G · 로프</button></div></div>
   <div id="walkTrack"><div></div></div>
 </section>
 <aside id="keyGuide"  aria-label="화면 조작키">
@@ -6606,29 +6613,77 @@ pNac.visible=false;
 // Interactive inspection, separate from the rescue timeline.
 // Close-range rig for the playable firefighter. Garment sections follow
 // elliptical cross sections, with shallow pleats at elbows, knees and hems.
+// Shared, tileable ripstop weave. Use real UVs on lofted cloth, with shading in the creases.
+var suitWeave;
+function turnoutFabric(){
+  if(!suitWeave){
+    var c=document.createElement('canvas');c.width=c.height=256;
+    var ctx=c.getContext('2d'),im=ctx.createImageData(256,256),seed=613;
+    for(var y=0;y<256;y++)for(var x=0;x<256;x++){
+      seed=(1664525*seed+1013904223)>>>0;
+      var lum=211+(seed/4294967296-.5)*39+(((x+y)&3)<2?9:-9)
+        -(x%32===0||y%32===0?29:0)+(x%32===1||y%32===1?13:0);
+      var i=4*(y*256+x);
+      im.data[i]=im.data[i+1]=im.data[i+2]=lum;im.data[i+3]=255;
+    }
+    ctx.putImageData(im,0,0);
+    suitWeave=new THREE.CanvasTexture(c);suitWeave.wrapS=suitWeave.wrapT=THREE.RepeatWrapping;
+    suitWeave.colorSpace=THREE.SRGBColorSpace;suitWeave.anisotropy=4;
+  }
+  return M(0xd0a971,.96,0,{map:suitWeave,bumpMap:suitWeave,bumpScale:.006});
+}
 function suitedWalker(helmet){
   var root=new THREE.Group(),parts={},body=new THREE.Group(),head=new THREE.Group();
-  body.position.y=.85;root.add(body);head.position.y=.64;body.add(head);
-  var coat=surfMat(0xb79a70,.94,.01,SURF.generic,{bumpScale:.025});
+  body.position.y=.85;root.add(body);head.position.y=.663;head.scale.setScalar(1.066);body.add(head);
+  var coat=turnoutFabric(),folded=coat.clone();folded.vertexColors=true;
   var seam=M(0x76624b,.84),trim=M(0x272d32,.77),rubber=M(0x151a20,.65);
   var silver=M(0xdce4df,.42,.38,{emissive:0x354144}),lime=M(0xd9eb40,.46,.05,{emissive:0x474711});
-  var helm=M(helmet||0xffad0a,.23,.24),metal=MAT.steel,scarlet=M(0xc53317,.45),strap=M(0x343d41,.88);
+  var helm=M(helmet||0xcadd29,.26,.09),metal=MAT.steel,scarlet=M(0xc53317,.45),strap=M(0x343d41,.88);
   var glass=M(0x18303b,.14,.68),bottle=M(0xe4e9e5,.32,.26);
   function group(parent,x,y,z){var g=new THREE.Group();parent.add(g);g.position.set(x,y,z);return g;}
   function soft(p,m,x,y,z,w,h,d,r){
     return mesh(new THREE.RoundedBoxGeometry(w,h,d,2,r||.014),m,x,y,z,p);
   }
   function shape(p,m,rows,fold){
-    var vs=[],idx=[],n=32;
+    var cloth=m===coat,vs=[],idx=[],uv=[],colors=[],n=cloth?40:32,rings=0;
+    var repeat=rows.some(function(r){return r[1]>.19;})?4:2;
+    function ring(y,w,d,z){
+      for(var i=0;i<=n;i++){
+        var a=i*Math.PI*2/n,crease=Math.sin(83*y+3*Math.sin(a*2+6*y)+Math.cos(5*a-16*y));
+        var crease2=Math.sin(y*147+Math.sin(3*a)*2+a*3);
+        var tuck=Math.pow(Math.max(0,crease),4);
+        var k=1+(fold||0)*.64*(.61*Math.sin(a*7+12*y)+.46*Math.cos(a*4-18*y)+.55*crease2-1.3*tuck);
+        vs.push(w*Math.cos(a)*k,y,d*Math.sin(a)*k+z);
+        uv.push(i/n*repeat,y*3.4);
+        if(cloth){
+          var ao=(.98-.17*tuck+.035*crease2)*(.89+.11*Math.cos(2*a+1.1));
+          colors.push(ao,ao,ao);
+        }
+        if(rings&&i<n){
+          var c=(rings-1)*(n+1)+i,b=c+1;
+          idx.push(c,c+n+1,b,b,c+n+1,b+n+1);
+        }
+      }
+      rings++;
+    }
     rows.forEach(function(row,j){
-      for(var i=0;i<n;i++){
-        var a=i*Math.PI*2/n,k=1+(fold||0)*(Math.sin(a*7+j*.6)+.55*Math.cos(a*4-j*.8));
-        vs.push(row[1]*Math.cos(a)*k,row[0]+(fold||0)*.17*Math.sin(a*3+j),row[2]*Math.sin(a)*k+(row[3]||0));
-        if(j){var c=(j-1)*n+i,b=(j-1)*n+(i+1)%n;idx.push(c,c+n,b,b,c+n,b+n);}
+      var prev=j?rows[j-1]:row,num=cloth?Math.max(1,Math.ceil((row[0]-prev[0])/.009)):1;
+      for(var l=1;l<=num;l++){
+        function at(k){return (prev[k]||0)*(1-l/num)+(row[k]||0)*l/num;}
+        ring(at(0),at(1),at(2),at(3));
       }
     });
     var geom=new THREE.BufferGeometry();
-    geom.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));geom.setIndex(idx);geom.computeVertexNormals();
+    geom.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));
+    geom.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    if(cloth){geom.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));m=folded;}
+    geom.setIndex(idx);geom.computeVertexNormals();
+    var normal=geom.attributes.normal;
+    for(var j=0;j<rings;j++){
+      var start=j*(n+1),end=start+n;
+      var avg=new THREE.Vector3().fromBufferAttribute(normal,start).add(new THREE.Vector3().fromBufferAttribute(normal,end)).normalize();
+      normal.setXYZ(start,avg.x,avg.y,avg.z);normal.setXYZ(end,avg.x,avg.y,avg.z);
+    }
     return mesh(geom,m,0,0,0,p);
   }
   function band(p,y,w,d,h){
@@ -6676,7 +6731,10 @@ function suitedWalker(helmet){
     soft(boot,rubber,0,.019,.007,.172,.195,.187,.039);
     soft(boot,trim,0,-.029,.053,.174,.111,.307,.042);
     soft(boot,rubber,0,-.085,.053,.18,.042,.321,.015);
-    soft(boot,helm,0,-.065,-.097,.1,.019,.015);
+    soft(boot,lime,0,-.056,-.099,.11,.018,.015);
+    soft(boot,rubber,0,-.018,.164,.171,.083,.098,.036);
+    for(var tread=0;tread<7;tread++)soft(boot,trim,0,-.099,-.08+tread*.044,.184,.018,.028,.005);
+    tube([[d*.095,.007,-.049],[d*.095,.024,.037],[d*.089,-.024,.117]],.008,seam,boot);
     tube([[d*.133,.087,.124],[d*.171,.29,.127],[d*.137,.512,.075],[d*.14,.524,-.08],[d*.154,.233,-.188]],.032,trim,body);
     soft(body,trim,.212*d,.063,-.023,.103,.144,.132);
     soft(body,metal,.214*d,.038,-.097,.072,.041,.018);
@@ -6695,37 +6753,72 @@ function suitedWalker(helmet){
   cyl(.009,.011,.207,trim,-.18,.499,.167,body,8);
   soft(body,helm,-.146,.372,.198,.069,.026,.012);
   badge(body,.105,.096,.366,.168);
-  // Fire hood, swept helmet brim, crown ridge, rear reflective strips and facepiece.
-  shape(head,trim,[[-.21,.172,.159,-.023],[-.16,.149,.146,-.019],[-.098,.127,.13],[.025,.132,.14],[.12,.094,.114],[.14,0,0]],.024);
-  var rim=group(head,0,0,0);rim.rotation.x=-.135;
-  shape(rim,rubber,[[.033,.144,.175],[.039,.174,.219,-.007],[.049,.176,.218,-.007],[.058,.159,.202]]);
-  shape(rim,helm,[[.047,.175,.213,-.007],[.065,.161,.193],[.091,.155,.172],[.132,.148,.159],[.174,.125,.14],[.207,.085,.095],[.222,0,0]]);
-  shape(rim,lime,[[.077,.161,.184],[.101,.157,.174]]);
-  soft(rim,helm,0,.21,0,.05,.039,.199,.018);
+  // Layered fire hood, swept shell with side rails, locator strips and lamp.
+  shape(head,trim,[[-.209,.168,.159,-.027],[-.151,.157,.15,-.032],[-.08,.135,.139],[.022,.137,.14],[.115,.11,.113],[.14,0,0]],.048);
+  var rim=group(head,0,0,0);rim.rotation.x=-.154;
+  shape(rim,rubber,[[.021,.134,.161],[.026,.17,.214,-.013],[.038,.172,.216,-.013],[.045,.157,.193]]);
+  shape(rim,helm,[[.037,.17,.212,-.014],[.048,.165,.207,-.012],[.057,.157,.192],[.088,.156,.182],[.14,.143,.162],[.174,.118,.137],[.201,.091,.105],[.217,.05,.057],[.224,0,0]]);
+  shape(rim,silver,[[.063,.16,.193,-.002],[.084,.159,.185,-.002]]);
+  shape(rim,lime,[[.069,.161,.193,-.002],[.076,.161,.191,-.002]]);
+  soft(rim,helm,0,.207,0,.052,.041,.198,.018);
+  soft(rim,trim,0,.142,.16,.118,.097,.033);
+  badge(rim,.105,0,.147,.178);badge(rim,.134,0,.119,-.181,Math.PI);
+  cyl(.036,.038,.027,rubber,0,-.015,-.183,rim,24).rotation.x=Math.PI/2;
+  cyl(.026,.026,.008,strap,0,-.015,-.2,rim,12).rotation.x=Math.PI/2;
   [-1,1].forEach(function(d){
-    tube([[d*.08,.133,-.132],[d*.078,.187,-.071],[d*.069,.204,.012],[d*.079,.158,.124]],.009,helm,rim);
-    soft(rim,trim,d*.146,.078,-.012,.039,.071,.121);
-    soft(head,trim,d*.116,-.048,-.022,.027,.211,.125,.013);
+    tube([[d*.083,.091,-.154],[d*.082,.152,-.113],[d*.074,.2,-.043],[d*.069,.202,.034],[d*.08,.158,.111]],.011,helm,rim);
+    tube([[d*.12,.107,-.088],[d*.116,.16,-.044],[d*.113,.167,.028],[d*.133,.107,.084]],.009,silver,rim);
+    soft(rim,trim,d*.151,.085,-.01,.033,.059,.168);
+    for(var j=0;j<6;j++)soft(rim,rubber,d*.169,.09,-.065+j*.022,.009,.031,.013,.003);
+    cyl(.02,.02,.039,metal,d*.156,.084,.064,rim,12).rotation.z=Math.PI/2;
+    tube([[d*.13,.018,-.082],[d*.132,-.072,.042],[d*.092,-.144,.092],[0,-.167,.102]],.014,rubber,head);
   });
-  badge(rim,.138,0,.135,.17);badge(rim,.135,0,.135,-.17,Math.PI);
-  soft(head,rubber,0,-.041,.116,.221,.223,.134,.062);
-  soft(head,glass,0,-.011,.157,.211,.137,.084,.04);
-  soft(head,M(0x829da4,.22,.57),0,.026,.198,.129,.008,.006);
-  cyl(.058,.061,.083,rubber,0,-.109,.206,head,18).rotation.x=Math.PI/2;
-  cyl(.034,.035,.01,scarlet,0,-.109,.249,head,18).rotation.x=Math.PI/2;
-  soft(head,trim,.162,.064,.018,.041,.063,.161);
-  cyl(.031,.033,.041,metal,.162,.064,.093,head,12).rotation.x=Math.PI/2;
-  // Contoured cylinder, webbing, low valve and regulator supply hose.
-  soft(body,trim,0,.215,-.178,.274,.545,.075,.032);
-  shape(body,bottle,[[-.026,0,0,-.261],[-.01,.071,.071,-.261],[.04,.105,.105,-.261],[.411,.105,.105,-.261],[.445,.099,.099,-.261],[.49,.067,.067,-.261],[.502,0,0,-.261]]);
-  [-.006,.086,.332,.405].forEach(function(y,i){
-    cyl(.11,.11,i===0?.053:.041,i===3?lime:rubber,0,y,-.261,body,22);
+  // Mask gasket, curved polycarbonate lens, regulator and quick coupling.
+  soft(head,rubber,0,-.038,.106,.237,.23,.147,.067);
+  shape(head,glass,[[-.1,0,0,.149],[-.073,.092,.047,.146],[-.023,.112,.068,.133],[.041,.107,.062,.133],[.059,.081,.035,.132],[.065,0,0,.131]]);
+  tube([[-.098,-.043,.168],[-.062,-.071,.184],[0,-.058,.204],[.062,-.071,.184],[.098,-.043,.168]],.009,trim,head);
+  tube([[-.083,.012,.172],[-.034,.023,.192],[.038,.026,.191]],.003,M(0xa0c8d3,.18,.39),head);
+  cyl(.054,.06,.085,rubber,0,-.108,.196,head,24).rotation.x=Math.PI/2;
+  cyl(.042,.042,.011,metal,0,-.108,.243,head,24).rotation.x=Math.PI/2;
+  cyl(.034,.034,.013,scarlet,0,-.108,.253,head,20).rotation.x=Math.PI/2;
+  for(var j=-2;j<=2;j++)soft(head,rubber,.011*j,-.108,.26,.005,.033,.005,.002);
+  soft(rim,rubber,.18,.095,-.009,.035,.068,.082);
+  cyl(.024,.023,.192,trim,.188,.103,0,rim,16).rotation.x=Math.PI/2;
+  cyl(.036,.031,.058,rubber,.188,.103,.098,rim,18).rotation.x=Math.PI/2;
+  cyl(.029,.029,.012,silver,.188,.103,.131,rim,18).rotation.x=Math.PI/2;
+  // Articulated backplate, padded wings, pressure gauge and carbon cylinder.
+  soft(body,trim,0,.221,-.168,.297,.56,.083,.034);
+  var led=M(0x5dffd1,.25,.2,{emissive:0x19c776});
+  [-1,1].forEach(function(d){
+    soft(body,rubber,.128*d,.232,-.218,.051,.432,.052,.022);
+    soft(body,strap,.141*d,.397,-.234,.055,.126,.049,.016);
+    soft(body,led,.141*d,.424,-.261,.029,.043,.01,.004);
+    soft(body,silver,.143*d,.367,-.262,.028,.012,.008,.002);
+    tube([[d*.146,.126,-.222],[d*.154,.058,-.244],[d*.118,-.032,-.253],[d*.068,-.049,-.253]],.014,trim,body);
+    for(var j=0;j<4;j++)soft(body,seam,d*.166,.318+j*.025,.161,.048,.004,.007,.002);
+    for(var j=0;j<4;j++)soft(suitShin(d),strap,0,.014-.022*j,.14,.098,.009,.008,.004);
   });
-  soft(body,rubber,0,.207,-.361,.152,.104,.019);
-  badge(body,.143,0,.207,-.373,Math.PI);
-  cyl(.043,.044,.089,metal,0,-.058,-.261,body,12);
-  cyl(.042,.042,.052,scarlet,.062,-.075,-.261,body,14).rotation.z=Math.PI/2;
-  tube([[-.03,-.063,-.263],[-.17,.067,-.245],[-.187,.439,-.144],[-.141,.507,-.075],[-.108,.41,.176],[-.084,.372,.244],[0,.532,.221]],.016,rubber,body);
+  function suitShin(d){return d<0?parts.shinL:parts.shinR;}
+  soft(body,trim,.161,.291,.188,.076,.133,.065);
+  soft(body,led,.161,.312,.224,.05,.041,.009,.003);
+  soft(body,scarlet,.161,.265,.225,.027,.018,.009,.002);
+  shape(body,bottle,[[-.013,0,0,-.262],[.008,.06,.06,-.262],[.033,.088,.088,-.262],[.065,.098,.098,-.262],[.426,.098,.098,-.262],[.461,.091,.091,-.262],[.489,.069,.069,-.262],[.506,.043,.043,-.262],[.513,0,0,-.262]]);
+  [[.042,.051,rubber],[.074,.013,scarlet],[.113,.039,trim],[.142,.01,metal],[.335,.043,trim],[.37,.021,lime],[.391,.019,silver],[.412,.021,lime],[.431,.009,trim]].forEach(function(t){
+    cyl(.103,.103,t[1],t[2],0,t[0],-.262,body,36);
+  });
+  var label=document.createElement('canvas');label.width=384;label.height=328;
+  var pen=label.getContext('2d');pen.textAlign='center';
+  pen.fillStyle='#e5e7dd';pen.fillRect(0,0,384,328);
+  pen.fillStyle='#202b30';pen.fillRect(12,20,360,109);pen.fillStyle='white';
+  pen.font='900 86px sans-serif';pen.fillText('소 방',192,105);
+  pen.font='italic 1000 124px sans-serif';pen.fillStyle='#c63516';pen.fillText('119',182,247);
+  pen.fillStyle='#41494d';for(var j=0;j<54;j++)pen.fillRect(41+j*5.6,272,1+j%4,31);
+  var decal=new THREE.CanvasTexture(label);decal.colorSpace=THREE.SRGBColorSpace;decal.anisotropy=8;
+  mesh(new THREE.CylinderGeometry(.099,.099,.159,26,1,true,Math.PI-.94,1.88),M(0xffffff,.64,.04,{map:decal}),0,.23,-.262,body);
+  cyl(.034,.039,.074,metal,0,-.032,-.262,body,10);
+  cyl(.024,.024,.126,metal,.023,-.06,-.262,body,12).rotation.z=Math.PI/2;
+  cyl(.037,.037,.04,scarlet,.083,-.06,-.262,body,12).rotation.z=Math.PI/2;
+  tube([[-.03,-.063,-.263],[-.17,.067,-.245],[-.187,.439,-.144],[-.141,.507,-.075],[-.108,.41,.176],[-.084,.372,.244],[-.056,.492,.233],[-.021,.559,.219]],.015,rubber,body);
   root.userData.parts=parts;root.userData.body=body;root.userData.head=head;
   // Batch only the rigid pieces attached directly to each moving joint.
   [body,head,rim].concat(Object.values(parts)).forEach(function(g){
@@ -6739,47 +6832,56 @@ function suitedWalker(helmet){
 function animateSuit(stance,weight,travel,dt){
   var p=walker.userData.parts,body=walker.userData.body,head=walker.userData.head;
   var ladder=walk.mode==='skyladder',link=walk.mode==='link';
-  var t=walk.phase*2.81;
-  var stride=abs(travel)>.0001?1:0;
-  walk.stride=THREE.MathUtils.damp(walk.stride,stride,16,dt);
-  var move=walk.stride*(1-weight);
-  body.rotation.y=Math.sin(t)*.092*move;
-  body.rotation.x=.065+.078*move+.018*weight;
-  body.position.x=.016*move*Math.cos(t);
-  body.position.y=.85+.018*move*Math.cos(2*t)+.0035*Math.sin(3*elapsed);
-  body.rotation.z=.021*move*Math.sin(t)+.023*weight*Math.sin((walk.y-.2)*Math.PI/.253);
-  head.rotation.x=-body.rotation.x-.31*weight;
-  head.rotation.y=THREE.MathUtils.damp(head.rotation.y,.08*Math.sin(t)*move,12,dt);
+  var sy=walker.scale.y,gap=ladder?roofPitch:link?linkRise/11:.263;
+  var origin=ladder?railFloor:link?towerTop-.075:.58,step=(walk.y-origin)/gap;
+  var phase=walk.phase%1,t=phase*Math.PI*2;
+  walk.stride=THREE.MathUtils.damp(walk.stride,abs(travel)>.0001?1:0,15,dt);
+  var move=walk.stride*(1-weight),breath=Math.sin(2.5*elapsed);
+  var hips=-.01-move*(.018+.033*Math.cos(t)**2);
+  var sway=.025*move*Math.sin(t)+.018*weight*Math.sin(step*Math.PI);
+  body.rotation.y=-.096*Math.cos(t)*move+.049*weight*Math.sin(step*Math.PI);
+  body.rotation.x=.043+.071*move+.062*weight;
+  body.position.x=sway;
+  body.position.y=.85+hips+.0035*breath;
+  body.rotation.z=.029*move*Math.sin(t)+.027*weight*Math.sin(step*Math.PI);
+  head.rotation.x=-body.rotation.x-.29*weight-.013*breath;
+  head.rotation.y=-.67*body.rotation.y;
+  // Two-link inverse kinematics. Positive local Z is the wearer's forward axis.
   var pose=[];
   function solve(down,forward,a,b,bend){
     var r=clamp(Math.hypot(down,forward),abs(a-b)+.001,a+b-.001);
     var angle=Math.acos(clamp((a*a+r*r-b*b)/(2*a*r),-1,1));
     return [-Math.atan2(forward,down)-bend*angle,bend*Math.acos(clamp((r*r-a*a-b*b)/(2*a*b),-1,1))];
   }
+  // Index actual bars by height. Reversing the climb retraces the same holds.
+  function rung(parity,lead){
+    var pos=(step+lead-parity)/2,n=Math.floor(pos),s=easeBetween(pos-n,.59,.98);
+    var height=origin+(parity+2*(n+s))*gap;
+    var z=ladder?skyZ+.218-.53*(height-railFloor)/(roofRise-.215):
+      link?-.13-(height-origin)*.049:0;
+    var reach=ladder||link?walk.z-z:Math.hypot(.76+walk.x,.76-walk.z);
+    return {h:(height-walk.y)/sy,z:reach/sy,lift:Math.sin(s*Math.PI)};
+  }
   for(var i=0;i<2;i++){
-    var side=i?1:-1,k=i?'R':'L',swing=side*Math.sin(t);
-    var u=move*Math.max(0,side*Math.cos(t)),j=i*2;
-    var leg=-.13+.36*swing*move-.42*u,knee=.24+.69*u;
-
+    var side=i?1:-1,k=i?'R':'L',j=i*2;
+    // Stance covers 54% of each cycle. The boot travels backwards at ground speed.
+    var u=(phase+.5*i)%1,s=clamp((u-.54)/.46,0,1),swing=Math.sin(Math.PI*s);
+    var z=(.27-u+easeBetween(s,0,1))*.88/sy;
+    var lift=move*swing*(.09+.047*(1-s));
+    var legs=solve(.748+hips-lift,z*move,.376,.372,1);
+    var leg=legs[0],knee=legs[1],foot=move*swing*(.49-.76*s);
+    var arm=.165-.355*side*Math.cos(t)*move,elbow=-.425-.19*move;
     if(link&&walk.link>linkRise+.62&&walk.link<linkRise+2){leg=stance[4+j]-.13;knee=stance[5+j];}
-    var arm=.108-.34*swing*move,elbow=-.49-.16*move;
     if(weight){
-      var gap=ladder?roofPitch:link?linkRise/11:.263;
-      var origin=ladder?railFloor:link?towerTop-.075:.58;
-      var sy=walker.scale.y,step=(walk.y-origin)/gap;
-      function target(index,offset){
-        var pos=(step-index+(offset||.85))*.5,frac=pos-Math.floor(pos);
-        return (index+2*(Math.floor(pos)+easeBetween(frac,.49,.99))-step)*gap/sy;
-      }
-      var fy=target(i,1.04),hy=target(1-i)+5*gap/sy;
-      // Cap overhead reach at the last rail. As the chest emerges, brace on the sill.
+      var toe=rung(i,1.7),palm=rung(1-i,5.52);
       if(ladder||link){
         var sill=((ladder?roofY:yawFloor)-walk.y)/sy;
-        hy=Math.min(hy,Math.max(.91,sill-.086));
+        palm.h=Math.min(palm.h,Math.max(.91,sill-.086));
       }
-      var legs=solve(.854+.045/sy-.106-fy,.291,.376,.372,1);
-      var arms=solve(1.269+.045/sy-hy,ladder?.498:.431,.311,.368,-1);
-      leg+=(legs[0]-leg)*weight;knee+=(legs[1]-knee)*weight;
+      var bent=solve(.748+hips+.018/sy-toe.h-.058*toe.lift,toe.z-.142-.126*toe.lift,.376,.372,1);
+      var arms=solve(1.269+hips+.045/sy-palm.h,palm.z-.047-.119*palm.lift,.311,.385,-1);
+      leg+=(bent[0]-leg)*weight;knee+=(bent[1]-knee)*weight;
+      foot+=.23*toe.lift*weight;
       arm+=(arms[0]-body.rotation.x-arm)*weight;elbow+=(arms[1]-elbow)*weight;
       if(link||ladder){
         var distance=abs((link?walk.link:walk.sky)-(link?linkStop:skyStop));
@@ -6787,9 +6889,10 @@ function animateSuit(stance,weight,travel,dt){
         if(!i){arm+=(-2.64-arm)*hand;elbow+=(-.29-elbow)*hand;}
       }
     }
-    pose[j]=arm;pose[j+1]=side*(.104-.079*weight);pose[4+j]=leg;pose[5+j]=knee;
+    p['leg'+k].position.set(.112*side+sway*.43,.854+hips,0);
+    pose[j]=arm;pose[j+1]=side*(.112-.103*weight);pose[4+j]=leg;pose[5+j]=knee;
     p['elbow'+k].rotation.x=elbow;
-    p['boot'+k].rotation.x=-leg-knee+.25*u;
+    p['boot'+k].rotation.x=-leg-knee+foot;
   }
   posePerson(walker,pose);
   p.legL.rotation.z=-(.057-.045*move-.052*weight);
@@ -7215,7 +7318,7 @@ function leaveWalk(){
   navKeys.querySelector('[data-move=s]').lastChild.textContent='후진';
   navKeys.querySelector('[data-move=q]').lastChild.textContent='하강';
   navKeys.querySelector('[data-move=e]').lastChild.textContent='상승';
-  walk.active=false;walk.drag=null;walk.busy=null;moveKeys={};pressedPointers.clear();syncKeyState();
+  resetDescent();walk.active=false;walk.drag=null;walk.busy=null;moveKeys={};pressedPointers.clear();syncKeyState();
   cutLandingRails(false);deckConfig(false);hatchG.visible=floorHatch.visible=true;
   rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
   p1.visible=p2.visible=true;
@@ -7252,7 +7355,7 @@ function walkUI(){
     where=walk.z>1.7?'나셀 · 주축':walk.z<-1.55?'나셀 · 발전기':'나셀 · 증속기';
     txt=atRoofFoot()?'F로 지붕 사다리를 잡으세요.':walk.z<-2.56?'사다리 앞 노란 표시로 이동하세요.':
       walk.x<1.735&&abs(walk.z-.12)<1.5?'계단 옆 노란 선을 따라 통로로 나가세요.':
-      'W로 뒤쪽 지붕 사다리 · S로 허브 방향 · A/D로 좌우 이동';
+      '방향키 · 화면 기준 이동  /  Q·E 또는 드래그 · 시점 회전';
     a=atRoofFoot()?'F · 지붕 사다리':abs(walk.z-.12)<1.26?'F · 승강장으로':'';
     b=walk.inspect?'R · 통로 보기':'R · 기계 단면';
     back=atRoofFoot()?'B · 승강장으로':'';
@@ -7283,15 +7386,28 @@ function walkUI(){
     if(up)b='';
     back=up||down?'B · 내리기':'';
   }
-  if(m==='deck'&&walk.inspect)txt='기계 단면 · A/D로 통로를 따라 옆으로 이동합니다.';
+  if(m==='deck'&&walk.inspect&&!atRoofFoot())
+    txt=walk.x<1.735&&abs(walk.z-.12)<1.5?'계단 옆 노란 선 바깥쪽으로 돌아가세요.':'기계 단면 · 화면 기준 방향키 이동 · Q/E로 회전';
+  if(walk.drop){
+    var dd=walk.drop;
+    where=dd.glide?'낙하산 · 게임 전용':'로프 · 가상 체험';
+    txt=dd.paused?'일시 정지':dd.route.length?'지붕 가장자리로 이동 중':
+      dd.glide?'← → 좌우 이동 · ↑ ↓ 속도 조절':'↑ ↓ 속도 조절 · 드래그로 둘러보기';
+    a=dd.paused?'F · 계속':'F · 일시 정지';b='';back='B · 지붕 복귀';no=false;
+  }else if(walk.landed){
+    where='지상 도착';txt=walk.landed+' 착지 완료 · 방향키로 걷기';
+    a=b='';back='B · 지붕 다시 체험';
+  }
+  var flightMenu=m==='roof'&&!walk.busy&&walk.glass===walk.glassGoal;
+  ui('airChoices').hidden=!flightMenu;
   if(walk.busy){txt=walk.busy.label;a=b=back='';}
   function set(id,t){if(ui(id).textContent!==t)ui(id).textContent=t;}
   set('walkPlace',where);set('walkText',txt);
-  var linkKeys=m==='link'||m==='skyladder'||m==='ladder'||m==='lift';
+  var linkKeys=m==='drop'||m==='link'||m==='skyladder'||m==='ladder'||m==='lift';
   if(linkKeys!==walk.linkKeys){
     walk.linkKeys=linkKeys;
-    navKeys.querySelector('[data-move=w]').lastChild.textContent=linkKeys?'상승':'전진';
-    navKeys.querySelector('[data-move=s]').lastChild.textContent=linkKeys?'하강':'후진';
+    navKeys.querySelector('[data-move=w]').lastChild.textContent=m==='drop'?'빠르게':linkKeys?'상승':'전진';
+    navKeys.querySelector('[data-move=s]').lastChild.textContent=m==='drop'?'느리게':linkKeys?'하강':'후진';
   }
   set('walkHeight',Math.round(Math.max(0,walk.y-lower)*UNIT_M)+' m');
   [['act',a],['other',b],['backWalk',back]].forEach(function(o){set(o[0],o[1]);ui(o[0]).hidden=!o[1];});
@@ -7316,7 +7432,6 @@ function easeBetween(v,a,b){return THREE.MathUtils.smoothstep(v,a,b);}
 function takeLink(fromDeck){
   if(walk.inspect){
     walk.inspect=false;inspectMachine();
-    if(!walk.first)walk.yaw-=1.17;
   }
   var x=fromDeck?1.78:0,z=fromDeck?.12:.22;
   walk.auto=0;walk.descending=fromDeck;walk.link=fromDeck?linkEnd:0;
@@ -7345,7 +7460,7 @@ function advanceLink(input,dt){
   var direction=input||walk.auto;
   if(walk.lid!==walk.lidGoal)direction=0;
   if(direction>0&&prev===linkStop&&walk.lid<1){direction=0;walk.auto=0;}
-  var next=clamp(prev+direction*dt*.83,0,walk.lid===1?linkEnd:linkStop);
+  var next=clamp(prev+direction*dt*(walk.auto||prev>=linkRise?.83:.69),0,walk.lid===1?linkEnd:linkStop);
   // Pause below the open cover on descent so it can be closed within reach.
   if(prev>linkStop&&next<=linkStop)next=linkStop;
   if(direction)walk.descending=direction<0;
@@ -7379,7 +7494,6 @@ function atSkylight(){return walk.x<=skyX-.79&&Math.hypot(walk.x-.32,walk.z-skyZ
 function toSky(fromRoof){
   if(walk.inspect){
     walk.inspect=false;inspectMachine();
-    if(!walk.first)walk.yaw-=1.17;
   }
   var x=fromRoof?.32:skyX,z=fromRoof?skyZ:skyZ+.6;
   walk.sky=fromRoof?skyEnd:0;walk.auto=0;walk.skyDown=fromRoof;
@@ -7410,7 +7524,7 @@ function climbSkylight(f,dt){
   if(f)walk.auto=0;
   var dir=walk.glass===walk.glassGoal?f||walk.auto:0,prev=walk.sky;
   if(dir>0&&!walk.glass&&prev===skyStop)dir=0;
-  var next=clamp(prev+.827*dir*dt,0,walk.glass===1?skyEnd:skyStop);
+  var next=clamp(prev+(walk.auto||prev>=roofRise?.827:.69)*dir*dt,0,walk.glass===1?skyEnd:skyStop);
   if(prev>skyStop&&next<=skyStop)next=skyStop;
   if(next===skyStop&&prev!==next){walk.auto=0;walk.waitForRelease=true;}
   if(dir)walk.skyDown=dir<0;
@@ -7426,9 +7540,187 @@ function climbSkylight(f,dt){
   if(next===skyEnd&&dir>0)endLink('roof');
   return next-prev;
 }
+// Two optional game sequences. These are fictional routes, separate from the rescue scenarios.
+var airKit=new THREE.Group(),wing=new THREE.Group(),dropLine=new THREE.Group();
+scene.add(airKit,dropLine);airKit.add(wing);airKit.visible=dropLine.visible=false;
+var launchZ=-1.46,landingY=.35,lineX=3.4;
+var cord=M(0xffde61,.58,.08,{emissive:0x443403}),webbing=M(0x203444,.78,.12);
+function flightLine(group,mat,r){return cyl(r,r,1,mat,0,0,0,group,8);}
+var runner=flightLine(dropLine,cord,.023),tailLine=flightLine(dropLine,cord,.02);
+var pulley=new THREE.Vector3(lineX,roofY+1.52,launchZ);
+(function(){
+  var x=2.23;
+  box(.42,.08,.45,MAT.darkSteel,x,roofY+.04,launchZ+.43,dropLine);
+  box(.129,1.55,.124,MAT.yellow,x,roofY+.78,launchZ+.43,dropLine);
+  var boom=flightLine(dropLine,MAT.yellow,.083);
+  setSeg(boom,new THREE.Vector3(x,pulley.y,launchZ+.43),pulley);
+  var brace=flightLine(dropLine,MAT.steel,.039);
+  setSeg(brace,new THREE.Vector3(x,roofY+.37,launchZ+.43),new THREE.Vector3(3.19,pulley.y,launchZ+.077));
+  cyl(.106,.106,.159,MAT.darkSteel,lineX,pulley.y,launchZ,dropLine,24).rotation.x=Math.PI/2;
+  // Airfoil cross sections with 11 inflated cells, arched tips, seams and suspension fans.
+  var panels=[0x132f43,0xff561d,0xff561d,0xf9f5dc,0xff561d,0xffb629,0xff561d,0xf9f5dc,0xff561d,0xff561d,0x132f43]
+    .map(function(c){return M(c,.75,0,{side:THREE.DoubleSide,emissive:c,emissiveIntensity:.13});});
+  function profile(u,v){
+    var a=Math.PI*v*2,tip=u*u,bulge=Math.abs(Math.sin((u+1)*5.5*Math.PI));
+    var forward=Math.cos(a)*(.98-.19*tip);
+    return [forward-.35*tip,4.7-1.07*tip+.09*forward+Math.sin(a)*(.19+.08*forward+.084*bulge),3.1*u];
+  }
+  for(var cell=0;cell<11;cell++){
+    var vs=[],ix=[];
+    for(var j=0;j<=6;j++)for(var k=0;k<=24;k++){
+      vs.push.apply(vs,profile(2*(cell+j/6)/11-1,k/24));
+      if(j<6&&k<24){
+        var a=j*25+k;ix.push(a,a+1,a+25,a+25,a+1,a+26);
+      }
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));geo.setIndex(ix);geo.computeVertexNormals();
+    mesh(geo,panels[cell],0,0,0,wing);
+  }
+  [-1,1].forEach(function(d){
+    var center=new THREE.Vector3(0,1.65,d*.36);
+    setSeg(flightLine(wing,webbing,.024),new THREE.Vector3(0,1.02,d*.172),center);
+    for(var j=0;j<6;j++){
+      var u=d*(1+j*2)/11;
+      for(var v of [.652,.85]){
+        var end=new THREE.Vector3().fromArray(profile(u,v));
+        setSeg(flightLine(wing,cord,.009),center,end);
+      }
+    }
+    var endPoints=[[0,4.7-1.07,3.1*d]];
+    for(var k=0;k<=24;k++)endPoints.push(profile(d,k/24));
+    var cap=new THREE.BufferGeometry().setFromPoints(endPoints.map(function(p){return new THREE.Vector3().fromArray(p);}));
+    var tris=[];for(var k=1;k<=24;k++)tris.push(0,k,k+1);
+    cap.setIndex(tris);cap.computeVertexNormals();mesh(cap,panels[0],0,0,0,wing);
+  });
+  mergeStaticMeshes(wing,true);
+})();
+var anchorEnd=new THREE.Vector3(),ropeFoot=new THREE.Vector3(lineX,.36,launchZ);
+function resetDescent(){
+  airKit.visible=dropLine.visible=false;walk.drop=null;walk.landed=false;
+  ui('pov').disabled=false;walker.rotation.z=walker.rotation.x=0;
+}
+function replayRoof(){
+  resetDescent();walk.x=skyX-1.01;walk.y=roofY;walk.z=skyZ;walk.sky=skyEnd;
+  walk.face=walker.rotation.y=Math.PI;walk.waitForRelease=true;walkMode('roof');
+}
+function launchDrop(glide){
+  if(walk.mode!=='roof'||walk.drop||walk.glass!==walk.glassGoal)return;
+  var route=[];
+  // Reach the open lane between the rooftop vents and the hatch before turning to the edge.
+  if(walk.x< -3.67){
+    var gapZ=[-3.61,-1.24,1.06,3.54].reduce(function(a,b){
+      return abs(walk.z-a)<abs(walk.z-b)?a:b;
+    });
+    route.push([walk.x,gapZ],[-.71,gapZ]);
+  }else if(walk.x< -1.13)route.push([-.71,walk.z]);
+  if(walk.x>.51)route.push([walk.x,launchZ]);
+  else route.push([clamp(walk.x,-.71,.23),launchZ]);
+  route.push([1.85,launchZ],[2.39,launchZ]);
+  if(walk.first){walk.first=false;walkMode('roof');}
+  walk.drop={glide:glide,route:route,time:0,progress:0,paused:false,steer:0,drift:0,
+    yaw:Math.atan2(Math.sin(walk.yaw),Math.cos(walk.yaw)),pitch:walk.pitch};
+  walk.auto=0;walk.drag=null;walk.landed=false;walk.yaw=walk.drop.yaw;
+  walk.mode='drop';ui('walkTop').classList.remove('section');ui('pov').disabled=true;
+  walkUI();
+}
+function dropPose(glide,t,amount){
+  var p=walker.userData.parts,body=walker.userData.body;
+  var tremor=Math.sin(t*2.6),height=glide?.26:.61;
+  body.rotation.x+=(-height*.62-body.rotation.x)*amount;
+  walker.userData.head.rotation.x=.21*amount;
+  for(var i=0;i<2;i++){
+    var k=i?'R':'L',d=i?1:-1;
+    var a=p['arm'+k],leg=p['leg'+k],shin=p['shin'+k],el=p['elbow'+k];
+    a.rotation.x+=((glide?-1.65:i?-.01:-.92)-a.rotation.x)*amount;
+    a.rotation.z+=((glide?.57*d:-.31*d)-a.rotation.z)*amount;
+    el.rotation.x+=((glide?-1.36:i?-.89:-1.17)-el.rotation.x)*amount;
+    leg.rotation.x+=((glide?-.48:-1.32)+.096*tremor*d-leg.rotation.x)*amount;
+    shin.rotation.x+=((glide?.63:1.02)-shin.rotation.x)*amount;
+    p['boot'+k].rotation.x=-leg.rotation.x-shin.rotation.x+.16*amount;
+  }
+}
+function advanceDrop(dt,f,r){
+  var d=walk.drop,g=d.glide,travel=0;
+  var speed=d.paused?0:f>0||moveKeys.shift||padKeys.shift?1.7:f<0?.46:1;
+  var delta=dt*speed;
+  d.time+=delta;
+  if(d.route.length){
+    var node=d.route[0],dx=node[0]-walk.x,dz=node[1]-walk.z,len=Math.hypot(dx,dz);
+    travel=Math.min(len,delta*1.57);
+    if(len>.001){
+      walk.face=Math.atan2(dx,dz);walk.x+=dx*travel/len;walk.z+=dz*travel/len;
+    }
+    if(len<=travel+.001)d.route.shift();
+    walk.phase=(walk.phase+travel/.88)%1;
+  }else{
+    d.progress+=delta;
+    var t=d.progress,runup=easeBetween(t,0,1.32),flight=Math.max(0,t-1.15);
+    // Smooth acceleration and flare with a constant-rate middle segment.
+    var span=g?12.4:16.8,u=clamp(flight/span,0,1),ramp=.09;
+    var fall=(u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2)/(1-ramp);
+    var flare=easeBetween(u,.91,1);
+    walk.face=g?Math.PI/2:-Math.PI/2;
+    walk.y=roofY-(roofY-landingY)*fall+(g?.43*Math.sin(Math.PI*runup):0);
+    walk.x=2.39+(g?2.75:1.36)*runup+(g?2.63*fall:.055*Math.sin(flight*1.85)*(1-flare));
+    if(g){
+      d.steer=THREE.MathUtils.damp(d.steer,-r*Math.sin(1.99+walk.yaw-d.yaw),3.4,delta);
+      d.drift=clamp(d.drift+d.steer*delta*1.84*runup,-1.86,4.61);
+      walk.z=launchZ+d.drift;
+      airKit.visible=t>.03;
+      airKit.position.set(walk.x,walk.y,walk.z);
+      var spread=easeBetween(t,.03,1.29);
+      wing.scale.set(.06+.94*spread,.1+.9*spread,.035+.965*spread);
+      wing.position.y=(1-wing.scale.y)*1.09;
+      airKit.rotation.x=(.036*Math.sin(1.6*flight)-d.steer*.2)*spread;
+      airKit.rotation.z=.045*Math.sin(1.25*flight)*spread;
+    }
+    if(u===1){
+      var landX=walk.x,landZ=walk.z;
+      resetDescent();walkMode('yard');walk.x=landX;walk.z=landZ;walk.y=landingY;walk.open=false;
+      walk.lockSteer=!!r;walk.landed=g?'낙하산':'로프';walk.face=walk.yaw=Math.atan2(walk.x,walk.z);
+      walk.face+=Math.PI;walker.rotation.y=walk.face;walk.waitForRelease=true;
+      stepWalk(0);return;
+    }
+  }
+  var amount=easeBetween(d.progress,0,1.22)*easeBetween(walk.y,landingY,landingY+1.7);
+  if(!g){
+    dropLine.visible=true;
+    var reach=easeBetween(d.progress,0,.82);
+    anchorEnd.set(lineX+(walk.x-.26*amount-lineX)*reach,walk.y+.82,launchZ);
+    setSeg(runner,pulley,anchorEnd);setSeg(tailLine,anchorEnd,ropeFoot);
+  }
+  animateSuit(null,0,travel,d.paused?0:dt);
+  dropPose(g,d.time,amount);
+  walker.rotation.y+=Math.atan2(Math.sin(walk.face-walker.rotation.y),Math.cos(walk.face-walker.rotation.y))*(1-Math.exp(-10*delta));
+  walker.position.set(walk.x,walk.y,walk.z);
+  bootShade.visible=walk.y<1.7||d.progress<.26;
+  bootShade.position.set(walk.x,walk.y<1.7?.36:roofY+.027,walk.z);
+  bodyLight.intensity=0;roofCut.constant=nearCut.constant=10;
+  cabinWalls.visible=true;lining.side=THREE.DoubleSide;
+  var look=easeBetween(d.time,0,1.4),zoom=easeBetween(d.progress,0,1.56);
+  var home=Math.atan2(walk.x,walk.z),land=1-easeBetween(walk.y,landingY,landingY+4.2);
+  var dir=d.yaw*(1-look)+(g?1.99:1.08)*look+walk.yaw-d.yaw;
+  dir+=Math.atan2(Math.sin(home-dir),Math.cos(home-dir))*land;
+  var aimY=.87+(g?1.64:.08)*zoom*(1-land);
+  var radius=2.77+1.12*look+(g?2.91:.34)*zoom;
+  if(g)radius+=zoom*clamp(3.3/camera.aspect-3,0,5.7);
+  var tilt=clamp(walk.pitch-.447*(1-look)+(-.26-d.pitch)*look,-1.15,.81);
+  tilt+=(-.11-tilt)*land;radius+=(2.78-radius)*land;
+  camera.position.set(walk.x+Math.sin(dir)*Math.cos(tilt)*radius,
+    Math.max(1,walk.y+1.22+aimY-.87-Math.sin(tilt)*radius),walk.z+Math.cos(dir)*Math.cos(tilt)*radius);
+  aim.set(walk.x,walk.y+aimY,walk.z);camera.lookAt(aim);controls.target.copy(aim);walkUI();
+}
 function doWalk(k){
   if(!walk.active||walk.busy)return;
   var m=walk.mode;
+  if(walk.drop){
+    if(k==='f')walk.drop.paused=!walk.drop.paused;
+    if(k==='b')replayRoof();
+    walkUI();return;
+  }
+  if(walk.landed&&k==='b'){replayRoof();return;}
+  if(m==='roof'&&(k==='g'||k==='p')){launchDrop(k==='p');return;}
   if(k==='v'){var yaw=walk.yaw,pitch=walk.pitch,auto=walk.auto,inspecting=walk.inspect;
     walk.first=!walk.first;walkMode(m);
     walk.yaw=m==='ladder'?(walk.first?2.356:0):inspecting?0:yaw;
@@ -7446,7 +7738,12 @@ function doWalk(k){
   }else if(m==='deck'){
     if(k==='f'&&atRoofFoot())toSky(false);
     else if((k==='b'&&atRoofFoot())||(k==='f'&&abs(walk.z-.12)<1.26))takeLink(true);
-    if(k==='r'){walk.inspect=!walk.inspect;inspectMachine();walk.yaw=walk.inspect?Math.PI/2:0;walk.pitch=walk.inspect?.09:-.08;}
+    if(k==='r'){
+      if(!walk.inspect){
+        walk.returnYaw=walk.yaw;walk.returnPitch=walk.pitch;walk.yaw=Math.PI/2;walk.pitch=.09;
+      }else{walk.yaw=walk.returnYaw;walk.pitch=walk.returnPitch;}
+      walk.inspect=!walk.inspect;inspectMachine();
+    }
   }else if(m==='skyladder'||m==='roof'){
     skylightAction(k);
   }else{
@@ -7472,6 +7769,11 @@ function stepWalk(dt){
   walk.glass=clamp(walk.glass+Math.sign(walk.glassGoal-walk.glass)*dt*.95,0,1);
   swingGlass();breezes.rotation.y+=dt*2.28;windTail.rotation.y=.28+.093*Math.sin(elapsed*.56);
   yawLid.rotation.z=1.68*easeBetween(walk.lid,0,1);
+  if(walk.drop){advanceDrop(dt,f,r);return;}
+  if(m==='yard'&&walk.landed){
+    if(walk.lockSteer){if(!r)walk.lockSteer=false;else r=0;}
+    if(f||r)walk.landed=false;
+  }
   var t=walk.busy,k=0;
   if(t){
     if(t.call){
@@ -7479,6 +7781,7 @@ function stepWalk(dt){
       if(abs(t.goal-walk.liftY)<.01){walk.liftY=t.goal;transfer('lift');}
     }else{
       t.t=Math.min(1,t.t+dt/t.dur);k=t.t*t.t*(3-2*t.t);
+      var lastX=walk.x,lastZ=walk.z;
       walk.x=t.x+(t.endX-t.x)*k;walk.z=t.z+(t.endZ-t.z)*k;
       if(t.corner){
         var corner=Math.abs(t.endX-t.x)/(Math.abs(t.endX-t.x)+Math.abs(t.endZ-t.z));
@@ -7487,8 +7790,8 @@ function stepWalk(dt){
       }
       if(t.to==='link'||t.to==='skyladder'){
         walk.yaw=t.yaw*(1-k);walk.pitch=t.pitch+(-.08-t.pitch)*k;
-        travel=Math.hypot(t.endX-t.x,t.endZ-t.z)*dt/t.dur;
-      }else travel=dt*1.38;
+      }
+      travel=Math.hypot(walk.x-lastX,walk.z-lastZ);
       if(travel>.001)walk.face=t.corner?(k<corner?Math.PI/2:t.endZ<t.z?Math.PI:0):Math.atan2(t.endX-t.x,t.endZ-t.z);
       if(t.to==='yard'){walk.open=true;entryLeaf.visible=true;}
       if(t.t===1){
@@ -7508,7 +7811,7 @@ function stepWalk(dt){
   }else if(m==='lift'||m==='ladder'){
     climb=m==='ladder';
     if(f)walk.auto=0;
-    var dy=(f||walk.auto)*(climb?1.42:3.75)*(down('shift')?3:1)*dt,old=walk.y;
+    var dy=(f||walk.auto)*(climb?(walk.auto?1.42:.63):3.75)*(down('shift')?3:1)*dt,old=walk.y;
     walk.y=clamp(walk.y+dy,lower,towerTop);
     if(climb)travel=(walk.y-old)*1.32;
     else walk.liftY=walk.y;
@@ -7516,7 +7819,7 @@ function stepWalk(dt){
       transfer(dy>0?'landing':'base');walk.waitForRelease=true;
     }
   }else if(f||r){
-    var speed=(down('shift')?2:1)*dt*(m==='yard'?2.55:1.28)/Math.hypot(f,r);
+    var speed=(down('shift')?2:1)*dt*(m==='yard'?1.68:1.28)/Math.hypot(f,r);
     var dx=(r*Math.cos(walk.yaw)-f*Math.sin(walk.yaw))*speed;
     var dz=(-f*Math.cos(walk.yaw)-r*Math.sin(walk.yaw))*speed;
     var nx=walk.x+dx,nz=walk.z+dz;
@@ -7540,21 +7843,21 @@ function stepWalk(dt){
       if(!canStep(nx,nz,blocks))nz=walk.z;
     }
     travel=Math.hypot(nx-walk.x,nz-walk.z);
+    if(travel>.0001)walk.face=Math.atan2(nx-walk.x,nz-walk.z);
     walk.x=nx;walk.z=nz;
-    if(travel>.0001)walk.face=Math.atan2(dx,dz);
   }
-  walk.phase+=travel*2.25;
+  if(!climb)walk.phase=(walk.phase+abs(travel)/.88)%1;
   var weight=!climb?0:m==='skyladder'?easeBetween(walk.sky,0,.22)*(1-easeBetween(walk.sky,roofRise-.12,roofRise+.17)):m==='link'?easeBetween(walk.link,0,.18)*(1-easeBetween(walk.link,linkRise-.12,linkRise+.19)):1;
   var onSteps=m==='link'&&walk.link>linkRise+.62&&walk.link<linkRise+2;
   var gait=onSteps?(walk.link-linkRise-.62)*5*Math.PI/(1.38*4.6):walk.phase*.75;
   var stance=abs(travel)>.00001||onSteps?walkPose(gait):[-.12,.03,-.12,-.03,-.055,.1,-.055,.1];
   animateSuit(stance,weight,travel,dt);
-  walker.position.set(walk.x,walk.y+weight*.045+.023*walk.stride*(1-weight)*Math.abs(Math.sin(walk.phase*2.81)),walk.z);
+  walker.position.set(walk.x,walk.y+weight*.045,walk.z);
   var turnDelta=walk.face-walker.rotation.y;
   if(m==='yard'&&dt===0)walker.rotation.y=walk.face;
   else walker.rotation.y+=Math.atan2(Math.sin(turnDelta),Math.cos(turnDelta))*(1-Math.exp(-16*dt));
-  bootShade.visible=!walk.first&&['base','deck','roof','landing'].includes(m);
-  bootShade.position.set(walk.x,walk.y+(m==='roof'?.027:.032),walk.z);
+  bootShade.visible=!walk.first&&['yard','base','deck','roof','landing'].includes(m);
+  bootShade.position.set(walk.x,walk.y+(m==='roof'?.027:m==='yard'?.008:.032),walk.z);
   liftCage.position.y=walk.liftY+1.01;
   bodyLight.position.set(walk.x,walk.y+1.57,walk.z+.075);
   bodyLight.intensity=m==='yard'||m==='roof'?0:4.6*(1-easeBetween(walk.y,roofY-1.4,roofY));
@@ -7581,7 +7884,7 @@ function stepWalk(dt){
   ui('walkTop').classList.toggle('section',!walk.first&&m!=='yard'&&m!=='roof');
   cabinWalls.visible=walk.first||outside>.6;
   var topBlend=easeBetween(along,linkRise+.12,linkEnd);
-  nearCut.constant=walk.first?10:.45+8*(1-easeBetween(walk.y,54,56))+8*easeBetween(along,linkRise+1.25,linkEnd);
+  nearCut.constant=walk.first?10:.45+8*(1-easeBetween(walk.y,54,56))+4.05*easeBetween(along,linkRise+1.25,linkEnd)+6*outside;
   if(walk.first&&m==='link'){
     pitch=clamp(pitch+1.41*easeBetween(along,0,.92)*(1-easeBetween(along,linkStop+.07,linkRise-.19))-
       .32*easeBetween(along,linkRise-.22,linkRise+.44)*(1-easeBetween(along,linkRise+1.3,linkEnd)),-1.48,1.48);
@@ -7593,18 +7896,20 @@ function stepWalk(dt){
     if(m==='ladder'){camera.position.x+=.26;camera.position.z-=.07;}
     aim.copy(camera.position).add(walkDir);
   }else{
-    var dist=m==='yard'?3.36:2.38;
+    var dist=m==='yard'?2.78:2.38;
     sight.set(walk.x,walk.y+.87,walk.z);
     if(m==='ladder'){yaw+=3.08;pitch-=.24;dist=2.22;}
     if(m==='lift'){yaw-=.31;pitch-=.04;dist=2.7;}
     if(m==='deck'||m==='link'||upperWalk){
-      yaw=walk.inspect?Math.PI/2:yaw+1.17*topBlend;
-      dist=2.38+1.18*topBlend;
+      // The camera and the movement basis share walk.yaw on every free floor.
+      // Side angles blend away before leaving a constrained climb.
+      if(m==='link')yaw+=1.17*topBlend*(1-easeBetween(along,linkRise+1.18,linkEnd));
+      dist=2.38+.39*topBlend;
       var atLid=easeBetween(along,0,linkStop)*(1-easeBetween(along,linkStop,linkRise));
       pitch+=.31*atLid-.32*topBlend;
       sight.y+=.32*atLid;
       if(upperWalk){
-        yaw-=1.17*outside;
+        yaw+=1.17*easeBetween(progress,0,skyStop*.78)*(1-outside);
         pitch+=.565*atGlass-.047*outside;
         sight.y+=.32*atGlass;
         dist-=.7*atGlass;
@@ -7617,9 +7922,10 @@ function stepWalk(dt){
   walkUI();
 }
 ui('embark').onclick=beginWalk;ui('leave').onclick=function(){leaveWalk();};
-[['pov','v'],['act','f'],['other','r'],['backWalk','b']].forEach(function(p){ui(p[0]).onclick=function(){doWalk(p[1]);};});
+[['pov','v'],['act','f'],['other','r'],['backWalk','b'],['glideBtn','p'],['lineBtn','g']].forEach(function(p){ui(p[0]).onclick=function(){doWalk(p[1]);};});
 addEventListener('keydown',function(e){
-  if(!walk.active||isTypingTarget(e)||e.ctrlKey||e.metaKey||e.altKey||!/^Key[FRBV]$/.test(e.code))return;
+  if(!walk.active||isTypingTarget(e)||e.ctrlKey||e.metaKey||e.altKey||!/^Key[FRBVPG]$/.test(e.code))return;
+  if((e.code==='KeyP'||e.code==='KeyG')&&walk.mode!=='roof')return;
   e.preventDefault();if(!e.repeat)doWalk(e.code.slice(3).toLowerCase());
 });
 addEventListener('blur',function(){walk.auto=0;walk.drag=null;});
