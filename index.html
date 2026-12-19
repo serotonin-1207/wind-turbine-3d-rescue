@@ -364,6 +364,62 @@ body.rescue-on #info{max-height:calc(100dvh - var(--top) - var(--foot) - 160px)}
  #rescueStage .story{max-height:68px;overflow:auto}
 }
 
+#keyGuide{position:fixed;z-index:9;left:14px;top:50%;transform:translateY(-50%);background:#102334f2;border:1px solid #b7e5ff38;border-radius:14px;padding:8px;box-shadow:0 8px 28px #061a3133;width:164px;user-select:none}
+#keyHead{display:flex;width:100%;gap:7px;align-items:center;min-height:30px;padding:0 4px;font-size:13px;font-weight:800;color:var(--sea)}
+#keyHead span{margin-left:auto;font-size:17px}
+#keyHead[aria-expanded=false]+#keyBody,body:is(.ui-hidden,.iso,.picker-open,.move-on,.route-open) #keyGuide{display:none}
+#keyGuide:has([aria-expanded=false]){width:106px;padding:4px 7px}
+#navKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
+#navKeys button{padding:5px 0;min-height:42px;display:grid;place-items:center;gap:2px;touch-action:none;font-size:10px;background:#223f53;color:#cad9e7;border:1px solid #b3d6f41c;border-bottom:2px solid #64839a;border-radius:7px}
+#navKeys button b{font:700 15px system-ui;color:white;line-height:1.1}
+#navKeys [data-move=shift]{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:32px}
+#navKeys [data-move=shift] b{font-size:13px}
+#navKeys button.held,#navKeys button:active{background:var(--sea);color:#102334;border-color:#519e98}
+#navKeys .held b,#navKeys button:active b{color:inherit}
+.keyNotes{font-size:11px;line-height:1.8;color:#bdd2e1;padding:7px 4px 0}
+.keyNotes div{display:flex;justify-content:space-between}
+.keyNotes b{color:white}
+body:not(.iso) #zoomCtl{top:calc(50% + 134px);flex-direction:row;transform:none}
+body:has(#keyHead[aria-expanded=false]):not(.iso) #zoomCtl{top:calc(50% + 30px)}
+@media(max-width:780px),(max-height:600px){
+ #keyGuide{left:8px;top:calc(var(--top) + 9px);transform:none}
+ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 91px)}
+ body:not(.iso) #zoomCtl,body:has(#keyHead[aria-expanded=false]):not(.iso) #zoomCtl{top:45%;flex-direction:column;transform:translateY(-50%)}
+ body:has(#keyHead[aria-expanded=true]):not(.iso) #zoomCtl{display:none}
+ #keyGuide{max-height:calc(100dvh - var(--top) - var(--foot) - 24px);overflow:auto}
+ #keyGuide:has([aria-expanded=false]){width:99px}
+}
+@media(max-height:600px){.keyNotes{display:none}#navKeys button{min-height:34px}}
+#tour{position:fixed;z-index:11;bottom:calc(var(--foot) + 10px);left:50%;transform:translateX(-50%);width:min(554px,96vw);background:#102334f5;box-shadow:0 8px 24px #07172842;border:1px solid #76d4cb85;border-radius:16px;padding:9px}
+#tour>div{display:flex;align-items:center;gap:5px;text-align:center;justify-content:space-between}
+#tourTitle{color:var(--sea);font-size:15px}
+#tourNote{font-size:13px;color:white;line-height:1.45;margin:3px 0 7px;word-break:keep-all}
+#tour button{min-height:34px;min-width:34px;background:#233c50;border-radius:8px;font-weight:700;font-size:22px}
+#tourStops button{font-size:12px;flex:1;padding:4px 6px;white-space:nowrap}
+#tourStops button.on{background:var(--sea);color:var(--night)}
+body:is(.iso,.ui-hidden,.picker-open) #tour,body:has(#tour:not([hidden])) #camHint{display:none}
+body:has(#tour:not([hidden])):not(.iso) #info{max-height:calc(100dvh - var(--top) - var(--foot) - 170px)}
+#camSeg [data-cam=inside]:not(.on){color:#9af6df;box-shadow:inset 0 0 0 1px #69e4d680}
+@media(max-width:650px){
+ #camSeg button{font-size:11px;padding-inline:3px}
+ #tourStops button{font-size:11px;padding-inline:2px}
+ body:has(#tour:not([hidden])):not(.iso) #info{top:calc(var(--top) + 9px);bottom:auto;left:auto;width:calc(100vw - 125px)}
+ #tourNote{font-size:12px}
+ #tourTitle{font-size:13px}
+ #tour>div{gap:3px}
+ #tour{padding:6px}
+}
+@media(max-height:500px){#tourNote{display:none}#tour{width:97vw;padding:4px}#tour:not([hidden]){display:flex;align-items:center;gap:5px}#tourStops{flex:1}#tourTitle{font-size:12px}}
+@media(max-width:365px){#camSeg button{font-size:10.5px;padding-inline:2px}#tourStops button{font-size:10px}#bottom{gap:3px;padding-inline:4px}}
+.lbl.offset::after{content:"";position:absolute;top:50%;left:50%;width:var(--leader-length);height:1px;transform-origin:0 0;transform:rotate(var(--leader-angle));background:linear-gradient(to right,transparent 0 31px,#346276 31px 100%);pointer-events:none;z-index:-1}
+#keyHead{white-space:nowrap;gap:4px}
+#keyGuide:has([aria-expanded=false]){width:104px}
+@media(max-width:780px),(max-height:600px){
+ #keyGuide:has([aria-expanded=false]){width:98px}
+ #keyHead{font-size:12px;padding-inline:0}
+ body:has(#keyHead[aria-expanded=true]) #keyGuide{z-index:16}
+}
+@media(max-height:500px) and (min-width:560px){body:has(#alert.show) #keyGuide{top:calc(var(--top) + 62px)}}
 </style>
 </head>
 <body>
@@ -432,17 +488,18 @@ body.rescue-on #info{max-height:calc(100dvh - var(--top) - var(--foot) - 160px)}
     <span class="caption">시점</span>
     <div class="seg" id="camSeg">
       <button data-cam="all" class="on">전경</button>
+      <button data-cam="inside" aria-label="3D 내부 탐방">내부</button>
       <button data-cam="nacelle" aria-label="나셀 내부">나셀</button>
       <button data-cam="tower" aria-label="타워 내부">타워</button>
       <button data-cam="base" aria-label="하단 전기실 가까이 보기">하단</button>
-      <button data-cam="hatch" aria-label="상부 해치">해치</button>
+      <button data-cam="hatch" aria-label="바닥과 지붕 해치 번갈아 보기" title="다시 눌러 바닥과 지붕 해치 비교">해치</button>
       <button data-cam="rescue" aria-label="구조 하강">구조</button>
     </div>
   </div>
   <div class="group g-tgl" aria-label="훈련 요소">
     <button class="menuBtn" aria-expanded="false" aria-controls="tgls">훈련 도구 ▴</button>
     <div class="tgl" id="tgls">
-      <button data-tgl="labels"><span class="dot"></span>라벨</button>
+      <button data-tgl="labels" class="on" aria-pressed="true"><span class="dot"></span>라벨</button>
       <button data-tgl="rotor" class="on"><span class="dot"></span>로터</button>
       <button data-tgl="rope"><span class="dot"></span>로프</button>
       <button data-tgl="zone"><span class="dot"></span>낙하경계</button>
@@ -456,6 +513,21 @@ body.rescue-on #info{max-height:calc(100dvh - var(--top) - var(--foot) - 160px)}
     </div>
   </div>
 </nav>
+<section id="tour" aria-label="내부 탐방" hidden>
+  <div><button id="tourPrev" aria-label="이전 부품">‹</button><div aria-live="polite"><b id="tourTitle"></b><p id="tourNote"></p></div><button id="tourNext" aria-label="다음 부품">›</button></div>
+  <div id="tourStops"></div>
+</section>
+<aside id="keyGuide" aria-label="화면 조작키">
+  <button id="keyHead" aria-expanded="true" aria-controls="keyBody"><svg width="17" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" stroke-width="1.45" aria-hidden="true"><rect x="1" y="2" width="18" height="12" rx="2"/><path d="M4 6h2m2 0h2m2 0h2m-10 2h2m2 0h2m2 0h2m-8 3h8"/></svg>조작키<span aria-hidden="true">−</span></button>
+  <div id="keyBody">
+    <div id="navKeys">
+      <button data-move="q"><b>Q</b>하강</button><button data-move="w"><b>W</b>전진</button><button data-move="e"><b>E</b>상승</button>
+      <button data-move="a"><b>A</b>왼쪽</button><button data-move="s"><b>S</b>후진</button><button data-move="d"><b>D</b>오른쪽</button>
+      <button data-move="shift"><b>Shift</b>빠르게</button>
+    </div>
+    <div class="keyNotes"><div>드래그 <b>회전</b></div><div>휠·두 손가락 <b>확대</b></div></div>
+  </div>
+</aside>
 <div id="zoomCtl" aria-label="확대 축소">
   <button id="zoomIn" aria-label="확대">+</button>
   <button id="zoomOut" aria-label="축소">−</button>
@@ -941,7 +1013,7 @@ var MAT={
     transparent:true,opacity:0.42,clearcoat:1,clearcoatRoughness:0.06,envMapIntensity:1.15}),
   white:surfMat(0xeef1ef,0.48,0.05,SURF.paintedMetal)
 };
-var clipPlane=new THREE.Plane(new THREE.Vector3(-0.82,0,-0.57).normalize(),0.4);
+var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0.08);
 var shellMats=[MAT.shell,MAT.shellIn];
 
 function mesh(geo,mat,x,y,z,parent){
@@ -1227,17 +1299,20 @@ RIDGES.forEach(function(r){makeRidge(r[0],r[1],r[2],r[3],r[4],r[5],r[6]);});
 })();
 /* ---------- turbine ---------- */
 var turbine=new THREE.Group(); scene.add(turbine);
-var TOWER_H=60; // represents ~90 m hub height
+var TOWER_H=60;
+var HUB_Y=TOWER_H+2.95, UNIT_M=95/HUB_Y, ROTOR_RADIUS=50/UNIT_M;
+var footing=new THREE.Group();turbine.add(footing);
 // foundation + base flange bolts
-cyl(3.4,3.8,1.0,MAT.concrete,0,0.5,0,turbine,36);
-cyl(2.55,2.55,0.5,MAT.darkSteel,0,1.15,0,turbine,36);
-for(var bi=0;bi<28;bi++){var ba=bi/28*Math.PI*2;cyl(0.09,0.09,0.55,MAT.steel,Math.cos(ba)*2.32,1.45,Math.sin(ba)*2.32,turbine,8);}
+cyl(3.4,3.8,1.0,MAT.concrete,0,0.5,0,footing,36);
+cyl(2.55,2.55,0.5,MAT.darkSteel,0,1.15,0,footing,36);
+for(var bi=0;bi<28;bi++){var ba=bi/28*Math.PI*2;cyl(0.09,0.09,0.55,MAT.steel,Math.cos(ba)*2.32,1.45,Math.sin(ba)*2.32,footing,8);}
 // tower shell (tapered, 3 sections with flange rings)
-var towerShell=cyl(1.45,2.3,TOWER_H,MAT.shell,0,TOWER_H/2+1.2,0,turbine,44);
+// Hollow shell meets the equipment floor without a solid end cap through the cabinets.
+var towerShell=mesh(new THREE.CylinderGeometry(1.45,2.3,TOWER_H+.85,44,1,true),MAT.shell,0,TOWER_H/2+.775,0,turbine);
 towerShell.material=MAT.shell; tag(towerShell,'tower');
 [1.4,21,41,60.6].forEach(function(y){
   var r=2.3-(y/TOWER_H)*0.85+0.09;
-  var ring=mesh(new THREE.TorusGeometry(r,0.11,10,44),MAT.shell,0,y,0,turbine); ring.rotation.x=Math.PI/2; adopt(towerShell,ring);
+  var ring=mesh(new THREE.TorusGeometry(r,0.11,10,44),MAT.shell,0,y,0,turbine); ring.rotation.x=Math.PI/2; adopt(y===1.4?footing:towerShell,ring);
 });
 // door (front +Z) with steps, handle, warning sign
 var doorG=new THREE.Group(); doorG.position.set(0,0,2.18); turbine.add(doorG);
@@ -1294,6 +1369,7 @@ adopt(ladderG,tube([[0,59.8,0],[0.9,56.5,0.7],[0.2,54.2,1.0],[-0.7,56.5,0.6],[0,
 
 /* base electrical room */
 var baseG=new THREE.Group(); interior.add(baseG);
+cyl(2.26,2.26,.09,MAT.grate,0,.329,0,baseG,48);
 function cabinet(w,h,d,x,z,ry,mat){
   var g=new THREE.Group(); g.position.set(x,h/2+0.35,z); g.rotation.y=ry||0; baseG.add(g);
   box(w,h,d,mat||MAT.cabinet,0,0,0,g);
@@ -1306,13 +1382,16 @@ function cabinet(w,h,d,x,z,ry,mat){
 cabinet(1.15,2.5,0.6,-1.15,-0.9,0.5);            // converter
 cabinet(1.0,2.3,0.55,1.2,-0.85,-0.55);           // switchgear
 cabinet(0.8,1.7,0.45,-1.35,0.55,1.15,MAT.cabinetD); // control
-// transformer with cooling fins + bushings
-var trG=new THREE.Group(); trG.position.set(0.35,0,-1.35); baseG.add(trG);
-box(1.5,1.7,0.85,M(0x4a6b5a,0.55,0.5),0,1.2,0,trG);
-for(var fi=0;fi<7;fi++)box(0.07,1.45,0.28,MAT.darkSteel,-0.66+fi*0.22,1.2,0.55,trG);
-[-0.45,0,0.45].forEach(function(x){cyl(0.06,0.1,0.55,MAT.copper,x,2.32,0,trG,10);});
+// Base switchgear, cable terminations and screened busbars.
+cabinet(0.96,2.36,0.53,0,-1.49,0,MAT.cabinet);
+[-.32,0,.32].forEach(function(x){
+  cyl(.072,.088,.32,MAT.darkSteel,x,2.86,-1.49,baseG,12);
+  tube([[x,2.95,-1.49],[x,3.32,-1.48],[x+.27,3.81,-1.27],[x+.48,5.1,-1.09]],.044,x?MAT.cable:MAT.cableR,baseG);
+});
 tag(baseG,'baseElec');
 // e-stop, extinguisher, first-aid / rescue kit at base
+box(.115,1.4,.115,MAT.darkSteel,-.75,1.05,1.385,baseG);
+box(.115,1.42,.115,MAT.darkSteel,1.70,1.08,.84,baseG);
 var estop=mesh(new THREE.SphereGeometry(0.11,12,10),M(0xff2a1a,0.35,0.1,{emissive:0x8f1005,emissiveIntensity:0.7}),-0.75,1.7,1.55,baseG);
 box(0.3,0.42,0.1,MAT.yellow,-0.75,1.7,1.47,baseG);
 function extinguisher(x,y,z,parent){
@@ -1331,22 +1410,32 @@ box(0.3,0.09,0.32,MAT.white,1.45,0.62,0.75,baseG).rotation.y=-0.5;
 /* ---------- nacelle ---------- */
 var nacelle=new THREE.Group(); nacelle.position.set(0,TOWER_H+2.6,0); turbine.add(nacelle);
 // yaw deck + ring gear + yaw motors
+var frameG=new THREE.Group();nacelle.add(frameG);
 var yawG=new THREE.Group(); yawG.position.y=-2.1; nacelle.add(yawG);
-cyl(1.65,1.65,0.55,MAT.darkSteel,0,0,0,yawG,36);
+// The central passage stays open through the yaw ring.
+var yawAnnulus=new THREE.Shape();
+yawAnnulus.absarc(0,0,1.65,0,Math.PI*2,false);
+var yawPassage=new THREE.Path();yawPassage.absarc(0,0,.85,0,Math.PI*2,true);
+yawAnnulus.holes.push(yawPassage);
+mesh(new THREE.ExtrudeGeometry(yawAnnulus,{depth:.42,bevelEnabled:false,curveSegments:40}),MAT.darkSteel,0,.21,0,yawG).rotation.x=Math.PI/2;
 for(var yi=0;yi<36;yi++){var ya=yi/36*Math.PI*2;box(0.16,0.4,0.16,MAT.steel,Math.cos(ya)*1.68,0,Math.sin(ya)*1.68,yawG);}
-for(var ym=0;ym<4;ym++){var ma=ym/4*Math.PI*2+0.4;
-  cyl(0.3,0.3,0.95,MAT.castIron,Math.cos(ma)*1.25,0.72,Math.sin(ma)*1.25,yawG,16);
+for(var ym=0;ym<6;ym++){var ma=ym/6*Math.PI*2+0.4;
+  var ax=Math.cos(ma)*1.25,az=Math.sin(ma)*1.25;
+  cyl(.298,.298,.9,MAT.genBlue,ax,.72,az,yawG,24);
+  cyl(.33,.33,.085,MAT.steel,ax,.32,az,yawG,24);
+  for(var k=0;k<6;k++)cyl(.318,.318,.027,MAT.darkSteel,ax,.54+k*.09,az,yawG,24);
+  cyl(.31,.31,.105,MAT.yellow,ax,1.19,az,yawG,24);
   cyl(0.16,0.16,0.3,MAT.steel,Math.cos(ma)*1.25,0.15,Math.sin(ma)*1.25,yawG,12);}
 tag(yawG,'yaw');
 // bedplate frame
-box(3.1,0.35,10.6,MAT.darkSteel,0,-1.55,-0.4,nacelle);
-[-1.35,1.35].forEach(function(x){box(0.28,1.0,10.2,MAT.darkSteel,x,-1.0,-0.4,nacelle);});
+box(3.1,0.35,10.6,MAT.darkSteel,0,-1.55,-0.4,frameG);
+[-1.35,1.35].forEach(function(x){box(0.28,1.0,10.2,MAT.darkSteel,x,-1.0,-0.4,frameG);});
 // floor grating walkway
-var nfloor=box(3.3,0.1,10.8,MAT.grate,0,-1.32,-0.4,nacelle); nfloor.castShadow=false;
+var nfloor=box(3.3,0.1,10.8,MAT.grate,0,-1.32,-0.4,frameG); nfloor.castShadow=false;
 
 // main shaft + bearing
 var shaftG=new THREE.Group(); nacelle.add(shaftG);
-var shaft=cyl(0.42,0.42,4.6,MAT.steel,0,0.35,2.9,shaftG,24); shaft.rotation.x=Math.PI/2;
+var shaft=cyl(0.6,0.37,4.6,MAT.steel,0,0.04,2.9,shaftG,24); shaft.rotation.x=Math.PI/2-THREE.MathUtils.degToRad(6);
 var bearing=cyl(0.95,0.95,1.1,MAT.castIron,0,0.35,3.6,shaftG,24); bearing.rotation.x=Math.PI/2;
 box(1.7,1.5,1.2,MAT.castIron,0,-0.75,3.6,shaftG);
 tag(shaftG,'shaft');
@@ -1392,7 +1481,7 @@ cyl(0.26,0.26,0.85,MAT.darkSteel,0,0.85,-0.3,hyd,16).rotation.x=Math.PI/2;
 tube([[0,0.5,0.5],[-0.7,1.0,1.6],[-0.4,0.6,2.8]],0.06,MAT.cable,hyd);
 tag(sideG,'cabinets');
 // rear radiator + fans
-var radG=new THREE.Group(); radG.position.set(0,0.3,-5.35); nacelle.add(radG);
+var radG=new THREE.Group(); radG.position.set(0,0.3,-5.79); nacelle.add(radG);
 box(2.9,2.5,0.35,MAT.cabinetD,0,0,0,radG);
 [-0.75,0.75].forEach(function(x){
   var ring=mesh(new THREE.TorusGeometry(0.62,0.07,8,28),MAT.darkSteel,x,0.25,-0.22,radG);
@@ -1519,6 +1608,20 @@ box(0.42,0.08,0.12,MAT.black,0.66,0.12,-6.4,shellG);
 var skirt=mesh(new THREE.RoundedBoxGeometry(3.86,0.42,11.9,3,0.09),
   surfMat(0xd3dbdd,0.52,0.12,SURF.paintedMetal),0,-1.98,-0.35,shellG);
 tag(shellG,'nacelle');
+// Representative hatches on the underside, separate from the roof exercise.
+var floorHatch=new THREE.Group();floorHatch.position.set(0,-2.22,-3.62);nacelle.add(floorHatch);
+[[-.63,1.52,1.8],[.89,1.08,1.24]].forEach(function(d){
+  var x=d[0],w=d[1],z=d[2];
+  box(w,.085,z,MAT.darkSteel,x,0,0,floorHatch);
+  box(w-.17,.07,z-.17,MAT.grate,x,-.06,0,floorHatch);
+  [-1,1].forEach(function(sd){
+    box(.053,.05,z,MAT.yellow,x+sd*(w-.11)/2,-.088,0,floorHatch);
+    box(w-.1,.05,.053,MAT.yellow,x,-.088,sd*(z-.11)/2,floorHatch);
+    cyl(.045,.045,.21,MAT.steel,x+sd*w*.28,-.115,z*.44,floorHatch,12).rotation.z=Math.PI/2;
+  });
+  box(.32,.08,.07,MAT.orange,x,-.13,-z*.32,floorHatch);
+});
+tag(floorHatch,'hatch');
 // top emergency hatch (opens in rescue mode) + anchor points
 var hatchG=new THREE.Group(); hatchG.position.set(0,2.98,-3.6); nacelle.add(hatchG);
 box(1.25,0.16,1.25,MAT.darkSteel,0,-0.06,0,hatchG);
@@ -1553,7 +1656,35 @@ var beacon=mesh(new THREE.SphereGeometry(0.17,14,10),beaconMat,-0.9,3.45,-4.6,na
 adopt(shellG,cyl(0.05,0.07,0.5,MAT.darkSteel,-0.9,3.15,-4.6,nacelle,8));
 
 /* ---------- hub + blades ---------- */
-var rotor=new THREE.Group(); rotor.position.set(0,TOWER_H+2.95,6.1); turbine.add(rotor);
+// Ventilation grilles, instrumentation deck, access glazing and rail supports.
+(function(){
+  var glass=M(0x315463,0.18,0.35), rim=M(0x7c8f9c,.45,.54);
+  [-1,1].forEach(function(sd){
+    var x=sd*2.064;
+    var fan=cyl(.49,.49,.038,MAT.darkSteel,x,.18,.14,shellG,36);
+    fan.rotation.z=Math.PI/2;
+    mesh(new THREE.TorusGeometry(.5,.043,8,36),rim,x+sd*.025,.18,.14,shellG).rotation.y=Math.PI/2;
+    for(var j=-4;j<=4;j++){
+      var slat=box(.05,.036,2*Math.sqrt(.47*.47-j*j*.01),rim,x+sd*.04,.18+j*.1,.14,shellG);
+      slat.rotation.z=sd*.38;
+    }
+    var port=cyl(.23,.23,.07,glass,x,.15,-.91,shellG,28);port.rotation.z=Math.PI/2;
+    mesh(new THREE.TorusGeometry(.23,.032,7,28),MAT.steel,x+sd*.04,.15,-.91,shellG).rotation.y=Math.PI/2;
+    for(var z=-1.7;z<=2.6;z+=2){
+      var pane=box(.66,.08,1.34,glass,sd*1.11,2.835,z,shellG);
+      pane.rotation.z=-sd*.085;
+      [-.69,.69].forEach(function(d){box(.73,.09,.04,rim,sd*1.11,2.84,z+d,shellG);});
+    }
+    box(.14,.15,8.3,rim,sd*.79,2.97,-.89,shellG);
+    for(var pz=-5;pz<3.45;pz+=1.15)box(.18,.045,.16,MAT.darkSteel,sd*.81,3.05,pz,shellG);
+  });
+  box(2.75,.12,1.18,rim,0,2.86,-5.24,shellG);
+  cyl(.061,.072,.52,MAT.darkSteel,1.12,3.14,-5.49,shellG,12);
+  mesh(new THREE.SphereGeometry(.17,14,10),beaconMat,1.12,3.45,-5.49,shellG);
+})();
+var rotor=new THREE.Group(); rotor.position.set(0,HUB_Y,6.1); turbine.add(rotor);
+rotor.rotation.order='XYZ';
+rotor.rotation.x=-THREE.MathUtils.degToRad(6);
 var hubG=new THREE.Group(); rotor.add(hubG);
 /* spinner as a lathed profile: blunt nose, full mid-body, tucked tail */
 var spinnerProfile=[[1.24,-1.55],[1.46,-1.02],[1.56,-0.25],[1.54,0.62],[1.38,1.45],
@@ -1562,9 +1693,16 @@ var spinnerGeo=new THREE.LatheGeometry(spinnerProfile,48);
 spinnerGeo.rotateX(Math.PI/2);
 var spinner=mesh(spinnerGeo,MAT.shell,0,0,0,hubG);
 cyl(1.25,1.25,0.8,MAT.darkSteel,0,0,-0.75,hubG,36).rotation.x=Math.PI/2;
-// pitch motors visible when shell transparent: place inside spinner
-for(var pm=0;pm<3;pm++){var pa2=pm/3*Math.PI*2+Math.PI/2;
-  var mot=cyl(0.34,0.34,0.9,MAT.genBlue,Math.cos(pa2)*0.95,Math.sin(pa2)*0.95,0.1,hubG,14); mot.rotation.x=Math.PI/2;}
+// Three hydraulic pitch actuators on the rotating hub.
+for(var pm=0;pm<3;pm++){
+  var pitch=new THREE.Group();
+  pitch.rotation.z=pm/3*Math.PI*2+0.5;
+  hubG.add(pitch);
+  cyl(0.145,0.145,0.78,MAT.genBlue,0.28,0.58,0.56,pitch,20);
+  cyl(0.068,0.068,0.47,MAT.steel,0.28,1.17,0.56,pitch,16);
+  cyl(0.105,0.105,0.31,MAT.darkSteel,0.28,1.34,0.56,pitch,16).rotation.x=Math.PI/2;
+  tube([[0.3,0.42,0.56],[0.58,0.37,0.52],[0.45,0.05,0.7],[0,0,0.74]],0.028,MAT.cable,pitch);
+}
 cyl(0.55,0.55,1.1,MAT.cabinetD,0,0,0.2,hubG,18).rotation.x=Math.PI/2;
 var spinSeam=mesh(new THREE.TorusGeometry(1.52,0.045,8,40),MAT.cabinetD,0,0,0.9,hubG);
 var spinHatch=box(0.85,0.95,0.09,MAT.cabinetD,0.95,0.55,1.55,hubG);
@@ -1666,7 +1804,11 @@ function makeBlade(){
 var blades=[];
 for(var bidx=0;bidx<3;bidx++){
   var holder=new THREE.Group(); holder.rotation.z=bidx/3*Math.PI*2+0.5; rotor.add(holder);
-  var blade=makeBlade(); holder.add(blade); blades.push(holder);
+  var blade=makeBlade();
+  blade.position.y=1.55;
+  blade.rotation.x=THREE.MathUtils.degToRad(2);
+  blade.scale.y=(ROTOR_RADIUS-blade.position.y)/(32.5*Math.cos(blade.rotation.x));
+  holder.add(blade); blades.push(holder);
 }
 rotor.rotation.z=0.82;
 
@@ -2505,7 +2647,7 @@ var ROUTE_STAGES={
     {until:0.86,step:'A-6/7 · 들것 이동',txt:'착지 후 로프를 분리하고 지상팀이 들것을 구급차 후면까지 운반합니다'},
     {until:1.01,step:'A-7/7 · 구급차 인계',txt:'후면 도어를 열고 들것을 적재한 뒤 도어를 닫아 인계를 마칩니다 — 내부 화재·연기가 있으면 이 경로는 금지'}],
   external:[
-    {until:0.10,step:'B-1/7 · 시작 전 확인',txt:'외부 해치를 이용하는 상황입니다. 나셀 위의 대원과 들것 위치를 확인하세요.'},
+    {until:0.10,step:'B-1/7 · 시작 전 확인',txt:'지붕 구조를 가정한 비교 장면입니다. 참고 기종의 대피용 해치는 바닥에 있습니다.'},
     {until:0.22,step:'B-2/7 · 시스템 설치',txt:'후방 서비스 해치 앵커 2점에 주/백업 로프, 해치 모서리 도르래와 로프보호대 설치'},
     {until:0.34,step:'B-3/7 · 해치 밖으로',txt:'상부 조작자가 내보내고 동행 대원은 하네스에 앉아 한 손은 로프, 다른 손은 들것 가이드'},
     {until:0.62,step:'B-4/7 · 외부 하강',txt:'동행 대원이 발로 타워 벽을 가볍게 밀어 거리를 유지하고 태그라인이 회전을 막습니다'},
@@ -2802,7 +2944,7 @@ function updateRescue(dt,t){
   if(idx!==rescueStageIdx){
 
     rescueStageIdx=idx;
-    stageStepEl.textContent=stages[idx].step;
+    stageStepEl.textContent=(route==='external'?'가상 · ':'')+stages[idx].step;
     stageTxtEl.textContent=stages[idx].txt;
     syncPlayback();
   }
@@ -2881,7 +3023,7 @@ windG.rotation.y=0.5; windG.visible=false;
 var rulerG=new THREE.Group(); rulerG.position.set(-6.5,0,3); scene.add(rulerG);
 tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0.75}),rulerG);
 [0,20,40,60].forEach(function(y){
-  box(1.1,0.07,0.07,MAT.white,0,y+ (y===60?2.95:0.35),0,rulerG);
+  box(1.1,0.07,0.07,MAT.white,0,y===60?HUB_Y:y*1.5/UNIT_M,0,rulerG);
 });
 
 
@@ -3044,17 +3186,17 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   });
 
   /* ----- foundation: anchor cage, grout ring, earthing tails ----- */
-  adopt(towerShell,cyl(2.95,3.25,0.5,MAT.concrete,0,0.85,0,turbine,40));
+  adopt(footing,cyl(2.95,3.25,0.5,MAT.concrete,0,0.85,0,turbine,40));
   var anchorBolts=[];
   for(var ab=0;ab<44;ab++){var aa=ab/44*Math.PI*2;
     anchorBolts.push([Math.cos(aa)*2.62,1.5,Math.sin(aa)*2.62,0,0,0,1]);}
-  adopt(towerShell,inst(new THREE.CylinderGeometry(0.07,0.07,0.62,8),MAT.darkSteel,anchorBolts,turbine));
+  adopt(footing,inst(new THREE.CylinderGeometry(0.07,0.07,0.62,8),MAT.darkSteel,anchorBolts,turbine));
   [0.7,2.4,4.4].forEach(function(a){
-    adopt(towerShell,tube([[Math.cos(a)*2.4,1.3,Math.sin(a)*2.4],[Math.cos(a)*3.4,0.5,Math.sin(a)*3.4],
+    adopt(footing,tube([[Math.cos(a)*2.4,1.3,Math.sin(a)*2.4],[Math.cos(a)*3.4,0.5,Math.sin(a)*3.4],
       [Math.cos(a)*4.6,0.18,Math.sin(a)*4.6]],0.045,M(0x2e8b57,0.6,0.3),turbine));});
-  var earthPit=box(0.7,0.16,0.7,MAT.concrete,4.4,0.22,1.6,turbine); adopt(towerShell,earthPit);
+  var earthPit=box(0.7,0.16,0.7,MAT.concrete,4.4,0.22,1.6,turbine); adopt(footing,earthPit);
   var ep=plate(0.62,0.62,'#1e6b3a','#ffffff',['접지','EARTH']); ep.rotation.x=-Math.PI/2;
-  ep.position.set(4.4,0.31,1.6); turbine.add(ep); adopt(towerShell,ep);
+  ep.position.set(4.4,0.31,1.6); turbine.add(ep); adopt(footing,ep);
 
   /* ----- tower: flange bolt circles, weld seams, door furniture, signs ----- */
   [21,41].forEach(function(y){
@@ -3068,7 +3210,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     seam.rotation.x=Math.PI/2; adopt(towerShell,seam);
   });
   var doorSign=plate(0.72,0.5,'#f5b301','#14181c',['고전압','위험']); doorSign.position.set(0,2.62,0.3); doorG.add(doorSign);
-  var idSign=plate(0.9,0.34,'#123a52','#ffffff',['WTG-01','90m']); idSign.position.set(0,3.35,0.16); doorG.add(idSign);
+  var idSign=plate(0.9,0.34,'#123a52','#ffffff',['WTG-01','HH 95m']); idSign.position.set(0,3.35,0.16); doorG.add(idSign);
   [-0.62,0.62].forEach(function(x){box(0.09,0.34,0.12,MAT.steel,x,1.85,0.2,doorG);});
   var wheel=mesh(new THREE.TorusGeometry(0.21,0.035,8,22),MAT.darkSteel,0,1.7,0.3,doorG);
   cyl(0.04,0.04,0.16,MAT.steel,0,1.7,0.22,doorG,8).rotation.x=Math.PI/2;
@@ -3122,17 +3264,10 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   var fpanel=box(0.55,0.75,0.16,MAT.red,1.62,1.85,0.9,baseG); fpanel.rotation.y=-0.9;
   var fscreen=box(0.4,0.3,0.03,M(0x9fe8ff,0.2,0,{emissive:0x2a7fa8,emissiveIntensity:1.2}),1.55,2.0,0.99,baseG);
   fscreen.rotation.y=-0.9; fscreen.castShadow=false;
-  var hvSign=plate(0.66,0.46,'#f5b301','#14181c',['고전압','33kV']);
-  hvSign.position.set(0.35,2.15,-0.86); baseG.add(hvSign);
+  var hvSign=plate(0.66,0.46,'#f5b301','#14181c',['고전압','주의']);
+  hvSign.position.set(0,1.66,-1.14); baseG.add(hvSign);
   var convSign=plate(0.8,0.3,'#123a52','#ffffff',['컨버터']);
   convSign.position.set(-0.95,2.95,-0.62); convSign.rotation.y=0.5; baseG.add(convSign);
-  /* transformer conservator, valve, thermometer */
-  var cons=cyl(0.3,0.3,1.1,M(0x4a6b5a,0.55,0.5),0,2.85,-0.15,trG,16); cons.rotation.z=Math.PI/2;
-  tube([[0.3,2.6,-0.15],[0.3,2.15,-0.1]],0.05,MAT.darkSteel,trG);
-  var valve=mesh(new THREE.TorusGeometry(0.14,0.03,7,18),MAT.red,0.85,0.8,0.3,trG);
-  valve.rotation.y=Math.PI/2;
-  cyl(0.09,0.09,0.05,MAT.white,-0.5,1.85,0.46,trG,14).rotation.x=Math.PI/2;
-
   /* ----- nacelle internals, part by part ----- */
   /* main bearing: split housing, grease lines, temperature sensors */
   var mbSeam=mesh(new THREE.TorusGeometry(0.97,0.05,8,30),MAT.darkSteel,0,0.35,3.6,shaftG);
@@ -3287,7 +3422,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   /* generator: end cover bolts, terminal box, earth braid, nameplate, fan grille */
   boltRing(genG,0,0,1.38,0.88,18,'z');
   boltRing(genG,0,0,-1.38,0.88,18,'z');
-  nameplate(genG,'발전기 3MW',1.07,0.25,0.3,Math.PI/2,0.85);
+  nameplate(genG,'발전기 1.8 MW',1.07,0.25,0.3,Math.PI/2,0.85);
   gauge(genG,-1.08,0.5,-0.6,-Math.PI/2);
   valveWheel(genG,1.05,-0.7,1.0,Math.PI/2,0x2456a6);
   tube([[0.5,1.45,0.7],[1.15,0.9,1.25],[1.3,0.1,1.7]],0.055,MAT.cableR,genG);
@@ -3309,7 +3444,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   cyl(0.05,0.05,0.4,MAT.red,0,1.05,2.2,shaftG,9);
   /* yaw: motor nameplates, grease pots, brake caliper bolts */
   nameplate(yawG,'요 드라이브',0,0.75,1.78,0,0.8);
-  for(var ym2=0;ym2<4;ym2++){var ma2=ym2/4*Math.PI*2+0.4;
+  for(var ym2=0;ym2<6;ym2++){var ma2=ym2/6*Math.PI*2+0.4;
     cyl(0.09,0.11,0.24,MAT.yellow,Math.cos(ma2)*1.25,1.32,Math.sin(ma2)*1.25,yawG,10);
     boltRing(yawG,Math.cos(ma2)*1.25,0.28,Math.sin(ma2)*1.25,0.24,8,'y');}
   /* cabinets: cable looms, trunking, labels, cooling fans */
@@ -3336,15 +3471,10 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   });
   valveWheel(radG,1.35,-1.15,-0.25,Math.PI,0x2a6fb0);
   /* crane: chain bag, limit switch, capacity plate */
-  nameplate(craneG,'호이스트 500kg',0.3,1.62,1.2,Math.PI/2,0.8);
+  nameplate(craneG,'호이스트 800 kg',0.3,1.62,1.2,Math.PI/2,0.8);
   box(0.34,0.5,0.34,MAT.black,0.42,1.25,1.2,craneG);
   tube([[0.42,1.5,1.2],[0.2,1.62,1.2]],0.025,MAT.darkSteel,craneG);
-  /* hub: pitch cylinders, battery box, slip ring, nameplate */
-  for(var pc=0;pc<3;pc++){var pa3=pc/3*Math.PI*2+Math.PI/2;
-    var pcyl=cyl(0.17,0.17,0.85,MAT.steel,Math.cos(pa3)*0.62,Math.sin(pa3)*0.62,-0.25,hubG,14);
-    pcyl.rotation.x=Math.PI/2;
-    tube([[Math.cos(pa3)*0.62,Math.sin(pa3)*0.62,0.25],[0,0,0.45]],0.035,MAT.cable,hubG);}
-  box(0.72,0.5,0.6,M(0x7a4a21,0.55,0.4),-0.75,-0.75,0.35,hubG);
+  /* Hydraulic pitch system and hub flange. */
   nameplate(hubG,'피치 시스템',0,-1.28,1.15,0,0.8);
   boltRing(hubG,0,0,-1.18,1.08,20,'z');
   /* blades: root access panel + bolts, drain, surface stripe */
@@ -3373,7 +3503,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     fring.rotation.x=Math.PI/2;
     boltRing(towerShell,0,fr[0],0,fr[1]+0.05,36,'y');
   });
-  nameplate(towerShell,'타워 셸 90m',0,-24,2.28,0,1.1);
+  nameplate(towerShell,'허브 높이 95m',0,-24,2.28,0,1.1);
   /* tower shell: weld beads + climbing pegs near door + ID plate */
   [10.5,31,51].forEach(function(y){
     var r=2.3-(y/TOWER_H)*0.85+0.02;
@@ -3409,6 +3539,104 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
    give painted/cast/machined/rubber roles their weathering maps, and let
    the sky environment do the reflections. Emissive lamps and printed
    labels are left alone. Tiny fittings skip the shadow pass. */
+// Rear generator bay and separated three-phase dry transformer.
+genG.scale.z=.66;
+genG.position.z=-3.32;
+var transformerG=new THREE.Group();nacelle.add(transformerG);
+transformerG.position.set(0,.09,-5.02);
+(function(){
+  var coil=M(0xc65030,.45,.22), tie=M(0xe4ac6e,.42,.5), iron=M(0x475a67,.52,.62);
+  box(3.36,.14,1.18,iron,0,-1.14,0,transformerG);
+  box(2.98,.16,.48,iron,0,1.12,0,transformerG);
+  box(2.98,.18,.47,iron,0,-.94,0,transformerG);
+  [-.91,0,.91].forEach(function(x){
+    box(.28,2,.35,iron,x,0,0,transformerG);
+    cyl(.391,.391,1.58,coil,x,.06,0,transformerG,32);
+    for(var i=0;i<10;i++)cyl(.4,.4,.024,tie,x,-.64+.155*i,0,transformerG,32);
+    [-.73,.83].forEach(function(y){
+      cyl(.419,.419,.075,iron,x,y,0,transformerG,32);
+    });
+    cyl(.08,.08,.325,MAT.copper,x,1.31,0,transformerG,12);
+    for(var k=0;k<4;k++)cyl(.137,.137,.032,MAT.cabinetD,x,1.235+.063*k,0,transformerG,14);
+    tube([[x,1.45,0],[x,1.65,0],[x*.35,1.72,.29],[1.37,1.72,.5],[1.52,1.12,.68]],.036,MAT.cable,transformerG);
+  });
+  [-1,1].forEach(function(sd){
+    if(sd<0)box(.09,3.52,1.4,MAT.cabinet,sd*1.72,.4,0,transformerG);
+    box(.14,3.52,.08,MAT.yellow,sd*1.65,.4,.68,transformerG);
+  });
+  var bulkhead=box(3.38,3.52,.064,MAT.cabinet,0,.4,.66,transformerG);
+  bulkhead.userData.keepSeparate=true;
+  transformerG.userData.bulkheadId=bulkhead.id;
+  [-1,1].forEach(function(side){
+    for(var z=-4.25;z<=4.45;z+=2.15){
+      box(.084,3.6,.092,MAT.darkSteel,side*1.8,.52,z,frameG);
+    }
+    box(.1,.17,9.2,MAT.steel,side*1.79,2.27,0,frameG);
+    for(var k=0;k<3;k++){
+      tube([[1.46*side,1.64+.12*k,-4.19],[1.5*side,1.7+.12*k,-1.4],[1.48*side,1.6+.12*k,1.6],[1.39*side,1.35+.12*k,3.5]],.039,[MAT.cable,MAT.cableR,MAT.steel][k],sideG);
+    }
+  });
+})();
+tag(transformerG,'transformer');
+// Teaching cutaway. The ratios below are illustrative, not production tooth counts.
+var internals=new THREE.Group();nacelle.add(internals);
+var gearCore=new THREE.Group(),genCore=new THREE.Group();
+internals.add(gearCore,genCore);
+gearCore.position.copy(gearG.position);
+genCore.position.copy(genG.position);
+genCore.scale.copy(genG.scale);
+var rotatingGears=[];
+function coreWheel(parent,x,y,z,r,count,depth,mat,ratio){
+  var g=gearMesh(parent,'기어',x,y,z,r,count,depth,mat);
+  rotatingGears.push({wheel:g,ratio:ratio});
+  return g;
+}
+(function(){
+  var brass=M(0xedab47,.32,.48),steel=M(0x91b2be,.3,.56);
+  var cage=new THREE.Group();gearCore.add(cage);
+  mesh(new THREE.TorusGeometry(1.06,.077,8,56),MAT.darkSteel,0,0,.45,gearCore);
+  coreWheel(gearCore,0,0,.45,.35,18,.32,brass,4);
+  for(var i=0;i<3;i++){
+    var a=i*Math.PI*2/3;
+    coreWheel(cage,.70*Math.cos(a),.70*Math.sin(a),.45,.35,18,.27,steel,-3);
+  }
+  rotatingGears.push({wheel:cage,ratio:1});
+  // Two parallel-axis pairs, linked by the intermediate shaft.
+  coreWheel(gearCore,0,0,-.33,.55,28,.31,steel,4);
+  coreWheel(gearCore,0,.84,-.33,.29,15,.31,brass,-7.6);
+  coreWheel(gearCore,0,.84,-1.06,.54,27,.29,steel,-7.6);
+  coreWheel(gearCore,0,0,-1.06,.30,15,.29,brass,13.68);
+  cyl(.125,.125,1.15,MAT.steel,0,.84,-.73,gearCore,20).rotation.x=Math.PI/2;
+  cyl(.13,.13,1.1,MAT.steel,0,0,-1.49,gearCore,20).rotation.x=Math.PI/2;
+  var armature=new THREE.Group();genCore.add(armature);
+  cyl(.59,.59,2.53,steel,0,0,0,armature,36).rotation.x=Math.PI/2;
+  cyl(.235,.235,3.35,MAT.steel,0,0,0,armature,28).rotation.x=Math.PI/2;
+  var copper=M(0xce672f,.34,.45);
+  for(var j=0;j<24;j++){
+    var theta=j*Math.PI/12,co=Math.cos(theta),si=Math.sin(theta);
+    box(.025,.043,2.32,brass,.59*co,.59*si,0,armature).rotation.z=theta;
+    if(co>.1)continue;
+    box(.24,.18,2.4,steel,.86*co,.86*si,0,genCore).rotation.z=theta;
+    var turns=[];
+    [[-.08,-1.09],[-.065,-1.29],[0,-1.4],[.065,-1.29],[.08,-1.09],[.08,1.09],[.065,1.29],[0,1.4],[-.065,1.29],[-.08,1.09],[-.08,-1.09]].forEach(function(q){
+      turns.push([.716*co-si*q[0],.716*si+co*q[0],q[1]]);
+    });
+    tube(turns,.044,copper,genCore);
+  }
+  rotatingGears.push({wheel:armature,ratio:13.68});
+  // Steel cable trays, conduit clamps and platform guard rails.
+  [14,29,44,57.5].forEach(function(y){
+    var r=2.3-y/TOWER_H*.85-.22;
+    var rail=mesh(new THREE.TorusGeometry(r,.025,6,60,Math.PI*1.5),MAT.yellow,0,y+.52,0,interior);
+    rail.rotation.x=Math.PI/2;adopt(ladderG,rail);
+    adopt(ladderG,box(.82,.055,.92,MAT.grate,.48,y+.03,-.55,interior));
+    for(var j=-1;j<=1;j+=2){
+      adopt(ladderG,box(.053,.082,.97,MAT.yellow,.48+j*.41,y+.09,-.55,interior));
+    }
+  });
+})();
+internals.visible=false;
+tag(gearCore,'gearbox');tag(genCore,'generator');
 var upgradedMats={};
 function upgradeMaterial(mat){
   if(!mat||!mat.isMeshStandardMaterial)return mat;
@@ -3471,7 +3699,7 @@ function upgradeSceneMaterials(root){
   shellMats[1]=MAT.shellIn=upgradeMaterial(MAT.shellIn);
   MAT.blade=upgradeMaterial(MAT.blade);
 }
-upgradeSceneMaterials(scene);
+// Upgrade once after the drone meshes have also been assembled.
 
 /* ---------- drones: tethered spray + rescue-support scout ---------- */
 function makeDrone(scale,bodyColor){
@@ -3669,30 +3897,30 @@ function updateDroneSpray(t){
 
 /* ---------- part data (training content) ---------- */
 var PARTS={
-  overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'육상 풍력발전기 · 교육용 축소 모형',
-    desc:'아래 시점에서 나셀과 타워를 골라 보세요. 투시로 내부를 살펴보고 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 사다리 하강을 멈추고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>드래그로 회전하고 두 손가락이나 휠로 확대합니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 훈련 도구에서 부품 이름과 이동 패드를 켤 수 있습니다.</p>',
-    note:'모형의 거리·시간·장비 성능은 실제 현장 기준이 아닙니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
-    src:['doeWind','oshaWind','gwoArt']},
-  nacelle:{k:'외부 구조',name:'나셀 (Nacelle)',loc:'타워 상단 · 길이 약 12m, 폭 약 4m',
-    desc:'기어박스·발전기·제어반이 들어 있는 기계실입니다. 유리섬유·복합재 커버로 덮여 있어 화재 시 커버가 녹아내리며 내부 설비와 오일이 함께 탑니다.',
-    haz:['기어오일·유압오일 수백 리터가 연료가 됨','복합재 커버 연소 시 유독가스와 낙하물 발생','지상에서 약 90m — 고가사다리·굴절차 방수 도달 불가'],
-    act:['지상 방수보다 경계구역·연소 확대 방지·작업자 구조에 집중','고정식 소화설비 작동 여부와 전원 차단 상태를 관제에 확인','낙하물 반경 밖 풍상측에 지휘·집결 위치 선정']},
-  blade:{k:'외부 구조',name:'블레이드 (Blade)',loc:'길이 약 55~60m · 유리섬유 복합재',
-    desc:'낙뢰·피치 계통 전기 화재로 블레이드 내부에서 불이 시작될 수 있습니다. 내부는 빈 공간이라 불이 빠르게 번지고, 타는 파편이 넓게 떨어집니다.',
-    haz:['연소 파편이 바람에 실려 수백 m까지 비산 가능','블레이드 내부 진입 불가 — 외부에서 소화 수단 없음','구조적 손상 시 블레이드 낙하 위험'],
-    act:['요 시스템은 나셀의 수평 방향을 바꿉니다. 날개의 높이는 로터 회전 위치에 따라 달라집니다.','불붙은 파편의 낙하와 바람에 따른 비산 위험을 함께 살펴보세요.'],src:['doeWind']},
-  hub:{k:'외부 구조',name:'허브 · 피치 시스템',loc:'로터 중심 · 블레이드 각도 조절 장치',
-    desc:'블레이드 3장의 뿌리가 모이는 곳으로, 각 블레이드의 각도를 바꾸는 피치 모터와 배터리·제어반이 들어 있습니다. 작업자가 허브 안에서 점검하는 경우도 있습니다.',
-    haz:['피치 배터리·전기 계통 화재 가능','허브 내부 작업자는 나셀을 통해서만 탈출 가능','로터가 돌면 진입·구조 자체가 불가'],
-    act:['구조 전 로터 완전 정지·기계적 잠금(로터 락) 확인','허브 체류자 확인 시 나셀 경유 구조 동선 확보']},
+  overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
+    desc:'아래 <b>내부</b>를 누르면 주축부터 하부 전기실까지 일곱 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시로 내부를 살펴보고 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 사다리 하강을 멈추고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>드래그로 회전하고 두 손가락이나 휠로 확대합니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
+    note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 장비 비교 자료의 대형 기종 수치와 구조 시연은 별도 예시입니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
+    src:['v100','doeWind','oshaWind','gwoArt']},
+  nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
+    desc:'유리섬유 강화 플라스틱 외피 안에 주축·기어박스·발전기가 놓입니다. 뒤쪽에는 변압기실이 분리돼 있습니다. 타워에서는 요 장치 중앙을 거쳐 나셀에 접근합니다.',
+    note:'이 모형은 V100-1.8 MW를 참고했습니다. 내부 기기는 확대했으며 개구부의 정확한 치수와 개별 배관은 현장 도면과 다를 수 있습니다.',src:['v100']},
+  blade:{k:'외부 구조',name:'블레이드 · 날개',loc:'3장 · 한 장의 길이 49 m · 회전 지름 100 m',
+    desc:'두 개의 날개 외피를 내부 지지보에 접합합니다. 뿌리에서 끝으로 갈수록 날개가 가늘어지고 단면 각도도 바뀝니다. 회전축은 6° 기울어져 있고 날개가 만드는 원뿔각은 2°입니다.',
+    haz:['복합재 파손과 낙하물','낙뢰 및 손상 부위의 연소 확대'],
+    note:'회전은 정면에서 보아 시계 방향이며 교육을 위해 느리게 표시합니다.',src:['v100','doeWind']},
+  hub:{k:'외부 구조',name:'허브 · 피치 시스템',loc:'로터 중심 · 유압 실린더 3개',
+    desc:'허브는 세 날개를 주축에 연결합니다. 이 기종은 날개마다 유압 실린더로 받음각을 조절합니다. 나셀 전체의 수평 방향을 바꾸는 요 장치와 구분하세요.',src:['v100','doeWind']},
+  transformer:{k:'나셀 내부',name:'3상 건식 변압기',loc:'나셀 후방 · 별도의 잠금 구획',
+    desc:'발전기에서 나온 전력을 계통에 맞게 변압합니다. 적갈색으로 표시한 세 권선과 위쪽 단자, 철심을 살펴보세요. 안을 볼 수 있게 격벽 일부를 생략했습니다.',
+    note:'V100-1.8 MW 사양서 3.3절의 배치입니다. 기종에 따라 변압기 위치가 다를 수 있습니다.',src:['v100']},
   gearbox:{k:'나셀 내부',name:'기어박스 (Gearbox)',loc:'나셀 중앙 · 주축과 발전기 사이',
-    desc:'블레이드의 느린 회전을 발전기용 고속 회전으로 바꿉니다. 내부에 기어오일이 대량으로 들어 있어 나셀 화재의 주된 연료가 됩니다.',
+    desc:'블레이드의 느린 회전을 발전기용 고속 회전으로 바꿉니다. 첫 번째 유성기어 단과 이어지는 두 개의 평행축 기어 단을 비교하세요. 내부에 기어오일이 대량으로 들어 있어 나셀 화재의 주된 연료가 됩니다.',
     haz:['고온 오일 누출·분무 시 급격한 화재 확대','베어링 과열이 화재의 흔한 원인'],
     act:['고정식 소화설비 분사 후에도 재발화 감시','오일 화재에 물 직사는 비산 위험 — 포·분말 계열 검토']},
-  generator:{k:'나셀 내부',name:'발전기 (Generator)',loc:'나셀 후방 · 고전압 발생부',
+  generator:{k:'나셀 내부',name:'발전기 · 1.8 MW',loc:'고속축과 연결된 회전 전기기기',
     desc:'전기를 만드는 핵심 설비로, 권선 절연 손상·과열 시 전기 화재가 발생합니다. 정지 후에도 잔류 전압과 회전 관성이 남아 있을 수 있습니다.',
-    haz:['수 kV급 고전압 — 차단·검전·접지 전 접촉 금지','권선 연소 시 유독가스 발생'],
+    haz:['전기적 위험과 정지 직후의 회전 관성','권선 연소 시 유독가스 발생'],
     act:['관리업체의 전원 차단·접지 확인 후에만 접근','CO₂·청정소화약제 등 전기 화재용 소화제 사용']},
   brake:{k:'나셀 내부',name:'브레이크 디스크',loc:'기어박스와 발전기 사이 고속축',
     desc:'비상 정지 시 로터를 멈추는 유압 브레이크입니다. 마찰열이 매우 높아 주변 오일·먼지에 착화할 수 있습니다.',
@@ -3703,7 +3931,7 @@ var PARTS={
     haz:['베어링 과열·윤활유 화재','로터 잠금 전에는 회전 위험'],
     act:['로터 락 체결 상태를 눈으로 확인한 뒤 작업']},
   yaw:{k:'나셀 내부',name:'요 시스템 (Yaw)',loc:'나셀 하부 · 나셀 방향 회전 장치',
-    desc:'바람 방향에 맞춰 나셀 전체를 돌리는 모터와 기어입니다. 타워로 내려가는 케이블이 꼬이는 지점이라 케이블 손상·화재가 생길 수 있습니다.',
+    desc:'여섯 개의 요 구동 장치가 링 기어와 맞물려 나셀의 수평 방향을 조절합니다. 타워로 내려가는 케이블이 꼬이는 지점이라 케이블 손상·화재가 생길 수 있습니다.',
     haz:['케이블 꼬임 구간 마모·단락 화재','나셀이 돌면 구조 로프·사다리 동선이 어긋남'],
     act:['구조 중 요 작동 금지(비상정지·전원 차단) 확인']},
   cabinets:{k:'나셀 내부',name:'제어반 · 유압장치',loc:'나셀 양측 벽면',
@@ -3711,29 +3939,26 @@ var PARTS={
     haz:['전기 아크·단락 화재','유압오일 누출 시 화재 급확대'],
     act:['전원 차단 후 분말·CO₂로 초기 진화 시도','연기 속에서는 무리한 내부 진화보다 대피 우선']},
   cooling:{k:'나셀 내부',name:'냉각 라디에이터 · 팬',loc:'나셀 후면',
-    desc:'기어오일과 발전기를 식히는 열교환기입니다. 화재 시 후면 환기구를 통해 불과 연기가 분출되는 통로가 됩니다.',
+    desc:'기어박스와 유압 장치 등의 열을 방출합니다. 이 기종은 발전기에는 나셀 내부 공기를 이용한 냉각 방식을 씁니다. 화재 시 후면 환기구를 통해 불과 연기가 분출되는 통로가 됩니다.',
     haz:['후면으로 화염·연기 분출 — 접근 시 열기 주의','팬 작동 시 연기 확산 가속'],
     act:['후면 하부 낙하·분출 반경을 경계구역에 포함']},
   crane:{k:'나셀 내부',name:'나셀 크레인 (호이스트)',loc:'나셀 천장 레일',
-    desc:'부품 교체용 소형 크레인입니다. 구조 시 들것 인양 보조나 장비 운반에 활용할 수 있으나 정격 하중 확인이 필수입니다.',
-    haz:['정격 초과 인양 시 낙하 위험'],
-    act:['인명 구조용으로 쓸 경우 관리업체와 하중·고정 상태 협의']},
-  hatch:{k:'구조 동선',name:'상부 비상 해치 · 앵커',loc:'나셀 지붕 · 로프 하강 출발점',
-    desc:'나셀 지붕의 서비스 해치입니다. B 해치 시연에서 들것이 해치 밖으로 이동해 지상에 닿는 과정을 7단계로 살펴볼 수 있습니다. 실제 해치의 위치와 사용 조건은 기종에 따라 다릅니다.',
-    haz:['현대 기종 허브 105~165m 하강 — Milan 2.0 데이터시트 기준 2인 최대 280kg(버전에 따라 260kg 표기, 280kg 하강은 편향 조건)·0.9m/s·최대 500m, 150m면 약 167초','바람에 로프·구조대상자가 타워 외벽에 충돌 가능','해치 개방 시 연기 분출 가능'],
-    act:['시작 전 로터 정지·피치 고정·전원 격리·앵커 정격을 모두 확인 — 하나라도 안 되면 시작 불가','인증 앵커 2점에 주/백업 로프, 해치 모서리 도르래·로프보호대 설치','구조대원 2명 이상(장치 조작+동행)과 지상 수신팀, 착지 지점 경계·태그라인 배치','나셀 내부 화재로 진입 자체가 불가능하면 로프 구조도 불가 — 외부에서 끌어낼 수 없음']},
-  tower:{k:'외부 구조',name:'타워 (Tower)',loc:'높이 약 90m · 강재 원통, 내부 사다리·리프트',
+    desc:'기자재 이동에 쓰는 체인 호이스트입니다. 참고 사양서의 장비 인양 용량은 최대 800 kg입니다.',
+    note:'장비용 정격은 사람을 매달거나 구조하는 용도의 승인을 의미하지 않습니다.',src:['v100']},
+  hatch:{k:'구조 동선',name:'지붕 개구부와 바닥 해치',loc:'지붕 출입 · 바닥 장비 인양 및 대피용 개구부',
+    desc:'해치 버튼을 반복해서 누르면 바닥과 지붕을 번갈아 봅니다. 참고 기종의 지붕에는 풍향·풍속 센서와 열 수 있는 채광창이 있습니다. 사양서에서 장비 인양과 대피에 사용하는 해치는 바닥에 구분돼 있습니다.',
+    note:'B 해치는 경로 비교용으로 지붕에 별도 구조 장비를 배치한 가상 장면입니다. 실제 기종의 구조 절차나 인증 앵커 위치를 나타내지 않습니다.',src:['v100']},
+  tower:{k:'외부 구조',name:'타워 (Tower)',loc:'허브 높이 95 m · 상부로 갈수록 좁아지는 강재 원통',
     desc:'3~4개 구간으로 조립된 강재 원통입니다. 내부에는 사다리, 서비스 리프트, 고전압 케이블, 층별 플랫폼이 들어 있습니다. 단면 보기로 내부를 확인하세요.',
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
     act:['내부 진입 전 상·하부 연기 상황과 작업자 위치 파악','진입조는 공기호흡기·열화상카메라·유도 로프 준비']},
   ladder:{k:'타워 내부',name:'사다리 · 서비스 리프트',loc:'타워 내부 벽면 · 전 구간',
     desc:'작업자는 보통 소형 리프트나 사다리로 오르내립니다. 화재 시 리프트는 전원 차단으로 멈출 수 있어, 사다리 하강이 기본 탈출 동선입니다. 추락방지 레일이 사다리 중앙에 있습니다.',
-    haz:['약 90m 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
+    haz:['장거리 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
     act:['구조대상자 체력·부상 상태에 따라 로프 하강·들것 구조 선택','사다리 구간별 플랫폼에서 휴식·교대 지점 설정']},
-  baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 1층 · 컨버터·변압기·배전반',
-    desc:'발전 전기를 계통 전압으로 바꿔 내보내는 설비가 모인 곳입니다. 전기 화재가 가장 흔한 지점이며, 출입문 바로 안쪽이라 초기 대응이 가능합니다.',
-    haz:['고전압 감전 — 차단·검전·접지 전 방수 금지','변압기 오일 화재 시 급격히 확대','연기가 타워 상부로 상승해 작업자 고립'],
-    act:['비상정지·전원 차단 후 CO₂·분말로 초기 진화','상부 작업자에게 즉시 대피·하강 지시 전파','방수는 전원 차단 확인 후에만']},
+  baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 하단 · 배전반과 제어 설비',
+    desc:'하부의 배전반, 케이블 단자와 제어 설비를 관찰합니다. 이 모형에서 건식 변압기는 나셀 뒤쪽의 분리된 구획에 있습니다.',
+    haz:['전기설비 접촉 및 아크 위험','연기가 타워 상부로 이동할 가능성'],src:['v100','oshaWind']},
   door:{k:'외부 구조',name:'출입문',loc:'타워 하부 · 유일한 지상 출입구',
     desc:'타워 내부로 들어가는 유일한 문입니다. 내부 화재 시 이 문이 연기 배출구이자 진입구가 되므로, 개방 시 백드래프트·연기 분출에 주의해야 합니다.',
     haz:['문 개방 순간 연기·화염 분출 가능','내부 압력·굴뚝 효과로 연기 흐름 급변'],
@@ -3793,9 +4018,9 @@ var SCEN={
     act:['발화 설비 위쪽과 아래쪽에 있는 작업자의 위치를 구분해 보세요.','화재가 내부 통로를 막으면 어떤 경로가 영향을 받는지 살펴보세요.'],
     note:'화면 속 경계선은 거리 기준이 아닙니다. 정지된 로터만 보고 내부 진입이나 드론 접근 가능 여부를 판단할 수 없습니다.',src:['oshaWind']},
   base:{alert:'하부 전기 화재 — 전원 차단 확인 전 방수 금지, 상부 작업자 대피 전파',view:'xray',cam:'base',part:'baseElec',
-    k:'시나리오 2',name:'하부 전기실 화재 대응',loc:'발화 추정: 컨버터·변압기·배전반',
+    k:'시나리오 2',name:'하부 전기실 화재 대응',loc:'발화 가정 · 배전반과 케이블 단자',
     desc:'타워 하부의 전기설비에서 불이 난 상황입니다. 투시로 발화 위치를 확인하고 타워 시점에서 연기가 올라갈 수 있는 내부 통로를 살펴보세요.',
-    haz:['고전압 감전 위험 — 물 방수 전 차단 필수','연기가 굴뚝 효과로 상부 작업자를 고립','변압기 오일 화재 시 급확대'],
+    haz:['고전압 감전 위험 — 물 방수 전 차단 필수','연기가 굴뚝 효과로 상부 작업자를 고립','케이블 피복의 연소와 연기 발생'],
     act:['설비의 정지와 전기 에너지 격리가 어떻게 다른지 토의하세요.','출입구가 연기로 막히면 상부 인원의 대피에 어떤 영향이 있는지 확인하세요.'],
     note:'전원 격리가 확인되지 않은 상황을 가정해 이 시연에서는 방수를 제한합니다.',src:['oshaWind']},
   blade:{alert:'블레이드 화재 — 비산 파편 경계구역 확대, 풍하측 감시',view:'outside',cam:'bladeFire',part:'blade',
@@ -3846,6 +4071,7 @@ var SRC={
   brontoSpec:['Bronto S112HLA 제원표 (Lectura Specs)','https://www.lectura-specs.nl/datasheet-downloads/s-112-hla-fr(424).pdf'],
   osha:['OSHA 1926.1431 크레인 인원 인양 해설 (LiftTech)','https://lifttech.com/osha-1926-1431-hoisting-personnel-explained/'],
   gwoArt:['GWO · 고급 구조 교육 기준','https://www.globalwindsafety.org/standards/advanced-rescue-training-standard'],
+  v100:['Vestas V100-1.8 MW 일반사양서 V07 · 2장, 3.3절, 10장','https://aeolian-dynamics.com.cy/wp-content/uploads/2022/10/0004-0153_V07-General-Specification-V100-1.8MW.pdf'],
   doeWind:['미국 에너지부 · 풍력발전기 구성과 작동 원리','https://www.energy.gov/cmei/systems/explore-wind-turbine-text-version'],
   oshaWind:['미국 OSHA · 풍력설비 에너지 격리','https://www.osha.gov/green-jobs/wind-energy/lockout-tagout'],
   gwoNacelle:['GWO ART 나셀·타워 구조 모듈 (Gdynia Maritime Univ.)','https://dziekanat.morska.edu.pl/en/course/gwo-art-nacelle-tower-basement-rescue'],
@@ -4002,20 +4228,25 @@ var PLANS={
 };
 
 
+['gearbox','yaw','shaft','generator','cooling'].forEach(function(part){PARTS[part].src=['v100'];});
 /* ---------- labels ---------- */
 var labelBox=document.getElementById('labels');
 var LABELS=[
-  {part:'blade',text:'블레이드',pos:new THREE.Vector3(-14.5,TOWER_H+20,6.4),ext:true},
+  {part:'blade',text:'블레이드',pos:new THREE.Vector3(),ext:true},
   {part:'hub',text:'허브·피치',pos:new THREE.Vector3(0,TOWER_H+4.6,7.2),ext:true},
   {part:'nacelle',text:'나셀',pos:new THREE.Vector3(0,TOWER_H+6.4,-3.4),ext:true},
-  {part:'hatch',text:'상부 해치·앵커',pos:new THREE.Vector3(0,TOWER_H+6.6,2.4),ext:true},
+  {part:'hatch',text:'바닥 해치',floor:true,pos:new THREE.Vector3(0,60.27,-3.62),ext:true},
+  {part:'hatch',text:'지붕 해치',pos:new THREE.Vector3(0,TOWER_H+5.66,-3.6),ext:true},
   {part:'gearbox',text:'기어박스',pos:new THREE.Vector3(0,TOWER_H+4.3,0.7),ext:false},
-  {part:'generator',text:'발전기',pos:new THREE.Vector3(0,TOWER_H+4.4,-3.7),ext:false},
+  {part:'generator',text:'발전기',pos:new THREE.Vector3(0,TOWER_H+4.1,-3.32),ext:false},
+  {part:'transformer',text:'건식 변압기',pos:new THREE.Vector3(0,TOWER_H+4.25,-5.06),ext:false},
+  {part:'shaft',text:'주베어링',pos:new THREE.Vector3(0,TOWER_H+4.12,3.6),ext:false},
+  {part:'brake',text:'고속축 브레이크',pos:new THREE.Vector3(.72,TOWER_H+2.3,-1.66),ext:false},
   {part:'cabinets',text:'제어반·유압',pos:new THREE.Vector3(-1.7,TOWER_H+3.6,1.2),ext:false},
   {part:'yaw',text:'요 시스템',pos:new THREE.Vector3(1.4,TOWER_H+1.6,0),ext:false},
-  {part:'tower',text:'타워 약 90m',pos:new THREE.Vector3(0,38,2.2),ext:true},
-  {part:'ladder',text:'사다리·리프트',pos:new THREE.Vector3(0,26,0),ext:false},
-  {part:'baseElec',text:'하부 전기실',pos:new THREE.Vector3(0,5.6,0.6),ext:false},
+  {part:'tower',text:'타워',pos:new THREE.Vector3(0,38,2.2),ext:true},
+  {part:'ladder',text:'사다리·리프트',pos:new THREE.Vector3(0,28,0),ext:false},
+  {part:'baseElec',text:'하부 전기실',pos:new THREE.Vector3(0,3.25,0.6),ext:false},
   {part:'door',text:'출입문',pos:new THREE.Vector3(0,3.6,2.7),ext:true},
   {part:'droneWater',text:'대형 계류 플랫폼 · 후방 코리더',pos:new THREE.Vector3(9,TOWER_H+10.6,-24),ext:true,need:'droneWater'},
   {part:'droneRescue',text:'정찰·전달 드론 · 정지 후 접근',pos:new THREE.Vector3(7.5,TOWER_H+13,-20),ext:true,need:'droneRescue'},
@@ -4035,14 +4266,14 @@ LABELS.forEach(function(L){
   });
   labelBox.appendChild(b); L.el=b;
 });
-var rulerLabels=[['0m',0.35],['30m',20.35],['60m',40.35],['허브 90m',62.95]].map(function(r){
+var rulerLabels=[['0m',0.35],['30 m',30/UNIT_M],['60 m',60/UNIT_M],['허브 95 m',HUB_Y]].map(function(r){
   var b=document.createElement('div'); b.className='lbl'; b.style.pointerEvents='none';
   b.innerHTML='<i></i>'+r[0]; labelBox.appendChild(b);
-  return {el:b,pos:new THREE.Vector3(-7.6,r[1],3),ext:true,part:null};
+  return {el:b,pos:new THREE.Vector3(-6.5,r[1],3),ext:true,part:null};
 });
 
 /* ---------- UI state ---------- */
-var viewMode='outside', labelsOn=false, rotorOn=!reduced, ropeOn=false, zoneOn=false;
+var viewMode='outside', labelsOn=true, rotorOn=!reduced, ropeOn=false, zoneOn=false;
 var droneWaterOn=false, droneRescueOn=false, discOn=false;
 var selected=null;
 var selection={part:null,root:null,title:'',iso:false,center:new THREE.Vector3(),top:new THREE.Vector3(),frame:0};
@@ -4217,6 +4448,8 @@ function updateSelectionTag(){
    Interior lamps switch on in both so the inside is actually readable,
    and shell meshes render after the opaque interior. Interior parts stay
    clickable in x-ray because pickPartAt skips the shell parts there. */
+var undersideLight=new THREE.PointLight(0xe2efff,23,7,1.8);
+undersideLight.position.set(0,56.7,-3.9);scene.add(undersideLight);
 var interiorLights=[
   new THREE.PointLight(0xfff1d8,1500,36,1.6),
   new THREE.PointLight(0xeaf2ff,800,30,1.6),
@@ -4235,7 +4468,7 @@ interiorLights.forEach(function(l){l.visible=false;scene.add(l);});
    (2) fades every opaque fitting riding on the nacelle/hub shell,
    (3) draws cyan wire outlines where the shell was, and
    (4) adds bold proxies for the thin ladder / lift / drivetrain parts. */
-var interiorRoots=[interior,shaftG,gearG,brakeG,genG,sideG,radG,craneG,yawG];
+var interiorRoots=[interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,yawG];
 var glowCache={}, fadeCache={};
 function glowMat(mat){
   if(Array.isArray(mat))return mat.map(glowMat);
@@ -4244,7 +4477,7 @@ function glowMat(mat){
   var c=mat.clone();
   var lum=0.2126*c.color.r+0.7152*c.color.g+0.0722*c.color.b;
   c.emissive.copy(c.color).lerp(new THREE.Color(0xffffff),lum<0.08?0.45:0.14);
-  c.emissiveIntensity=lum>0.75?0.5:1.12;
+  c.emissiveIntensity=lum>0.75?0.22:0.38;
   c.needsUpdate=true;
   glowCache[mat.uuid]=c;
   return c;
@@ -4406,15 +4639,17 @@ var shellOrig=shellMats.map(function(m){
 });
 var bladeOrig={color:MAT.blade.color.clone(),side:MAT.blade.side};
 function setView(mode){
+  restoreSection();
   viewMode=mode;
+  if(mode!=='inside')closeTour();
   document.querySelectorAll('#viewSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.view===mode);});
   var xray=(mode==='xray');
   shellMats.forEach(function(m,i){
-    m.clippingPlanes=(mode==='cut')?[clipPlane]:null;
+    m.clippingPlanes=null;
     m.transparent=xray;
     m.opacity=xray?0.03:1;
     m.depthWrite=!xray;
-    m.side=xray?THREE.FrontSide:shellOrig[i].side;
+    m.side=mode==='cut'?THREE.DoubleSide:xray?THREE.FrontSide:shellOrig[i].side;
     if(xray){
       m.color.copy(shellOrig[i].color).lerp(new THREE.Color(0x9fd4e8),0.65);
       if(m.emissive){m.emissive.setHex(0x0e2a38);m.emissiveIntensity=0.35;}
@@ -4444,31 +4679,136 @@ function setView(mode){
      ladder/lift/platforms/cables inside are never washed out by the skin */
   towerShell.visible=(mode!=='xray');
   var internalsVisible=mode!=='outside';
-  [interior,shaftG,gearG,brakeG,genG,sideG,radG,craneG].forEach(function(g){g.visible=internalsVisible;});
-  interiorLights.forEach(function(l){l.visible=internalsVisible;});
-  applyInteriorGlow(internalsVisible);
+  [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].forEach(function(g){g.visible=internalsVisible;});
+  interiorLights.forEach(function(l,i){
+    l.visible=internalsVisible;
+    l.intensity=(xray?1:.58)*[95,56,56,56,42][i];
+  });
+  applyInteriorGlow(xray);
   applyShellFade(xray);
-  xrayProxies.forEach(function(p){p.visible=xray&&!ropeOn;});
+  xrayProxies.forEach(function(p){p.visible=xray&&!ropeOn&&!isDescendant(p,interior);});
   if(!internalsVisible&&selection.root&&
-     [interior,shaftG,gearG,brakeG,genG,sideG,radG,craneG].some(function(g){return isDescendant(selection.root,g);}))
+     [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].some(function(g){return isDescendant(selection.root,g);}))
     clearSelection();
   // Cut away the drivetrain only for the internal rescue close-up.
   if(ropeOn&&rescueRoute!=='external'&&xray){
-    [shaftG,gearG,brakeG,genG,sideG,radG,craneG,yawG].forEach(function(g){g.visible=false;});
+    [shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,yawG].forEach(function(g){g.visible=false;});
   }else yawG.visible=true;
-  pNac.visible=(mode!=='outside'&&!ropeOn);
+  pNac.visible=(mode==='xray'&&!ropeOn);
+  applySection(mode);
 }
+var tourStops=[
+  ['주축','주축과 주베어링','허브에서 전달된 회전력을 주축이 기어박스로 보냅니다.',[5.5,64.9,4.7],[0,62.55,3.52],'shaft'],
+  ['증속기','기어박스 단면','유성기어 1단과 평행축 2단을 살펴보세요. 톱니 수와 회전 속도는 설명용입니다.',[4.6,64.35,3.52],[0,62.77,.18],'gearbox'],
+  ['발전기','발전기와 고속축','브레이크 디스크, 회전자와 바깥쪽 구리 권선을 확인하세요.',[5.6,64.8,-2.27],[0,62.69,-3.02],'generator'],
+  ['변압기','후방 변압기실','격벽 안에 있는 3상 건식 변압기입니다. 권선이 보이도록 구획 일부를 열었습니다.',[1.6,64.72,-11.6],[0,62.38,-5.04],'transformer'],
+  ['요 장치','타워와 나셀 연결부','요 링 주변 여섯 개의 구동 장치가 나셀의 수평 방향을 바꿉니다.',[3.95,65,4.35],[0,60.5,0],'yaw'],
+  ['타워','사다리와 중간 발판','수직 사다리와 서비스 리프트, 케이블이 지나가는 공간을 비교하세요.',[6.4,30.7,3.5],[0,28.85,0],'ladder'],
+  ['전기실','타워 하부 전기실','배전반과 제어 설비, 비상 정지 버튼과 상부로 이어지는 케이블을 살펴보세요.',[5.9,3.5,4.2],[0,1.94,-.25],'baseElec']
+];
+var tourIndex=0;
+function closeTour(){
+  if(ui('tour').hidden)return;
+  ui('tour').hidden=true;
+  document.querySelector('[data-cam=inside]').classList.remove('on');
+  renderInfo(scenario==='none'?PARTS.overview:SCEN[scenario],false);
+}
+function visitStop(idx){
+  if(ropeOn)toggleRope(false);
+  if(scenario!=='none')setScenario('none');
+  clearSelection();manualCamera();
+  tourIndex=(idx+tourStops.length)%tourStops.length;
+  var stop=tourStops[tourIndex];
+  ui('tour').hidden=false;
+  ui('tourTitle').textContent=(tourIndex+1)+' / '+tourStops.length+'   '+stop[1];
+  ui('tourNote').textContent=stop[2];
+  ui('tourStops').querySelectorAll('button').forEach(function(b,i){
+    b.classList.toggle('on',tourIndex===i);
+    b.setAttribute('aria-pressed',String(tourIndex===i));
+  });
+  setView('inside');
+  renderInfo(PARTS[stop[5]],false);
+  document.querySelector('[data-cam=inside]').classList.add('on');
+  var stretch=Math.max(1,.86/camera.aspect);
+  var target=stop[4],pos=stop[3].map(function(v,i){return target[i]+(v-target[i])*stretch;});
+  flyTo(pos,target);
+}
+tourStops.forEach(function(stop,i){
+  var b=document.createElement('button');b.textContent=stop[0];
+  b.onclick=function(){visitStop(i);};
+  ui('tourStops').appendChild(b);
+});
+ui('tourPrev').onclick=function(){visitStop(tourIndex-1);};
+ui('tourNext').onclick=function(){visitStop(tourIndex+1);};
 var camTween=null;
+// Local clones keep the slice off shared vehicle, rescuer and landscape materials.
+var sliceCache=new Map();
+function sectionMaterial(m){
+  if(sliceCache.has(m))return sliceCache.get(m);
+  var c=m.clone();
+  c.clippingPlanes=[clipPlane];c.side=THREE.DoubleSide;c.clipShadows=true;
+  sliceCache.set(m,c);
+  return c;
+}
+function applySection(mode){
+  var inside=mode==='inside',cut=mode==='cut';
+  var expose=inside||cut;
+  internals.visible=expose;
+  shellG.visible=!inside;
+  doorG.visible=!inside;
+  blades.forEach(function(h){h.visible=!inside&&mode!=='xray';});
+  footing.visible=mode==='outside';
+  undersideLight.visible=mode==='outside';
+
+  floorHatch.visible=mode==='outside';
+  hatchG.visible=!inside;
+  rotor.visible=!inside;
+  var atYaw=inside&&tourIndex===4;
+  var atCoils=inside&&tourIndex===3;
+  transformerG.getObjectById(transformerG.userData.bulkheadId).visible=!atCoils;
+  frameG.visible=!atYaw;
+  radG.visible=mode!=='outside'&&!atCoils&&!atYaw&&!(ropeOn&&rescueRoute!=='external'&&mode==='xray');
+  if(inside){
+    if(atYaw||atCoils){
+      [shaftG,gearG,genG,sideG,brakeG,internals,craneG].forEach(function(g){g.visible=false;});
+    }
+    if(atYaw){transformerG.visible=false;interior.visible=false;towerShell.visible=false;}
+    if(atCoils)frameG.visible=false;
+  }
+
+  [shellG,towerShell,doorG,hubG,gearG,genG,sideG,frameG].forEach(function(group){
+    group.traverse(function(o){
+      if(!o.isMesh||o.userData.noIso||o.userData.selectionOutline)return;
+      var slicing=expose&&(group===towerShell||group===gearG||group===genG||group===sideG||
+        (group===frameG&&inside)||(!inside&&(group===shellG||group===doorG||group===hubG)));
+      if(slicing){
+        if(!o.userData.fullMaterial)o.userData.fullMaterial=o.material;
+        o.material=sectionMaterial(o.userData.fullMaterial);
+      }else if(o.userData.fullMaterial){
+        o.material=o.userData.fullMaterial;
+        delete o.userData.fullMaterial;
+      }
+    });
+  });
+}
+function restoreSection(){
+  [shellG,towerShell,doorG,hubG,gearG,genG,sideG,frameG].forEach(function(root){
+    root.traverse(function(o){
+      if(o.userData.fullMaterial){o.material=o.userData.fullMaterial;delete o.userData.fullMaterial;}
+    });
+  });
+}
 function flyTo(pos,target){
   camTween={t:0,fromP:camera.position.clone(),toP:new THREE.Vector3(pos[0],pos[1],pos[2]),
     fromT:controls.target.clone(),toT:new THREE.Vector3(target[0],target[1],target[2])};
 }
 var CAMS={
   all:{p:[66,34,104],t:[0,35,0],view:'outside'},
-  nacelle:{p:[10.5,TOWER_H+6.5,13.5],t:[0,TOWER_H+2.6,-0.5],view:'cut'},
+  nacelle:{p:[14.6,TOWER_H+7.1,2.4],t:[0,TOWER_H+2.8,-0.4],view:'cut'},
   nacelleFire:{p:[15,TOWER_H+8,19],t:[0,TOWER_H+2.4,-1],view:'xray'},
-  tower:{p:[16,30,22],t:[0,27,0],view:'cut'},
+  tower:{p:[10.8,31.2,3.4],t:[0,28.6,0],view:'cut'},
   base:{p:[7.2,4.5,9.5],t:[0,3.1,0],view:'xray'},
+  underside:{p:[3.8,54,-8.8],t:[0,60.25,-3.62],view:'outside'},
   hatch:{p:[12,TOWER_H+13,-16],t:[0,TOWER_H+4.6,-3.6],view:'outside'},
   rescue:{p:[26,38,-32],t:[2,34,-3.4],view:'outside'},
   bladeFire:{p:[-38,TOWER_H+16,52],t:[-6,TOWER_H+8,3],view:'outside'},
@@ -4477,15 +4817,28 @@ var CAMS={
   droneRescue:{p:[38,TOWER_H+22,-62],t:[2,TOWER_H+3,-6],view:'outside'}
 };
 function goCam(name){
+  if(name==='inside'){visitStop(0);return;}
   if(name==='rescue'){
     if(!ropeOn)toggleRope(true);
     if(ropeOn)applyRescueCam();
     return;
   }
+  var fromHatch=!!document.querySelector('[data-cam=hatch].on');
   manualCamera();
   var c=CAMS[name]; if(!c)return;
+  if(name==='hatch'){
+    var button=document.querySelector('[data-cam=hatch]');
+    var below=!fromHatch||button.dataset.location!=='floor';
+    button.dataset.location=below?'floor':'roof';
+    if(below)c=CAMS.underside;
+  }
   if(c.view)setView(c.view);
-  flyTo(c.p,c.t);
+  if(!ropeOn&&scenario==='none'&&!iso.active){
+    var topic={all:'overview',hatch:'hatch',base:'baseElec',tower:'tower',nacelle:'nacelle'}[name];
+    if(topic&&PARTS[topic])renderInfo(PARTS[topic],false);
+  }
+  var scale=name==='nacelle'?Math.max(1,1.24/camera.aspect):1;
+  flyTo(c.p.map(function(v,j){return c.t[j]+(v-c.t[j])*scale;}),c.t);
   document.querySelectorAll('#camSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.cam===name);});
 }
 function setScenario(name){
@@ -4577,6 +4930,7 @@ function applyRescueCam(){
   camTween=null;
   followRescue=true;
   setView(rescueVer==='A'?'xray':'outside');
+  renderInfo(PARTS.rescue,false);
   updateRescue(0,0);
   syncPlayback();
   document.querySelectorAll('#camSeg button').forEach(function(b){
@@ -4684,19 +5038,9 @@ document.getElementById('planSeg').addEventListener('click',function(e){
 });
 document.getElementById('viewSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b)return;
+  if(viewMode==='inside'){clearSelection();goCam('nacelle');}
+  else if(b.dataset.view!=='outside'&&!iso.active&&!ropeOn&&scenario==='none'&&camera.position.distanceTo(controls.target)>65)goCam('nacelle');
   setView(b.dataset.view);
-  /* 투시: from far away the interior is only a few pixels, so fly to a
-     distance where ladder, lift, gearbox and generator read clearly.
-     Already close in? Leave the camera where the user put it. */
-  if(b.dataset.view==='xray'&&!iso.active){
-    var far=camera.position.distanceTo(controls.target)>58||
-      controls.target.distanceTo(new THREE.Vector3(0,34,0))>42;
-    if(far){
-      if(innerWidth<700)flyTo([24,42,40],[0,34,0]);
-      else flyTo([25,44,38],[0,35,0]);
-      document.querySelectorAll('#camSeg button').forEach(function(x){x.classList.remove('on');});
-    }
-  }
 });
 document.getElementById('scenSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(b)setScenario(b.dataset.scen);
@@ -4707,7 +5051,7 @@ document.getElementById('camSeg').addEventListener('click',function(e){
 document.getElementById('tgls').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b)return;
   var t=b.dataset.tgl;
-  if(t==='labels'){labelsOn=!labelsOn;b.classList.toggle('on',labelsOn);labelBox.style.display=labelsOn?'block':'none';}
+  if(t==='labels')setLabels(!labelsOn);
   if(t==='rotor')setRotor(!rotorOn);
   if(t==='rope'){if(ropeOn)ui('endRescue').click();else goCam('rescue');}
   if(t==='zone')toggleZone(!zoneOn);
@@ -4740,9 +5084,9 @@ document.addEventListener('click',function(e){
 ui('resetScene').onclick=function(){
   rescueCond={conscious:true,smoke:false,space:true};
   rescueRoute='ladder';rescueVer='A';rotor.rotation.z=0.82;
-  labelsOn=false;labelBox.style.display='none';
+  setLabels(true);fitGuide();
   document.body.classList.remove('move-on');
-  document.querySelectorAll('[data-tgl=labels],[data-tgl=joy]').forEach(function(b){b.classList.remove('on');});
+  document.querySelectorAll('[data-tgl=joy]').forEach(function(b){b.classList.remove('on');});
   setScenario('none');updateRouteVerdict();frameOverview();
 };
 /* ---------- part drag-out & isolation viewer ----------
@@ -4753,19 +5097,20 @@ ui('resetScene').onclick=function(){
 var SUBPARTS={
   nacelle:['복합재 커버와 패널 이음매','지붕 워크웨이·안전레일','측면 루버와 점검 도어','후면 환기구·출입문','리프팅 아이와 리벳 열','WTG-01 명판'],
   blade:['피치 베어링 링과 볼트 서클','루트 점검 패널','익형 본체와 비틀림','앞전 침식 방지 실드','피뢰 수뢰부와 배수구','팁 캡과 적색 팁 밴드'],
-  hub:['스피너 커버와 점검 해치','피치 모터 3기','피치 실린더와 케이블','배터리 박스','슬립링·중앙 제어반','허브 플랜지 볼트'],
+  hub:['스피너 커버와 점검 해치','유압 실린더 3개','유압 라인과 케이블','피치 베어링','슬립링·중앙 제어반','허브 플랜지 볼트'],
+  transformer:['철심','3상 권선','단자','격벽','지지 프레임'],
   gearbox:['유성 링기어 이빨','점검 커버와 볼트','오일 펌프·필터·시창','브리더와 딥스틱','냉각 배관(청·적)','리프팅 아이·명판'],
   generator:['냉각 핀과 팬 카울','단자함과 케이블 글랜드','전원 케이블 3상','접지 스트랩','엔드커버 볼트 서클','명판·온도 게이지'],
   brake:['브레이크 디스크','캘리퍼와 패드','유압 어큐뮬레이터','유압 라인','고속축 커플링 가드','마모 게이지·명판'],
   shaft:['주축 본체','주베어링 하우징','커플링 플랜지와 볼트','그리스 매니폴드·동관','속도 센서','로터 락 핀 수납부'],
-  yaw:['요 링기어 이빨','요 모터 4기','요 브레이크 캘리퍼','그리스 포트','케이블 꼬임 구간','명판'],
+  yaw:['요 링기어 이빨','요 구동 장치 6개','요 브레이크 캘리퍼','그리스 포트','케이블 꼬임 구간','명판'],
   cabinets:['제어반·컨버터 캐비닛','화면과 비상정지 버튼','유압 파워유닛·어큐뮬레이터','케이블 룸과 트렁킹','냉각 팬과 루버','밸브·게이지'],
   cooling:['라디에이터 코어','냉각 팬 2기와 가드','헤더 탱크','냉각수 호스와 클램프','배수 밸브','명판'],
-  crane:['천장 레일과 엔드스톱','호이스트 본체','체인·훅','체인백','용량 명판 500kg','리미트 스위치'],
+  crane:['천장 레일과 엔드스톱','호이스트 본체','체인·훅','체인백','용량 명판 800 kg','리미트 스위치'],
   hatch:['해치 리드와 가스 스트럿','개스킷과 힌지','인증 앵커 링 2점','앵커 베이스 플레이트','정격 명판','로프보호대 접촉 모서리'],
   tower:['테이퍼 강재 셸','구간 플랜지 링·볼트','기초 앵커 케이지','하부 환기구','항공장애등','용접 비드·명판'],
   ladder:['사다리 레일과 발판','추락방지 레일·셔틀','안전 케이지 후프','플랫폼·해치','케이블 트레이·조명','전원 케이블·요 루프'],
-  baseElec:['컨버터 캐비닛','배전반·차단기','변압기와 냉각 핀','부싱과 버스바 절연자','접지 바와 케이블 트렌치','화재 수신반·비상정지'],
+  baseElec:['컨버터 캐비닛','배전반·차단기','제어 설비와 배선','부싱과 버스바 절연자','접지 바와 케이블 트렌치','화재 수신반·비상정지'],
   door:['방화 출입문','핸드휠 잠금장치','고전압 경고 표지','도어 클로저·킥플레이트','인터콤·표시등','진입 계단'],
   truck:['캡·유리·미러·와이퍼','그릴·헤드램프·범퍼','셔터 도어와 리브','펌프 조작반 게이지·밸브·연결구','호스릴과 감긴 호스','턴테이블 사다리 2단','경광등바 적·청','타이어 트레드·휠너트·머드가드'],
   droneWater:['덕트팬 8기와 립','중앙 동체와 돔','열화상 짐벌','방수포 노즐','계류 테더 연결부','착륙 스키드'],
@@ -4777,6 +5122,7 @@ var PART_LIST=[
   ['nacelle','나셀 커버',function(){return shellG;}],
   ['blade','블레이드',function(){return blades[1];}],
   ['hub','허브·피치',function(){return hubG;}],
+  ['transformer','건식 변압기',function(){return transformerG;}],
   ['gearbox','기어박스',function(){return gearG;}],
   ['generator','발전기',function(){return genG;}],
   ['brake','브레이크',function(){return brakeG;}],
@@ -4844,7 +5190,8 @@ function mergeStaticMeshes(root,childrenOnly){
     root.add(m);
   });
 }
-[shellG,hubG,doorG,hatchG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,craneG,
+hatchLid.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
+[shellG,hubG,doorG,hatchG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,
  ladderG,liftG,baseG,truck,p1,p2,pNac,zoneG,windG,rulerG].forEach(function(root){
   mergeStaticMeshes(root,false);
 });
@@ -4899,6 +5246,9 @@ function makePartClone(obj){
     });
   });
   var clone=obj.clone(true);
+  clone.traverse(function(o){
+    if(o.isMesh&&o.material.clippingPlanes){o.material=o.material.clone();o.material.clippingPlanes=null;}
+  });
   parked.forEach(function(en){en[0].userData[en[1]]=en[2];});
   var wt=worldTransformOf(obj);
   clone.position.copy(wt.pos); clone.quaternion.copy(wt.quat); clone.scale.copy(wt.scl);
@@ -5096,7 +5446,7 @@ function addIsoDetail(clone,part,title,depth){
       var tooth=box(0.11,0.17,0.30,MAT.steel,Math.cos(a)*0.98,Math.sin(a)*0.98,-0.05,g);
       tooth.rotation.z=a-Math.PI/2;}
     gearMesh(g,'선 기어',0,0,0.08,0.34,18,0.34,surfMat(0xaebbc1,0.26,0.95,SURF.brushed));
-    for(i=0;i<4;i++){a=i/4*Math.PI*2+0.4;
+    for(i=0;i<6;i++){a=i/6*Math.PI*2+0.4;
       gearMesh(g,'유성 기어 '+(i+1),Math.cos(a)*0.68,Math.sin(a)*0.68,0.04,0.37,20,0.32,MAT.castIron);}
     var carrier=mesh(new THREE.TorusGeometry(0.68,0.065,10,48),MAT.darkSteel,0,0,-0.20,g);
     bearingMesh(clone,'입력축 베어링',0,0,1.12,0.52,0.24);
@@ -5280,8 +5630,8 @@ function addIsoDetail(clone,part,title,depth){
       screenPlate(g,'배전반 화면',0.58,0.46,0,-0.42,0.37,0,'33kV');
     });
     [-0.45,0,0.45].forEach(function(x){
-      cyl(0.075,0.075,0.10,MAT.copper,0.35+x,2.72,-1.35,clone,6);
-      tube([[0.35+x,2.78,-1.35],[0.35+x*0.7,3.35,-0.95],[0.2+x*0.4,3.9,-0.45]],0.04,x===0?MAT.cableR:MAT.cable,clone);
+      cyl(0.075,0.075,0.10,MAT.copper,x,2.72,-1.49,clone,6);
+      tube([[x,2.78,-1.49],[0.35+x*0.7,3.35,-0.95],[0.2+x*0.4,3.9,-0.45]],0.04,x===0?MAT.cableR:MAT.cable,clone);
     });
     wearPlane(clone,3.4,2.4,0,0.42,-0.4,0,0.48,-Math.PI/2);
   }else if(part==='door'){
@@ -5688,6 +6038,38 @@ document.getElementById('isoRotate').addEventListener('click',function(){
    a vertical assist. Camera and orbit target travel together, so
    drag-rotate and wheel zoom keep working wherever you have flown to.
    Speed scales with the distance to the target. */
+var navKeys=ui('navKeys'), keyHead=ui('keyHead');
+var compactGuide=matchMedia('(max-width:780px),(max-height:600px)');
+function setKeyGuide(open){
+  keyHead.setAttribute('aria-expanded',String(open));
+  keyHead.querySelector('span').textContent=open?'−':'+';
+}
+keyHead.onclick=function(){setKeyGuide(keyHead.getAttribute('aria-expanded')!=='true');};
+function fitGuide(){setKeyGuide(!compactGuide.matches);}
+compactGuide.addEventListener('change',fitGuide);
+fitGuide();
+var pressedPointers=new Map(), padKeys={};
+function syncKeyState(){
+  padKeys={};
+  pressedPointers.forEach(function(key){padKeys[key]=true;});
+  navKeys.querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('held',!!(moveKeys[b.dataset.move]||padKeys[b.dataset.move]));
+  });
+}
+navKeys.addEventListener('pointerdown',function(e){
+  var b=e.target.closest('[data-move]');
+  if(!b||e.button!==0)return;
+  b.setPointerCapture(e.pointerId);
+  pressedPointers.set(e.pointerId,b.dataset.move);
+  syncKeyState();
+});
+function releasePad(e){if(pressedPointers.delete(e.pointerId))syncKeyState();}
+['pointerup','pointercancel','lostpointercapture'].forEach(function(name){navKeys.addEventListener(name,releasePad);});
+navKeys.addEventListener('contextmenu',function(e){e.preventDefault();});
+function movementKey(e){
+  if(/^Key[WASDQE]$/.test(e.code))return e.code.slice(3).toLowerCase();
+  return (e.key||'').toLowerCase();
+}
 var moveKeys={}, joyVec={x:0,y:0}, joyLift=0;
 function isTypingTarget(e){
   var t=e.target;
@@ -5696,23 +6078,23 @@ function isTypingTarget(e){
 var MOVE_KEY_NAMES=['w','a','s','d','q','e',' ','arrowup','arrowdown','arrowleft','arrowright','shift','control'];
 addEventListener('keydown',function(e){
   if(isTypingTarget(e)||e.metaKey||e.altKey)return;
-  var k=(e.key||'').toLowerCase();
+  var k=movementKey(e);
   if(MOVE_KEY_NAMES.indexOf(k)<0)return;
   if(k===' '&&e.target.closest&&e.target.closest('button'))return;
   if(k===' '||k.indexOf('arrow')===0)e.preventDefault();
   if(k==='control'&&e.repeat)return;
-  moveKeys[k]=true;
+  moveKeys[k]=true; syncKeyState();
   manualCamera();
 });
 addEventListener('keyup',function(e){
-  var k=(e.key||'').toLowerCase();
-  if(MOVE_KEY_NAMES.indexOf(k)>=0)moveKeys[k]=false;
+  var k=movementKey(e);
+  if(MOVE_KEY_NAMES.indexOf(k)>=0){moveKeys[k]=false;syncKeyState();}
 });
-addEventListener('blur',function(){moveKeys={};joyVec.x=0;joyVec.y=0;joyLift=0;});
+addEventListener('blur',function(){moveKeys={};pressedPointers.clear();syncKeyState();joyVec.x=0;joyVec.y=0;joyLift=0;});
 function updateKeyboardMove(dt){
-  var f=((moveKeys.w||moveKeys.arrowup)?1:0)-((moveKeys.s||moveKeys.arrowdown)?1:0)-joyVec.y;
-  var r=((moveKeys.d||moveKeys.arrowright)?1:0)-((moveKeys.a||moveKeys.arrowleft)?1:0)+joyVec.x;
-  var u=((moveKeys.e||moveKeys[' '])?1:0)-((moveKeys.q||moveKeys.control)?1:0)+joyLift;
+  var f=((moveKeys.w||padKeys.w||moveKeys.arrowup)?1:0)-((moveKeys.s||padKeys.s||moveKeys.arrowdown)?1:0)-joyVec.y;
+  var r=((moveKeys.d||padKeys.d||moveKeys.arrowright)?1:0)-((moveKeys.a||padKeys.a||moveKeys.arrowleft)?1:0)+joyVec.x;
+  var u=((moveKeys.e||padKeys.e||moveKeys[' '])?1:0)-((moveKeys.q||padKeys.q||moveKeys.control)?1:0)+joyLift;
   if(!f&&!r&&!u)return;
   manualCamera();
   /* full 3D look direction: W goes where the screen is pointing */
@@ -5722,7 +6104,7 @@ function updateKeyboardMove(dt){
   fwd.normalize();
   var right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0).normalize();
   var dist=camera.position.distanceTo(controls.target);
-  var speed=THREE.MathUtils.clamp(dist*0.85,14,46)*(moveKeys.shift?2.6:1);
+  var speed=THREE.MathUtils.clamp(dist*0.85,14,46)*((moveKeys.shift||padKeys.shift)?2.6:1);
   var move=new THREE.Vector3().addScaledVector(fwd,f).addScaledVector(right,r);
   move.y+=u;
   if(move.lengthSq()>1)move.normalize();
@@ -5787,6 +6169,7 @@ function updateKeyboardMove(dt){
 addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     closeMenus();routePanel(false);document.body.classList.remove('ui-hidden');
+    if(viewMode==='inside'&&!iso.active){goCam('nacelle');return;}
     if(selection.root)clearSelection();
     else if(iso.active)returnIso(false,false);
     else togglePartPicker(false);
@@ -5805,8 +6188,9 @@ function pickPartAt(clientX,clientY){
     if(!part||part==='disc')continue;
     if(!isShown(m)||isNoIso(m))continue;
     if(viewMode==='xray'&&(part==='nacelle'||part==='hub'||part==='tower'||part==='blade'))continue;
-    if(viewMode==='cut'&&(part==='nacelle'||part==='hub'||part==='tower'))continue;
-    return {part:part,root:rootOf(m),object:m,point:hits[i].point};
+    if((viewMode==='cut'||viewMode==='inside')&&m.material.clippingPlanes&&clipPlane.distanceToPoint(hits[i].point)<0)continue;
+    var pickedRoot=isDescendant(m,gearCore)?gearG:isDescendant(m,genCore)?genG:rootOf(m);
+    return {part:part,root:pickedRoot,object:m,point:hits[i].point};
   }
   return null;
 }
@@ -6154,12 +6538,20 @@ addEventListener('resize',function(){
   fitOverview();
   renderer.setSize(innerWidth,innerHeight);
   if(iso.active)frameIso(true);
+  else if(viewMode==='inside')visitStop(tourIndex);
   else if(document.querySelector('[data-cam="all"].on'))frameOverview();
 });
 fitOverview();
 frameOverview();
 setTimeout(function(){document.getElementById('camHint').classList.add('fade');},6500);
-labelBox.style.display='none';
+function setLabels(on){
+  labelsOn=on;
+  var btn=document.querySelector('[data-tgl=labels]');
+  btn.classList.toggle('on',on);
+  btn.setAttribute('aria-pressed',String(on));
+  labelBox.style.display=on?'block':'none';
+}
+setLabels(true);
 updateRouteVerdict();
 setView('outside'); setRotor(rotorOn); renderInfo(PARTS.overview,false);
 pNac.visible=false;
@@ -6168,7 +6560,7 @@ pNac.visible=false;
 var lastFrame=performance.now(), elapsed=0, frameNo=0;
 var projV=new THREE.Vector3();
 var hudRects=[];
-var hudBlocks=document.querySelectorAll('#info,#topbar,#bottom,#rescueStage,#routePanel,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#planSeg');
+var hudBlocks=document.querySelectorAll('#info,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#planSeg');
 function refreshHudRects(){
   hudRects.length=0;
   hudBlocks.forEach(function(el){
@@ -6178,8 +6570,26 @@ function refreshHudRects(){
   });
 }
 function placeLabel(L){
+  if(L.part==='hatch'&&!!L.floor!==(viewMode==='outside'&&camera.position.y<60.4)){L.el.style.display='none';return;}
+  if(L.part==='blade'&&viewMode==='xray'){L.el.style.display='none';return;}
+  if(L.part==='blade')blades[0].children[0].localToWorld(L.pos.set(.28,22,.14));
+  if((viewMode==='inside'&&(L.ext||L.part!==tourStops[tourIndex][5]))||
+     (ropeOn&&followRescue&&!L.need)||
+     (viewMode!=='outside'&&L.part==='nacelle')){
+    L.el.style.display='none';return;
+  }
   projV.copy(L.pos).project(camera);
   var sx=(projV.x+1)*innerWidth/2,sy=(1-projV.y)*innerHeight/2;
+  var dx=0,dy=0;
+  if(viewMode==='outside'&&camera.position.distanceTo(controls.target)>80&&L.part){
+    var side=innerWidth<560?0.62:1;
+    if(L.part==='nacelle'){dx=92*side;dy=-17;}
+    if(L.part==='hub'){dx=-100*side;dy=57;}
+    if(L.part==='door'){dx=88*side;dy=5;}
+    if(L.part==='tower'){dx=94*side;dy=23;}
+    if(L.part==='hatch'){L.el.style.display='none';return;}
+  }
+  sx+=dx;sy+=dy;
   var halfWidth=16+L.el.textContent.length*5.5;
   var box={left:sx-halfWidth,right:sx+halfWidth,top:sy-36,bottom:sy-5};
   var show=Math.abs(projV.z)<=1&&box.left>=0&&box.right<=innerWidth&&
@@ -6192,6 +6602,12 @@ function placeLabel(L){
   if(show){
     hudRects.push(box);
     L.el.style.left=sx+'px';L.el.style.top=sy+'px';
+    if(dx){
+      var angle=Math.atan2(21-dy,-dx);
+      L.el.style.setProperty('--leader-length',Math.hypot(dx,21-dy)+'px');
+      L.el.style.setProperty('--leader-angle',angle+'rad');
+    }
+    L.el.classList.toggle('offset',!!dx);
   }
 }
 function animate(){
@@ -6205,14 +6621,18 @@ function animate(){
       controls.target.lerpVectors(camTween.fromT,camTween.toT,k);
       if(camTween.t>=1)camTween=null;
     }
-    if(rotorOn&&scenario==='none')rotor.rotation.z+=dt*0.55;
+    if(rotorOn&&scenario==='none')rotor.rotation.z-=dt*0.55;
 
 
+    if(internals.visible)rotatingGears.forEach(function(g){g.wheel.rotation.z=rotor.rotation.z*g.ratio;});
     anemo.rotation.y+=dt*7;
     beaconMat.emissiveIntensity=(Math.sin(t*3.2)>0.55)?3.2:0.15;
     truckBeaconMat.emissiveIntensity=(Math.sin(t*7)>0)?3.2:0.25; truckBlueMat.emissiveIntensity=(Math.sin(t*7)>0)?0.25:3.2;
     // lift slowly travels
-    if(!ropeOn)liftCage.position.y=26+Math.sin(t*0.14)*18;
+    if(!ropeOn){
+      var parkLift=(viewMode==='inside'&&tourIndex===5)||viewMode==='cut';
+      liftCage.position.y=scenario!=='none'?7:parkLift?27.7:26+Math.sin(t*0.14)*18;
+    }
     if(ropeOn&&!iso.active)updateRescue(Math.min(rawDt,0.25),t);
     if(scenario!=='none'){
       var fp=FIRE_POS[scenario];
@@ -6245,12 +6665,14 @@ function animate(){
     if(!(dragState&&dragState.engaged))updateKeyboardMove(Math.min(rawDt,0.1));
     if(!(dragState&&dragState.engaged))controls.update();
     if(camera.position.y<0.5){var gy=0.5-camera.position.y;camera.position.y+=gy;controls.target.y+=gy;} // never sink under the ground, keep pitch
+    rulerG.visible=labelsOn&&!iso.active&&!ropeOn&&viewMode==='outside'&&camera.position.distanceTo(controls.target)>80;
     renderer.render(scene,camera);
     if(frameNo===1)document.getElementById('loading').remove();
     if(labelsOn&&!iso.active){
       refreshHudRects();
       LABELS.forEach(placeLabel);
-      rulerLabels.forEach(placeLabel);
+      if(rulerG.visible)rulerLabels.forEach(placeLabel);
+      else rulerLabels.forEach(function(L){L.el.style.display='none';});
     }
     updateSelectionTag();
   }catch(err){
