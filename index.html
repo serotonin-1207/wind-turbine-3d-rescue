@@ -603,7 +603,8 @@ body.mission:has(#walkPrefs:not([hidden])) #missionHUD{display:none}
  body:not(.move-on):has(#quick) #keyGuide{top:51%}
 }
 /* Destination controls share the existing action tray and leave the scene touchable. */
-#goChoices,#assistPrefs{display:none}
+#goChoices,#assistPrefs,#gestureTip{display:none}
+.move-on #gestureTip{display:block;margin:8px 0 10px;color:#b9e5e5;font-size:12px;line-height:1.55;word-break:keep-all}
 .move-on #assistPrefs{display:block}
 #walkPrefs #assistPrefs button{width:48%}
 .walking.move-on #goChoices:not([hidden]){display:flex;gap:6px;margin-top:9px}
@@ -759,6 +760,7 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
     <fieldset><legend>터치 감도</legend>
       <button data-gain="0">미세</button><button data-gain="1">낮음</button><button data-gain="2">보통</button>
     </fieldset>
+    <p id="gestureTip">두 손가락을 비틀어 회전하고, 벌리거나 오므려 화면 크기를 조절하세요.</p>
     <button id="trailToggle">바닥 경로 표시</button>
   </section>
 </div>
@@ -778,7 +780,7 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
       <button data-move="a"><b>A</b>왼쪽</button><button data-move="s"><b>S</b>후진</button><button data-move="d"><b>D</b>오른쪽</button>
       <button data-move="shift"><b>Shift</b>빠르게</button>
     </div>
-    <div class="keyNotes"><div>드래그 <b>회전</b></div><div>휠·두 손가락 <b>확대</b></div></div>
+    <div class="keyNotes"><div>드래그 <b>회전</b></div><div>휠 <b>확대·축소</b></div></div>
   </div>
 </aside>
 <div id="zoomCtl" aria-label="확대 축소">
@@ -4062,7 +4064,7 @@ function updateDroneSpray(t){
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
     desc:'아래 <b>내부</b>를 누르면 주축부터 하부 전기실까지 일곱 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 작업자와 대원의 리프트 동승을 보고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>드래그로 회전하고 두 손가락이나 휠로 확대합니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 작업자와 대원의 리프트 동승을 보고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
     note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 장비 비교 자료의 대형 기종 수치와 구조 시연은 별도 예시입니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','doeWind','oshaWind','gwoArt']},
   nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
@@ -6187,7 +6189,7 @@ function enterIsolation(part,obj,clone,title){
       var html='<h3 class="act">하위 부품 — 번호 마커와 대응</h3><ul class="act">'
         +subs.map(function(t,i){return '<li><b>'+(i+1)+'</b> · '+t+'</li>';}).join('')+'</ul>'
         +'<div class="calc">하위부품을 <b>클릭해 선택</b>한 뒤 <b>위로 드래그</b>하면 한 단계 더 확대합니다. 선택하지 않은 드래그는 회전, 휠은 확대, 오른쪽 드래그는 이동입니다.</div>';
-      if(mobilePad.matches)html=html.replace(/<div class="calc">.*<\/div>/,'<div class="calc">부품을 누르고 확대 보기를 선택하세요. 한 손가락으로 돌리고 두 손가락으로 확대합니다.</div>');
+      if(mobilePad.matches)html=html.replace(/<div class="calc">.*<\/div>/,'<div class="calc">부품을 누르고 확대 보기를 선택하세요. 두 손가락을 비틀어 회전하고 벌려서 확대하세요.</div>');
       var firstH3=bodyEl.querySelector('h3');
       if(firstH3)firstH3.insertAdjacentHTML('beforebegin',html);
       else bodyEl.insertAdjacentHTML('beforeend',html);
@@ -6669,35 +6671,85 @@ new ResizeObserver(function(){var pos=ui('walkTop').getBoundingClientRect().bott
 syncWalkPrefs(false);
 function resetTouches(){
   stopGuide();
-  viewTouches.clear();releaseThumb();liftPointer=null;joyLift=0;
+  touchPair=null;viewTouches.clear();releaseThumb();liftPointer=null;joyLift=0;
 }
 function beginTouchCamera(){
   if(walk.active)return;
   manualCamera();controls.autoRotate=false;stopOrbitInertia();
   if(iso.active){iso.auto=false;ui('isoRotate').classList.remove('on');}
 }
+// Sample the two pointers together once per frame. Processing each pointer's
+// half of a pinch separately can turn a straight zoom into a small orbit.
+var touchPair=null;
+function pairSample(){
+  var pair=viewTouches.values(),a=pair.next().value,b=pair.next().value;
+  var dx=b.x-a.x,dy=b.y-a.y;
+  return {span:Math.hypot(dx,dy),angle:Math.atan2(dy,dx)};
+}
+function startPair(){
+  var s=pairSample();
+  touchPair={last:s,dirty:false,angle:0,logScale:0,turning:false,zooming:false};
+}
+function applyPair(){
+  var g=touchPair;
+  if(!g||!g.dirty||viewTouches.size!==2)return;
+  g.dirty=false;
+  var now=pairSample(),last=g.last;
+  g.last=now;
+  var angle=now.angle-last.angle;
+  angle=Math.atan2(Math.sin(angle),Math.cos(angle));
+  // At very small separation finger order becomes ambiguous. Re-anchor
+  // on separation, including if the contacts crossed between frames.
+  if(Math.min(last.span,now.span)<32||Math.abs(angle)>Math.PI*.6){
+    startPair();return;
+  }
+  g.angle+=angle;
+  g.logScale+=Math.log(last.span/now.span);
+  var turn=0,scale=0;
+  if(g.turning||abs(g.angle)>.045){
+    turn=g.angle-(g.turning?0:Math.sign(g.angle)*.045);
+    g.angle=0;g.turning=true;
+  }
+  if(g.zooming||abs(g.logScale)>.024){
+    scale=g.logScale-(g.zooming?0:Math.sign(g.logScale)*.024);
+    g.logScale=0;g.zooming=true;
+  }
+  if(turn)orbitTouch(clamp(turn,-.55,.55)*[.54,.8,1][touchGainIndex],0);
+  if(scale)zoomTouch(Math.exp(clamp(scale,-.52,.52)*.78));
+}
+function fixedMissionView(){
+  return mission&&!['approach','search','escort','handover'].includes(mission.phase);
+}
+function setLensZoom(value){
+  if(camera.zoom!==value){camera.zoom=value;camera.updateProjectionMatrix();}
+}
 function rotateTouch(dx,dy){
   var gain=touchGains[touchGainIndex];
+  orbitTouch(-dx*gain,-dy*gain*.86);
+}
+function orbitTouch(yaw,pitch){
   if(walk.active){
-    if(walk.busy)return;
+    if(walk.busy||fixedMissionView())return;
     if(walk.guide)walk.guide.look=false;
-    walk.align=null;walk.yaw-=dx*gain;
-    walk.pitch=clamp(walk.pitch-dy*gain*.86,walk.first?-1.4:-.95,walk.first?1.43:.49);
+    walk.align=null;walk.yaw+=yaw;
+    walk.pitch=clamp(walk.pitch+pitch,walk.first?-1.4:-.95,walk.first?1.43:.49);
     return;
   }
   // Orbit about the same focus before, during and after thumb movement.
   var offset=camera.position.clone().sub(controls.target);
   var polar=new THREE.Spherical().setFromVector3(offset);
-  polar.theta-=dx*gain;
-  polar.phi=clamp(polar.phi-dy*gain*.86,controls.minPolarAngle,controls.maxPolarAngle);
+  polar.theta+=yaw;
+  polar.phi=clamp(polar.phi+pitch,controls.minPolarAngle,controls.maxPolarAngle);
   camera.position.copy(controls.target).add(offset.setFromSpherical(polar));
   camera.position.y=Math.max(.5,camera.position.y);
   camera.lookAt(controls.target);camera.updateMatrixWorld();
 }
 function zoomTouch(factor){
   if(walk.active){
+    if(walk.busy||fixedMissionView())return;
     walk.align=null;
-    if(!walk.first&&!walk.busy)walk.zoom=clamp((walk.zoom||1)*factor,.68,1.35);
+    if(walk.first)setLensZoom(clamp(camera.zoom/factor,.88,2.25));
+    else walk.zoom=clamp((walk.zoom||1)*factor,mission ? .72 : .68,mission ? 1.21 : 1.35);
     return;
   }
   var delta=camera.position.clone().sub(controls.target);
@@ -6714,8 +6766,8 @@ function touchView(e){
   if(e.type==='pointerdown'){
     if(viewTouches.size>=2)return;
     var label=e.target.closest('.lbl');
-    if(walk.active&&!assistWalk&&!thumb&&document.body.classList.contains('move-on')&&
-       x<innerWidth*.42&&y>innerHeight*.49&&(!viewTouches.size||y>innerHeight*.70)){
+    if(walk.active&&!assistWalk&&!thumb&&!viewTouches.size&&document.body.classList.contains('move-on')&&
+       x<innerWidth*.42&&y>innerHeight*.49){
       startThumb(e,true);return;
     }
     renderer.domElement.setPointerCapture(id);
@@ -6723,12 +6775,20 @@ function touchView(e){
     viewTouches.set(id,pt);
     if(viewTouches.size===2){
       viewTouches.forEach(function(t){t.tap=false;t.drag=true;});
+      startPair();
       beginTouchCamera();
     }
     return;
   }
   if(!pt)return;
   if(e.type!=='pointermove'){
+    if(viewTouches.size===2){
+      if(e.type==='pointerup')applyPair();
+      touchPair=null;
+      // Restore the single-finger threshold relative to the remaining
+      // finger's current location, never its pre-pinch starting position.
+      viewTouches.forEach(function(t){t.drag=false;t.tap=false;});
+    }
     viewTouches.delete(id);
     if(e.type==='pointerup'&&pt.tap&&!walk.active&&!movingView()&&
        Math.hypot(x-pt.x0,y-pt.y0)<7&&performance.now()-pt.start<600){
@@ -6740,10 +6800,8 @@ function touchView(e){
   }
   var dx=x-pt.x,dy=y-pt.y;
   if(viewTouches.size===2){
-    var pair=Array.from(viewTouches.values()),other=pair[0]===pt?pair[1]:pair[0];
-    var before=Math.hypot(pt.x-other.x,pt.y-other.y),after=Math.hypot(x-other.x,y-other.y);
     pt.x=x;pt.y=y;
-    if(Math.min(before,after)>32)zoomTouch(Math.pow(before/after,.78));
+    if(touchPair)touchPair.dirty=true;
     return;
   }
   if(!pt.drag){
@@ -7674,7 +7732,7 @@ var bootShade=(function(){
 })();
 var walkDir=new THREE.Vector3(),sight=new THREE.Vector3(),aim=new THREE.Vector3();
 var abs=Math.abs, clamp=THREE.MathUtils.clamp;
-function walkLens(){camera.fov=walk.first?79:innerWidth<700?74:63;camera.near=.026;camera.updateProjectionMatrix();}
+function walkLens(){camera.zoom=1;camera.fov=walk.first?79:innerWidth<700?74:63;camera.near=.026;camera.updateProjectionMatrix();}
 // Keep the rotating equipment aligned as a unit when showing the widened training aisle.
 var machinery=[shaftG,gearG,genG,internals,brakeG,sideG,craneG,frameG,transformerG,radG];
 var centres=machinery.map(function(g){return g.position.x;});
@@ -7761,7 +7819,7 @@ function leaveWalk(){
   rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
   p1.visible=p2.visible=true;
   showWalkPrefs(false);document.body.classList.remove('walking');setKeyGuide(walk.oldCompact===compactGuide.matches?walk.oldGuide:!compactGuide.matches);
-  controls.enabled=true;camera.near=.08;fitOverview();setView('outside');
+  controls.enabled=true;camera.near=.08;camera.zoom=1;fitOverview();setView('outside');
   setScenario('none');setRotor(walk.oldRotor);frameOverview();manualCamera();
   document.querySelector('[data-cam=all]').classList.add('on');
 }
@@ -8233,6 +8291,7 @@ function guideInput(dt,speed,manual){
 function alignWalkView(){
   if(!walk.active||walk.busy||walk.drop||walk.landed||mission&&ui('alignView').hidden)return;
   if(walk.guide)walk.guide.look=false;
+  setLensZoom(1);
   var delta=walk.guideYaw-walk.yaw;
   releaseWalkDrag();
   walk.align={mode:walk.mode,t:0,yaw:walk.yaw,delta:Math.atan2(Math.sin(delta),Math.cos(delta)),pitch:walk.pitch,zoom:walk.zoom||1};
@@ -8714,6 +8773,7 @@ function missionPhase(name,stage){
   stopGuide();
   var m=mission;m.phase=name;m.ready=false;m.age=0;m.paused=false;
   if(stage!==undefined)m.stage=stage;
+  if(fixedMissionView())setLensZoom(1);
   m.from=m.actors.map(function(a){return [a.x,a.z];});
   releaseWalkDrag();
   walk.align=null;
@@ -9030,7 +9090,7 @@ function stepMission(dt){
     camera.position.set(walk.x,walk.y+1.245,walk.z);
     aim.copy(camera.position).add(walkDir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)));
   }else{
-    if(!cab&&p!=='found'&&p!=='support'&&p!=='done'&&p!=='receive')dist*=clamp(walk.zoom||1,.72,1.21);
+    if(!fixedMissionView())dist*=walk.zoom||1;
     pitch=clamp(pitch,-.78,.13);
     var sx=side*Math.cos(yaw),sz=-side*Math.sin(yaw);
     aim.set(ax+sx,ay,az+sz);
@@ -9371,6 +9431,7 @@ function animate(){
   requestAnimationFrame(animate);
   var now=performance.now(),rawDt=(now-lastFrame)/1000; lastFrame=now; var dt=Math.min(rawDt,0.05); elapsed+=dt; var t=elapsed; frameNo++;
   try{
+    applyPair();
     if(camTween){
       camTween.t+=reduced?1:Math.min(rawDt,0.25)/0.82;
       var k=camTween.t>=1?1:(1-Math.pow(1-camTween.t,3));
