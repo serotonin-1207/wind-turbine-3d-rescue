@@ -420,6 +420,56 @@ body:has(#tour:not([hidden])):not(.iso) #info{max-height:calc(100dvh - var(--top
  body:has(#keyHead[aria-expanded=true]) #keyGuide{z-index:16}
 }
 @media(max-height:500px) and (min-width:560px){body:has(#alert.show) #keyGuide{top:calc(var(--top) + 62px)}}
+#quick,#walkTop,#walkDock{position:fixed;z-index:12;padding:8px;border:1px solid #b7e5ff40;background:#102334f5;box-shadow:0 8px 28px #061a3133;border-radius:14px;color:#f2f7fa}
+#quick{top:calc(var(--top) + 11px);left:14px;width:164px}
+#quick>div,#walkTop>div,#walkActions,#statusWalk{display:flex;align-items:center;gap:5px}
+#quick button,#walkTop button,#walkDock button{font-weight:700;padding:8px 10px;font-size:13px;border-radius:8px;background:#294457;color:white;min-height:34px;white-space:nowrap}
+#quick button[data-car]{flex:1;padding:4px 0;font-size:12px;min-height:31px}
+#quick #embark,#walkDock #act{background:#8be6d9;color:#0a2b35}
+#quick #embark{width:100%;margin-bottom:6px;font-size:15px}
+#quick button:hover,#walkTop button:hover,#walkDock button:hover{filter:brightness(1.18)}
+body:is(.ui-hidden,.rescue-on,.iso,.picker-open,.walking,.route-open,.move-on) #quick,body:has(#alert.show) #quick,
+body:not(.walking) :is(#walkTop,#walkDock),body.walking :is(#topbar,#info,#bottom,#tour,#zoomCtl,#labels,#camHint,#alert,#showUi,#routePanel,#selectionTag){display:none!important}
+#walkTop{inset:10px 12px auto;display:flex;justify-content:space-between;align-items:center}
+#walkTop.section #walkPlace::after{content:' · 단면';color:#a9cedb}
+#walkTop>div:first-child::after{content:'정상 설비 견학용 · 실제 구조 절차와 다름';color:#b4c8d6;font-size:12px;padding-left:15px}
+@media(max-width:780px){#walkTop>div:first-child::after{display:none}}
+#walkTop b,#walkHeight{color:var(--sea);white-space:nowrap}
+#walkPlace{padding-left:10px;font-size:14px}
+#walkDock{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(475px,96vw);padding:13px 16px}
+#statusWalk{justify-content:center;gap:12px;font-size:14px;word-break:keep-all;line-height:1.45}
+#walkActions{justify-content:center;margin-top:9px}
+#walkActions button{min-height:37px;font-size:14px}
+#walkActions button:disabled{opacity:.64}
+#walkTrack{margin-top:10px;background:#456174;height:4px;border-radius:4px;overflow:hidden}
+#walkTrack div{height:100%;background:#8be6d9}
+body.walking #scene canvas{cursor:grab;touch-action:none}
+body.walking #keyGuide{top:48%}
+body.walking .keyNotes{display:none}
+@media(max-height:755px) and (min-width:781px){#quick{display:flex;width:306px;gap:6px}#quick #embark{margin:0;width:107px}#quick>div{flex:1}}
+@media(max-width:780px),(max-height:600px){
+ #quick{top:calc(var(--top) + 56px);left:8px;width:98px;padding:5px}
+ #quick #embark{font-size:13px;min-height:30px;margin-bottom:4px;padding:4px}
+ #quick>div{flex-wrap:wrap;gap:3px}
+ #quick button[data-car]{min-width:38px;font-size:11px;min-height:28px}
+ body:has(#keyHead[aria-expanded=true],#info:not(.collapsed),#tour:not([hidden])) #quick{display:none}
+ body.walking #keyGuide{top:auto;bottom:151px;left:7px;padding:5px;width:141px;max-height:calc(100dvh - 215px)}
+ body.walking #keyGuide:has([aria-expanded=false]){width:94px}
+ body.walking #navKeys button{min-height:36px;font-size:9px}
+ body.walking #keyHead{min-height:24px}
+ #walkTop{inset:5px 5px auto;padding:6px;font-size:13px}
+ #walkTop>div:first-child{display:grid;gap:1px}
+ #walkPlace{padding:0;font-size:12px}
+ #walkTop button,#walkDock button,#walkActions button{font-size:12px;padding:6px}
+ #walkDock{padding:9px;bottom:max(8px,env(safe-area-inset-bottom))}
+ #statusWalk{font-size:12px;gap:7px}
+}
+@media(max-height:560px){
+ body.walking #keyGuide{top:72px;bottom:auto;max-height:calc(100dvh - 78px)}
+ #walkDock{width:min(440px,calc(100vw - 170px));left:auto;right:7px;transform:none}
+ #quick{display:flex;width:254px;gap:4px}
+ #quick #embark{margin:0;width:82px}#quick>div{flex:1}
+}
 </style>
 </head>
 <body>
@@ -517,8 +567,15 @@ body:has(#tour:not([hidden])):not(.iso) #info{max-height:calc(100dvh - var(--top
   <div><button id="tourPrev" aria-label="이전 부품">‹</button><div aria-live="polite"><b id="tourTitle"></b><p id="tourNote"></p></div><button id="tourNext" aria-label="다음 부품">›</button></div>
   <div id="tourStops"></div>
 </section>
-<aside id="keyGuide" aria-label="화면 조작키">
-  <button id="keyHead" aria-expanded="true" aria-controls="keyBody"><svg width="17" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" stroke-width="1.45" aria-hidden="true"><rect x="1" y="2" width="18" height="12" rx="2"/><path d="M4 6h2m2 0h2m2 0h2m-10 2h2m2 0h2m2 0h2m-8 3h8"/></svg>조작키<span aria-hidden="true">−</span></button>
+<nav id="quick" aria-label="체험 및 차량 보기"><button id="embark">대원 체험</button><div><button data-car="pump">펌프차</button><button data-car="van">구급차</button><button data-car="bay">환자실</button></div></nav>
+<header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
+<section id="walkDock">
+  <div id="statusWalk"><b id="walkHeight"></b><span id="walkText" role="status"></span></div>
+  <div id="walkActions"><button id="act"></button><button id="other"></button><button id="backWalk"></button></div>
+  <div id="walkTrack"><div></div></div>
+</section>
+<aside id="keyGuide"  aria-label="화면 조작키">
+  <button id="keyHead"  aria-expanded="true" aria-controls="keyBody"><svg width="17" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" stroke-width="1.45" aria-hidden="true"><rect x="1" y="2" width="18" height="12" rx="2"/><path d="M4 6h2m2 0h2m2 0h2m-10 2h2m2 0h2m2 0h2m-8 3h8"/></svg>조작키<span aria-hidden="true">−</span></button>
   <div id="keyBody">
     <div id="navKeys">
       <button data-move="q"><b>Q</b>하강</button><button data-move="w"><b>W</b>전진</button><button data-move="e"><b>E</b>상승</button>
@@ -1331,41 +1388,83 @@ var interior=new THREE.Group(); turbine.add(interior);
 // platforms with hatch opening look (ring + rim)
 [14,29,44,57.5].forEach(function(y){
   var r=2.3-(y/TOWER_H)*0.85-0.06;
-  var p=mesh(new THREE.RingGeometry(0.55,r,36),MAT.grate,0,y,0,interior);
-  p.rotation.x=-Math.PI/2; p.material=MAT.grate; p.castShadow=false;
+  // Real openings for the ladder and cabin. Cut from the edge of the deck at smaller radii.
+  var platform=new THREE.Shape();
+  var h=Math.sqrt(r*r-.13*.13);
+  platform.moveTo(-h,-.13);platform.absarc(0,0,r,Math.PI+Math.asin(.13/r),Math.PI*2-Math.asin(.13/r),false);
+  platform.lineTo(1.30,-.13);platform.lineTo(1.30,.67);
+  platform.lineTo(.21,.67);platform.lineTo(.21,.07);
+  platform.lineTo(-.26,.07);platform.lineTo(-.26,1.19);platform.lineTo(-1.20,.8);
+  platform.lineTo(-1.20,-.13);platform.closePath();
+  var p=mesh(new THREE.ExtrudeGeometry(platform,{depth:.052,bevelEnabled:false,curveSegments:36}),MAT.grate,0,y,0,interior);
+  p.rotation.x=Math.PI/2; p.material=MAT.grate; p.castShadow=false;
   var rim=mesh(new THREE.TorusGeometry(r,0.05,8,40),MAT.steel,0,y,0,interior); rim.rotation.x=Math.PI/2;
   var rail=mesh(new THREE.TorusGeometry(r-0.12,0.03,6,40),MAT.yellow,0,y+1.0,0,interior); rail.rotation.x=Math.PI/2;
   for(var pi=0;pi<8;pi++){var pa=pi/8*Math.PI*2;cyl(0.025,0.025,1.0,MAT.yellow,Math.cos(pa)*(r-0.12),y+0.5,Math.sin(pa)*(r-0.12),interior,6);}
 });
 var platformMeshes=interior.children.slice();
 // ladder (left wall) + fall-arrest rail
-var ladderG=new THREE.Group(); ladderG.position.set(-0.82,0,0.82); ladderG.rotation.y=2.356; interior.add(ladderG); /* front-left wall, facing the default camera */
-cyl(0.045,0.045,57,MAT.yellow,-0.28,30,0,ladderG,8);
-cyl(0.045,0.045,57,MAT.yellow,0.28,30,0,ladderG,8);
-cyl(0.035,0.035,57,MAT.steel,0,30,0.22,ladderG,8);
+var ladderG=new THREE.Group(); ladderG.position.set(-0.76,0,0.76); ladderG.rotation.y=2.356; interior.add(ladderG); /* front-left wall, facing the default camera */
+cyl(0.045,0.045,58.6,MAT.yellow,-0.28,30,0,ladderG,8);
+cyl(0.045,0.045,58.6,MAT.yellow,0.28,30,0,ladderG,8);
+cyl(0.035,0.035,58.6,MAT.steel,0,30,0.22,ladderG,8);
 var rungGeo=new THREE.CylinderGeometry(0.032,0.032,0.56,7);
-var rungs=new THREE.InstancedMesh(rungGeo,MAT.yellow,120);
+var rungs=new THREE.InstancedMesh(rungGeo,MAT.yellow,223);
 var dummy=new THREE.Object3D();
-for(var ri=0;ri<120;ri++){dummy.position.set(0,2+ri*0.47,0);dummy.rotation.z=Math.PI/2;dummy.updateMatrix();rungs.setMatrixAt(ri,dummy.matrix);}
+for(var ri=0;ri<223;ri++){dummy.position.set(0,.58+ri*.263,0);dummy.rotation.z=Math.PI/2;dummy.updateMatrix();rungs.setMatrixAt(ri,dummy.matrix);}
 ladderG.add(rungs);
 tag(ladderG,'ladder');
 platformMeshes.forEach(function(m){adopt(ladderG,m);});
 // service lift cage (right wall) on guide rails
-var liftG=new THREE.Group(); liftG.position.set(-0.15,0,0.9); interior.add(liftG); /* front-right, beside the ladder */
-cyl(0.05,0.05,57,MAT.steel,1.05,30,-0.75,liftG,8);
-cyl(0.05,0.05,57,MAT.steel,1.05,30,0.05,liftG,8);
-var liftCage=new THREE.Group(); liftCage.position.set(0.95,7,-0.35); liftG.add(liftCage);
-box(0.95,2.1,0.95,M(0xe8eef0,0.5,0.3,{transparent:true,opacity:0.82}),0,0,0,liftCage);
-box(1.05,0.12,1.05,MAT.orange,0,1.12,0,liftCage);
-box(1.05,0.12,1.05,MAT.darkSteel,0,-1.12,0,liftCage);
-box(0.7,0.5,0.04,MAT.glass,0,0.45,0.49,liftCage);
-tag(liftG,'ladder');
-// power cables: 3 phases hanging with yaw loop at top
-[[0.55,0.75,MAT.cable],[0.85,0.55,MAT.cableR],[0.7,0.95,MAT.cable]].forEach(function(c){
-  adopt(ladderG,tube([[c[0]*0.4,59.5,c[1]*0.4],[c[0],54,c[1]],[c[0]*0.9,44,c[1]*0.9],[c[0],32,c[1]],[c[0]*0.85,20,c[1]*0.85],[c[0],10,c[1]],[c[0]*0.7,4.6,c[1]*0.6]],0.11,c[2],interior));
+var liftG=new THREE.Group(); liftG.position.set(-0.21,0,0.71); interior.add(liftG); /* front-right, beside the ladder */
+[-1,1].forEach(function(sd){
+  cyl(.032,.032,59.6,MAT.steel,.95+sd*.45,30,-.84,liftG,12);
 });
-// yaw loop sag
-adopt(ladderG,tube([[0,59.8,0],[0.9,56.5,0.7],[0.2,54.2,1.0],[-0.7,56.5,0.6],[0,59.8,-0.3]],0.13,MAT.cable,interior));
+box(1.06,.15,.25,MAT.darkSteel,.95,59.84,-.84,liftG);
+box(1.06,.15,.25,MAT.darkSteel,.95,.34,-.84,liftG);
+var liftCage=new THREE.Group();liftCage.position.set(.95,7,-.35);liftG.add(liftCage);
+var cageGlass=M(0x93cdde,.22,.12,{transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
+box(.98,.085,.98,MAT.orange,0,1.06,0,liftCage);
+box(.98,.09,.98,MAT.darkSteel,0,-1.055,0,liftCage);
+[-1,1].forEach(function(sd){
+  box(.92,2,.025,cageGlass,0,0,.455*sd,liftCage);
+  box(.92,.17,.045,MAT.orange,0,-.91,.46*sd,liftCage);
+  box(.92,.035,.035,MAT.darkSteel,0,-.21,.46*sd,liftCage);
+  [-1,1].forEach(function(k){box(.047,2.1,.047,MAT.steel,.45*k,0,.46*sd,liftCage);});
+});
+box(.042,2,.91,cageGlass,.45,0,0,liftCage);
+var liftGate=new THREE.Group();liftCage.add(liftGate);
+box(.032,1.8,.9,cageGlass,-.45,-.02,0,liftGate);
+[-.91,.82].forEach(function(y){box(.045,.064,.91,MAT.orange,-.45,y,0,liftGate);});
+for(var rail=0;rail<4;rail++)box(.04,.028,.86,MAT.darkSteel,-.45,-.51+rail*.29,0,liftGate);
+box(.11,.39,.17,MAT.yellow,.346,-.045,.34,liftCage);
+[-1,1].forEach(function(sd){cyl(.036,.036,.04,sd>0?MAT.red:MAT.black,.29,sd*.085-.045,.34,liftCage,12).rotation.z=Math.PI/2;});
+tag(liftG,'ladder');
+// One continuous three-phase run per phase. Offset the yaw slack from both access paths.
+var feeders=new THREE.Group();interior.add(feeders);
+[-1,0,1].forEach(function(phase){
+  var x=phase*.19;
+  var path=[[1.52,63.81,-4.34],[1.56+x,62.5,-4.13],[1.45+x,61.18,-3.92],
+    [1.35+x,61.06,-1.59],[x,60.98,-.47],[x,60.3,-.47],[x-.25,59.4,-.64],
+    [x-.53,58.24,-.87],[x-.26,56.8,-1.08],[x+.42,56.4,-.99],
+    [x+.75,57.65,-.82],[x+.57,58.1,-.95],[x+.1,56.6,-1.23],
+    [x,54,-1.23],[x,45,-1.26],[x,30,-1.34],[x,15,-1.41],[x,5,-1.49],[phase*.32,2.76,-1.49]];
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.map(function(a){return new THREE.Vector3(...a);})),196,.067,9),phase===0?MAT.cableR:MAT.cable,0,0,0,feeders);
+  [60.2,59.95,54,44.2,29.2,14.2,4.15,3.24].forEach(function(y){
+    var t=path.findIndex(function(a,i){return i&&a[1]<=y;});
+    var a=path[t-1],b=path[t],f=(y-a[1])/(b[1]-a[1]);
+    cyl(.081,.081,.09,phase===0?MAT.yellow:MAT.steel,a[0]+(b[0]-a[0])*f,y,a[2]+(b[2]-a[2])*f,feeders,12);
+  });
+});
+box(.93,.24,.44,MAT.darkSteel,0,60.35,-.47,feeders);
+box(1.12,.11,.18,MAT.steel,0,60.4,-.72,feeders);
+box(.85,.65,.28,MAT.cabinetD,1.52,63.75,-4.34,feeders);
+for(var cy=5;cy<56;cy+=4){
+  var back=-1.49+(cy-5)*.0055;
+  box(.78,.085,.08,MAT.steel,0,cy,back+.08,feeders);
+  [-.34,.34].forEach(function(x){box(.045,.085,2.26-.014*cy+back,MAT.darkSteel,x,cy,(back-2.26+.014*cy)/2,feeders);});
+}
+tag(feeders,'feeders');
 
 /* base electrical room */
 var baseG=new THREE.Group(); interior.add(baseG);
@@ -1386,7 +1485,6 @@ cabinet(0.8,1.7,0.45,-1.35,0.55,1.15,MAT.cabinetD); // control
 cabinet(0.96,2.36,0.53,0,-1.49,0,MAT.cabinet);
 [-.32,0,.32].forEach(function(x){
   cyl(.072,.088,.32,MAT.darkSteel,x,2.86,-1.49,baseG,12);
-  tube([[x,2.95,-1.49],[x,3.32,-1.48],[x+.27,3.81,-1.27],[x+.48,5.1,-1.09]],.044,x?MAT.cable:MAT.cableR,baseG);
 });
 tag(baseG,'baseElec');
 // e-stop, extinguisher, first-aid / rescue kit at base
@@ -1983,9 +2081,13 @@ var p1=person(0x35424e,0xd2a128); addBA(p1); p1.position.set(3.4,0.35,4.6); p1.r
 var p2=person(0xa83c26,0xe8ecec); addBA(p2); p2.position.set(4.3,0.35,3.4); p2.rotation.y=-1.1; scene.add(p2);
 var pNac=person(0x35577e,0xe8ecec); pNac.position.set(0.85,TOWER_H+1.28,-0.6); pNac.rotation.y=2.6; scene.add(pNac);
 // fire truck — Korean pump truck, rebuilt part by part (cab, shutters, pump panel, ladder)
-var truck=new THREE.Group(); truck.position.set(21.5,0,2.5); truck.rotation.y=-0.5; truck.scale.setScalar(0.76); scene.add(truck); /* clear of the stretcher route */
+var truck=new THREE.Group(); truck.position.set(21.5,0,2.5); truck.rotation.y=-0.5; truck.scale.set(.915,.774,.852); scene.add(truck); /* clear of the stretcher route */
 var truckBeaconMat=M(0xb83a30,0.25,0,{emissive:0x9c180c,emissiveIntensity:2.0});
 var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
+// Hardstanding under the parked engine
+box(6.5,.125,11.3,MAT.concrete,21.5,.032,2.5,scene).rotation.y=-.5;
+truck.position.y=.118;
+var jetSocket;
 (function buildTruck(){
   function rbox(w,h,d,mat,x,y,z,r){
     var m=mesh(new THREE.RoundedBoxGeometry(w,h,d,3,r||0.06),mat,x,y,z,truck); return m;
@@ -1999,7 +2101,7 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
   }
   var paint=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0xc1271b,roughness:0.32,metalness:0.08,clearcoat:0.72,clearcoatRoughness:0.24,roughnessMap:SURF.paintedMetal.roughnessMap,bumpMap:SURF.paintedMetal.bumpMap,bumpScale:0.008,envMapIntensity:0.72});
   var paintDark=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0x9c1f16,roughness:0.4,metalness:0.08,clearcoat:0.48,clearcoatRoughness:0.32,roughnessMap:SURF.paintedMetal.roughnessMap,bumpMap:SURF.paintedMetal.bumpMap,bumpScale:0.008,envMapIntensity:0.62});
-  var glassM=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0x8fb4c2,roughness:0.05,metalness:0,transparent:true,opacity:0.46,clearcoat:1,clearcoatRoughness:0.05,envMapIntensity:1.2});
+  var glassM=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0x142b3c,roughness:0.22,metalness:0.32,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:0.05,envMapIntensity:1.2});
   var chrome=surfMat(0xcbd4d8,0.18,0.96,SURF.brushed), alu=surfMat(0xaebbc1,0.38,0.78,SURF.brushed), darkTrim=surfMat(0x272e33,0.64,0.35,SURF.rubber);
   /* Korean pump truck livery: red body, broad white band, thin yellow
      reflective line under it. No US-style chrome or long bonnet. */
@@ -2023,15 +2125,6 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
   var tank=cyl(0.34,0.34,1.7,alu,-1.05,0.72,0.9,truck,18); tank.rotation.x=Math.PI/2;
   tube([[0.9,0.62,-3.6],[1.05,0.5,-1.6],[0.95,0.55,0.6]],0.09,MAT.darkSteel,truck);
   cyl(0.11,0.13,0.5,MAT.black,0.95,0.55,0.85,truck,12).rotation.x=Math.PI/2.3;
-  /* stabilisers deployed */
-  [-1.9,2.4].forEach(function(z){
-    [-1,1].forEach(function(sd){
-      box(1.15,0.2,0.3,MAT.darkSteel,sd*1.65,0.92,z,truck);
-      cyl(0.09,0.09,0.85,chrome,sd*2.15,0.5,z,truck,12);
-      cyl(0.3,0.34,0.1,MAT.darkSteel,sd*2.15,0.1,z,truck,16);
-      box(0.5,0.12,0.34,stripeM,sd*1.65,1.05,z,truck);
-    });
-  });
   /* wheels: tread blocks, rim, lug nuts, mudguard, mudflap */
   function wheel(x,z,steer){
     var g=new THREE.Group(); g.position.set(x,0.57,z); g.rotation.y=steer||0; truck.add(g);
@@ -2057,7 +2150,7 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
       nut.rotation.z=Math.PI/2;
     }
     var guard=mesh(new THREE.TorusGeometry(0.74,0.1,8,22,Math.PI),paintDark,0,0.06,0,g);
-    guard.rotation.y=Math.PI/2; guard.scale.x=2.4;
+    guard.rotation.y=Math.PI/2; guard.scale.x=1;
     box(0.44,0.55,0.06,darkTrim,0,-0.28,-0.72,g);
     return g;
   }
@@ -2079,9 +2172,9 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
     var winC=box(0.05,0.78,1.1,glassM,sd*1.23,2.76,1.62,truck); winC.castShadow=false;
     box(0.06,0.9,0.1,paintDark,sd*1.24,2.72,2.42,truck);
     /* door outline, handle, steps, grab rail */
-    box(0.04,1.72,1.28,M(0xa81f14,0.36,0.2),sd*1.26,2.0,3.32,truck);
+    box(0.04,.99,1.28,M(0xa81f14,0.36,0.2),sd*1.26,1.75,3.32,truck);
     box(0.05,0.07,0.34,chrome,sd*1.3,2.18,2.86,truck);
-    box(0.04,1.6,1.05,M(0xa81f14,0.36,0.2),sd*1.26,2.02,1.62,truck);
+    box(0.04,.99,1.05,M(0xa81f14,0.36,0.2),sd*1.26,1.75,1.62,truck);
     box(0.05,0.07,0.3,chrome,sd*1.3,2.2,1.22,truck);
     box(0.42,0.09,0.95,alu,sd*1.32,1.08,3.3,truck);
     box(0.36,0.09,0.85,MAT.darkSteel,sd*1.28,0.72,3.3,truck);
@@ -2095,10 +2188,10 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
       x.fillStyle='rgba(0,0,0,0)'; x.clearRect(0,0,w,h);
       x.fillStyle='#ffffff'; x.textAlign='center';
       x.font='900 92px sans-serif'; x.fillText('119',w/2,96);
-      x.font='900 44px sans-serif'; x.fillText('소방',w/2,150);
+      x.font='900 44px sans-serif'; x.fillText('전남소방',w/2,146);
     });
     doorPlate.material.transparent=true;
-    doorPlate.position.set(sd*1.29,1.78,3.35); doorPlate.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
+    doorPlate.position.set(sd*1.31,1.86,3.35); doorPlate.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
     truck.add(doorPlate);
     /* white livery band + yellow reflective line along the cab side */
     box(0.045,0.3,3.85,stripeM,sd*1.285,1.38,2.45,truck);
@@ -2115,11 +2208,11 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
   front119.position.set(0,1.82,4.49); truck.add(front119);
   var frontBand=plate(1.7,0.3,function(x,w,h){
     x.clearRect(0,0,w,h); x.fillStyle='#ffffff'; x.textAlign='center';
-    x.font='900 58px sans-serif'; x.fillText('소방 119',w/2,h/2+21);
+    x.font='900 58px sans-serif'; x.fillText('소 방',w/2,h/2+21);
   });
   frontBand.material.transparent=true;
   frontBand.scale.set(0.82,0.72,1);
-  frontBand.position.set(0,3.28,4.42); truck.add(frontBand);
+  frontBand.position.set(0,3.28,4.46); truck.add(frontBand);
   [-1,1].forEach(function(sd){
     rbox(0.52,0.34,0.12,darkTrim,sd*0.94,1.86,4.38,0.05);
     rbox(0.42,0.24,0.06,lampM,sd*0.94,1.88,4.45,0.04).castShadow=false;
@@ -2138,6 +2231,13 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
     x.fillStyle='#16202a'; x.font='900 54px sans-serif'; x.fillText('119',w/2+18,h/2+20);
   });
   lic.position.set(0,1.1,4.59); truck.add(lic);
+  rbox(2.46,.21,.22,paint,0,3.29,4.33,.035);
+  rbox(2.48,.13,.22,chrome,0,2.21,4.32,.025);
+  rbox(2.48,.24,.32,paint,0,1.1,4.34,.05);
+  [-1,1].forEach(function(sd){
+    rbox(.46,.075,.08,lampM,sd*.97,1.55,4.49,.025);
+    rbox(.122,.3,.09,truckBeaconMat,sd*1.13,2.02,4.44,.025);
+  });
   /* roof light bar: red / blue alternating */
   rbox(1.9,0.14,0.42,darkTrim,0,3.44,3.6,0.05);
   [-0.62,-0.21].forEach(function(x){rbox(0.36,0.2,0.36,truckBeaconMat,x,3.58,3.6,0.07).castShadow=false;});
@@ -2152,7 +2252,7 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
     [-3.55,-2.05,0.15].forEach(function(z,idx){
       if(sd>0&&idx===1)return; /* pump panel takes the middle bay on the near side */
       box(0.07,1.62,1.32,alu,sd*1.28,2.42,z,truck);
-      for(var rib=0;rib<8;rib++)box(0.045,0.07,1.24,MAT.cabinetD,sd*1.33,1.76+rib*0.19,z,truck);
+      for(var rib=0;rib<15;rib++)box(0.03,0.019,1.24,MAT.cabinetD,sd*1.32,1.76+rib*0.096,z,truck);
       box(0.06,0.09,0.5,darkTrim,sd*1.34,1.68,z,truck);
       var lab=plate(0.62,0.2,function(x,w,h){
         x.fillStyle='#f4f6f7'; x.fillRect(0,0,w,h); x.fillStyle='#b42318';
@@ -2161,13 +2261,11 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
       });
       lab.position.set(sd*1.34,3.06,z); lab.rotation.y=sd>0?Math.PI/2:-Math.PI/2; truck.add(lab);
     });
-    var bodyPlate=plate(1.7,0.5,function(x,w,h){
-      x.clearRect(0,0,w,h); x.fillStyle='#ffffff'; x.textAlign='center';
-      x.font='900 62px sans-serif'; x.fillText('펌프차 119',w/2,h/2+22);
+    var bodyPlate=plate(3.28,.245,function(x,w,h){
+      x.fillStyle='#b82118';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';
+      x.font='bold 24px sans-serif';x.fillText('전 남 소 방   119',w/2,h/2+8);
     });
-    bodyPlate.material.transparent=true;
-    bodyPlate.position.set(sd*1.3,3.02,-3.5); bodyPlate.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
-    truck.add(bodyPlate);
+    bodyPlate.position.set(sd*1.31,3.36,-1.7);bodyPlate.rotation.y=sd*Math.PI/2;truck.add(bodyPlate);
   });
   /* pump panel (near side): gauges, valve wheels, couplings, labels */
   (function(){
@@ -2215,7 +2313,8 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
       hose.rotation.y=Math.PI/2;
     }
     cyl(0.07,0.07,0.44,MAT.darkSteel,0,0,0,reel,12).rotation.z=Math.PI/2;
-    tube([[1.34,2.05,0.62],[1.42,1.5,0.5],[1.3,1.05,0.75]],0.055,M(0xd8c98f,0.9,0),truck);
+    tube([[1.34,2.05,.62],[1.48,1.85,.45],[1.48,1.76,-.25],[1.34,1.97,-.53]],.055,M(0xd8c98f,.9,0),truck);
+    box(.19,.48,.22,darkTrim,1.31,2.1,-.53,truck);
   })();
   /* rear: chevron plate, lights, ladder access, mudflaps */
   var chev=plate(2.3,1.5,function(x,w,h){
@@ -2237,56 +2336,37 @@ var truckBlueMat=M(0x315f9e,0.25,0,{emissive:0x173f78,emissiveIntensity:0.4});
   rbox(2.56,0.36,0.26,MAT.cabinetD,0,0.98,-4.36,0.06);
   for(var rl=0;rl<5;rl++)box(0.5,0.05,0.05,chrome,-0.95,1.5+rl*0.36,-4.38,truck);
   [-1.2,-0.7].forEach(function(x){box(0.05,1.75,0.05,chrome,x,2.2,-4.38,truck);});
-  /* roof: turntable aerial ladder, two sections, lift ram, monitor */
-  var turn=cyl(0.85,0.95,0.42,MAT.darkSteel,0,3.62,-0.7,truck,26);
-  rbox(1.15,0.55,1.5,paintDark,0,3.95,-0.95,0.08);
-  var ladderTruck=new THREE.Group(); ladderTruck.position.set(0,4.15,-0.7); ladderTruck.rotation.x=-0.52; truck.add(ladderTruck);
-  function ladderSection(len,y,z0,wid){
-    [-wid,wid].forEach(function(x){
-      box(0.1,0.13,len,alu,x,y-0.1,z0+len/2,ladderTruck);
-      box(0.07,0.1,len,chrome,x,y+0.26,z0+len/2,ladderTruck);
-      var posts=Math.floor(len/1.24);
-      for(var pp=0;pp<posts;pp++)box(0.06,0.36,0.06,alu,x,y+0.08,z0+0.4+pp*1.24,ladderTruck);
-    });
-    var n=Math.floor(len/0.62);
-    for(var i=0;i<n;i++)box(wid*2,0.06,0.11,alu,0,y+0.05,z0+0.35+i*0.62,ladderTruck);
-    for(var d=0;d<n-1;d+=2){
-      var diag=box(0.05,0.05,0.78,MAT.cabinetD,-wid,y-0.05,z0+0.66+d*0.62,ladderTruck);
-      diag.rotation.x=0.72;
-      var diag2=box(0.05,0.05,0.78,MAT.cabinetD,wid,y-0.05,z0+0.66+d*0.62,ladderTruck);
-      diag2.rotation.x=-0.72;
-    }
-  }
-  ladderSection(8.6,0,-0.6,0.42);
-  ladderSection(7.6,0.34,0.5,0.34);
-  box(0.95,0.5,0.9,darkTrim,0,0.55,8.15,ladderTruck);
-  tube([[0,3.75,-1.9],[0,4.6,0.4]],0.11,chrome,truck);
-  tube([[0,3.6,-2.1],[0,4.15,-0.2]],0.15,MAT.darkSteel,truck);
-  var monitor=new THREE.Group(); monitor.position.set(0.85,3.5,0.55); truck.add(monitor);
-  cyl(0.2,0.26,0.4,MAT.darkSteel,0,0.1,0,monitor,16);
-  var barrel=cyl(0.09,0.14,1.15,MAT.copper,0,0.55,0.35,monitor,14); barrel.rotation.x=Math.PI/2.6;
-  var nozzle=cyl(0.06,0.1,0.3,chrome,0,0.86,0.78,monitor,12); nozzle.rotation.x=Math.PI/2.6;
-  [-0.3,0.3].forEach(function(x){
-    var hw=mesh(new THREE.TorusGeometry(0.14,0.03,7,18),MAT.red,x,0.42,0,monitor);
-    hw.rotation.y=Math.PI/2;
+  // Portable extension ladder stowed flat and a short roof monitor.
+  [-1,1].forEach(function(sd){
+    for(var j=0;j<5;j++)box(.043,.34,.043,chrome,sd*1.16,3.56,-4+j*1.12,truck);
+    box(.05,.05,4.57,chrome,sd*1.16,3.73,-1.78,truck);
+    box(.64,.29,3.52,paint,sd*.79,3.53,-1.94,truck);
+    box(.66,.044,3.54,alu,sd*.79,3.69,-1.94,truck);
+    box(.06,.14,5.44,alu,sd*.33,3.54,-1.44,truck);
   });
+  for(var s=0;s<16;s++)box(.64,.055,.065,chrome,0,3.53,-4+s*.34,truck);
+  var monitor=new THREE.Group();monitor.position.set(.8,3.44,.28);monitor.rotation.y=-1.21;truck.add(monitor);
+  cyl(.17,.23,.34,MAT.darkSteel,0,.13,0,monitor,16);
+  cyl(.092,.13,.78,paint,0,.4,.2,monitor,16).rotation.x=1.26;
+  cyl(.075,.109,.32,chrome,0,.56,.67,monitor,14).rotation.x=1.26;
+  jetSocket=new THREE.Object3D();jetSocket.position.set(0,.61,.82);monitor.add(jetSocket);
 })();
 tag(truck,'truck');
 /* Korean 119 ambulance parked beside the pump truck, rear doors facing
    the tower so the ground team can carry the stretcher straight in.
-   White body, orange + red bands, 119 구급 markings, opening rear doors
+   High roof, fluorescent wrap, 119 구급대 markings, hinged tailgate
    with a fitted patient compartment behind them. */
-var AMB_POS=new THREE.Vector3(10.5,0,21);
+var AMB_POS=new THREE.Vector3(10.5,.078,21);
 var AMB_YAW=0.1; /* aligned with the access road, rear toward the tower, open ground behind */
 var AMB_FRONT=new THREE.Vector3(Math.sin(AMB_YAW),0,Math.cos(AMB_YAW));
 var AMB_REAR_DIR=AMB_FRONT.clone().multiplyScalar(-1);
-var AMB_REAR=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,2.9);
+var AMB_REAR=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,2.49);
 var AMB_APPROACH=AMB_REAR.clone().addScaledVector(AMB_REAR_DIR,2.6);
-var AMB_BED=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,1.24);
+var AMB_BED=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,1.04);
 var ambulance=new THREE.Group();
 ambulance.position.copy(AMB_POS); ambulance.rotation.y=AMB_YAW;
-ambulance.scale.setScalar(0.8); scene.add(ambulance);
-var ambDoorL, ambDoorR;
+ambulance.scale.set(.776,.656,.677); scene.add(ambulance);
+var tailgate;
 (function buildAmbulance(){
   function rbox(w,h,d,mat,x,y,z,r,parent){
     return mesh(new THREE.RoundedBoxGeometry(w,h,d,3,r||0.05),mat,x,y,z,parent||ambulance);
@@ -2302,10 +2382,10 @@ var ambDoorL, ambDoorR;
   }
   var white=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0xf2f4f3,roughness:0.34,
     metalness:0.05,clearcoat:0.6,clearcoatRoughness:0.28,envMapIntensity:0.65});
-  var orangeM=surfMat(0xe86a17,0.42,0.08,SURF.paintedMetal);
+  var orangeM=surfMat(0xd1eb30,0.42,0.08,SURF.paintedMetal);
   var redM=surfMat(0xc1271b,0.42,0.08,SURF.paintedMetal);
-  var glassM=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0x5d7d8c,roughness:0.06,
-    metalness:0,transparent:true,opacity:0.62,clearcoat:1,clearcoatRoughness:0.06,envMapIntensity:1.1});
+  var glassM=new THREE.MeshPhysicalMaterial({envMap:ENV_TEX,color:0x122c3f,roughness:0.2,
+    metalness:0.28,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:0.06,envMapIntensity:1.1});
   var darkTrim=surfMat(0x272e33,0.64,0.35,SURF.rubber);
   var alu=surfMat(0xaebbc1,0.38,0.78,SURF.brushed);
   var innerM=surfMat(0xdfe5e4,0.7,0.05,SURF.generic);
@@ -2328,35 +2408,27 @@ var ambDoorL, ambDoorR;
     var rim=cyl(0.28,0.28,0.4,alu,p[0],0.52,p[1],ambulance,22); rim.rotation.z=Math.PI/2;
     var hub=cyl(0.1,0.1,0.44,MAT.darkSteel,p[0],0.52,p[1],ambulance,12); hub.rotation.z=Math.PI/2;
     var guard=mesh(new THREE.TorusGeometry(0.66,0.09,8,22,Math.PI),darkTrim,p[0],0.58,p[1],ambulance);
-    guard.rotation.y=Math.PI/2; guard.scale.x=2.2;
+    guard.rotation.y=Math.PI/2; guard.scale.x=1;
   });
   /* patient compartment built from panels so the rear really opens */
   [-1,1].forEach(function(sd){
     box(0.09,2.28,5.35,white,sd*1.21,1.96,-0.95,ambulance);          /* side wall */
     box(0.04,2.0,5.1,innerM,sd*1.14,1.92,-0.95,ambulance);           /* inner lining */
-    box(0.05,0.42,5.35,orangeM,sd*1.27,1.62,-0.95,ambulance);        /* orange band */
-    box(0.05,0.16,5.35,redM,sd*1.27,1.32,-0.95,ambulance);           /* red band */
-    var win=box(0.05,0.62,1.5,glassM,sd*1.27,2.5,-0.4,ambulance); win.castShadow=false;
-    var win2=box(0.05,0.62,0.9,glassM,sd*1.27,2.5,-2.5,ambulance); win2.castShadow=false;
-    var sidePlate=aplate(2.9,0.72,function(x,w,h){
-      x.clearRect(0,0,w,h); x.textAlign='center';
-      x.fillStyle='#c1271b'; x.font='900 92px sans-serif';
-      x.fillText('119 구급',w/2,h/2+34);
+    box(.058,.89,5.35,orangeM,sd*1.26,1.39,-.95,ambulance);
+    var wrap=aplate(5.31,1.53,function(x,w,h){
+      x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d4eb36';x.fillRect(0,h*.7,w,h*.31);
+      x.strokeStyle='#dc2327';x.lineWidth=6;x.beginPath();
+      [[0,.67],[.28,.67],[.31,.58],[.33,.74],[.36,.35],[.39,.81],[.42,.67],[1,.67]].forEach(function(p){x.lineTo(w*p[0],h*p[1]);});x.stroke();
+      x.fillStyle='#da1318';x.textAlign='center';x.font='italic 900 42px sans-serif';x.fillText('119 구급대',w*.68,h*.47);
+      x.font='bold 19px sans-serif';x.fillText('AMBULANCE',w*.68,h*.9);
+      x.fillStyle='#263e59';x.font='bold 18px sans-serif';x.fillText('전남소방',w*.17,h*.4);
     });
-    sidePlate.position.set(sd*1.29,2.02,-1.15);
-    sidePlate.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
-    ambulance.add(sidePlate);
-    var cross=aplate(0.62,0.62,function(x,w,h){
-      x.clearRect(0,0,w,h); x.fillStyle='#e86a17';
-      x.fillRect(w/2-26,18,52,h-36); x.fillRect(18,h/2-26,w-36,52);
-    });
-    cross.position.set(sd*1.29,2.52,1.05);
-    cross.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
-    ambulance.add(cross);
+    wrap.rotation.y=sd*Math.PI/2;wrap.position.set(sd*1.302,1.99,-.95);ambulance.add(wrap);
+    rbox(.065,.31,5.26,glassM,sd*1.266,2.9,-.95,.025);
+    box(.045,1.99,.022,alu,sd*1.31,2.04,1.42,ambulance);
+    box(.046,.073,.38,darkTrim,sd*1.33,2.2,1.12,ambulance);
+    for(var k=0;k<3;k++)rbox(.11,.2,.47,truckBeaconMat,sd*1.24,3.19,-3.21+2.14*k,.05);
   });
-  /* sliding side door outline (near side) */
-  box(0.04,1.95,1.15,M(0xe2e7e6,0.45,0.1),1.27,1.85,0.95,ambulance);
-  box(0.05,0.07,0.34,darkTrim,1.3,1.95,0.55,ambulance);
   box(2.52,0.12,5.4,white,0,3.13,-0.95,ambulance);                   /* roof */
   box(2.52,2.28,0.1,white,0,1.96,1.72,ambulance);                    /* front wall */
   box(2.44,0.1,5.35,MAT.cabinetD,0,0.86,-0.95,ambulance);            /* floor */
@@ -2389,67 +2461,52 @@ var ambDoorL, ambDoorR;
   var scr=box(0.47,0.34,0.03,M(0x9fe8ff,0.2,0,{emissive:0x2a7fa8,emissiveIntensity:1.2}),
     -0.8,2.45,-1.85,ambulance);
   scr.castShadow=false;
-  /* rear double doors on side pivots */
-  function rearDoor(sd,label){
-    var pivot=new THREE.Group();
-    pivot.position.set(sd*1.19,1.92,-3.66);
-    pivot.userData.keepSeparate=true;
-    ambulance.add(pivot);
-    var panel=rbox(1.16,2.14,0.09,white,-sd*0.58,0,0,0.03,pivot);
-    panel.userData.keepSeparate=true;
-    var win=box(0.82,0.66,0.05,glassM,-sd*0.58,0.52,-0.05,pivot); win.castShadow=false;
-    box(1.16,0.42,0.04,orangeM,-sd*0.58,-0.3,-0.06,pivot);
-    box(1.16,0.16,0.04,redM,-sd*0.58,-0.6,-0.06,pivot);
-    box(0.07,0.42,0.07,darkTrim,-sd*1.06,-0.05,-0.09,pivot);
-    var plate=aplate(0.95,0.4,function(x,w,h){
-      x.clearRect(0,0,w,h); x.textAlign='center';
-      x.fillStyle='#c1271b'; x.font='900 84px sans-serif';
-      x.fillText(label,w/2,h/2+30);
-    });
-    plate.position.set(-sd*0.58,0.98,-0.07); plate.rotation.y=Math.PI;
-    pivot.add(plate);
-    pivot.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
-    return pivot;
-  }
-  ambDoorL=rearDoor(-1,'119');
-  ambDoorR=rearDoor(1,'구급');
-  /* cab */
-  rbox(2.42,1.35,1.95,white,0,1.5,2.68,0.1);
-  rbox(2.36,0.95,1.75,white,0,2.42,2.6,0.1);
-  var shield=box(2.05,0.85,0.06,glassM,0,2.48,3.5,ambulance);
-  shield.rotation.x=-0.16; shield.castShadow=false;
+  // Top-hinged Korean high-roof van with a continuous daylight strip.
+  tailgate=new THREE.Group();tailgate.position.set(0,2.89,-3.7);ambulance.add(tailgate);
+  rbox(2.13,1.96,.105,white,0,-1,0,.045,tailgate);
+  rbox(2.12,.76,.118,orangeM,0,-1.6,-.01,.036,tailgate);
+  rbox(1.99,.86,.125,glassM,0,-.54,-.01,.055,tailgate);
+  box(2.12,.09,.14,redM,0,-1.23,-.015,tailgate);
+  var rear=aplate(1.68,.5,function(x,w,h){x.fillStyle='#fff';x.font='900 72px sans-serif';x.textAlign='center';x.fillText('119 구급대',w/2,h*.8);});
+  rear.position.set(0,-.57,-.09);rear.rotation.y=Math.PI;tailgate.add(rear);
+  rbox(.52,.076,.16,darkTrim,0,-1.38,-.04,.022,tailgate);
+  rbox(2.52,.26,5.85,white,0,3.222,-.71,.12);
+  rbox(2.47,.87,2.01,orangeM,0,1.23,2.68,.16);
+  rbox(2.49,.67,2.08,white,0,1.76,2.68,.19);
+  rbox(2.44,.97,1.17,white,0,2.46,2.12,.16);
   [-1,1].forEach(function(sd){
-    var win=box(0.05,0.68,1.25,glassM,sd*1.19,2.5,2.72,ambulance); win.castShadow=false;
-    box(0.04,1.5,1.3,M(0xe2e7e6,0.45,0.1),sd*1.22,1.72,2.72,ambulance);
-    box(0.05,0.07,0.32,darkTrim,sd*1.26,1.92,2.25,ambulance);
-    box(0.05,0.42,1.95,orangeM,sd*1.23,1.62,2.68,ambulance);
-    box(0.05,0.16,1.95,redM,sd*1.23,1.32,2.68,ambulance);
-    tube([[sd*1.18,2.78,3.35],[sd*1.48,2.84,3.45],[sd*1.5,2.5,3.45]],0.032,darkTrim,ambulance);
-    rbox(0.09,0.46,0.26,darkTrim,sd*1.52,2.34,3.45,0.04);
-    rbox(0.5,0.3,0.1,darkTrim,sd*0.92,1.42,3.68,0.04);
-    rbox(0.4,0.2,0.06,M(0xfff3cf,0.2,0.1,{emissive:0xffe9a8,emissiveIntensity:1.5}),
-      sd*0.92,1.45,3.74,0.03).castShadow=false;
-    box(0.42,0.09,0.8,alu,sd*1.28,0.92,2.72,ambulance);
+    for(var j=0;j<8;j++){
+      var a=j*Math.PI/4;
+      cyl(.028,.028,.042,alu,sd*1.275,.52+Math.sin(a)*.19,2.45+.19*Math.cos(a),ambulance,8).rotation.z=Math.PI/2;
+      cyl(.028,.028,.042,alu,sd*1.275,.52+Math.sin(a)*.19,-2.35+.19*Math.cos(a),ambulance,8).rotation.z=Math.PI/2;
+    }
+    box(.45,.46,1.59,innerM,sd*.93,1,-2.35,ambulance);
   });
-  rbox(1.35,0.5,0.12,darkTrim,0,1.38,3.68,0.05);
-  var frontPlate=aplate(1.5,0.42,function(x,w,h){
-    x.clearRect(0,0,w,h); x.textAlign='center';
-    x.fillStyle='#c1271b'; x.font='900 80px sans-serif';
-    x.fillText('구급 119',w/2,h/2+29);
-  });
-  frontPlate.position.set(0,2.02,3.72); ambulance.add(frontPlate);
-  rbox(2.5,0.38,0.28,MAT.cabinetD,0,0.92,3.7,0.06);
-  /* roof light bar, red / blue like the pump truck */
-  rbox(1.8,0.13,0.4,darkTrim,0,3.0,2.85,0.05);
-  [-0.58,-0.2].forEach(function(x){
-    rbox(0.34,0.19,0.34,truckBeaconMat,x,3.14,2.85,0.06).castShadow=false;
-  });
-  [0.2,0.58].forEach(function(x){
-    rbox(0.34,0.19,0.34,truckBlueMat,x,3.14,2.85,0.06).castShadow=false;
-  });
+  rbox(2.39,.36,1.58,white,0,2.96,2.15,.155);
+  rbox(2.32,1.62,.16,glassM,0,2.42,3.122,.079).rotation.x=-.614;
+  rbox(2.43,.085,.14,MAT.white,0,1.83,3.705,.04);
+  rbox(2.31,.63,.16,darkTrim,0,1.23,3.69,.08);
+  rbox(2.45,.24,.27,white,0,.83,3.62,.10);
+  for(var j=0;j<5;j++)box(1.45,.025,.05,alu,0,1+j*.105,3.77,ambulance);
   [-1,1].forEach(function(sd){
-    rbox(0.3,0.16,0.3,truckBeaconMat,sd*1.05,3.26,-3.35,0.05).castShadow=false;
+    var shape=new THREE.Shape();
+    shape.moveTo(1.61,1.94);shape.lineTo(3.5,1.94);shape.lineTo(2.71,2.98);shape.lineTo(1.61,2.98);shape.closePath();
+    var wnd=mesh(new THREE.ShapeGeometry(shape),glassM,sd*1.252,0,0,ambulance);wnd.rotation.y=-Math.PI/2;glassM.side=THREE.DoubleSide;
+    box(.056,.078,1.95,redM,sd*1.238,1.46,2.68,ambulance);
+    box(.065,.07,.34,darkTrim,sd*1.26,1.9,1.887,ambulance);
+    tube([[sd*1.16,2.06,3.2],[sd*1.43,2.08,3.1],[sd*1.41,2.24,3.09]],.032,darkTrim,ambulance);
+    rbox(.22,.32,.19,darkTrim,sd*1.46,2.27,3.1,.06);
+    rbox(.26,.43,.14,MAT.white,sd*.96,1.24,3.745,.042);
+    rbox(.29,.14,.14,truckBeaconMat,sd*.56,1.34,3.8,.035);
+    rbox(.8,.18,.52,truckBeaconMat,sd*.76,3.33,1.95,.08);
+    rbox(.39,.17,.51,truckBlueMat,sd*.245,3.33,1.95,.06);
+    rbox(.4,.17,.35,truckBeaconMat,sd*.94,3.32,-3.49,.061);
+    for(var k=0;k<6;k++)rbox(.12,.13,.11,redM,sd*1.193,1.74+k*.18,-3.76,.02);
   });
+  var panel=aplate(1.28,.25,function(x,w,h){
+    x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d41b19';x.font='900 57px sans-serif';x.textAlign='center';x.fillText('119 구급대',w/2,h*.8);
+  });
+  panel.position.set(0,1.689,3.74);ambulance.add(panel);
 })();
 tag(ambulance,'ambulance');
 /* ---------- rescue: two versions, three routes ----------
@@ -2724,8 +2781,7 @@ function updateHandover(route,u,t){
   var carryK=easeK((u-0.70)/0.16);
   var loadK=smooth(0.885,0.945,u);
   var doorK=smooth(0.845,0.885,u)*(1-smooth(0.95,0.985,u));
-  ambDoorL.rotation.y=doorK*1.95;
-  ambDoorR.rotation.y=-doorK*1.95;
+  tailgate.rotation.x=doorK*1.67;
   var pos=curve.getPointAt(Math.min(carryK,1));
   var tan=curve.getTangentAt(Math.min(carryK,1));
   var pathYaw=Math.atan2(tan.x,tan.z);
@@ -2736,7 +2792,7 @@ function updateHandover(route,u,t){
   var spos=new THREE.Vector3(pos.x,sy,pos.z);
   if(loadK>0){
     spos.lerpVectors(new THREE.Vector3(AMB_APPROACH.x,1.02,AMB_APPROACH.z),
-      new THREE.Vector3(AMB_BED.x,1.04,AMB_BED.z),loadK);
+      new THREE.Vector3(AMB_BED.x,.88,AMB_BED.z),loadK);
   }
   stretcher.position.copy(spos);
   stretcher.rotation.set(0,yaw,0);
@@ -2938,7 +2994,7 @@ function updateRescue(dt,t){
     }
   }
   if(u>=0.68)updateHandover(route,u,t);
-  else{ambDoorL.rotation.y=0;ambDoorR.rotation.y=0;}
+  else{tailgate.rotation.x=0;}
   var stages=ROUTE_STAGES[route];
   var idx=0; while(idx<stages.length-1&&u>=stages[idx].until)idx++;
   if(idx!==rescueStageIdx){
@@ -3162,7 +3218,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   for(var ti2=0;ti2<420;ti2++){
     var ta=srand()*Math.PI*2,td=14.5+Math.pow(srand(),1.6)*58;
     var tx=Math.cos(ta)*td,tz=Math.sin(ta)*td-6;
-    if(Math.abs(tx-10)<6&&tz>-8)continue;
+    if((Math.abs(tx-10)<6&&tz>-8)||Math.hypot(tx-21.5,tz-2.5)<5.8)continue;
     tufts.push([tx,0.03,tz,0,srand()*3,0,0.65+srand()*1.05]);
   }
   var tuftIM=inst(tuftGeo,tuftMat,tufts); tuftIM.castShadow=false; tuftIM.receiveShadow=false;
@@ -3230,30 +3286,27 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   var trayRungs=[];
   for(var tr2=0;tr2<70;tr2++)trayRungs.push([0,3+tr2*0.78,0,0,0,Math.PI/2]);
   inst(new THREE.CylinderGeometry(0.025,0.025,0.6,6),MAT.steel,trayRungs,tray);
-  [-0.16,0,0.16].forEach(function(x,i){
-    tube([[x,58,0.1],[x,40,0.12],[x,22,0.1],[x,5,0.08]],0.055,i===1?MAT.cableR:MAT.cable,tray);});
+  [5,58].forEach(function(y){box(.68,.46,.26,MAT.cabinet,0,y,.1,tray);});
+  [-.16,0,.16].forEach(function(x){cyl(.042,.042,53,MAT.cable,x,31.5,.095,tray,8);});
   adopt(ladderG,tray);
   [14,29,44,57.5].forEach(function(y){
     var r=2.3-(y/TOWER_H)*0.85-0.06;
-    adopt(ladderG,box(1.15,0.06,1.15,MAT.darkSteel,-0.7,y+0.05,0.7,interior)); /* platform hatch lid */
+    adopt(ladderG,box(.12,2.25,.12,MAT.steel,-.23,y+1.13,-r+.28,interior));
     var toe=mesh(new THREE.TorusGeometry(r-0.03,0.035,6,40),MAT.yellow,0,y+0.14,0,interior);
     toe.rotation.x=Math.PI/2; adopt(ladderG,toe);
-    var jb=box(0.42,0.55,0.2,MAT.cabinet,Math.cos(y)*1.2,y+1.5,Math.sin(y)*1.2,interior);
+    var jb=box(0.42,0.55,0.2,MAT.cabinet,-.23,y+1.5,-r+.39,interior);
     jb.lookAt(0,y+1.5,0); adopt(ladderG,jb);
     var lamp=box(0.5,0.08,0.16,M(0xfff6dd,0.3,0,{emissive:0xffe9b0,emissiveIntensity:1.8}),
-      0,y+2.6,-(r-0.25),interior); lamp.castShadow=false; adopt(ladderG,lamp);
+      -.23,y+2.25,-(r-0.25),interior); lamp.castShadow=false; adopt(ladderG,lamp);
   });
   /* fall-arrest rail brackets + shuttle on ladder */
   var brackets=[];
   for(var br=0;br<19;br++)brackets.push([0,3.5+br*3,0.1,Math.PI/2,0,0]);
   inst(new THREE.CylinderGeometry(0.022,0.022,0.24,6),MAT.steel,brackets,ladderG);
   box(0.14,0.3,0.12,MAT.orange,0,9.5,0.24,ladderG);
-  /* lift door frame, control pendant, guide rollers */
-  box(1.02,2.0,0.06,MAT.darkSteel,0,0,0.52,liftCage);
-  box(0.16,0.3,0.08,MAT.yellow,0.38,0.15,0.58,liftCage);
-  [[-0.5,1.25],[0.5,1.25],[-0.5,-1.25],[0.5,-1.25]].forEach(function(c){
-    var rol=cyl(0.11,0.11,0.09,MAT.black,c[0],c[1],-0.4,liftCage,14); rol.rotation.z=Math.PI/2;});
-
+  [-1,1].forEach(function(sd){[-1,1].forEach(function(k){
+    cyl(.067,.067,.07,MAT.black,sd*.36,k*.92,-.47,liftCage,12).rotation.z=Math.PI/2;
+  });});
   /* ----- base electrical room: grounding bar, cable trench, fire panel, labels ----- */
   var gbar=box(1.7,0.14,0.06,MAT.copper,-0.2,1.15,-1.92,baseG);
   for(var gb2=0;gb2<6;gb2++){
@@ -3523,7 +3576,6 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   [-0.5,0,0.5].forEach(function(x,i){
     cyl(0.07,0.1,0.34,M(0x8a3324,0.5,0.3),x,3.15,-1.5,baseG,12);
     var ct=mesh(new THREE.TorusGeometry(0.14,0.045,8,18),MAT.darkSteel,x,2.85,-1.5,baseG);
-    tube([[x,3.3,-1.5],[x*0.6,3.9,-0.9],[x*0.4,4.4,-0.3]],0.04,i===1?MAT.cableR:MAT.cable,baseG);
   });
   nameplate(baseG,'33kV 배전반',1.28,2.6,-0.55,-0.55,0.8);
   gauge(baseG,-1.35,2.2,-0.35,0.5);
@@ -3629,10 +3681,7 @@ function coreWheel(parent,x,y,z,r,count,depth,mat,ratio){
     var r=2.3-y/TOWER_H*.85-.22;
     var rail=mesh(new THREE.TorusGeometry(r,.025,6,60,Math.PI*1.5),MAT.yellow,0,y+.52,0,interior);
     rail.rotation.x=Math.PI/2;adopt(ladderG,rail);
-    adopt(ladderG,box(.82,.055,.92,MAT.grate,.48,y+.03,-.55,interior));
-    for(var j=-1;j<=1;j+=2){
-      adopt(ladderG,box(.053,.082,.97,MAT.yellow,.48+j*.41,y+.09,-.55,interior));
-    }
+    [-.25,.21].forEach(function(x){adopt(ladderG,box(.042,.035,.79,MAT.yellow,x,y+.023,-.34,interior));});
   });
 })();
 internals.visible=false;
@@ -3864,7 +3913,7 @@ var water=makeParticles(620,0.62,spriteTex('rgba(220,245,255,0.95)','rgba(70,160
 var waterOn=false;
 function updateWater(t){
   if(!water.pts.visible)return;
-  var from=new THREE.Vector3(21.2,3.1,3.4);
+  var from=jetSocket.getWorldPosition(new THREE.Vector3());
   var target=scenario==='base'?FIRE_POS.base:(scenario==='none'?new THREE.Vector3(0,4,2):FIRE_POS[scenario]);
   // reach limit: jet apex/range capped ~ 26 units high
   var reachY=Math.min(target.y,24);
@@ -3948,6 +3997,8 @@ var PARTS={
   hatch:{k:'구조 동선',name:'지붕 개구부와 바닥 해치',loc:'지붕 출입 · 바닥 장비 인양 및 대피용 개구부',
     desc:'해치 버튼을 반복해서 누르면 바닥과 지붕을 번갈아 봅니다. 참고 기종의 지붕에는 풍향·풍속 센서와 열 수 있는 채광창이 있습니다. 사양서에서 장비 인양과 대피에 사용하는 해치는 바닥에 구분돼 있습니다.',
     note:'B 해치는 경로 비교용으로 지붕에 별도 구조 장비를 배치한 가상 장면입니다. 실제 기종의 구조 절차나 인증 앵커 위치를 나타내지 않습니다.',src:['v100']},
+  feeders:{k:'타워 내부',name:'전력 케이블과 여유 루프',loc:'나셀 하부 → 요 링 → 타워 배전반',
+    desc:'나셀이 바람을 따라 회전할 때 케이블이 움직일 여유를 둡니다. 상단의 굽은 선과 타워 뒤쪽으로 이어지는 3상 케이블을 확인하세요. 경로와 곡률은 교육용 예시입니다.',src:['v100']},
   tower:{k:'외부 구조',name:'타워 (Tower)',loc:'허브 높이 95 m · 상부로 갈수록 좁아지는 강재 원통',
     desc:'3~4개 구간으로 조립된 강재 원통입니다. 내부에는 사다리, 서비스 리프트, 고전압 케이블, 층별 플랫폼이 들어 있습니다. 단면 보기로 내부를 확인하세요.',
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
@@ -4000,12 +4051,12 @@ var PARTS={
     haz:['정격 회전에서 블레이드 끝 89~94m/s, 통과 간격 1.67초 — 드론 회피 기동(수 초)보다 짧음','아이들링 0.5~2rpm은 설계 가정일 뿐 기종별 공개 수치를 찾지 못함 — SCADA로 확인 필수','블레이드 후방 휨량은 기종별 비공개 — 이격에 반영할 수 없는 불확실성'],
     act:['회전 중 허용은 디스크 밖 열화상 관측과 경계구역 밖 지상 활동뿐','정지 확인 5기준(SCADA 0rpm 5분 지속·피치 페더링·브레이크 체결·재시동 차단·육안 정지)을 모두 충족한 뒤 후방 코리더 접근','측면 접근은 팁 궤적에서 반경 방향 최소 15m 이상 — 낙하물 궤적과 겹쳐 후방보다 불리'],
     note:'교육 자료의 회전 위험에서 계산 조건을 볼 수 있습니다.'},
-  truck:{k:'현장 배치',name:'소방차 배치',loc:'접근로 · 경계구역 밖 풍상측',
-    desc:'세계 최고 턴테이블 사다리 Magirus M68L도 작업 높이 68m, Bronto 굴절 플랫폼 최고 112m라 허브 105~165m인 현대 터빈 나셀에 닿지 못하는 경우가 대부분입니다. 지상 방수는 하부 화재와 낙하물 냉각·비산 방지에 쓰고, 차량은 낙하 반경 밖 풍상측에 배치합니다. 지상 방수 토글로 도달 범위를 확인해 보세요.',
+  truck:{k:'국내 차량 · 중형펌프차',name:'파비스 5톤 중형펌프차',loc:'대진정공 DFP-051H 참고 · 더블캡 5인승',src:['pavis'],
+    desc:'제원은 전장 7.67 m, 전폭 2.42 m, 전고 3.035 m입니다. 3,000 L 물탱크와 200 L 폼탱크를 갖춥니다. 측면 펌프 조작반과 셔터, 지붕의 휴대 사다리와 방수포를 살펴보세요. 도색과 장비 배치, 차량 위치는 교육용 예시입니다.',
     haz:['낙하물 반경 내 차량·인원 배치 금지','연약 지반·접근로 협소로 차량 진입 제한 가능'],
     act:['도착 전 관리업체에 접근로·집결지 확인','물탱크차·중繼 급수 계획 수립']},
-  ambulance:{k:'현장 배치 · 의료 인계',name:'119 구급차',loc:'펌프차 옆 · 후면 도어가 타워를 향하게 배치',
-    desc:'흰색 차체에 주황·빨강 띠와 119 구급 표지를 갖춘 한국 119 구급차입니다. 구조 애니메이션은 버전 A·B 모두 착지 후 지상팀이 들것을 구급차 후면까지 운반하고, 후면 도어를 열어 들것을 적재한 뒤 도어를 닫는 인계로 끝납니다.',
+  ambulance:{k:'국내 차량 · 의료 인계',name:'스타리아 119 소방특수구급차',loc:'하이루프 · 상향식 테일게이트',src:['staria'],
+    desc:'현대 스타리아 소방특수구급차의 흰색과 형광색 도장, 심전도 무늬, 경광등과 환자실을 참고했습니다. 구조 시연의 마지막 단계에서 후문을 들어 올리고 들것을 싣습니다. 특장 사양은 차량별로 다릅니다.',
     haz:['낙하물 경계구역 안에 구급차를 세우지 말 것','들것 이동 경로의 케이블·요철 확인'],
     act:['후면 도어가 착지 지점을 향하게 배치해 운반 거리 단축','적재 전 환자 상태·처치 내용을 구급대원에게 인계']}
 };
@@ -4071,6 +4122,8 @@ var SRC={
   brontoSpec:['Bronto S112HLA 제원표 (Lectura Specs)','https://www.lectura-specs.nl/datasheet-downloads/s-112-hla-fr(424).pdf'],
   osha:['OSHA 1926.1431 크레인 인원 인양 해설 (LiftTech)','https://lifttech.com/osha-1926-1431-hoisting-personnel-explained/'],
   gwoArt:['GWO · 고급 구조 교육 기준','https://www.globalwindsafety.org/standards/advanced-rescue-training-standard'],
+  pavis:['대진정공 DFP-051H 중형펌프차','https://www.daejin-pni.com/html/sub2/index4.php'],
+  staria:['현대자동차 스타리아 카탈로그 · 소방특수구급차','https://autocatalogarchive.com/wp-content/uploads/2024/06/Hyundai-Staria-2024-KR.pdf#page=18'],
   v100:['Vestas V100-1.8 MW 일반사양서 V07 · 2장, 3.3절, 10장','https://aeolian-dynamics.com.cy/wp-content/uploads/2022/10/0004-0153_V07-General-Specification-V100-1.8MW.pdf'],
   doeWind:['미국 에너지부 · 풍력발전기 구성과 작동 원리','https://www.energy.gov/cmei/systems/explore-wind-turbine-text-version'],
   oshaWind:['미국 OSHA · 풍력설비 에너지 격리','https://www.osha.gov/green-jobs/wind-energy/lockout-tagout'],
@@ -4245,6 +4298,7 @@ var LABELS=[
   {part:'cabinets',text:'제어반·유압',pos:new THREE.Vector3(-1.7,TOWER_H+3.6,1.2),ext:false},
   {part:'yaw',text:'요 시스템',pos:new THREE.Vector3(1.4,TOWER_H+1.6,0),ext:false},
   {part:'tower',text:'타워',pos:new THREE.Vector3(0,38,2.2),ext:true},
+  {part:'feeders',text:'전력 케이블',pos:new THREE.Vector3(-.27,58.4,-.86),ext:false},
   {part:'ladder',text:'사다리·리프트',pos:new THREE.Vector3(0,28,0),ext:false},
   {part:'baseElec',text:'하부 전기실',pos:new THREE.Vector3(0,3.25,0.6),ext:false},
   {part:'door',text:'출입문',pos:new THREE.Vector3(0,3.6,2.7),ext:true},
@@ -4610,10 +4664,6 @@ function proxyEdges(geo,color,x,y,z,parent,rx){
   /* service lift: cyan guide rails + orange cage frame that rides the cage */
   proxyBox(0.15,57,0.15,0x35c4e8,0.92,1.05,30,-0.75,liftG);
   proxyBox(0.15,57,0.15,0x35c4e8,0.92,1.05,30,0.05,liftG);
-  /* power cables: three bold verticals so the cable run reads in x-ray */
-  proxyBox(0.13,54,0.13,0xff5040,0.9,0.62,31,0.68,interior);
-  proxyBox(0.13,54,0.13,0x2ee6c8,0.85,0.85,31,0.5,interior);
-  proxyBox(0.13,54,0.13,0xff8a2a,0.9,0.45,31,0.88,interior);
   liftCage.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
   proxyEdges(new THREE.BoxGeometry(1.18,2.4,1.18),0xff8a2a,0,0,0,liftCage);
   proxyBox(1.1,2.3,1.1,0xff8a2a,0.16,0,0,0,liftCage);
@@ -4659,9 +4709,9 @@ function setView(mode){
     }
     m.needsUpdate=true;
   });
-  MAT.blade.transparent=xray; MAT.blade.opacity=xray?0.05:1;
+  MAT.blade.transparent=xray; MAT.blade.opacity=xray?.53:1;
   MAT.blade.depthWrite=!xray;
-  MAT.blade.side=xray?THREE.FrontSide:bladeOrig.side;
+  MAT.blade.side=xray?THREE.DoubleSide:bladeOrig.side;
   MAT.blade.color.copy(bladeOrig.color);
   if(xray)MAT.blade.color.lerp(new THREE.Color(0x9fd4e8),0.45);
   MAT.blade.needsUpdate=true;
@@ -4756,7 +4806,7 @@ function applySection(mode){
   internals.visible=expose;
   shellG.visible=!inside;
   doorG.visible=!inside;
-  blades.forEach(function(h){h.visible=!inside&&mode!=='xray';});
+  blades.forEach(function(h){h.visible=!inside;});
   footing.visible=mode==='outside';
   undersideLight.visible=mode==='outside';
 
@@ -4817,6 +4867,18 @@ var CAMS={
   droneRescue:{p:[38,TOWER_H+22,-62],t:[2,TOWER_H+3,-6],view:'outside'}
 };
 function goCam(name){
+  if(name==='pump'||name==='van'||name==='bay'){
+    if(ropeOn||scenario!=='none')setScenario('none');
+    clearSelection();tailgate.rotation.x=name==='bay'?1.67:0;
+    manualCamera();setView('outside');
+    var isPump=name==='pump',veh=isPump?truck:ambulance;
+    var eye=isPump?[2.95,2.87,9.87]:name==='bay'?[1.08,1.55,-6.1]:[6.25,2.2,5.94];
+    var factor=Math.max(1,1.38/camera.aspect),p=veh.position;
+    flyTo([p.x+eye[0]*factor,1.15+(eye[1]-1.15)*factor,p.z+eye[2]*factor],[p.x+(isPump?-0.38:0),isPump?1.41:1.11,p.z]);
+    renderInfo(PARTS[isPump?'truck':'ambulance'],false);
+    return;
+  }
+  if(!ropeOn)tailgate.rotation.x=0;
   if(name==='inside'){visitStop(0);return;}
   if(name==='rescue'){
     if(!ropeOn)toggleRope(true);
@@ -4915,7 +4977,7 @@ function toggleRope(on){
   rescueT=0;rescueStageIdx=-1;rescuePaused=false;
   if(!on){
     followRescue=false;routePanel(false);
-    ambDoorL.rotation.y=ambDoorR.rotation.y=0;
+    tailgate.rotation.x=0;
     setView(viewMode);clearSelection();renderInfo(PARTS.overview,false);
   }
   hatchLid.rotation.x=(on&&rescueRoute==='external')?-1.9:0;
@@ -5039,7 +5101,7 @@ document.getElementById('planSeg').addEventListener('click',function(e){
 document.getElementById('viewSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b)return;
   if(viewMode==='inside'){clearSelection();goCam('nacelle');}
-  else if(b.dataset.view!=='outside'&&!iso.active&&!ropeOn&&scenario==='none'&&camera.position.distanceTo(controls.target)>65)goCam('nacelle');
+  else if(b.dataset.view==='cut'&&!iso.active&&!ropeOn&&scenario==='none'&&camera.position.distanceTo(controls.target)>65)goCam('nacelle');
   setView(b.dataset.view);
 });
 document.getElementById('scenSeg').addEventListener('click',function(e){
@@ -5109,13 +5171,14 @@ var SUBPARTS={
   crane:['천장 레일과 엔드스톱','호이스트 본체','체인·훅','체인백','용량 명판 800 kg','리미트 스위치'],
   hatch:['해치 리드와 가스 스트럿','개스킷과 힌지','인증 앵커 링 2점','앵커 베이스 플레이트','정격 명판','로프보호대 접촉 모서리'],
   tower:['테이퍼 강재 셸','구간 플랜지 링·볼트','기초 앵커 케이지','하부 환기구','항공장애등','용접 비드·명판'],
+  feeders:['변압기 연결부','요 링 관통부','회전 여유 루프','케이블 고정대','하부 배전반 단자'],
   ladder:['사다리 레일과 발판','추락방지 레일·셔틀','안전 케이지 후프','플랫폼·해치','케이블 트레이·조명','전원 케이블·요 루프'],
   baseElec:['컨버터 캐비닛','배전반·차단기','제어 설비와 배선','부싱과 버스바 절연자','접지 바와 케이블 트렌치','화재 수신반·비상정지'],
   door:['방화 출입문','핸드휠 잠금장치','고전압 경고 표지','도어 클로저·킥플레이트','인터콤·표시등','진입 계단'],
-  truck:['캡·유리·미러·와이퍼','그릴·헤드램프·범퍼','셔터 도어와 리브','펌프 조작반 게이지·밸브·연결구','호스릴과 감긴 호스','턴테이블 사다리 2단','경광등바 적·청','타이어 트레드·휠너트·머드가드'],
+  truck:['캡·유리·미러·와이퍼','그릴·헤드램프·범퍼','셔터 도어와 리브','펌프 조작반 게이지·밸브·연결구','호스릴과 감긴 호스','상부 적재식 사다리','경광등바 적·청','타이어 트레드·휠너트·머드가드'],
   droneWater:['덕트팬 8기와 립','중앙 동체와 돔','열화상 짐벌','방수포 노즐','계류 테더 연결부','착륙 스키드'],
   droneRescue:['로터 4기와 가드 디스크','중앙 동체','열화상 카메라 짐벌','모터·암','항행등 적·녹','착륙 스키드'],
-  ambulance:['캡·윈드실드·미러','119 구급 표지와 주황·빨강 띠','경광등바 적·청','후면 도어 2짝','환자실 침대·레일','수납장·산소통·모니터'],
+  ambulance:['캡·윈드실드·미러','119 구급대 표지와 심전도 무늬','경광등바 적·청','상향식 테일게이트','환자실 침대·레일','수납장·산소통·모니터'],
   rescue:['인증 앵커 슬링 2점','주·백업 하강장치','도르래와 로프보호대','들것과 브라이들 4점','구조대원 2명(조작·동행)','로프백·예비 코일']
 };
 var PART_LIST=[
@@ -5133,6 +5196,7 @@ var PART_LIST=[
   ['crane','나셀 크레인',function(){return craneG;}],
   ['hatch','해치·앵커',function(){return hatchG;}],
   ['tower','타워 셸',function(){return towerShell;}],
+  ['feeders','전력 케이블',function(){return feeders;}],
   ['ladder','사다리',function(){return ladderG;}],
   ['ladder','서비스 리프트',function(){return liftG;}],
   ['baseElec','하부 전기실',function(){return baseG;}],
@@ -5192,7 +5256,7 @@ function mergeStaticMeshes(root,childrenOnly){
 }
 hatchLid.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
 [shellG,hubG,doorG,hatchG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,
- ladderG,liftG,baseG,truck,p1,p2,pNac,zoneG,windG,rulerG].forEach(function(root){
+ ladderG,liftG,feeders,baseG,truck,p1,p2,pNac,zoneG,windG,rulerG].forEach(function(root){
   mergeStaticMeshes(root,false);
 });
 blades.forEach(function(holder){mergeStaticMeshes(holder.children[0],false);});
@@ -6168,6 +6232,7 @@ function updateKeyboardMove(dt){
 })();
 addEventListener('keydown',function(e){
   if(e.key==='Escape'){
+    if(walk.active){leaveWalk();return;}
     closeMenus();routePanel(false);document.body.classList.remove('ui-hidden');
     if(viewMode==='inside'&&!iso.active){goCam('nacelle');return;}
     if(selection.root)clearSelection();
@@ -6237,7 +6302,7 @@ function inferSubName(root,markerName){
   if(iso.clone)iso.clone.worldToLocal(c);
   var part=iso.part;
   if(part==='truck'){
-    if(c.y>3.35)return '턴테이블 사다리·경광등';
+    if(c.y>3.35)return '휴대 사다리·경광등';
     if(c.z>2.15)return '캡·유리·미러';
     if(c.x>1.12&&c.z>-2.85&&c.z<-1.15)return '펌프 조작반';
     if(Math.abs(c.x)>1.12)return '셔터 도어·측면 패널';
@@ -6537,6 +6602,7 @@ function frameOverview(){
 addEventListener('resize',function(){
   fitOverview();
   renderer.setSize(innerWidth,innerHeight);
+  if(walk.active){walkLens();return;}
   if(iso.active)frameIso(true);
   else if(viewMode==='inside')visitStop(tourIndex);
   else if(document.querySelector('[data-cam="all"].on'))frameOverview();
@@ -6556,11 +6622,350 @@ updateRouteVerdict();
 setView('outside'); setRotor(rotorOn); renderInfo(PARTS.overview,false);
 pNac.visible=false;
 
+
+// Interactive inspection, separate from the rescue timeline.
+var walk={active:false}, walker=person(0xcba473,0xf8bf27);
+addBA(walker);walker.scale.setScalar(.76);walker.visible=false;scene.add(walker);
+var rooms=new THREE.Group();scene.add(rooms);rooms.visible=false;
+var entryLeaf=new THREE.Group(),passage=new THREE.Group(),upperDeck=new THREE.Group();
+rooms.add(entryLeaf,passage,upperDeck);
+entryLeaf.position.set(-.62,.35,2.29);
+box(1.24,2.4,.084,MAT.cabinetD,.62,1.2,0,entryLeaf);
+box(.98,2.1,.042,MAT.steel,.62,1.2,.048,entryLeaf);
+box(.25,.065,.12,MAT.black,1.02,1.16,.094,entryLeaf);
+for(var sl=0;sl<5;sl++)box(.55,.035,.055,MAT.darkSteel,.62,.31+.073*sl,.095,entryLeaf);
+function walkSign(text,w,h,x,y,z,angle,parent,bg){
+  var c=document.createElement('canvas');c.width=512;c.height=144;
+  var ctx=c.getContext('2d');ctx.fillStyle=bg||'#13374b';ctx.fillRect(0,0,512,144);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 66px sans-serif';ctx.fillText(text,256,78,486);
+  var m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;m.anisotropy=4;
+  var sign=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:m}),x,y,z,parent);sign.rotation.y=angle;sign.castShadow=false;
+}
+walkSign('관계자 외 출입금지',.92,.24,.62,1.67,.08,0,entryLeaf,'#ac361e');
+walkSign('WTG  01',1.32,.355,0,3.14,2.35,0,rooms);
+walkSign('출구  ↓',.84,.22,0,2.64,2.14,Math.PI,rooms,'#116e54');
+[-1,1].forEach(function(sd){box(.095,2.55,.18,MAT.darkSteel,sd*.65,1.55,2.22,rooms);});
+box(1.44,.11,.23,MAT.darkSteel,0,2.8,2.21,rooms);
+box(1.44,.065,.3,MAT.yellow,0,.36,2.245,rooms);
+var lining=M(0xced8dc,.62,.15,{side:THREE.DoubleSide});
+mesh(new THREE.CylinderGeometry(2.25,2.29,2.5,72,1,true,.282,2*Math.PI-.564),lining,0,1.58,0,passage);
+mesh(new THREE.CylinderGeometry(1.45,2.25,57.5,72,1,true),lining,0,31.58,0,passage);
+[.48,2.98,14,21,29,41,44,57.5,59.8].forEach(function(y){
+  if(y<1)return;
+  var r=2.29-y*.014;
+  mesh(new THREE.TorusGeometry(r-.08,.047,8,64),MAT.darkSteel,0,y,0,passage).rotation.x=Math.PI/2;
+  for(var i=0;i<20;i++){
+    var a=Math.PI*i/10;
+    cyl(.04,.04,.115,MAT.steel,Math.sin(a)*(r-.09),y,Math.cos(a)*(r-.09),passage,6);
+  }
+});
+var led=new THREE.MeshBasicMaterial({color:0xfff6cb});
+[.36,14,29,44,57.5].forEach(function(y,i){
+  var r=2.3-y*.014;
+  walkSign(i===4?'상부 승강장':i===0?'타워 하부':('발판 '+i+'   '+Math.round(y*UNIT_M)+' m'),.79,.21,0,y+1.62,-r+.17,0,passage);
+  [-1,1].forEach(function(sd){
+    box(.08,.53,.135,MAT.darkSteel,sd*(r-.23),y+1.77,-.53,passage);
+    box(.09,.41,.103,led,sd*(r-.193),y+1.77,-.51,passage);
+  });
+});
+for(var wi=0;wi<12;wi++){
+  var y=wi*4.77+3.45,r=2.25-y*.014;
+  box(.23,.64,.075,MAT.cabinetD,0,y,r-.055,passage);
+  box(.14,.51,.085,led,0,y,r-.087,passage);
+}
+walkSign('사다리',.65,.18,-.82,2.19,.88,2.55,rooms);
+walkSign('서비스 리프트',.89,.215,.74,2.73,.85,0,rooms);
+var railFloor=61.33;
+box(1.84,.105,9.45,MAT.grate,1.455,railFloor-.052,-.065,upperDeck);
+[-1,1].forEach(function(side){
+  box(.048,.019,9.33,MAT.yellow,1.78+side*.506,railFloor+.013,-.07,upperDeck);
+});
+for(var wi=0;wi<5;wi++){
+  var z=wi*1.9-3.8;
+  box(.48,.07,.58,led,1.4,64.29,z,upperDeck);
+  box(.045,2.77,.066,MAT.steel,2.305,62.699,z+.36,upperDeck);
+  box(.052,.066,1.9,MAT.orange,2.285,62.03,z,upperDeck);
+}
+walkSign('나셀  /  승강장 ↓',.79,.20,2.25,62.92,1.12,-Math.PI/2,upperDeck);
+walkSign('고압  ·  변압기실',.94,.235,1.74,62.72,-4.28,0,upperDeck,'#a42e18');
+walkSign('허브 방향',.82,.2,1.59,62.88,4.68,Math.PI,upperDeck);
+box(.98,.1,.84,MAT.darkSteel,1.79,61.317,0,upperDeck);
+for(var j=-1;j<2;j++)box(.73,.018,.056,MAT.yellow,1.79,61.378,j*.22,upperDeck);
+var bodyLight=new THREE.PointLight(0xfff3da,0,6,1.7);rooms.add(bodyLight);
+var walkDir=new THREE.Vector3(),sight=new THREE.Vector3(),aim=new THREE.Vector3();
+var abs=Math.abs, clamp=THREE.MathUtils.clamp, towerTop=57.5, lower=.38;
+function walkLens(){camera.fov=walk.first?79:innerWidth<700?74:63;camera.near=.026;camera.updateProjectionMatrix();}
+// Keep the rotating equipment aligned as a unit when showing the widened training aisle.
+var machinery=[shaftG,gearG,genG,internals,brakeG,sideG,craneG,frameG,transformerG,radG];
+var centres=machinery.map(function(g){return g.position.x;});
+function deckConfig(on){
+  shellG.scale.x=on?1.35:1;
+  machinery.forEach(function(g,i){g.position.x=centres[i]-(on?.75:0);});
+  restoreSection();internals.visible=false;
+  [0,1,2].forEach(function(i){interiorLights[i].visible=false;});
+  if(on){interiorLights[0].visible=true;interiorLights[0].intensity=29;}
+}
+function inspectMachine(){
+  restoreSection();internals.visible=walk.inspect;
+  sideG.visible=frameG.visible=!walk.inspect;
+  if(walk.inspect){
+    [gearG,genG].forEach(function(g){g.traverse(function(o){
+      if(o.isMesh&&!o.userData.noIso){o.userData.fullMaterial=o.material;o.material=sectionMaterial(o.material);}
+    });});
+  }
+}
+function walkMode(mode){
+  walk.mode=mode;walk.pitch=mode==='yard'?-.11:mode==='ladder'?.15:-.08;
+  walk.yaw=mode==='ladder'&&walk.first?2.356:0;walk.auto=0;walk.busy=null;walk.drag=null;
+  walk.inspect=false;
+  var upper=mode==='deck';
+  ui('walkTop').classList.toggle('section',!walk.first&&mode!=='yard');
+  var ground=mode==='yard'||mode==='base';
+  upperDeck.visible=upper;
+  passage.visible=!upper;
+  // Third-person cutaway keeps the near wall out of the camera without hiding the far wall.
+  lining.side=mode==='yard'||walk.first?THREE.DoubleSide:THREE.BackSide;
+  lining.needsUpdate=true;
+  deckConfig(upper);
+  shellG.visible=!upper||walk.first;
+  if(upper){
+    shellG.traverse(function(o){if(o.isMesh&&o.material===MAT.shell)o.material.side=THREE.DoubleSide;});
+  }
+  interior.visible=!upper;
+  baseG.visible=ground;gearG.visible=genG.visible=shaftG.visible=frameG.visible=craneG.visible=transformerG.visible=sideG.visible=brakeG.visible=radG.visible=upper;
+  liftGate.visible=mode!=='base'&&mode!=='landing';
+  entryLeaf.visible=mode==='yard'||(mode==='base'&&walk.first);
+  walker.visible=!walk.first;
+  if(mode==='ladder'&&walk.first)walk.pitch=.95;
+  bodyLight.intensity=upper?4.6:mode==='yard'?0:5.3;
+  ui('pov').textContent=walk.first?'V · 3인칭':'V · 1인칭';
+  walkLens();walkUI();
+}
+function arrive(mode){
+  if(mode==='base'){walk.x=0;walk.z=.09;walk.y=lower;walk.face=Math.PI;}
+  if(mode==='landing'){walk.x=0;walk.z=-.16;walk.y=towerTop;walk.face=Math.PI;}
+  if(mode==='deck'){walk.x=1.78;walk.z=0;walk.y=railFloor+.06;walk.face=Math.PI;walk.returnFirst=walk.first;walk.first=true;}
+  if(mode==='landing'&&walk.mode==='deck')walk.first=walk.returnFirst;
+  if(mode==='yard'){walk.x=0;walk.z=7;walk.y=.35;walk.face=Math.PI;}
+  if(mode==='lift'||mode==='ladder'){
+    walk.x=mode==='lift'?.74:-.47;walk.z=mode==='lift'?.36:.47;
+    walk.face=mode==='lift'?Math.PI:-Math.PI/4;
+    if(mode==='lift')walk.liftY=walk.y;
+  }
+  walkMode(mode);
+}
+function beginWalk(){
+  if(iso.active||walk.active)return;
+  var oldRotor=rotorOn,oldGuide=keyHead.getAttribute('aria-expanded')==='true';
+  closeMenus();togglePartPicker(false);routePanel(false);setScenario('none');setRotor(false);manualCamera();
+  walk={active:true,oldGuide:oldGuide,oldRotor:oldRotor,first:false,phase:0,openness:0,open:false,liftY:lower,oldSide:MAT.shell.side};
+  document.body.classList.remove('move-on');document.body.classList.add('walking');
+  document.querySelector('[data-tgl=joy]').classList.remove('on');
+  controls.enabled=false;controls.autoRotate=false;moveKeys={};pressedPointers.clear();syncKeyState();
+  setKeyGuide(true);setView('outside');
+  rooms.visible=true;towerShell.visible=doorG.visible=footing.visible=false;
+  p1.visible=p2.visible=false;
+  navKeys.querySelector('[data-move=q]').lastChild.textContent='좌회전';
+  navKeys.querySelector('[data-move=e]').lastChild.textContent='우회전';
+  ui('embark').blur();arrive('yard');stepWalk(0);
+}
+function leaveWalk(){
+  if(!walk.active)return;
+  navKeys.querySelector('[data-move=q]').lastChild.textContent='하강';
+  navKeys.querySelector('[data-move=e]').lastChild.textContent='상승';
+  walk.active=false;walk.drag=null;walk.busy=null;moveKeys={};pressedPointers.clear();syncKeyState();
+  deckConfig(false);ui('scene').style.opacity='';MAT.shell.side=walk.oldSide;MAT.shell.needsUpdate=true;
+  rooms.visible=walker.visible=false;baseG.visible=liftGate.visible=true;
+  p1.visible=p2.visible=true;
+  document.body.classList.remove('walking');setKeyGuide(walk.oldGuide);
+  controls.enabled=true;camera.near=.08;fitOverview();setView('outside');
+  setScenario('none');setRotor(walk.oldRotor);frameOverview();manualCamera();
+  document.querySelector('[data-cam=all]').classList.add('on');
+}
+function walkUI(){
+  var m=walk.mode,where='',txt='',a='',b='',back='',no=false,up=walk.y>=towerTop-.005,down=walk.y<=lower+.005;
+  if(m==='yard'){
+    where='타워 입구';var near=Math.hypot(walk.x,walk.z-2.3)<1.93&&walk.z>2&&abs(walk.x)<=.94;
+    txt=walk.open?'열린 문으로 걸어 들어가세요.':near?'문을 열고 W로 진입하세요.':'W로 출입문에 접근하세요. 드래그로 시선을 돌립니다.';
+    a=walk.open?'F · 입장':'F · 문 열기';no=!near;
+  }else if(m==='base'||m==='landing'){
+    where=m==='base'?'하부 전기실':'상부 승강장';
+    txt=m==='base'?'정상 설비 견학 · 이동 방법을 고르세요.':'승강장에서 나셀 통로로 이동할 수 있습니다.';
+    a=m==='base'?'F · 리프트':'F · 나셀 진입';b=m==='base'?'R · 사다리':'R · 사다리';back=m==='base'?'B · 밖으로':'B · 리프트';
+  }else if(m==='deck'){
+    where='나셀 통로';txt=walk.z < -2.5?'발전기와 뒤쪽 변압기실입니다.':walk.z>1.9?'주축과 주베어링이 보입니다.':'W/S 이동 · 드래그로 증속기와 발전기를 살펴보세요.';
+    a='F · 승강장으로';b=walk.inspect?'R · 통로 보기':'R · 기계 단면';
+  }else{
+    where=m==='lift'?'서비스 리프트':'수직 사다리';
+    txt=m==='lift'?'상승·하강 또는 정지를 누르세요.':'W/S를 누르는 동안 오르내립니다. Shift로 빠르게 이동합니다.';
+    a=walk.auto?'F · 정지':up?'F · 하강':'F · 상승';b=walk.auto?'R · 방향 전환':down?'':'R · 하강';
+    if(up)b='';
+    back=up||down?'B · 내리기':'';
+  }
+  if(m==='deck'&&walk.inspect)txt='기계 단면 · A/D로 통로를 따라 옆으로 이동합니다.';
+  if(walk.busy){txt=walk.busy.label;a=b=back='';}
+  function set(id,t){if(ui(id).textContent!==t)ui(id).textContent=t;}
+  set('walkPlace',where);set('walkText',txt);
+  set('walkHeight',Math.round(Math.max(0,walk.y-lower)*UNIT_M)+' m');
+  [['act',a],['other',b],['backWalk',back]].forEach(function(o){set(o[0],o[1]);ui(o[0]).hidden=!o[1];});
+  ui('act').disabled=no||(m==='yard'&&walk.open&&walk.openness<=.74);
+  ui('walkTrack').firstElementChild.style.width=clamp((walk.y-lower)/(railFloor-lower)*100,0,100)+'%';
+}
+function transfer(target){
+  var top=target==='deck'||walk.mode==='deck',toLift=target==='lift',lad=target==='ladder';
+  if(toLift&&Math.abs(walk.liftY-walk.y)>.01){
+    walk.busy={call:true,goal:walk.y,label:'리프트 호출 중 · 도착하면 탑승합니다.'};return;
+  }
+  var x=toLift?.74:lad?-.47:target==='deck'?1.83:0;
+  var z=toLift?.36:lad?.47:target==='landing'?-.23:target==='yard'?3.76:target==='base'?.09:0;
+  walk.auto=0;walk.busy={to:target,t:0,x:walk.x,z:walk.z,endX:x,endZ:z,top:top,
+    dur:top?1.08:.43+Math.hypot(x-walk.x,z-walk.z)*.19,label:top?'상부 연결 통로 이동 중':toLift?'리프트 탑승 중':lad?'사다리 이동 중':'이동 중'};
+  liftGate.visible=false;
+}
+function doWalk(k){
+  if(!walk.active||walk.busy)return;
+  var m=walk.mode;
+  if(k==='v'){var yaw=walk.yaw,pitch=walk.pitch,auto=walk.auto;
+    walk.first=!walk.first;walkMode(m);
+    walk.yaw=m==='ladder'?(walk.first?2.356:0):m==='deck'?0:yaw;
+    walk.pitch=m==='ladder'?(walk.first?.95:.12):m==='deck'?-.08:pitch;walk.auto=auto;return;}
+  if(m==='yard'){
+    if(k!=='f'||ui('act').disabled||(!walk.open&&abs(walk.x)>.94))return;
+    if(walk.open){if(walk.openness>.74)transfer('base');return;}
+    walk.open=true;
+  }else if(m==='base'||m==='landing'){
+    if(k==='r')transfer('ladder');
+    else if(k==='b')transfer(m==='base'?'yard':'lift');
+    else if(k==='f')transfer(m==='base'?'lift':'deck');
+  }else if(m==='deck'){
+    if(k==='f')transfer('landing');
+    if(k==='r'){walk.inspect=!walk.inspect;inspectMachine();walk.yaw=walk.inspect?Math.PI/2:0;walk.pitch=walk.inspect?.09:-.08;}
+  }else{
+    if(k==='f')walk.auto=walk.auto?0:walk.y>=towerTop-.005?-1:1;
+    if(k==='r'&&walk.y>lower+.005)walk.auto=walk.auto?-walk.auto:-1;
+    if(k==='b'&&(walk.y===towerTop||walk.y===lower))transfer(walk.y===towerTop?'landing':'base');
+  }
+  walkUI();
+}
+
+function stepWalk(dt){
+  var m=walk.mode,travel=0,climb=false;
+  var down=function(k){return moveKeys[k]||padKeys[k];};
+  var f=+(!!(down('w')||down('arrowup')))-+(!!(down('s')||down('arrowdown')));
+  var r=+(!!(down('d')||down('arrowright')))-+(!!(down('a')||down('arrowleft')));
+  var turn=+(!!down('q'))-+(!!down('e'));
+  if(!f)walk.waitForRelease=false;
+  if(walk.waitForRelease)f=0;
+  walk.yaw+=turn*dt*1.78;
+  walk.openness=clamp(walk.openness+(walk.open?1:-1)*dt*2.5,0,1);
+  entryLeaf.rotation.y=-1.76*walk.openness;
+  var t=walk.busy,k=0;
+  if(t){
+    if(t.call){
+      walk.liftY+=clamp(t.goal-walk.liftY,-dt*8,dt*8);
+      if(abs(t.goal-walk.liftY)<.01){walk.liftY=t.goal;transfer('lift');}
+    }else{
+      t.t=Math.min(1,t.t+dt/t.dur);k=t.t*t.t*(3-2*t.t);
+      if(!t.top){
+        walk.x=t.x+(t.endX-t.x)*k;walk.z=t.z+(t.endZ-t.z)*k;
+        walk.face=Math.atan2(t.endX-t.x,t.endZ-t.z);travel=dt*1.38;
+        if(t.to==='yard'){walk.open=true;entryLeaf.visible=true;}
+      }
+      if(t.t===1){
+        if(t.to==='base')walk.open=false;
+        arrive(t.to);
+        if(t.to==='yard'){walk.z=3.8;walk.open=false;walk.face=0;}
+        m=walk.mode;k=0;
+      }
+    }
+  }else if(m==='lift'||m==='ladder'){
+    climb=m==='ladder';
+    if(f)walk.auto=0;
+    var dy=(f||walk.auto)*(climb?1.42:3.75)*(down('shift')?3:1)*dt,old=walk.y;
+    walk.y=clamp(walk.y+dy,lower,towerTop);
+    if(climb)travel=(walk.y-old)*1.32;
+    else walk.liftY=walk.y;
+    if(dy&&((dy>0&&walk.y===towerTop)||(dy<0&&walk.y===lower))){
+      transfer(dy>0?'landing':'base');walk.waitForRelease=true;
+    }
+  }else if(f||r){
+    var speed=(down('shift')?2:1)*dt*(m==='yard'?2.55:1.28)/Math.hypot(f,r);
+    var dx=(r*Math.cos(walk.yaw)-f*Math.sin(walk.yaw))*speed;
+    var dz=(-f*Math.cos(walk.yaw)-r*Math.sin(walk.yaw))*speed;
+    var nx=walk.x+dx,nz=walk.z+dz;
+    if(m==='yard'){
+      if(walk.open&&walk.openness>.75&&abs(nx)<.45&&nz>1.3){
+        if(nz<1.88){walk.open=false;arrive('base');nx=0;nz=1.24;}
+      }else{
+        var rad=clamp(Math.hypot(nx,nz),2.73,8.75),ang=Math.atan2(nx,nz);
+        nx=Math.sin(ang)*rad;nz=Math.cos(ang)*rad;
+        if(nz<2.1||abs(nx)>2)walk.open=false;
+      }
+    }else if(m==='base'||m==='landing'){
+      nx=clamp(nx,-.84,.84);nz=clamp(nz,m==='base'?-.35:-.74,m==='base'?1.6:.12);
+      if(nz>-.28)nx=clamp(nx,m==='base'&&nz>1.12?-.34:-.31,.02);
+      if(m==='base'&&nz>1.57&&dz>0)transfer('yard');
+    }else{
+      nx=clamp(nx,1.67,2.01);nz=clamp(nz,-3.88,4.26);
+    }
+    travel=Math.hypot(nx-walk.x,nz-walk.z);
+    walk.x=nx;walk.z=nz;
+    if(travel>.0001)walk.face=Math.atan2(dx,dz);
+  }
+  walk.phase+=travel*2.25;
+  var reach=Math.sin((walk.y-.45)*Math.PI/.263);
+  var grip=[-2.03+.48*reach,.12,-2.03-.48*reach,-.12,-.79+.44*reach,1.01-.54*reach,-.79-.44*reach,1.01+.54*reach];
+  posePerson(walker,climb?grip:travel>.00001?walkPose(walk.phase*.75):[-.12,.03,-.12,-.03,-.055,.1,-.055,.1]);
+  walker.position.set(walk.x,walk.y+(climb?.07:0),walk.z);walker.rotation.y=walk.face;
+  liftCage.position.y=walk.liftY+1.01;
+  bodyLight.position.set(walk.x,walk.y+1.57,walk.z+.075);
+  var pitch=walk.pitch,yaw=walk.yaw;
+  walkDir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  if(walk.first){
+    camera.position.set(walk.x,walk.y+1.21,walk.z);
+    if(m==='ladder'){camera.position.x+=.26;camera.position.z-=.07;}
+    aim.copy(camera.position).add(walkDir);
+  }else{
+    var dist=m==='yard'?3.36:m==='deck'?2.12:2.38;
+    sight.set(walk.x,walk.y+.87,walk.z);
+    if(m==='ladder'){yaw+=3.08;pitch-=.24;dist=2.22;}
+    if(m==='lift'){yaw-=.31;pitch-=.04;dist=2.7;}
+    if(m==='deck'){yaw=walk.inspect?Math.PI/2:yaw+1.17;dist=3.56;pitch-=.32;}
+    camera.position.set(walk.x+Math.sin(yaw)*Math.cos(pitch)*dist,walk.y+1.22-Math.sin(pitch)*dist,walk.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+    aim.copy(sight);
+  }
+  camera.lookAt(aim);controls.target.copy(aim);
+  ui('scene').style.opacity=t&&t.top&&k>0?String(1-k):'';walkUI();
+}
+ui('embark').onclick=beginWalk;ui('leave').onclick=function(){leaveWalk();};
+[['pov','v'],['act','f'],['other','r'],['backWalk','b']].forEach(function(p){ui(p[0]).onclick=function(){doWalk(p[1]);};});
+addEventListener('keydown',function(e){
+  if(!walk.active||isTypingTarget(e)||e.ctrlKey||e.metaKey||e.altKey||!/^Key[FRBV]$/.test(e.code))return;
+  e.preventDefault();if(!e.repeat)doWalk(e.code.slice(3).toLowerCase());
+});
+addEventListener('blur',function(){walk.auto=0;walk.drag=null;});
+['pointerdown','pointermove','pointerup','pointercancel','dblclick','wheel'].forEach(function(name){
+  renderer.domElement.addEventListener(name,function(e){
+    if(!walk.active)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    if(name==='pointerdown'){
+      walk.drag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);
+    }else if(walk.drag&&walk.drag.id===e.pointerId){
+      if(name==='pointermove'){
+        walk.yaw-=(e.clientX-walk.drag.x)*.007;
+        walk.pitch=clamp(walk.pitch-(e.clientY-walk.drag.y)*.006,walk.first?-1.4:-.95,walk.first?1.43:.49);
+        walk.drag.x=e.clientX;walk.drag.y=e.clientY;
+      }else walk.drag=null;
+    }
+  },{capture:true,passive:false});
+});
+
+document.querySelectorAll('[data-car]').forEach(function(b){b.onclick=function(){goCam(b.dataset.car);};});
 /* ---------- animation ---------- */
 var lastFrame=performance.now(), elapsed=0, frameNo=0;
 var projV=new THREE.Vector3();
 var hudRects=[];
-var hudBlocks=document.querySelectorAll('#info,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#planSeg');
+var hudBlocks=document.querySelectorAll('#info,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#planSeg');
 function refreshHudRects(){
   hudRects.length=0;
   hudBlocks.forEach(function(el){
@@ -6571,7 +6976,7 @@ function refreshHudRects(){
 }
 function placeLabel(L){
   if(L.part==='hatch'&&!!L.floor!==(viewMode==='outside'&&camera.position.y<60.4)){L.el.style.display='none';return;}
-  if(L.part==='blade'&&viewMode==='xray'){L.el.style.display='none';return;}
+  if(L.part==='feeders'&&camera.position.distanceTo(controls.target)>29){L.el.style.display='none';return;}
   if(L.part==='blade')blades[0].children[0].localToWorld(L.pos.set(.28,22,.14));
   if((viewMode==='inside'&&(L.ext||L.part!==tourStops[tourIndex][5]))||
      (ropeOn&&followRescue&&!L.need)||
@@ -6629,7 +7034,7 @@ function animate(){
     beaconMat.emissiveIntensity=(Math.sin(t*3.2)>0.55)?3.2:0.15;
     truckBeaconMat.emissiveIntensity=(Math.sin(t*7)>0)?3.2:0.25; truckBlueMat.emissiveIntensity=(Math.sin(t*7)>0)?0.25:3.2;
     // lift slowly travels
-    if(!ropeOn){
+    if(!ropeOn&&!walk.active){
       var parkLift=(viewMode==='inside'&&tourIndex===5)||viewMode==='cut';
       liftCage.position.y=scenario!=='none'?7:parkLift?27.7:26+Math.sin(t*0.14)*18;
     }
@@ -6662,13 +7067,14 @@ function animate(){
       dropKit.rotation.z=Math.sin(t*0.9)*0.12;
     }
     if(renderer.shadowMap.enabled&&frameNo%4===0)renderer.shadowMap.needsUpdate=true;
-    if(!(dragState&&dragState.engaged))updateKeyboardMove(Math.min(rawDt,0.1));
-    if(!(dragState&&dragState.engaged))controls.update();
+    if(walk.active)stepWalk(Math.min(rawDt,.12));
+    else if(!(dragState&&dragState.engaged))updateKeyboardMove(Math.min(rawDt,0.1));
+    if(!walk.active&&!(dragState&&dragState.engaged))controls.update();
     if(camera.position.y<0.5){var gy=0.5-camera.position.y;camera.position.y+=gy;controls.target.y+=gy;} // never sink under the ground, keep pitch
     rulerG.visible=labelsOn&&!iso.active&&!ropeOn&&viewMode==='outside'&&camera.position.distanceTo(controls.target)>80;
     renderer.render(scene,camera);
     if(frameNo===1)document.getElementById('loading').remove();
-    if(labelsOn&&!iso.active){
+    if(labelsOn&&!iso.active&&!walk.active){
       refreshHudRects();
       LABELS.forEach(placeLabel);
       if(rulerG.visible)rulerLabels.forEach(placeLabel);
@@ -6681,7 +7087,7 @@ function animate(){
 }
 if(softwareRenderer){
   scene.traverse(function(o){
-    if(o.isInstancedMesh&&o.count>=200)o.visible=false;
+    if(o.isInstancedMesh&&o!==rungs&&o.count>=200)o.visible=false;
     if(o.isSprite)o.visible=false;
     if(o.isMesh&&o.material&&!Array.isArray(o.material)){
       if(o.material.bumpMap||o.material.roughnessMap){
