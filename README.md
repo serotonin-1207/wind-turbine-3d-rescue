@@ -5,6 +5,23 @@
 - 공개 페이지: https://serotonin-1207.github.io/wind-turbine-3d-rescue/
 - 전체 코드가 `index.html` 한 파일에 들어 있습니다.
 
+## [실제 사고 미션](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=cases)
+
+첫 화면 왼쪽이나 **교육 자료 → 실제 사고 미션 4건**에서 시작합니다. 3D 장면과 출동 기록을 살펴보고 사례별 질문 세 개에 답합니다. 다시 선택할 때는 놓친 단서를 알려 줍니다. 구조 사례는 하강부터 지상 인계까지 이어지며, 시점과 재생을 조절하거나 다음 지점으로 바로 이동할 수 있습니다. 마지막에 실제 결과와 모형의 한계를 확인하세요.
+
+| 사례 | 실제 기록과 교육용 각색 |
+| --- | --- |
+| [독일 그로스슈비소 • 2024.01.11](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=schwiesow) | [지역 보도](https://www.ostsee-zeitung.de/lokales/rostock-lk/unfall-auf-windrad-bei-guestrow-feuerwehr-seilt-verletzten-techniker-aus-130-metern-hoehe-ab-42GM3LSMRVFQTPLUAOLZGXLR3A.html)에는 약 130 m 높이의 나셀로 의료진이 승강기를 이용해 올라가고, 환자는 해치를 통해 바깥으로 내려온 것으로 나옵니다. 교육 모형에서는 95 m 허브 높이와 참고 기종의 바닥 개구부를 사용합니다. |
+| [미국 해노버 • 2012.12.14](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=hanover) | [소방지휘관 인터뷰](https://www.boston.com/uncategorized/noprimarytagmatch/2012/12/14/hanover-firefighters-rescue-worker-who-fell-24-feet-inside-wind-turbine/)에 나온 추락 거리 24 ft와 바닥 기준 환자 높이 40 ft를 구별합니다. 약 12.2 m부터 바스켓 들것으로 내려오는 장면을 보여 줍니다. |
+| [경북 영덕 • 2026.03.23](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=yeongdeok) | [연합뉴스 후속 보도](https://www.yna.co.kr/amp/view/AKR20260324097400053)와 [강원소방본부 자료](https://fire.gwd.go.kr/fire/partici/partici_press/coverage?articleSeq=11132111)를 참고했습니다. 작업 인원과 대피 여부를 구분하고 블레이드 낙하와 산림 확산을 다룹니다. 사망 장면과 낙하 과정은 묘사하지 않습니다. |
+| [호주 코딩턴 • 2023.08.27](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=codrington) | [빅토리아주 CFA 출동 기록](https://www.cfa.vic.gov.au/ArticleDocuments/556/Brigade-Magazine-Summer-2024.pdf#page=24)에 따른 기술자 대피, 지상 관측과 드론 정찰, 내부 확인을 비교합니다. 정찰 드론은 방수하지 않습니다. |
+
+두 화재 사례에는 자동 방수와 환자 이송을 넣지 않았습니다. 기종이나 현장별 대응을 규정하는 자료가 아닙니다. 질문 순서와 선택지, 현장 지형, 대원 배치, 구급차 인계와 소요 시간은 수업을 위한 구성입니다. 출처를 열 때만 인터넷 연결이 필요합니다.
+
+[참고 기종 Vestas V100 일반사양서 §§ 5.2, 5.5](https://aeolian-dynamics.com.cy/wp-content/uploads/2022/10/0004-0153_V07-General-Specification-V100-1.8MW.pdf#page=21)는 대체 대피 경로인 크레인 해치와 그 위의 비상 하강 장비용 고정점을 설명합니다. 이 내용으로 들것과 동행 대원의 동시 이송, 해치 통과, 고정점 허용 여부를 판단할 수 없습니다. 실제 사고기의 내부 설치 상태도 공개 보도만으로 확인되지 않았습니다.
+
+검사는 `python tests/incidents.py`로 실행합니다. 네 사건의 분기와 피드백, 이송 경로, 화재 시 방수 여부, 화면 복구를 확인합니다.
+
 ## 화면과 마우스 조작
 
 - [블레이드와 나셀 외장](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=rotor)과 [증속기 내부](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=gear)를 바로 열 수 있습니다.
@@ -15,7 +32,7 @@
 
 ## 구조 시연 재생
 
-[리프트 동반 하강](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=lift) · [타워 내부 들것 하강](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=internal) · [지붕 밖 들것 하강](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=external)
+[리프트 동반 하강](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=lift) · [타워 내부 들것 하강](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=internal) · [나셀 하부 들것 하강](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=external)
 
 - 첫 화면부터 작업자가 걸어가거나 들것이 움직입니다. 하강 구간을 단축하고 지상 운반 구간은 기존 보행 속도를 유지했습니다.
 - **1×** 버튼을 누르면 1.5배, 2배, 0.75배, 1배 순으로 바뀝니다. 일시정지 중에도 선택할 수 있습니다. 아래 막대는 시연 진행률입니다. 실제 장비의 하강 속도와 소요 시간을 나타내지 않습니다.
@@ -72,7 +89,7 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 - **리프트 동반 하강**에서 보행 가능한 작업자와 대원이 2인승으로 설정한 가상 리프트에 탑승합니다.
 - **타워 내부 들것 하강**은 실제 기종과 구분한 가상 단면입니다. 노란 테두리 안쪽은 들것과 동행 대원이 함께 통과하도록 층마다 넓힌 개구부입니다. 실제 설비에서 같은 경로로 이동할 수 있다는 뜻은 아닙니다.
-- **지붕 밖 들것 하강**은 지붕 위에 놓인 들것이 외벽을 완전히 벗어난 뒤 내려갑니다.
+- **나셀 하부 들것 하강**은 바닥 해치를 이미 통과한 들것이 지상으로 내려가는 구간입니다. 지붕에는 구조용 철골을 만들지 않습니다. 화재·연기 조건을 선택하면 경로 결정을 보류하고 재생을 멈춥니다.
 
 세 시연 모두 대원이 구급차 후문 밖에서 멈추고, 레일을 따라 들것만 들어갑니다. **조건 → 닫힌 후문 충돌 시험**을 선택하면 들것이 닫힌 후문에 닿아 멈춥니다. **후문 열기**를 누르면 문을 열고 적재 장면을 다시 시작합니다.
 
@@ -98,7 +115,7 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 [Vestas V100-1.8 MW 일반사양서 V07](https://aeolian-dynamics.com.cy/wp-content/uploads/2022/10/0004-0153_V07-General-Specification-V100-1.8MW.pdf)의 95 m 허브 높이 옵션과 지름 100 m 로터를 기준으로 구성했습니다. 나셀 뒤쪽의 변압기실과 타워 하부 배전·제어 설비를 구분했습니다.
 
-내부 배치, 배관, 해치 위치, 부품 크기와 회전비는 설명을 위해 단순화했습니다. 지붕 밖 들것 하강은 경로 비교용 가상 상황입니다. 해당 기종의 실제 인명 구조 절차는 현장별 승인 자료를 따르세요.
+내부 배치, 배관, 해치 위치, 부품 크기와 회전비는 설명을 위해 단순화했습니다. 나셀 하부 들것 하강은 경로 비교용 가상 상황입니다. 해당 기종의 실제 인명 구조 절차는 현장별 승인 자료를 따르세요.
 
 ## 모바일 조작
 
@@ -192,7 +209,7 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 - 외부·투시·단면 보기, 나셀·타워 내부 부품
 - 나셀·하부 전기실·블레이드 화재 시나리오
-- 구조 시연 3종(리프트 동반 하강, 타워 내부 들것 하강, 지붕 밖 들것 하강)
+- 구조 시연 3종(리프트 동반 하강, 타워 내부 들것 하강, 나셀 하부 들것 하강)
 - 구급차 인계까지의 구조 애니메이션
 
 거리·소요 시간·장비 동작을 단순화한 교육용 모형입니다. 현장 판단에는 기종별 도면과 비상대응계획, 담당 기관의 안전 절차를 적용하세요.
