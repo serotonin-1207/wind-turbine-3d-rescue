@@ -47,6 +47,31 @@ window.checkCollisions = function () {
   expect(!gateStopped && rescueT===rescueDuration,'failed to load after opening gate');
   toggleRope(false);
 
+  // Check both inside hands, the rear handles and the sole clearance on turns.
+  for(const type of ['internal','external','lift']){
+    start(type);
+    let peak=0,feet=0;
+    for(let j=704;j<=865;j++){
+      rescueT=rescueDuration*j/1000;rescuePaused=true;updateRescue(0,0);
+      for(const [g,d] of [[groundTeam[0],-1],[rescuer1,1],[groundTeam[1],0]]){
+        for(const [key,k] of [['L',-1],['R',1]]){
+          const boot=g.userData.parts['boot'+key];
+          for (let pos of [-.088,.194]){
+            const shoe=boot.localToWorld(new THREE.Vector3(0,-.106,pos));
+            feet=Math.min(feet,shoe.y-g.position.y);
+          }
+          if(d===k)continue;
+          const glove=g.userData.parts['elbow'+key].localToWorld(new THREE.Vector3(0,-.382,0));
+          const grip=stretcher.localToWorld(new THREE.Vector3(d?d*.371:k*.192,.158,d?.419:-1.069));
+          const err=glove.distanceTo(grip);
+          peak=Math.max(peak,err);
+        }
+      }
+    }
+    expect(peak<.01 && feet>-.006 && !gateStopped,type+' grip or boot placement');
+    toggleRope(false);
+  }
+
   const blocked=physics.stats.blocks;
   for (const dt of [.016,.05,.08]) for (const side of [-1,1]) {
     beginMission();
@@ -65,6 +90,42 @@ window.checkCollisions = function () {
     }
     expect(mission.phase==='done' && physics.stats.blocks===blocked,'team '+mission.phase);
     leaveWalk();
+  }
+
+  // The manual approach can finish anywhere across the threshold, including
+  // directly in front of the doors. Test F and the same button used on touch.
+  function manualEntry(dt,side,offset,forward){
+    beginMission();
+    assistWalk=false;
+    document.body.classList.add('move-on');
+    mission.side=side; mission.actors[3].x=side*1.19;
+    for(let i=0;i<4100&&mission.phase!=='escort';i++){
+      const p=mission.phase;
+      if(p==='approach'||p==='search'){
+        assistWalk=true;
+        if(!walk.guide && mission.ready)missionAction('f');
+        else if(!walk.guide)goToDestination(p==='search'&&side===1?1:0);
+      }else if(['readyUp','found'].includes(p))missionAction('f');
+      stepMission(dt);
+    }
+    assistWalk=false;
+    expect(mission.phase==='escort','enter escort');
+    moveKeys.arrowup=true;
+    for(let j=0;j<forward/dt;j++)stepMission(dt);
+    moveKeys={}; moveKeys[side===1?'d':'a']=true;
+    for(let j=0;j<offset/dt;j++)stepMission(dt);
+    moveKeys={};stepMission(dt);
+    const info=JSON.stringify([walk.x,walk.z,mission.ready,ui('walkDistance').textContent,ui('act').disabled]);
+    expect(mission.ready && ui('walkDistance').textContent==='도착' && !ui('act').disabled,info);
+    if(side===1)ui('act').click();
+    else window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF',key:'f'}));
+    for(let j=0;j<8/dt;j++)stepMission(dt);
+    expect(mission.phase==='readyDown' && physics.stats.blocks===blocked,'board '+info+' '+mission.phase);
+    leaveWalk();
+  }
+  for(const side of [-1,1])for(const offset of [0,1.19,2.5]){
+    manualEntry(.05,side,offset,6.6);
+    manualEntry(.08,side,offset,4.08);
   }
 
   function run(n) { for(let i=0;i<n;i++) stepWalk(.033); }
@@ -95,7 +156,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: sweeps, 3 demos, rear gate stop and restart, 6 missions, entrance and roof round trip';
+  return 'PASS: sweeps, 3 demos, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 
