@@ -15,7 +15,7 @@ window.checkCollisions = function () {
   }
   start('internal');
   const v = (x,y,z) => new THREE.Vector3(x,y,z);
-  const rear = (x,z) => rearSpace(x,z).setY(.97);
+  const rear = (x,z) => rearSpace(x,z).setY(AMB_POS.y+.972);
   const sweep = (id,a,b,tag,yaw) => {
     const actual = physics.test(id,a,b,yaw);
     expect(actual === tag, id+' expected '+tag+' got '+actual);
@@ -28,6 +28,7 @@ window.checkCollisions = function () {
   sweep('litter',rear(0,-4),rear(0,1.4),'구급차 후문',AMB_YAW);
   tailgate.rotation.x=1.67;
   sweep('litter',rear(0,-4),rear(0,1.4),'',AMB_YAW);
+  sweep('litter',rear(0,-4).setY(.97),rear(0,1.4).setY(.97),'환자실 레일',AMB_YAW);
   sweep('litter',rear(3,1.3),rear(0,1.3),'구급차 측벽',AMB_YAW);
   toggleRope(false);
 

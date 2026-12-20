@@ -5,6 +5,14 @@
 - 공개 페이지: https://serotonin-1207.github.io/wind-turbine-3d-rescue/
 - 전체 코드가 `index.html` 한 파일에 들어 있습니다.
 
+## 장비 바로 보기
+
+[119 스타리아 구급차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=van) · [파비스 소방펌프차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=pump) · [바스켓 들것 이송](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=basket)
+
+들것 링크는 대원들이 환자를 옮기는 순간에 일시 정지됩니다. 재생하면 구급차 적재까지 이어집니다.
+Bob에서 만든 모델을 웹용으로 변환해 내장했습니다. 시뮬레이션 실행에 Bob 설치는 필요 없습니다.
+차량과 장비는 국내 실차 사진을 참고해 단순화한 교육용 모델입니다. 실제 장비의 치수나 적재 가능 여부를 판정하는 용도로 사용할 수 없습니다.
+
 ## 3인 구조 미션
 
 첫 화면의 **3인 구조 미션**을 선택하면 한 명을 직접 조작하고 두 동료가 자동으로 합류합니다. **대원 체험**은 기존의 자유 탐색 모드입니다.
