@@ -20,7 +20,7 @@ window.checkCases=function(){
      test(!board.querySelector('.feedback').hidden&&incident.n===n,'hint');
      if(n===2&&id<2){
        test(ropeOn&&rescuePaused,'stretcher');
-       test(craneLeaf.rotation.z===0&&rescueRoute==='ground'&&stretcher.position.y<1.4&&!drillShaft.visible,'ground only');
+       test(craneLeaf.rotation.z===0&&rescueRoute==='ground'&&stretcher.position.y<1.4,'ground only');
      }
      hit('[data-answer="'+a+'"]');
    }

@@ -9,10 +9,18 @@ window.checkCollisions = function () {
     if (!ok) throw new Error(label + ' / ' + JSON.stringify(physics.stats));
   }
   function start(route) {
-    rescueCond.conscious = route === 'lift';
-    setRescueVersion({turnOn:true, cam:true});
+    startGroundTransfer();
     expect(rescueRoute === route, route);
   }
+  const casualty=maintenanceWorker();
+  const floor=liftCage.children.find(o=>o.position.y===-1.055);
+  const floorSize=new THREE.Box3().setFromObject(floor).getSize(new THREE.Vector3());
+  const bounds=new THREE.Box3();
+  for(const o of stretcher.children)if(o.name.startsWith('basket / '))bounds.expandByObject(o);
+  const basket=bounds.getSize(new THREE.Vector3());
+  const diagonal=Math.hypot(floorSize.x,floorSize.z);
+  expect(diagonal.toFixed(2)==='1.39' && basket.z.toFixed(2)==='2.20' && basket.z>diagonal,
+    'flat basket vs lift '+JSON.stringify({basket,floorSize}));
   // Pose two characters independently even though both draw the same Bob geometry.
   function garment(actor, name) {
     let piece;
@@ -73,7 +81,7 @@ window.checkCollisions = function () {
     const actual = physics.test(id,a,b,yaw);
     expect(actual === tag, id+' expected '+tag+' got '+actual);
   };
-  expect(!drillShaft.visible && stretcher.position.y<1.4,'ground handover only');
+  expect(stretcher.position.y<1.4,'ground handover only');
   sweep('litter',v(0,5,0),v(0,.35,0),'기초');
   sweep('guide',v(0,11,0),v(-4,11,0),'타워 벽');
   sweep('guide',v(6,3,1),v(6,-3,1),'지면');
@@ -85,9 +93,9 @@ window.checkCollisions = function () {
   sweep('litter',rear(3,1.3),rear(0,1.3),'구급차 측벽',AMB_YAW);
   toggleRope(false);
 
-  for (const route of ['ground','lift']) {
+  for (const route of ['ground']) {
     start(route);
-    const subject=route==='lift'?casualty:stretcher;
+    const subject=stretcher;
     const entry=subject.position.clone();
     updateRescue(.5,0);
     expect(entry.distanceTo(subject.position)>.01,route+' no visible motion in first half-second');
@@ -115,26 +123,23 @@ window.checkCollisions = function () {
   expect(!gateStopped && rescueT===rescueDuration,'failed to load after opening gate');
   toggleRope(false);
 
-  for(const route of ['ground','lift']){
+  for(const route of ['ground']){
     start(route);
-    const walking=route==='lift';
     let prev,park;
     rescuePaused=true;
-    for(let j=walking?650:700;j<=1000;j++){
+    for(let j=700;j<=1000;j++){
       rescueT=rescueDuration*j/1000; updateRescue(0,0);
-      expect(casualty.visible===walking && stretcher.visible!==walking && cotDeck.visible!==walking,'wrong transport '+route);
-      const subject=walking?casualty:stretcher;
+      expect(stretcher.visible && cotDeck.visible,'wrong transport '+route);
+      const subject=stretcher;
       if(prev)expect(subject.position.distanceTo(prev)<.24,route+' discontinuity '+j);
       prev=subject.position.clone();
-      if(walking)continue;
       if(!park)park=cotDeck.position.clone();
       if(j<882)expect(park.distanceTo(cotDeck.position)<.00001,'moving parked cot');
       if(j>=882)expect(Math.abs(stretcher.position.distanceTo(cotDeck.position)-.064)<1e-5,'basket left pad');
     }
     const end=prev.clone().sub(AMB_REAR);
     expect(end.dot(AMB_FRONT)>1.3 && tailgate.rotation.x===0,'failed to board');
-    if(walking)expect(end.x>.55 && casualty.userData.parts.legL.rotation.x< -1.4,'worker not seated');
-    else expect(cotEnds[0][0].position.y>-.26,'undercarriage still extended');
+    expect(cotEnds[0][0].position.y>-.26,'undercarriage still extended');
     toggleRope(false);
   }
   // Check both inside hands, the rear handles and the sole clearance on turns.
@@ -246,7 +251,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through walking and folded cot loading, 2 immediate starts, speed changes, all walking and ground transfer stages, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through folded cot loading, basic lift clearance, speed changes, ground transfer stages, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 

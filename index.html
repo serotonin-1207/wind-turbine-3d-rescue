@@ -37,8 +37,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .seg button.on{background:var(--chip-on);color:#fff}
 .seg button.on.blue{background:#1279a8}
 .seg button.on.red{background:#c62f24}
-#rverSeg button[data-rver="A"].on{background:#1f7a6d;color:#fff}
-#rverSeg button[data-rver="B"].on{background:var(--accent);color:#fff}
+#quick #rverSeg button.on{background:#1f7a6d;color:#fff}
 /* rescue route judgement: conditions -> recommended path */
 #routePanel{position:fixed;z-index:10;left:10px;top:calc(env(safe-area-inset-top,0px) + 104px);
   width:min(348px,calc(100vw - 20px));display:none;background:var(--panel2);
@@ -658,7 +657,7 @@ body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!im
 }
 @media(max-height:755px) and (min-width:781px),(max-height:560px){
  #quick{grid-template-columns:repeat(3,1fr);width:min(456px,58vw);padding:5px;gap:4px}
- #quick #rverSeg{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,1fr)}
+#quick #rverSeg{grid-column:1/-1;grid-row:2;grid-template-columns:1fr}
  #quick #rverSeg strong{display:none}
  #quick #rverSeg button{font-size:12px;white-space:normal;line-height:1.2;padding:4px;justify-content:center}
  #quick #missionStart,#quick #embark{font-size:12px;min-height:31px;padding:4px}
@@ -713,7 +712,7 @@ body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!im
 }
 @media(max-height:560px){
  #quick,body.move-on #quick{width:min(310px,48vw);grid-template-columns:1fr 1fr}
- #quick #rverSeg{display:grid;grid-template-columns:repeat(3,1fr);padding-top:4px}
+#quick #rverSeg{display:grid;grid-template-columns:1fr;padding-top:4px}
  #quick #rverSeg strong{display:none}
  #quick #rverSeg button{white-space:normal;justify-content:center;text-align:center;word-break:keep-all;padding:4px}
 }
@@ -954,86 +953,6 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
 </style>
 </head>
 <body>
-<style>
-#review{width:min(900px,95vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;color:#edf6fb;border:1px solid #406477;background:#0e2332;border-radius:18px;padding:0;box-shadow:0 22px 78px #0008;line-height:1.52;word-break:keep-all;font-size:15px;user-select:text}
-#review::backdrop{background:#021220bf}
-#review header,#review nav,#review footer{display:flex;align-items:center;gap:9px;padding:14px 22px;flex-wrap:wrap}
-#review header{position:sticky;top:0;z-index:1;background:#0e2332;border-bottom:1px solid #335061;justify-content:space-between}
-#review h2,#review h3{margin:0;font-size:20px;color:#fff}
-#review nav{padding-bottom:0}
-#review button,#info [data-review]{border:1px solid #416376;background:#223e50;color:white;border-radius:9px;font:inherit;font-weight:700;padding:7px 14px;cursor:pointer}
-#review button[aria-pressed=true]{background:#86ebdb;color:#082538;border-color:transparent}
-#review article:not([hidden]){display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:20px;padding:18px 22px}
-#review svg{display:block;width:100%;background:#071b29;border-radius:14px;font:600 15px sans-serif;fill:#deedf4}
-#review p{margin:9px 0;color:#cddfe9}
-#review b,#review a,#review svg .teal{color:#86ebdb;fill:#86ebdb}
-#review .warn{color:#ffcf86;font-size:14px;border-left:3px solid #ffb753;padding-left:10px}
-#review footer{border-top:1px solid #335061;font-size:13px}
-#review .linePick{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
-#review .linePick button{padding:5px 10px;font-size:13px}
-#review svg g{transition:opacity .18s}
-#review [data-line=main] .backup,#review [data-line=backup] .main{opacity:.19}
-@media(max-width:690px){#review article:not([hidden]){grid-template-columns:1fr;gap:13px;padding:14px}#review header,#review nav,#review footer{padding:10px 14px}#review h2,#review h3{font-size:17px}#review svg{max-height:39dvh}#review button{padding:6px 9px;font-size:14px}}
-</style>
-<dialog id="review" aria-labelledby="reviewName">
-<header><h2 id="reviewName">들것 통과와 로프 구성</h2><button id="reviewEnd" aria-label="검토 닫기">닫기 ×</button></header>
-<nav aria-label="검토 항목"><button data-check="tower">타워 내부</button><button data-check="hatch">나셀 바닥</button><button data-check="lines">로프 연결도</button></nav>
-<article id="checkSize">
-<div>
-<svg viewBox="0 0 420 332" role="img" aria-label="수평 들것의 외곽을 모형의 개구부와 같은 축척으로 비교">
-<defs>
-<pattern id="gridFit" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#173547" stroke-width="1"/></pattern>
-<pattern id="redFit" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#723f32"/><path d="M0 0V8" stroke="#ffb380" stroke-width="3"/></pattern>
-</defs>
-<rect width="420" height="332" fill="url(#gridFit)"/>
-<text x="18" y="28" class="teal">평면 비교 · 모형 단위</text>
-<rect id="openingShape" x="110" y="82" width="200" height="168" stroke="#76ead5" stroke-width="2" fill="#124047"/>
-<text id="openingSize" x="210" y="65" text-anchor="middle" class="teal"></text>
-<g transform="translate(89.22 122.66)">
-<rect width="241.56" height="86.68" rx="15" stroke="#fbac61" stroke-width="3" fill="#533e30"/>
-<rect x="10" y="10" width="221.56" height="66.68" rx="12" stroke="#faba7d" fill="#233947"/>
-<g fill="#b6c9cd"><ellipse cx="41" cy="43" rx="17" ry="16"/><path d="M63 27Q64 20 79 20L135 26L207 32V54L135 60L79 66Q64 66 63 58Z"/></g>
-<path d="M88 5V82M146 5V82M192 5V82" stroke="#fbaf65" stroke-width="7"/>
-</g>
-<g fill="url(#redFit)" opacity=".9"><rect id="endL" y="122.66" height="86.68"/><rect id="endR" y="122.66" height="86.68"/></g>
-<path d="M89 263v13m0-7H331m0-6v13" stroke="#ffc381"/>
-<text x="210" y="296" text-anchor="middle" style="fill:#ffd39d">들것 2.196 × 0.788</text>
-<text x="210" y="318" text-anchor="middle" style="font-size:13px">빗금은 개구부 밖으로 나온 부분입니다</text>
-</svg>
-</div>
-<div><h3 id="openingTitle"></h3><p id="openingNote"></p><p id="openingDiff"></p><p class="warn">숫자는 3D 모형의 상대 치수입니다. 인물과 설비의 축척이 달라 실제 미터로 환산할 수 없습니다.</p><p>실제 판단에는 기종별 도면과 현장 유효 치수, 환자를 고정한 들것의 전체 크기, 자세 전환 공간과 장애물 확인이 필요합니다.</p></div>
-</article>
-<article id="checkLines" hidden>
-<div>
-<svg id="ropeSketch" viewBox="0 0 420 353" role="img" aria-label="별도 지지점에서 각각 장치를 거쳐 구조 하중으로 이어지는 두 로프 계통의 기능도">
-<defs>
-<linearGradient id="steelEdge" x2=".3" y2="1"><stop stop-color="#e4eff7"/><stop offset="1" stop-color="#718a98"/></linearGradient>
-<g id="fixEye"><rect x="-54" y="0" width="108" height="15" rx="3" fill="url(#steelEdge)"/><path d="M-20 12L-13 34Q0 48 13 34L20 12Z" fill="url(#steelEdge)"/><circle cy="27" r="7" fill="#071b29"/><path d="M0 28q-10 0-10 10v11a10 10 0 0 0 20 0V38Q10 28 0 28" stroke="#e8f1fa" stroke-width="4" fill="none"/><path d="M-10 39V50" stroke="#f1b657" stroke-width="6"/></g>
-<g id="deviceSymbol"><rect x="-21" y="0" width="42" height="44" rx="12" fill="#294454" stroke="currentColor" stroke-width="3"/><circle cy="22" r="10" stroke="currentColor" stroke-width="4" fill="#081923"/><path d="M7 15l22 -14" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></g>
-</defs>
-<g text-anchor="middle"><text x="210" y="25" class="teal">각 계통의 구조용 고정점 확인</text>
-<g class="main" style="color:#ffb75e"><use href="#fixEye" x="96" y="42"/><path d="M96 99V217Q96 235 118 235H141V276" stroke="currentColor" stroke-width="5" fill="none"/><use href="#deviceSymbol" x="96" y="112"/><text x="96" y="186" dx="-42" fill="#ffbc74">주 로프</text></g>
-<g class="backup" style="color:#67d8ff"><use href="#fixEye" x="324" y="42"/><path d="M324 99V217Q324 235 302 235H279V276" stroke="currentColor" stroke-width="5" fill="none"/><use href="#deviceSymbol" x="324" y="112"/><text x="366" y="186" fill="#83daff">확보줄</text></g>
-<g stroke="#55758a" stroke-dasharray="3 4"><path d="M118 86H170M250 86H302M130 135H160M260 135H300M130 218H165M255 218H288"/></g>
-<text x="210" y="91">연결구</text><text x="210" y="140">제어·확보 장치</text>
-<path d="M96 205v12q0 18 23 18h10M324 205v12q0 18-23 18h-10" fill="none" stroke="#effbff" stroke-width="12" opacity=".42"/>
-<text x="210" y="223">모서리 보호</text>
-<rect x="92" y="275" width="236" height="38" rx="10" fill="#1b434d" stroke="#62cdbd"/><text x="210" y="300">들것·환자 연결 시스템</text>
-<text x="210" y="337" style="font-size:13px;fill:#ffc475">기능 관계도 · 실제 결속 방법과 배치 생략</text></g></svg>
-<div class="linePick"><button data-path="both" aria-pressed="true">두 계통</button><button data-path="main">주 로프</button><button data-path="backup">확보줄</button></div>
-</div>
-<div><h3>어디서 하중을 받나요?</h3>
-<p id="lineNote" aria-live="polite"></p>
-<p><b>고정점과 연결구</b><br>고정점의 용도와 허용 하중 방향, 장비 조합을 제조사 문서와 현장 구조계획에서 대조합니다. 비상 탈출장비용 고정점 표시만으로 들것과 대원의 동시 하중을 승인할 수 없습니다.</p>
-<p><b>로프 경로와 간섭</b><br>해치 모서리, 움직이는 설비, 두 줄의 공통 손상 지점과 들것이 걸릴 곳을 따로 살핍니다.</p>
-<p class="warn">이 도해는 두 계통의 역할을 설명합니다. 현장 설치는 해당 기종의 승인된 구조계획과 장비별 지침에 따라 훈련된 구조대가 수행해야 합니다.</p></div>
-</article>
-<footer>근거 자료
-<a href="https://aeolian-dynamics.com.cy/wp-content/uploads/2022/10/0004-0153_V07-General-Specification-V100-1.8MW.pdf#page=22" target="_blank" rel="noopener">Vestas V100 §5</a>
-<a href="https://www.gplusoffshorewind.com/__data/assets/pdf_file/0010/633556/Work-at-Height-Guidelines-2nd-Edition-B31jk-web-version.pdf#page=31" target="_blank" rel="noopener">G+ 개구부 지침</a>
-<a href="https://www.petzl.com/us/en/operators/tech-tips-by-product/rescue/team-rescue-techniques-for-hauling-and-lowering/MAESTRO-Pe03-techniques-miroir-classique_OPE_a771r000000Co8JAAS.html" target="_blank" rel="noopener">Petzl 이중 로프</a>
-<a href="https://www.globalwindsafety.org/standards/advanced-rescue-training-standard" target="_blank" rel="noopener">GWO 구조 훈련</a></footer>
-</dialog>
 <div id="scene"></div>
 <div id="loading" role="status">3D 훈련장을 준비하고 있습니다…</div>
 <div id="vignette"></div>
@@ -1075,7 +994,6 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
       <button data-plan="strategy" aria-label="화재 상황 토의">화재 상황 토의</button>
       <button data-plan="approach">회전 위험</button>
       <button data-plan="equipment">장비 비교</button>
-      <button data-plan="rescue">구조 경로 비교</button>
       <button data-plan="physics">계산 예시</button>
     </div>
   </div>
@@ -1084,13 +1002,8 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
 
 <div id="routePanel" aria-label="구조 시연 조건">
   <div class="rp-title">구조 시연 조건 <button id="closeRoute" aria-label="조건 닫기">×</button></div>
-  <div class="rp-row" id="rpConscious">
-    <button data-cond="conscious" class="on">이동 가능 · 리프트</button>
-    <button data-cond="unconscious">지상 들것 이송</button>
-  </div>
   <div class="rp-row">
-    <button data-cond="smoke" aria-pressed="false">타워 내부 화재·연기</button>
-    <button data-review>통과 치수와 로프</button>
+    <button data-cond="smoke" aria-pressed="false">화재·연기로 이송 중지</button>
   </div>
   <div id="routeVerdict" role="status"></div>
   <div class="rp-row" style="margin-top:8px"><button id="checkGate">닫힌 후문 충돌 시험</button></div>
@@ -1150,11 +1063,9 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
   <button id="openIncidents">실제 사고 미션</button>
   <button id="missionStart">3인 구조 미션</button>
   <button id="embark">대원 체험</button>
-  <section id="rverSeg" aria-label="구조 경로 시연">
+  <section id="rverSeg" aria-label="지상 이송 시연">
     <strong>구조 시연</strong>
-    <button data-rver="A" data-route="lift">리프트 동반 하강</button>
-    <button data-rver="B" data-route="ground">지상 들것 이송·적재</button>
-    <button data-review>개구부 치수·로프 구성</button>
+    <button data-route="ground">지상 들것 이송·적재</button>
   </section>
 </nav>
 <header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="walkOptions" aria-label="이동 설정" aria-expanded="false" aria-controls="walkPrefs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
@@ -3708,49 +3619,8 @@ var tailgate=new THREE.Group();tailgate.position.set(0,1.896,-2.505);ambulance.a
 
   tag(ambulance,'ambulance');
 })();
-/* Lift demonstration and separate ground handover. No high-angle transfer is assumed. */
+/* Ground handover starts after the patient reaches the surface. */
 var rescueG=new THREE.Group(); rescueG.visible=false; scene.add(rescueG);
-// The alternate shaft is exclusively for the lift demonstration.
-var drillShaft=new THREE.Group();rescueG.add(drillShaft);
-var drillFloors={};
-var drillHeights=[9.5,19.1,28.7,38.3,47.9,57.5];
-var drillHoles={lift:[.19,1.32,-.45,1.14]};
-function buildDrillShaft(){
-  var wall=M(0x587886,.6,.1,{side:THREE.BackSide,transparent:true,opacity:.64,depthWrite:false});
-  mesh(new THREE.CylinderGeometry(2.12,2.12,56.15,56,1,true),wall,0,31.925,0,drillShaft);
-  mesh(new THREE.CylinderGeometry(2.12,2.12,3.4,56,1,true,.71,2*Math.PI-1.42),wall,0,2.15,0,drillShaft);
-  [-1,1].forEach(function(d){
-    box(.105,3.5,.14,MAT.darkSteel,1.4*d,2.1,1.62,drillShaft);
-    box(.113,1.2,.15,MAT.yellow,1.4*d,1.22,1.62,drillShaft);
-  });
-  box(2.92,.18,.14,MAT.yellow,0,3.76,1.62,drillShaft);
-  [-1,1].forEach(function(side){
-    box(.065,59,.085,MAT.steel,side*1.26,29.86,1.63,drillShaft);
-    box(.047,59,.068,MAT.yellow,side*1.31,29.86,1.58,drillShaft);
-  });
-  function deckSet(key,l,r,b,f){
-    var decks=drillFloors[key]=new THREE.Group();drillShaft.add(decks);
-    var face=new THREE.Shape();face.absarc(0,0,2.11,0,Math.PI*2,false);
-    var hole=new THREE.Path();hole.moveTo(l,-b);hole.lineTo(r,-b);hole.lineTo(r,-f);
-    hole.lineTo(l,-f);hole.closePath();face.holes.push(hole);
-    var slab=new THREE.ExtrudeGeometry(face,{depth:.105,bevelEnabled:false,curveSegments:32});
-    drillHeights.forEach(function(y){
-      mesh(slab,MAT.steel,0,y-.105,0,decks).rotation.x=-Math.PI/2;
-      [l-.044,r+.044].forEach(function(x){box(.088,.036,f-b+.16,MAT.yellow,x,y+.012,(b+f)/2,decks);});
-      [b-.044,f+.044].forEach(function(z){box(r-l,.036,.088,MAT.yellow,(r+l)/2,y+.012,z,decks);});
-    });
-  }
-  deckSet('lift',...drillHoles.lift);
-}
-buildDrillShaft();
-function syncDrillShaft(){
-  var useLift=ropeOn&&rescueRoute==='lift';
-  drillShaft.visible=useLift;
-  if(useLift)towerShell.visible=doorG.visible=footing.visible=interior.visible=false;
-  var parent=useLift?drillShaft:interior;
-  liftGuides.position.z=useLift?-.25:0;
-  if(liftG.parent!==parent)parent.add(liftG);
-}
 var UP=new THREE.Vector3(0,1,0), tmpD=new THREE.Vector3();
 function setSeg(m,a,b){
   tmpD.subVectors(b,a);
@@ -3760,10 +3630,7 @@ function setSeg(m,a,b){
   m.quaternion.setFromUnitVectors(UP,tmpD.normalize());
 }
 var rescuer1=firefighter(0xffad0a); rescueG.add(rescuer1);
-var rescuer2=firefighter(0xf3f5fa); rescueG.add(rescuer2);
-rescuer1.rotation.order='YXZ'; rescuer2.rotation.order='YXZ';
-var casualty=maintenanceWorker(); casualty.rotation.order='YXZ'; rescueG.add(casualty);
-/* stretcher: rigid litter, blanket, head blocks, 4 bridle attachment points */
+rescuer1.rotation.order='YXZ';
 var stretcher=new THREE.Group(); rescueG.add(stretcher);
 fleetModel('basket',stretcher,true);
 var stretcherPatient=new THREE.Group(); stretcher.add(stretcherPatient);
@@ -3872,26 +3739,17 @@ function walkPose(t){
   return [-0.25+s*0.35,0.12, -0.25-s*0.35,-0.12, -0.42+s*0.38,0.55+s*0.3, -0.42-s*0.38,0.55-s*0.3];
 }
 /* ---- route state + judgement ---- */
-var rescueCond={conscious:true,smoke:false};
-var rescueRoute='lift';
-function routeStart(){return rescueRoute==='lift'?0:.70;}
+var rescueCond={smoke:false};
+const rescueRoute='ground';
+function routeStart(){return .70;}
 function routeHold(){
   if(rescueCond.smoke)return '화재·연기 조건입니다. 이 모형에서는 이송을 멈추고 경로 판단을 보류합니다.';
   return '';
 }
 var ROUTE_NAME={
-  lift:'리프트 동반 하강',
   ground:'지상 들것 이송·적재'
 };
 var ROUTE_STAGES={
-  lift:[
-    {until:.042,step:'1/7 · 작업자 탑승',txt:'화재·연기가 없고 정상 운행과 2인 동승이 허용된 상황을 가정합니다.'},
-    {until:.094,step:'2/7 · 대원 탑승',txt:'주황색 조끼를 입은 작업자에 이어 대원이 타고 문이 닫힙니다.'},
-    {until:.36,step:'3/7 · 리프트 하강',txt:'문이 닫히고 두 사람이 같은 리프트로 내려갑니다. 다른 대원은 승강장에 남습니다.'},
-    {until:.54,step:'4/7 · 중간 발판 통과',txt:'작업자와 대원이 안내 레일을 따라 하부 승강장까지 함께 이동합니다.'},
-    {until:.68,step:'5/7 · 지상 도착',txt:'리프트가 멈추고 문이 열리면 작업자와 대원이 지상 인계 지점으로 이동합니다.'},
-    {until:0.86,step:'6/7 · 보행 이동',txt:'리프트에서 내린 작업자가 대원과 함께 구급차까지 걸어갑니다.'},
-    {until:1.01,step:'7/7 · 직접 탑승',txt:'작업자가 몸을 숙여 후문으로 들어가 옆 좌석에 앉습니다.'}],
   ground:[
     {until:.80,step:'1/4 · 지상 인계',txt:'지상에서 인계받은 환자입니다. 타워나 해치 통과를 가정하지 않습니다.'},
     {until:.866,step:'2/4 · 운반',txt:'구급차 뒤에 대기 중인 이동형 들것까지 구조용 들것을 운반합니다.'},
@@ -3928,7 +3786,6 @@ function carryLane(route,points){
   HANDOVER_PATHS[route]=new THREE.CatmullRomCurve3(lane);
 }
 carryLane('ground',[[0,5.5],[.68,6.75],[3.3,8.1],[7.65,10.24]]);
-carryLane('lift',[[.4,4.6],[.4,5.95],[3.3,8.1],[7.65,10.24]]);
 function groundYAt(x,z){
   var r=Math.hypot(x,z);
   return .35-.19*smooth(9,9.48,r)-.06*smooth(13.45,14,r);
@@ -3939,7 +3796,7 @@ function rearSpace(x,z){
 var doorSpot=rearSpace(1.54,-.78);
 function placeGroundTeam(route){
   var start=HANDOVER_PATHS[route].points[0],x=start.x,z=start.z;
-  var spots=[[x-.76,z,1.57],route==="lift"?[-1.05,z-1.59,.5]:[x,z-1.59,0],[doorSpot.x,doorSpot.z,AMB_YAW-1.34]];
+  var spots=[[x-.76,z,1.57],[x,z-1.59,0],[doorSpot.x,doorSpot.z,AMB_YAW-1.34]];
   groundTeam.forEach(function(g,i){
     var spot=spots[i];
     g.position.set(spot[0],physics.surface(spot[0],spot[1]),spot[1]);
@@ -4029,23 +3886,6 @@ function boardWorker(g,a){
     boot.rotation.x=-leg.rotation.x-shin.rotation.x;
     P['arm'+key].rotation.x-=.38*a.duck+.31*a.seat;
   });
-}
-function walkToVan(u){
-  var curve=HANDOVER_PATHS.lift,t=carryFraction(u),p=curve.getPointAt(t),tan=curve.getTangentAt(t);
-  var face=Math.atan2(tan.x,tan.z),angle=.4*(1-smooth(.68,.722,u))+face;
-  var stride=smooth(.7,.712,u)*(1-smooth(.854,.866,u));
-  var door=smooth(.796,.856,u)*(1-smooth(.966,.999,u));
-  tailgate.rotation.x=gateTest?0:1.67*door;
-  casualty.position.copy(p);casualty.position.y=physics.surface(p.x,p.z);
-  casualty.rotation.set(0,angle,0);
-  demoStride(casualty,t*curve.getLength(),stride,.17);
-  var shift=.755+.52*smooth(.83,.865,u);
-  rescuer1.position.set(p.x+shift*Math.cos(face),0,p.z-shift*Math.sin(face));
-  rescuer1.position.y=physics.surface(rescuer1.position.x,rescuer1.position.z);
-  rescuer1.rotation.set(0,angle-.49*smooth(.838,.88,u),0);
-  demoStride(rescuer1,carrierTrack(curve,1,t).distance,stride,.6);
-  if(u>=.866)boardWorker(casualty,walkAisle((u-.866)/.10));
-  posePerson(groundTeam[2],blendPose(POSE.stand,POSE.operate,4*door*(1-door)));
 }
 function carryFraction(u){
   var x=clamp((u-.7)/.166,0,1),r=.09;
@@ -4157,33 +3997,6 @@ function updateHandover(route,u,t){
   carrier(groundTeam[0],-1,.07);carrier(rescuer1,1,.13);carrier(groundTeam[1],0,.59);
   posePerson(groundTeam[2],blendPose(POSE.stand,POSE.operate,4*door*(1-door)));
 }
-// Two occupants share one moving cabin. All transforms depend only on stage time
-// so seeking backwards restores the same doors, footing and passenger positions.
-function liftEvacuation(u,t){
-  var boarding=smooth(0,.044,u),behind=smooth(.032,.078,u);
-  var down=descent(.094,.54,u),floorY=57.50+(.35-57.50)*down;
-  var open=1-smooth(.079,.094,u)+smooth(.54,.557,u)-smooth(.624,.642,u);
-  liftCage.position.y=floorY+1.01;
-  liftCage.scale.z=1.34;
-  liftGate.scale.y=Math.max(.02,1-open);
-  liftGate.position.y=.957*open;
-  liftGate.visible=true;
-  var out1=smooth(.557,.589,u),out2=smooth(.585,.622,u);
-  var path1=smooth(.589,.652,u),path2=smooth(.622,.68,u);
-  function rider(person,k,z,x0,z0,exit,street,x1,z1,phase){
-    var x=x0+(.75-x0)*k-.75*exit+x1*smooth(.49,.91,street);
-    var depth=z0+(z-z0)*k+(z1-z)*street;
-    var moving=clamp(4*(k*(1-k)+exit*(1-exit)+street*(1-street)),0,1);
-    person.position.set(x,floorY,depth);
-    person.rotation.set(0,Math.PI*.5-Math.PI*smooth(.54,.565,u)+Math.PI*.5*smooth(.75,1,exit)+.4*street,0);
-    demoStride(person,k*Math.hypot(.75-x0,z-z0)+exit*.75+street*Math.hypot(x1,z1-z),moving,phase);
-  }
-  rider(casualty,boarding,.655,-.22,.70,out1,path1,.4,4.6,0);
-  rider(rescuer1,behind,.074,-.25,.074,out2,path2,1.155,4.6,.6);
-  rescuer2.position.set(-.66,57.5,-.49);
-  rescuer2.rotation.set(0,1.13,0);
-  posePerson(rescuer2,POSE.operate);
-}
 var validatedTime=null,validatedRoute='',gateTest=false,gateStopped=false;
 function resetGateTest(){
   gateTest=gateStopped=false;
@@ -4200,7 +4013,7 @@ ui('checkGate').onclick=function(){
   gateTest=true;gateStopped=false;
   ui('checkGate').textContent='후문 열고 정상 적재';
   routePanel(false);rescuePaused=false;rescueStageIdx=-1;
-  rescueT=(rescueRoute==='lift'?.865:.898)*rescueDuration;applyRescueCam();
+  rescueT=.898*rescueDuration;applyRescueCam();
 };
 function updateRescue(dt,t){
   if(gateStopped){
@@ -4239,8 +4052,7 @@ function sampleRescue(dt,t){
     // Keep the outside carrier at a walk. Slow the common clock through bends,
     // including a wide sweep at the trailing end, without changing stage marks.
     var q=rescueT/rescueDuration,curve=HANDOVER_PATHS[rescueRoute];
-    // Compress the demonstration before handover. Retain walking pace near the ambulance.
-    var pace=1+.58*smooth(.094,.116,q)*(1-smooth(.505,.538,q));
+    var pace=1;
     if(q>.70&&q<.866){
       var k=carryFraction(q),a=Math.max(0,k-.028),b=Math.min(1,k+.028),longest=0;
       for(var lane=-1;lane<=1;lane++){
@@ -4262,15 +4074,8 @@ function sampleRescue(dt,t){
   if(u>=1&&!rescuePaused){rescuePaused=true;syncPlayback();}
   var route=rescueRoute;
   placeGroundTeam(route);
-  var walking=route==='lift';
-  casualty.visible=rescuer2.visible=walking;
-  stretcher.visible=cotDeck.visible=!walking;
-  if(walking){
-    liftEvacuation(u,t);
-    if(u<.68)tailgate.rotation.x=0;else walkToVan(u);
-  }else{
-    updateHandover(route,u,t);
-  }
+  stretcher.visible=cotDeck.visible=true;
+  updateHandover(route,u,t);
   if(bootShade)updateBootContact(u);
   stageBarEl.style.width=(100*(u-routeStart())/(1-routeStart())).toFixed(2)+'%';
   var stages=ROUTE_STAGES[route];
@@ -4278,36 +4083,22 @@ function sampleRescue(dt,t){
   if(idx!==rescueStageIdx){
 
     rescueStageIdx=idx;
-    stageStepEl.textContent=(route==='lift'?'리프트 ':'지상 ')+stages[idx].step;
+    stageStepEl.textContent='지상 '+stages[idx].step;
     stageTxtEl.textContent=stages[idx].txt;
     syncPlayback();
   }
   if(gateTest){
     stageStepEl.textContent='후문 충돌 시험';
-    stageTxtEl.textContent=route==='lift'?'닫힌 후문 앞에서 작업자가 멈춥니다.':'후문을 닫은 상태에서 들것이 닿으면 적재가 멈춥니다.';
+    stageTxtEl.textContent='후문을 닫은 상태에서 들것이 닿으면 적재가 멈춥니다.';
   }
   if(followRescue){
-    if(route==='lift'&&u<.68){
-      var boardFocus=smooth(.548,.68,u);
-      followTarget.set(.68,casualty.position.y+.76,.36).lerp(new THREE.Vector3(.4,1.17,4.6),boardFocus);
-    }else if(route==='lift'){followTarget.copy(casualty.position);followTarget.y+=.82;}
-    else{followTarget.copy(stretcher.position);followTarget.y+=.02;}
-    var ground=smooth(0.57,0.74,u);
-    if(route==='ground'){
-      followOffset.copy(groundOffset);
-    }else{
-      var close=smooth(.552,.74,u);
-      var cabinEye=new THREE.Vector3(5.2,.66,1.27);
-      // Swing around to the open side during the stop, before the passengers exit.
-      var off=smooth(.472,.564,u)*(1-smooth(.606,.73,u));
-      cabinEye.set(5.2-4.24*off,.66+1.05*off,1.27+4.05*off);
-      followOffset.lerpVectors(cabinEye,groundOffset,close);
-    }
+    followTarget.copy(stretcher.position);followTarget.y+=.02;
+    followOffset.copy(groundOffset);
     followOffset.lerp(new THREE.Vector3(2.82,1.55,-5.47),smooth(.827,.913,u));
     if(camera.aspect<0.8)followOffset.multiplyScalar(1.14);
     if(innerHeight<500)followOffset.multiplyScalar(1.25);
     if(u>.623&&u<.89){
-      var carryFocus=(route==='ground'?1:smooth(.695,.731,u))*(1-smooth(.824,.89,u));
+      var carryFocus=1-smooth(.824,.89,u);
       var close=new THREE.Vector3(4.87,1.17,-1.09)
         .multiplyScalar(Math.max(1,.79/camera.aspect));
       if(innerHeight<500)close.multiplyScalar(1.33);
@@ -4320,7 +4111,7 @@ function sampleRescue(dt,t){
       followOffset.lerp(dockView.multiplyScalar(Math.max(1,1.03/camera.aspect)),closeUp);
       followTarget.y-=.179*closeUp;
     }
-    if(route!=='lift'&&(initialEquipment==='basket'||initialEquipment==='patient')&&u>.68&&u<.795){
+    if((initialEquipment==='basket'||initialEquipment==='patient')&&u>.68&&u<.795){
       var closeup=smooth(.68,.718,u)*(1-smooth(.718,.795,u));
       var offset=new THREE.Vector3(2.32,1.47,1.75).applyQuaternion(stretcher.quaternion);
       followOffset.lerp(offset.multiplyScalar(Math.max(1,1.14/camera.aspect)),closeup);
@@ -5568,11 +5359,15 @@ function updateFX(t){
   }
 }
 /* ---------- part data (training content) ---------- */
+var clearanceNote='<h3>들것 하강을 제외한 이유</h3>'
+  +'<p><b>기본 리프트</b> · 바닥 대각선은 약 1.39로 바스켓 들것 길이 2.20보다 짧습니다. 리프트가 정상이어도 들것을 수평으로 눕혀 실을 수 없습니다.</p>'
+  +'<p><b>타워 상단과 나셀 바닥</b> · 타워 상단 통로는 0.98 × 0.92로 좁습니다. 나셀 바닥은 해치 덮개 아래가 막혀 있고, 실제로 열리는 폭과 높이는 확인되지 않았습니다.</p>'
+  +'<p>숫자는 모형 안의 상대 치수입니다. 실제 설비에서 기울인 들것이 통과할 수 있는지는 문과 발판, 회전 공간, 장비 사양과 현장 구조계획을 따로 확인해야 합니다.</p>';
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
     desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>실제 사고 미션</b>에서 화재 두 건과 인명구조 두 건을 살펴보세요. <b>3인 구조 미션</b> 아래에서 리프트 동반 하강과 지상 들것 이송을 비교하고 개구부 치수와 로프 구성도 살펴보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
-    note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 구조 시연의 2인 동승과 3인 미션의 가상 4인승 리프트는 서로 다른 설정입니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>실제 사고 미션</b>에서 화재 두 건과 인명구조 두 건을 살펴보세요. <b>3인 구조 미션</b>은 걸을 수 있는 작업자를 부축합니다. <b>지상 들것 이송·적재</b>에서는 지상에서 인계받은 환자를 구급차에 싣습니다.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
+    note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 3인 미션은 게임용으로 확대한 가상 4인승 리프트를 사용합니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','elevation','nacelleFig','doeWind','oshaWind','gwoArt']},
   nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
     desc:'유리섬유 강화 플라스틱 외피 안에 주축·기어박스·발전기가 놓입니다. 뒤쪽에는 변압기실이 분리돼 있습니다. 타워에서는 요 장치 중앙을 거쳐 나셀에 접근합니다.',
@@ -5618,7 +5413,7 @@ var PARTS={
     note:'장비용 정격은 사람을 매달거나 구조하는 용도의 승인을 의미하지 않습니다.',src:['v100']},
   hatch:{k:'구조 동선',name:'지붕 개구부와 바닥 해치',loc:'지붕 출입 · 바닥 장비 인양 및 대피용 개구부',
     desc:'해치 버튼을 반복해서 누르면 바닥과 지붕을 번갈아 봅니다. 참고 기종의 지붕에는 풍향·풍속 센서와 열 수 있는 채광창이 있습니다. 사양서에서 장비 인양과 대피에 사용하는 해치는 바닥에 구분돼 있습니다.',
-    note:'사양서의 인양구 위 고정점은 비상 하강 장비용입니다. 들것과 동행 대원의 하중 허용 여부는 확인되지 않았습니다.',src:['v100']},
+    extra:clearanceNote,src:['v100','openings']},
   feeders:{k:'타워 내부',name:'4심 고압 케이블과 여유 루프',loc:'나셀 하부 → 요 링 → 타워 배전반',
     desc:'나셀이 바람을 따라 회전할 때 케이블이 움직일 여유를 둡니다. 상단의 굽은 선과 타워 뒤쪽으로 이어지는 고압 케이블을 확인하세요. 이 기종은 외피 하나 안에 심선 네 개가 들어 있습니다. 경로와 단말 표현은 예시입니다.',src:['v100']},
   tower:{k:'외부 구조',name:'타워 (Tower)',loc:'허브 높이 95 m · 상부로 갈수록 좁아지는 강재 원통',
@@ -5626,9 +5421,10 @@ var PARTS={
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
     act:['내부 진입 전 상·하부 연기 상황과 작업자 위치 파악','진입조는 공기호흡기·열화상카메라·유도 로프 준비']},
   ladder:{k:'타워 내부',name:'사다리 · 서비스 리프트',loc:'타워 내부 벽면 · 전 구간',
-    desc:'작업자는 보통 소형 리프트나 사다리로 오르내립니다. 리프트 동반 하강 시연은 화재와 연기가 없고 2인 동승이 허용된 정상 리프트를 가정합니다. 실제 이용 여부는 해당 설비의 운행 조건과 현장 구조계획에 따릅니다. 추락방지 레일과 접힌 휴식 발판을 찾아보세요. 사양서의 휴식 발판 간격은 9 m입니다. 모형에서는 인물과 장비에 맞춰 층간 거리를 조정했습니다.',src:['v100'],
+    desc:'타워 안에는 수직 사다리와 서비스 리프트가 있습니다. 사다리 옆 추락방지 레일과 접힌 휴식 발판을 찾아보세요. 3인 구조 미션의 4인승 리프트는 게임용으로 확대한 가상 설비입니다.',
+    extra:clearanceNote,src:['v100','openings','gwoArt'],
     haz:['장거리 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
-    act:['일반 시연과 3인 미션에서 가정한 리프트 정원이 어떻게 다른지 비교하세요.']},
+    note:'리프트가 멈췄을 때 사다리가 환자 이송에 적합하다고 단정할 수 없습니다. 실제 구조는 환자 상태와 기종별 비상대응계획에 따릅니다.'},
   baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 하단 · 배전반과 제어 설비',
     desc:'하부의 배전반, 케이블 단자와 제어 설비를 관찰합니다. 이 모형에서 건식 변압기는 나셀 뒤쪽의 분리된 구획에 있습니다.',
     haz:['전기설비 접촉 및 아크 위험','연기가 타워 상부로 이동할 가능성'],src:['v100','oshaWind']},
@@ -5640,9 +5436,10 @@ var PARTS={
     desc:'옆면을 돌려 보고 들것의 테두리와 손잡이, 환자 위치를 찾아보세요. 구조 시연 마지막 단계의 구급차 적재 장면과 비교할 수 있습니다.',
     act:['들것을 회전시킬 공간이 필요한 구간은 어디인가요?'],
     note:'장비 치수, 환자 고정, 들것과 차량의 호환성을 검증한 모형이 아닙니다.',src:['gwoArt']},
-  rescue:{k:'구조 시연 · 배속 조절 가능',name:'작업자 이송',loc:'리프트 동반 하강 · 지상 들것 이송',
-    desc:'리프트 시연은 정상 운행과 2인 동승 허가를 가정합니다. 들것 시연은 환자를 지상에서 인계받은 뒤부터 시작합니다. 화재·연기 조건에서는 시연을 멈춥니다.',
-    act:['조건에서 개구부 치수와 로프 구성을 열어 보세요.','화면을 직접 돌린 뒤 따라보기를 누르면 대원을 따라갑니다.'],
+  rescue:{k:'구조 시연 · 배속 조절 가능',name:'지상 들것 이송·적재',loc:'지상 인계 지점 → 구급차 후문',
+    desc:'지상에서 인계받은 환자를 구급차까지 옮깁니다. 구조용 들것을 이동형 들것에 올린 뒤 다리를 접어 함께 싣는 모습을 살펴보세요.',
+    extra:clearanceNote,
+    act:['화면을 직접 돌린 뒤 따라보기를 누르면 대원을 따라갑니다.'],
     note:'장비 제원과 구조계획은 현장마다 다릅니다. 교육 모형으로 실제 이송 가능 여부를 판정할 수 없습니다.',src:['gwoArt','v100']},
   droneWater:{k:'장비 시연 · 가상 배치',name:'대형 계류 드론',loc:'지상 차량 · 공급 호스 · 드론',
     desc:'지상에서 호스가 이어지는 장면을 관찰하세요. 외피에 물이 닿는 모습만으로 내부 화점에 도달했는지 판단할 수 없습니다.',
@@ -5689,6 +5486,7 @@ var SCEN={
 
 /* ---------- classroom references and discussion prompts ---------- */
 var SRC={
+  openings:['G+ · 풍력발전기 발판과 구조 통로 검토 (31쪽)','https://www.gplusoffshorewind.com/__data/assets/pdf_file/0010/633556/Work-at-Height-Guidelines-2nd-Edition-B31jk-web-version.pdf#page=31'],
   characterBase:['MakeHuman · 얼굴 기본 메시 및 체형 데이터 (CC0)','https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md'],
   krCrew:['전남소방 실화재 훈련 사진 · 노컷뉴스','https://www.nocutnews.co.kr/news/5729333'],
   krGear:['소방대원 방화복과 보호장비 · 뉴시스','https://mobile.newsis.com/view/NISX20240730_0002830480'],
@@ -5710,7 +5508,7 @@ var PLANS={
   desc:'개인이 제작한 교육 보조자료입니다. 기관의 공식 대응 지침이나 실기 평가에 사용하지 마세요.',
   extra:'<h3>10분 시연 순서</h3><p><b>① 3분 · 구조 찾기</b><br>부품 구성에서 주축을 고르고 다음 버튼으로 기어박스와 발전기까지 살펴봅니다.</p>'
    +'<p><b>② 3분 · 화재 위치 비교</b><br>나셀과 하부 화재를 번갈아 선택합니다. 지상 출입구가 보이지 않을 때 상부 작업자의 위치를 어떻게 확인할지 토의합니다.</p>'
-   +'<p><b>③ 4분 · 경로 비교</b><br>정상을 누른 뒤 구조 시연을 하나씩 열고 조건을 바꿔 보세요. 각 경로를 실제로 사용할 수 있는지 확인하려면 어떤 자료가 더 필요할까요?</p>',
+   +'<p><b>③ 4분 · 지상 인계</b><br>정상으로 돌아가 지상 들것 이송·적재를 재생하세요. 설명 보기에서 타워 상부부터 들것을 내리는 장면을 제외한 이유를 확인합니다.</p>',
   act:['주축과 발전기를 화면에서 찾을 수 있나요?','가상 리프트와 실제 설비가 다를 수 있는 점 두 가지를 설명해 보세요.'],
   note:'실제 운용은 기종별 도면, 운영사 비상대응계획과 소속 기관의 승인된 절차를 확인하세요. 아래 자료는 이해를 돕는 참고 문헌입니다.',src:['v100','doeWind','oshaWind','gwoArt']},
  strategy:{k:'화재 상황 토의',name:'불이 난 위치가 달라지면?',loc:'상단 화재 메뉴 · 나셀과 하부 비교',
@@ -5725,10 +5523,6 @@ var PLANS={
   desc:'펌프차의 방수 설비와 구급차의 후면 적재 공간을 찾아봅니다. 이어서 드론 두 종류를 비교합니다.',
   extra:'<h3>어느 부분을 볼까요?</h3><p><b>펌프차</b>　측면 셔터와 두 줄 반사띠</p><p><b>구급차</b>　후문, 이동형 들것과 접이식 다리</p><p><b>계류 드론</b>　지상 차량과 기체 사이의 공급선</p><p><b>정찰 드론</b>　카메라 위치와 가려지는 시야</p>',
   note:'차량 표식은 교육용입니다. 드론의 배치와 방수 장면은 가상 연출이며 실제 보유 장비, 운용 허가 또는 진압 성능을 뜻하지 않습니다.',src:['pumpDaily','staria']},
- rescue:{k:'구조 경로 비교',name:'어떤 조건을 가정했을까요?',loc:'정상 → 구조 시연 → 조건',
-  desc:'같은 구조라도 인원, 개구부, 장비와 통로 상태에 따라 필요한 정보가 달라집니다.',
-  extra:'<h3>어디서부터 시연할까요?</h3><p><b>리프트 동반 하강</b><br>연기와 화재가 없고 작업자 한 명과 대원 한 명의 동승이 허용된 상황입니다. 3인 구조 미션은 가상 4인승 설비를 사용합니다.</p><p><b>지상 들것 이송</b><br>지상에서 인계받은 환자를 구급차까지 이송합니다. 참고 기종의 타워 내부와 나셀 바닥 해치로 들것이 통과할 수 있는지는 확인되지 않았습니다.</p><button data-review>개구부 치수와 로프 구성 보기</button>',
-  note:'화면의 조건 선택은 시연을 바꾸는 기능입니다. 실제 구조 경로 선정에는 현장별 구조계획과 전문 훈련이 필요합니다.',src:['gwoArt','v100']},
  physics:{k:'계산 예시',name:'날개가 한 번 지나가는 시간',loc:'가상 조건 · 지름 100 m, 날개 3개, 분당 10회전',
   desc:'한 바퀴에 60 ÷ 10 = 6초가 걸립니다. 날개 세 개가 같은 각도로 떨어져 있으면 같은 지점을 2초마다 지납니다.',
   extra:'<h3>직접 계산해 보기</h3><p>한 바퀴 동안 날개 끝은 약 314 m를 이동합니다. 6초로 나누면 초속 약 52.4 m입니다.</p><p>회전수를 반으로 줄이면 통과 간격은 4초로 늘고, 끝 속도는 초속 약 26.2 m가 됩니다.</p>',
@@ -6188,13 +5982,9 @@ function setView(mode){
   if(!internalsVisible&&selection.root&&
      [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].some(function(g){return isDescendant(selection.root,g);}))
     clearSelection();
-  // Expose the service lift only for the lift demonstration.
-  if(ropeOn&&rescueRoute==='lift'&&xray){
-    [shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,yawG].forEach(function(g){g.visible=false;});
-  }else yawG.visible=true;
+  yawG.visible=true;
   pNac.visible=(mode==='xray'&&!ropeOn);
   applySection(mode);
-  syncDrillShaft();
 }
 var tourStops=[
   ['주축','주축과 주베어링','허브에서 전달된 회전력을 주축이 기어박스로 보냅니다.',[5.5,64.9,4.7],[0,62.55,3.52],'shaft'],
@@ -6262,7 +6052,7 @@ function applySection(mode){
   var inside=mode==='inside',cut=mode==='cut';
   var expose=inside||cut;
   // In X-ray, keep the entire rotating train opaque inside translucent casings.
-  var through=mode==='xray'&&!(ropeOn&&rescueRoute==='lift');
+  var through=mode==='xray';
   internals.visible=expose||through;
   fixedRing.traverse(function(o){
     if(!o.isMesh)return;
@@ -6282,7 +6072,7 @@ function applySection(mode){
   var atCoils=inside&&tourIndex===3;
   transformerG.getObjectById(transformerG.userData.bulkheadId).visible=!atCoils;
   frameG.visible=!atYaw;
-  radG.visible=!atCoils&&!atYaw&&!(ropeOn&&rescueRoute==='lift'&&mode==='xray');
+  radG.visible=!atCoils&&!atYaw;
   if(inside&&tourIndex!==7)radG.visible=false;
   if(inside&&tourIndex===7){
     frameG.visible=internals.visible=craneG.visible=transformerG.visible=shaftG.visible=brakeG.visible=false;
@@ -6425,7 +6215,7 @@ function showAlert(text,ms){
 function setRotor(on){
   if(on&&scenario!=='none'){showAlert('화재 시연 중에는 로터가 정지합니다. 먼저 정상을 선택하세요.',3200);return;}
   if(on&&ropeOn){
-    showAlert('로프 구조 중 로터 가동 금지 — 구조를 먼저 종료하세요',4200);
+    showAlert('로터를 가동하려면 지상 이송 시연을 먼저 종료하세요.',4200);
     return;
   }
   if(on&&(droneWaterOn||droneRescueOn)){
@@ -6441,7 +6231,7 @@ function toggleDisc(on){
 }
 function toggleRope(on){
   if(on&&scenario!=='none'){
-    showAlert('화재 시연 중에는 구조 시연이 잠깁니다. 정상으로 돌아간 뒤 경로를 선택하세요.',3500);
+    showAlert('화재 시연 중에는 구조 시연이 잠깁니다. 정상으로 돌아간 뒤 지상 이송을 선택하세요.',3500);
     return;
   }
   if(on){
@@ -6453,13 +6243,11 @@ function toggleRope(on){
   validatedTime=null;validatedRoute='';resetGateTest();
   if(physics)physics.enter(on?rescueRoute:'');
   p1.visible=p2.visible=!on&&!(walk&&walk.active);
-  syncDrillShaft();
   stageEl.classList.toggle('show',on);
   document.body.classList.toggle('rescue-on',on);
   rescueT=routeStart()*rescueDuration;rescueStageIdx=-1;rescuePaused=false;
   if(!on){
     followRescue=false;routePanel(false);
-    liftCage.scale.z=1;liftGate.scale.y=1;liftGate.position.y=0;
     tailgate.rotation.x=0;
     setView(viewMode);clearSelection();renderInfo(PARTS.overview,false);
   }
@@ -6471,7 +6259,7 @@ function applyRescueCam(){
   cancelWheelZoom();resetMouseTurn();
   camTween=null;
   followRescue=true;
-  setView(rescueRoute==='lift'?'xray':'outside');
+  setView('outside');
   renderInfo(PARTS.rescue,false);
   updateRescue(0,0);
   syncPlayback();
@@ -6491,42 +6279,22 @@ function updateRouteVerdict(){
     b.classList.toggle('on',ropeOn&&b.dataset.route===rescueRoute);
   });
   document.querySelectorAll('#routePanel [data-cond]').forEach(function(b){
-    var c=b.dataset.cond,on=false;
-    if(c==='conscious')on=rescueCond.conscious;
-    if(c==='unconscious')on=!rescueCond.conscious;
-    if(c==='smoke')on=rescueCond.smoke;
+    var on=rescueCond.smoke;
     b.classList.toggle('on',on);
     b.setAttribute('aria-pressed',on?'true':'false');
   });
 }
-function setRescueVersion(opts){
-  opts=opts||{};
+function startGroundTransfer(){
   if(scenario!=='none'){toggleRope(true);return;}
-  resetGateTest();
-  rescueRoute=rescueCond.conscious?'lift':'ground';
-  rescuePaused=false;rescueT=routeStart()*rescueDuration;rescueStageIdx=-1;
-  if(ropeOn){validatedTime=null;validatedRoute='';}
-  if(ropeOn&&!opts.cam)setView(rescueRoute==='lift'?'xray':'outside');
-  updateRouteVerdict();
-  if(opts.turnOn&&!ropeOn)toggleRope(true);
-  if(opts.cam&&ropeOn)applyRescueCam();
+  rescueCond.smoke=false;
+  toggleRope(true);
+  applyRescueCam();
 }
-document.getElementById('rverSeg').addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b)return;
-  if(!b.dataset.route)return;
-  if(scenario!=='none'){toggleRope(true);return;}
-  rescueCond={smoke:false,conscious:b.dataset.route==='lift'};
-  setRescueVersion({turnOn:true,cam:true});
-});
-document.getElementById('routePanel').addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b||!b.dataset.cond)return;
-  var c=b.dataset.cond;
-  if(c==='conscious')rescueCond.conscious=true;
-  if(c==='unconscious')rescueCond.conscious=false;
-  if(c==='smoke')rescueCond.smoke=!rescueCond.smoke;
-  if(c==='smoke'){updateRouteVerdict();return;}
-  setRescueVersion({cam:ropeOn});
-});
+ui('rverSeg').querySelector('[data-route="ground"]').onclick=startGroundTransfer;
+ui('routePanel').querySelector('[data-cond="smoke"]').onclick=function(){
+  rescueCond.smoke=!rescueCond.smoke;
+  updateRouteVerdict();
+};
 function toggleZone(on){
   zoneOn=on; zoneG.visible=on;
   document.querySelector('[data-tgl="zone"]').classList.toggle('on',on);
@@ -6716,8 +6484,7 @@ function syncSwitches(){
 new MutationObserver(syncSwitches).observe(ui('bottom'),{subtree:true,attributeFilter:['class']});
 syncSwitches();
 ui('resetScene').onclick=function(){
-  rescueCond={conscious:true,smoke:false};
-  rescueRoute='lift';rotor.rotation.z=0.82;
+  rescueCond.smoke=false;rotor.rotation.z=0.82;
   resetTouches();setLabels(true);fitGuide();
   setMovePad(null);
   setScenario('none');updateRouteVerdict();frameOverview();
@@ -8589,7 +8356,7 @@ throat.add(yawLid);yawLid.position.set(-.49,.024,.12);
     box(.528,.04,.073,steel,0,y-h-.075,-.13-y*.049,throat);
     box(.506,.014,.02,beam,0,y-h-.06,-.09-y*.049,throat);
   }
-  // Four floor sections leave a real opening, 0.98 by 0.90 model units.
+  // Four floor sections leave a real opening, 0.98 by 0.92 model units.
   [-1,1].forEach(function(d){
     box(.98,.118,.92,MAT.grate,d*.98,-.059,.12,throat);
     box(2.94,.118,.94,MAT.grate,0,-.059,.12+d*.93,throat);
@@ -10737,7 +10504,7 @@ var physics=(function(C){
   var world=new C.World(),axis=new C.Vec3(),mask='',walls=[],cast={},last={},dynamic=[];
   var cabinParts=[],lastCabinY=null;
   function cabinY(){
-    return mask==='mission'?mission.carY:mask==='lift'?liftCage.position.y-1.01:walk.liftY;
+    return mask==='mission'?mission.carY:walk.liftY;
   }
   function shiftCabin(y){
     for(var b of cabinParts){b.position.y=y+b.mount;b.updateAABB();}
@@ -10820,7 +10587,7 @@ var physics=(function(C){
       });
       panel.mount=dy;cabinParts.push(panel);
     }
-    var width=team?1.85:.98,depth=team?1.88:mask==='lift'?1.32:.98;
+    var width=team?1.85:.98,depth=team?1.88:.98;
     part('리프트 바닥',0,-.054,0,width,.10,depth);
     part('리프트 천장',0,2.084,0,width,.12,depth);
     [-1,1].forEach(function(s){
@@ -10836,19 +10603,9 @@ var physics=(function(C){
       part('리프트 문',-.45,1,0,.04,1.89,depth,function(){return liftGate.visible&&liftGate.scale.y>.12;});
     }
   }
-  function demo(route){
-    if(route==='lift'){
-      ring('타워 벽',2.12,.35,3.5,.71);ring('타워 벽',2.12,3.85,56.15,0);
-      [-1,1].forEach(function(s){boxAt('출입문 기둥',1.26*s,2,1.63,.09,3.5,.13);});
-      drillHeights.forEach(function(y){
-        var h=drillHoles.lift;
-        opening('타워 발판',y,-2.11,2.11,-2.11,2.11,h[0],h[1],h[2],h[3]);
-      });
-      cabin(false);
-    }else{
-      ring('타워 벽',2.31,.35,60,0);
-      boxAt('기초',0,.5,0,5.7,1,5.7);
-    }
+  function demo(){
+    ring('타워 벽',2.31,.35,60,0);
+    boxAt('기초',0,.5,0,5.7,1,5.7);
     landCones.forEach(function(c){follower('안전콘',.38,.7,.38,function(b){place(b,c.position.x,.71,c.position.z);});});
     follower('구급 가방',.8,.5,.55,function(b){place(b,medKit.position.x,.62,medKit.position.z);});
   }
@@ -11014,7 +10771,6 @@ var physics=(function(C){
   function rescue(seek){
     enter(rescueRoute);
     var goals=[pose('guide',rescuer1.position)];
-    if(rescuer2.visible)goals.push(pose('operator',rescuer2.position));
     groundTeam.forEach(function(g,i){goals.push(pose('team'+i,g.position));});
     if(stretcher.visible)goals.push(pose('litter',stretcher.position,stretcher.rotation.y));
     if(cotDeck.visible){
@@ -11022,7 +10778,6 @@ var physics=(function(C){
       var wheels=cotDeck.position.clone();wheels.y+=cotEnds[0][0].position.y-.091;
       goals.push(pose('wheels',wheels,AMB_YAW));
     }
-    if(casualty.visible)goals.push(boardPose(casualty.position));
     return batch(goals,seek);
   }
   function team(m){
@@ -11308,8 +11063,7 @@ function recordView(kind){
   if(kind==='suspended'||kind==='door'){
     if(!ropeOn){
       clearRecord();
-      rescueCond={smoke:false,conscious:false};
-      setRescueVersion({turnOn:true,cam:true});
+      startGroundTransfer();
     }
     rescuePaused=true;updateRescue(0,0);
     if(kind==='door')watchIncident([4.3,2.8,7.4],[0,1.8,1.2]);
@@ -11411,49 +11165,10 @@ addEventListener('keydown',function(e){
  if(incident&&e.key==='Escape'){e.stopImmediatePropagation();closeRecord();}
 },true);
 
-var review=ui('review'),reviewResume=false;
-function showReview(step){
-  if(!review.open){
-    reviewResume=ropeOn&&!rescuePaused;
-    if(ropeOn){rescuePaused=true;syncPlayback();}
-    moveKeys={};pressedPointers.clear();syncKeyState();cancelWheelZoom();clearViewPointers();
-    review.showModal();
-  }
-  review.querySelectorAll('[data-check]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.check===step));});
-  ui('checkSize').hidden=step==='lines';ui('checkLines').hidden=step!=='lines';
-  var tower=step==='tower',a=tower ? .98 : 1.8,b=tower ? .92 : 1.52;
-  var x=210-55*a,delta=(2.196-a)*55,shape=ui('openingShape');
-  shape.setAttribute('x',x);shape.setAttribute('width',110*a);
-  shape.setAttribute('y',166-55*b);shape.setAttribute('height',110*b);
-  ui('endL').setAttribute('x',89.22);ui('endR').setAttribute('x',210+55*a);
-  ui('endL').setAttribute('width',delta);ui('endR').setAttribute('width',delta);
-  ui('openingSize').textContent=(tower?'요 데크 통로 ':'바닥 해치 표시 ')+a.toFixed(2)+' × '+b.toFixed(2);
-  ui('openingTitle').textContent=tower?'타워 상단에서 막힙니다':'해치보다 들것이 깁니다';
-  ui('openingNote').textContent=tower?'나셀과 타워를 잇는 요 데크의 통로를 기준으로 비교했습니다. 이전 시연은 발판마다 큰 통로를 따로 만들었습니다.':'모형의 큰 해치 덮개 외곽을 기준으로 비교했습니다. 아래 외피는 막혀 있고 실제 유효 개구부는 확인되지 않았습니다.';
-  ui('openingDiff').textContent='수평 들것의 긴 변이 '+(2.196-a).toFixed(3)+'만큼 더 깁니다. 이 경로의 하강 시연은 제외했습니다.';
-  review.scrollTop=0;
-}
-function highlightLine(key){
-  ui('ropeSketch').dataset.line=key;
-  review.querySelectorAll('[data-path]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.path===key));});
-  ui('lineNote').textContent={both:'주 로프와 확보줄을 분리한 예시입니다. 버튼을 눌러 각 계통을 따라가 보세요.',main:'주황색은 하중을 지지하고 이동을 제어하는 주 로프입니다. 고정점에서 연결구와 하강 장치를 거쳐 구조 하중으로 이어집니다.',backup:'파란색은 주 계통에 문제가 생겼을 때 하중을 확보하는 계통입니다. 별도의 지지 경로와 확보 장치가 있는지 확인합니다.'}[key];
-}
-highlightLine('both');
-document.addEventListener('click',function(e){
-  if(e.target.closest('[data-review]'))showReview('tower');
-});
-review.onclick=function(e){
-  var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.check)showReview(b.dataset.check);
-  if(b.dataset.path)highlightLine(b.dataset.path);
-  if(b.id==='reviewEnd')review.close();
-};
-review.onclose=function(){if(reviewResume&&ropeOn&&!routeHold()){rescuePaused=false;syncPlayback();}reviewResume=false;};
-window.addEventListener('keydown',function(e){if(review.open)e.stopImmediatePropagation();},true);
 var initialEquipment=new URLSearchParams(location.search).get('view');
 var initialRecord=RECORDS.findIndex(function(f){return f.id===initialEquipment;});
-if(['internal','external','clearance','rigging'].includes(initialEquipment)){
-  showReview(initialEquipment==='external'?'hatch':initialEquipment==='rigging'?'lines':'tower');
+if(['internal','external','clearance','rigging','lift','boarding'].includes(initialEquipment)){
+  renderInfo(PARTS.ladder,true);
 }else if(initialEquipment==='cases'||initialRecord>=0){
   incidentHome();if(initialRecord>=0)recordStep(initialRecord,0);
 }else if(initialEquipment==='rotor') {
@@ -11473,9 +11188,7 @@ else if(initialEquipment==='roof'){
   var f=Math.max(1,1.35/camera.aspect);manualCamera();
   flyTo([10*f,64+6.48*f,-1.7-12.15*f],[0,64,-1.7]);renderInfo(PARTS.nacelle,false);
 }
-else if(initialEquipment==='lift'||initialEquipment==='ground'){
-  ui('rverSeg').querySelector('[data-route="'+initialEquipment+'"]').click();
-}
+else if(initialEquipment==='ground')startGroundTransfer();
 else if(initialEquipment==='fire')setScenario('nacelle');
 else if(initialEquipment==='water')toggleWater(true);
 else if(initialEquipment==='base'||initialEquipment==='blade')setScenario(initialEquipment);
@@ -11507,15 +11220,13 @@ else if(initialEquipment==='return'){
     desc:'드래그해 대원 뒷면의 공기호흡기와 어깨끈을 살펴보세요. 확대하면 면체와 무전기를 볼 수 있습니다.',
     note:'국내 훈련 사진을 참고한 교육용 모델입니다. 장비의 형태와 표식은 소속과 제품에 따라 달라집니다.',src:['krCrew','krGear','characterBase']},false);
 }else if(initialEquipment==='van'||initialEquipment==='pump')goCam(initialEquipment);
-else if(initialEquipment==='boarding'||initialEquipment==='loading'){
-  rescueCond.conscious=initialEquipment==='boarding';
-  setRescueVersion({turnOn:true,cam:true});
-  rescueT=(rescueCond.conscious?.81:.794)*rescueDuration;rescuePaused=false;rescueStageIdx=-1;
+else if(initialEquipment==='loading'){
+  startGroundTransfer();
+  rescueT=.794*rescueDuration;rescuePaused=false;rescueStageIdx=-1;
   updateRescue(0,0);syncPlayback();
 }
 else if(initialEquipment==='basket'||initialEquipment==='patient'||initialEquipment==='carry'){
-  rescueCond.conscious=false;
-  setRescueVersion({turnOn:true,cam:true});
+  startGroundTransfer();
   rescueT=(initialEquipment==='carry'?.702:.718)*rescueDuration;rescuePaused=initialEquipment!=='carry';rescueStageIdx=-1;
   updateRescue(0,0);syncPlayback();
 }

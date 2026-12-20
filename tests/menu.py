@@ -16,15 +16,13 @@ window.testMenu=function(){
     controls.update();
   }
   function same(v,w){return v.distanceTo(w)<1e-5;}
-  check(!document.querySelector('[data-route=internal],[data-route=external]'),'obsolete paths');
-  document.querySelector('#rverSeg [data-review]').click();
-  check(review.open&&ui('openingDiff').textContent.includes('1.216'),'tower opening');
-  review.querySelector('[data-check=hatch]').click();
-  check(ui('openingDiff').textContent.includes('0.396'),'hatch');
-  review.querySelector('[data-check=lines]').click();
-  review.querySelector('[data-path=backup]').click();
-  check(!ui('checkLines').hidden&&ui('ropeSketch').dataset.line==='backup','rope diagram');
-  press('reviewEnd');
+  check(!document.querySelector('#review,[data-review],[data-route=lift],[data-cond=conscious],[data-cond=unconscious],[data-plan=rescue]'),'obsolete controls');
+  check(ui('rverSeg').querySelectorAll('button').length===1 && ui('rverSeg').querySelector('[data-route=ground]'),'ground demo only');
+  for(const part of [PARTS.ladder,PARTS.hatch,PARTS.rescue]){
+    renderInfo(part,true);
+    check(infoEl.innerText.includes('들것 하강을 제외한 이유') && infoEl.innerText.includes('수평'),'missing reason');
+  }
+  renderInfo(PARTS.overview,false);
   for(const b of document.querySelectorAll('[data-plan]')){
     b.click();check(infoEl.querySelector('h2').textContent===PLANS[b.dataset.plan].name,'guide '+b.dataset.plan);
   }
@@ -66,7 +64,7 @@ window.testMenu=function(){
   check(!iso.active&&same(pos,camera.position)&&same(target,controls.target),'return camera');
   check(infoEl.innerHTML===info,'return info');
   press('resetScene');
-  return 'PASS: all 24 parts, six lessons, details, wrap, return camera and info';
+  return 'PASS: all 24 parts, five lessons, details, wrap, return camera and info';
 };
 """
 with sync_playwright() as playwright:
