@@ -87,7 +87,22 @@ window.checkCollisions = function () {
 
   for (const route of ['internal','lift','external']) {
     start(route);
-    for (let i=0;i<620&&!rescuePaused;i++) updateRescue(.23,0);
+    const subject=route==='lift'?casualty:stretcher;
+    const entry=subject.position.clone();
+    updateRescue(.5,0);
+    expect(entry.distanceTo(subject.position)>.01,route+' no visible motion in first half-second');
+    expect(rescueStageIdx===0&&parseFloat(stageBarEl.style.width)>0,'intro and progress');
+    ui('playStage').click();
+    const pausedAt=rescueT;
+    ui('demoSpeed').click(); updateRescue(.3,0);
+    expect(demoRate===1.5&&rescueT===pausedAt,'speed resumed paused demo');
+    ui('demoSpeed').click();ui('playStage').click();
+    expect(demoRate===2&&!rescuePaused,'resume at double speed');
+    const seen=new Set([0]);
+    for (let i=0;i<620&&!rescuePaused;i++){updateRescue(.23,0);seen.add(rescueStageIdx);}
+    expect(seen.size===7,route+' missed stage');
+    ui('demoSpeed').click();ui('demoSpeed').click();
+    expect(demoRate===1,'return to normal');
     expect(rescueT===rescueDuration && !physics.stats.blocks,route+' did not finish');
     toggleRope(false);
   }
@@ -209,7 +224,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, 3 demos, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, 3 immediate starts, speed changes, 7 stages per route, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 

@@ -26,11 +26,20 @@ window.testMenu=function(){
   }
   press('partsMain');check(pickerEl.open,'list open');select(0);
   press('infoToggle');
+  check(waterBranches.length===6,'three water supply and return pairs');
+  check(towerLandings.length===5,'lower safety platform');
+  check(Math.abs((blades[0].children[0].scale.y*32.58*Math.cos(2*Math.PI/180)+1.55)*UNIT_M-50)<.0001,'rotor radius');
   for(let i=0;i<PART_LIST.length;i++){
     check(iso.active&&partIndex()===i&&iso.stack.length===1,'index '+i);
     check(ui('isoName').textContent===PART_LIST[i][1]&&infoOpen,'title or info '+i);
     check(iso.fitPoints.length&&Number.isFinite(camera.position.x),'empty '+i);
     check(infoEl.innerText.includes('찾아볼 부분'),'missing details '+i);
+    if(i===1){
+      const skin=iso.clone.getObjectByName('bladeSkin');
+      check(skin.geometry.index.count<BLADE_GEO.index.count,'blade section');
+      check(blades[1].getObjectByName('bladeSkin').geometry===BLADE_GEO,'original blade');
+    }
+    if(i===2)check(iso.clone.getObjectByName('spinnerShell').geometry.index.count<spinnerGeo.index.count,'hub section');
     press('isoNext');settle();
   }
   check(partIndex()===0,'wrap to start');
