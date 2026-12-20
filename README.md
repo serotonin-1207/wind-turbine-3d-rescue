@@ -15,10 +15,10 @@
 
 ## 화재와 방수 시연
 
-- [나셀 화재](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=fire)에서 외부와 투시를 번갈아 보며 연기와 내부 화점의 위치를 비교합니다. 상단에서 하부 전기실과 블레이드 화재도 선택할 수 있습니다.
-- **현장 대응 → 펌프차 방수**에서 [방수포와 물줄기](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=water)를 관찰합니다. 나셀 또는 블레이드 화재를 먼저 선택하면 [높이 비교](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=compare)로 화점과 물줄기를 한 화면에서 볼 수 있습니다.
-- **드론 방수**를 켜면 나셀 뒤쪽 외피로 향하는 별도 시연으로 바뀝니다. **방수 종료**로 물줄기를 끄고 **정상**으로 화재를 해제합니다.
-- 화염, 연기 이동과 물줄기 높이는 시각적 예시입니다. 실제 유량·압력·바람에 따른 도달 거리, 화재 확산 또는 소화 효과는 계산하지 않습니다. 하부 전기실 화재와 구조 시연 중에는 방수 기능이 잠깁니다.
+- [하부 전기실](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=base)을 선택하면 전원 격리 후 외벽으로 번진 화점을 펌프차가 겨냥합니다. **현장 대응 → 전원 격리 가정**을 끄면 방수가 중단됩니다. 실제 설비의 격리 상태를 확인하는 기능은 없습니다.
+- [나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=fire) 또는 [블레이드](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=blade)를 선택하면 정지한 설비의 외부 화점으로 계류 드론이 방수합니다. 물줄기가 닿은 뒤 화염이 작아지는 효과는 가상 연출입니다.
+- **방수포 / 물줄기 전체 / 화점 확대**로 비교하고 **방수 종료**를 누르면 불꽃만 관찰할 수 있습니다. 같은 화재를 다시 선택하면 처음부터 재생합니다. **정상**으로 돌아가면 [펌프차 단독 시연](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=water) 또는 구조 시연을 선택할 수 있습니다.
+- 실제 비행 경로·압력·유량·열·풍향에 따른 도달 거리나 소화 성능을 계산하지 않습니다. 구조 시연 중에는 방수 기능이 잠깁니다.
 - Chrome과 Python용 Playwright가 설치된 환경에서 `python tests/effects.py`로 화점, 노즐 방향, 방수 제한, 종료와 화면 크기별 조작을 확인합니다.
 
 ## 수업에 쓰기 전에
@@ -32,10 +32,10 @@
 
 ## 장비 바로 보기
 
-[119 스타리아 구급차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=van) · [파비스 소방펌프차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=pump) · [바스켓 들것 이송](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=basket)
+[119 스타리아 구급차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=van) · [영광2호 중형펌프차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=pump) · [바스켓 들것 이송](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=basket)
 
-들것 링크는 대원들이 환자를 옮기는 순간에 일시 정지됩니다. 재생하면 구급차 적재까지 이어집니다.
-Bob에서 만든 모델을 웹용으로 변환해 내장했습니다. 시뮬레이션 실행에 Bob 설치는 필요 없습니다.
+[들것 운반부터 재생](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=carry)을 누르면 하부에서 출발합니다. 바스켓 들것 이송 링크는 대원들이 환자를 옮기는 순간에 일시 정지됩니다. 재생하면 구급차 적재까지 이어집니다.
+펌프차는 웹에서 직접 모델링했고 구급차와 들것은 Bob에서 만든 모델을 변환해 내장했습니다. 시뮬레이션 실행에 Bob 설치는 필요 없습니다.
 차량과 장비는 국내 실차 사진을 참고해 단순화한 교육용 모델입니다. 실제 장비의 치수나 적재 가능 여부를 판정하는 용도로 사용할 수 없습니다.
 
 ## 구조대원과 환자
@@ -46,7 +46,7 @@ Bob에서 만든 모델을 웹용으로 변환해 내장했습니다. 시뮬레�
 
 [소방대원 장비 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=crew) · [리프트 복귀부터 연습](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=return)
 
-Bob으로 만든 관절별 모델을 공유합니다. 지상 이송 시 회전 반경에 따라 대원마다 보폭을 조절하고 손 위치는 들것 손잡이에 맞춥니다.
+Bob으로 만든 관절별 모델을 공유합니다. 발뒤꿈치부터 앞꿈치까지 무게가 이동하는 동안 지지점을 유지하고, 각 발이 닿는 높이에 맞춰 골반과 무릎을 조정합니다. 들것 운반 중에는 세 대원의 이동 거리를 따로 계산합니다. 코너에서 가장 긴 경로를 걷는 대원에 맞춰 함께 감속하고, 양쪽 손잡이와 뒤쪽 손잡이에 맞춰 어깨와 팔꿈치를 굽힙니다.
 방화복과 장구류는 [전남소방 훈련](https://www.nocutnews.co.kr/news/5729333)과 [국내 소방대원 훈련](https://mobile.newsis.com/view/NISX20240730_0002830480) 사진을 참고했습니다.
 
 ## 3인 구조 미션
@@ -146,7 +146,7 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 ## 출동 차량과 전력 케이블
 
-- **펌프차**는 [대진정공 DFP-051H](https://www.daejin-pni.com/html/sub2/index4.php)의 현대 파비스 5톤 섀시와 더블캡, 물탱크 3,000 L 및 폼탱크 200 L 사양을 참고했습니다.
+- **영광2호**는 영광소방서가 2021년에 공개한 [중형펌프차 일일점검](https://www.youtube.com/watch?v=m9QjxjxzIaI&t=50s)과 [주간점검](https://www.youtube.com/watch?v=35o5g4EfX4A) 자료를 참고했습니다. 2020년식 진화이앤씨 특장 차량으로 영상 설명에 물탱크 3,000 L와 폼탱크 200 L가 명시되어 있습니다. 당시 전면 홍보문과 두 줄 반사띠, 측면 셔터 및 후면 사다리를 재구성했습니다. 소속 표기와 번호판은 교육용이며, 지붕 방수포와 부품 보기의 펌프 조작반은 가상 배치입니다.
 - **구급차**와 **환자실**은 [현대 스타리아 카탈로그](https://autocatalogarchive.com/wp-content/uploads/2024/06/Hyundai-Staria-2024-KR.pdf#page=18)의 소방특수구급차를 참고했습니다. 구조 시연 마지막 단계에서 후문이 열리고 들것이 레일을 따라 들어갑니다. 전남광주소방 표기는 교육용이며 특정 보유 차량의 실측 복제는 아닙니다.
 - **투시**에서는 블레이드 세 장과 기어박스·발전기 외함이 반투명하게 보입니다. 로터를 켜면 단면과 같은 유성기어, 평행축 기어, 발전기 회전자가 함께 움직입니다. 회전비는 설명용입니다. 나셀 아래의 3상 전력 케이블은 요 링과 회전 여유 루프를 지나 타워 뒤편의 하부 배전반까지 이어집니다.
 

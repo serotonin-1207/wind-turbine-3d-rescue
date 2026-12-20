@@ -44,6 +44,28 @@ window.checkCollisions = function () {
     expect(hi-lo>1.5 && bend>.24,'coat and knee response');
     demoStride(actor,0,0,0);
   }
+  // The flat part of stance must stay planted while the torso moves.
+  for(const g of [p1,casualty]){
+    let anchor,prev,maxSlip=0,peakLift=0,maxTurn=0;
+    const backup=g.position.clone(),rotation=g.rotation.clone();
+    g.rotation.set(0,0,0);
+    for(let n=0;n<=160;n++){
+      const advance=n/160*1.106*g.scale.y;
+      g.position.set(0,0,advance);demoStride(g,advance,1,0);
+      const b=g.userData.parts.bootL;
+      const contact=b.localToWorld(new THREE.Vector3(0,-.106,0));
+      if(n>=20&&n<=56){
+        if(!anchor)anchor=contact.clone();
+        maxSlip=Math.max(maxSlip,anchor.distanceTo(contact));
+      }
+      peakLift=Math.max(peakLift,contact.y);
+      let knee=g.userData.parts.shinL.rotation.x;
+      if(n)maxTurn=Math.max(maxTurn,Math.abs(knee-prev));
+      prev=knee;
+    }
+    expect(maxSlip<.0001 && peakLift>.058 && maxTurn<.16,'sole drift, swing and knee continuity '+[maxSlip,peakLift,maxTurn]);
+    g.position.copy(backup);g.rotation.copy(rotation);demoStride(g,0,0,0);
+  }
   start('internal');
   const v = (x,y,z) => new THREE.Vector3(x,y,z);
   const rear = (x,z) => rearSpace(x,z).setY(AMB_POS.y+.972);
@@ -187,7 +209,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: joint-driven clothing, sweeps, 3 demos, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, 3 demos, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 

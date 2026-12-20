@@ -18,23 +18,39 @@ window.testEffects=function(){
     check(socket.getWorldDirection(new THREE.Vector3()).dot(dir.normalize())>.99999,'nozzle tangent');
     check(socket.getWorldPosition(new THREE.Vector3()).distanceTo(u.outlet.value)<.0001,'jet origin');
   }
-  for(const name of ['nacelle','blade','base']){
-    click('[data-scen='+name+']'); frame();
-    check(fireFX.visible&&fireLight.intensity>0&&!rotorOn,'flame '+name);
-    check(fireFX.position.distanceTo(FIRE_POS[name])<.001,'source '+name);
-  }
-  toggleWater(true);toggleDroneWater(true);
-  check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'electrical interlock');
-  for(const name of ['none','nacelle','blade']){
-    setScenario(name); click('[data-tgl=water]');frame();
-    check(truckJet.u.front.value<1,'no instant impact');
-    elapsed+=4;frame();aligned(truckJet,jetSocket);
-    check(waterOn&&truckJet.root.visible&&!jetPanel.hidden&&truckJet.u.front.value>=1,'flow');
-    const u=truckJet.u;
+  const truckClone=makePartClone(truck);
+  check(!truck.getObjectByName('Pump bay').visible && truckClone.getObjectByName('Pump bay').visible,'pump bay cutaway');
+  for(const name of ['nacelle','blade','base','none']){
+    click('[data-scen='+name+']');
+    if(name==='none')toggleWater(true);
+    frame();
+    const air=name==='nacelle'||name==='blade';
+    const jet=air?airJet:truckJet,socket=air?airSocket:jetSocket;
+    const u=jet.u;
+    check(waterOn===!air&&droneWaterOn===air,'dispatch '+name);
+    check(airJet.root.visible===air&&truckJet.root.visible===!air,'single jet');
+    if(name!=='none'){
+      check(fireFX.visible&&fireLight.intensity>0&&!rotorOn,'fire '+name);
+      check(fireFX.position.distanceTo(FIRE_POS[name])<1e-5,'source '+name);
+      if(name==='blade')check(wingIgnition().distanceTo(fireFX.position)<1e-5,'blade skin');
+      check(u.landing.value.distanceTo(fireFX.position)<1e-5,'landing '+name);
+      if(air)toggleWater(true);else toggleDroneWater(true);
+      check(waterOn===!air&&droneWaterOn===air,'no mismatched equipment');
+    }
+    check(u.front.value<1,'no instant impact');
+    elapsed+=4;frame();aligned(jet,socket);
+    check(!jetPanel.hidden&&u.front.value>=1,'flow');
+    if(name!=='none')check(plume.sizeFX.value<originalFlame,'flame response');
+    if(air){
+      elapsed+=.82;frame();aligned(jet,socket);
+      feedLines.forEach(line=>{
+        const point=line.lead.localToWorld(new THREE.Vector3(0,.5,0));
+        check(point.distanceTo(line.plug.getWorldPosition(new THREE.Vector3()))<1e-4,'tether');
+      });
+    }
     for(let i=0;i<=20;i++){
       let t=i/20,p=u.outlet.value.clone().lerp(u.landing.value,t);
       p.y+=4*t*(1-t)*u.lift.value;
-      check(name==='none'||p.y<FIRE_POS[name].y,'height comparison');
       let v=p.project(camera);
       check(Math.abs(v.x)<1&&Math.abs(v.y)<.76,'arc framing '+name);
     }
@@ -42,16 +58,19 @@ window.testEffects=function(){
       const b=jetPanel.querySelector('[data-shot='+k+']');
       if(!b.hidden){b.click();check(camTween&&camTween.toP.length()>0,'shot '+k);}
     }
-    if(name==='nacelle'){
-      toggleDroneWater(true); frame();
-      check(!waterOn&&!truckJet.root.visible&&airJet.root.visible&&!rotorOn,'switch to drone');
-      aligned(airJet,airSocket);elapsed+=2;frame();aligned(airJet,airSocket);
+    if(name==='base'){
+      click('[data-tgl=isolation]');toggleWater(true);toggleDroneWater(true);
+      check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'unverified electrical isolation');
+      click('[data-tgl=isolation]');check(waterOn&&!droneWaterOn,'isolation assumed');
     }
     click('[data-shot=stop]');check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'stop');
   }
+  setScenario('none');toggleRope(true);toggleWater(true);toggleDroneWater(true);
+  check(!waterOn&&!droneWaterOn,'rescue interlock');toggleRope(false);
+  setScenario('nacelle');
   click('#resetScene');frame();
   check(!fireFX.visible&&!fireLight.intensity&&!airJet.root.visible&&!truckJet.root.visible,'reset');
-  setScenario('nacelle');toggleWater(true);
+  setScenario('nacelle');
   return 'PASS: flames, electrical interlock, trajectories, nozzle tracking, switch, stop and reset';
 };
 """
