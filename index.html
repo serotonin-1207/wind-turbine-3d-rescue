@@ -637,6 +637,43 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
   body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkTrack{display:none}
   body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #act.jump{right:calc(100% + 8px);bottom:0}
 }
+/* Separate interactive play from narrated routes. */
+body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!important}
+#quick{width:176px;display:grid;gap:6px}
+#quick #missionStart,#quick #embark{width:100%;margin:0}
+#quick #rverSeg{display:grid;gap:4px}
+#quick #rverSeg strong{font-size:11px;text-align:left;color:#aad8e4;padding:1px 4px}
+#quick #rverSeg button{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;min-height:34px;padding:6px 8px}
+#quick #rverSeg button::before{content:"";border:5px solid transparent;border-left:7px solid #91eadd;border-right:none}
+#quick #rverSeg button:hover{background:#316070}
+@media(min-width:781px) and (min-height:756px){
+ body:not(.walking):not(.move-on) #keyGuide{top:max(calc(var(--top) + 302px),42%);transform:none}
+ body:not(.walking):not(.move-on):not(.iso) #zoomCtl{top:calc(max(calc(var(--top) + 302px),42%) + 242px)}
+}
+@media(max-width:950px){
+ #topbar .g-scen{grid-column:2/5}
+}
+@media(max-width:780px){
+ #quick{width:136px;padding:5px;gap:4px}
+ #quick #rverSeg button{font-size:12px;padding:6px 4px;gap:4px}
+ #quick #rverSeg strong{font-size:10px}
+}
+@media(max-height:755px) and (min-width:781px),(max-height:560px){
+ #quick{grid-template-columns:repeat(3,1fr);width:min(456px,58vw);padding:5px;gap:4px}
+ #quick #rverSeg{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,1fr)}
+ #quick #rverSeg strong{display:none}
+ #quick #rverSeg button{font-size:12px;white-space:normal;line-height:1.2;padding:4px;justify-content:center}
+ #quick #missionStart,#quick #embark{font-size:12px;min-height:31px;padding:4px}
+ #quick>div{gap:3px;flex-wrap:nowrap}
+ #quick button[data-car]{min-width:0;font-size:11px}
+}
+@media(max-height:560px) and (max-width:780px){
+ body.move-on #quick{width:min(425px,58vw)}
+ #quick #rverSeg button::before{display:none}
+}
+@media(max-width:650px) and (max-height:560px){
+ body.move-on #quick{width:calc(100vw - 16px)}
+}
 </style>
 </head>
 <body>
@@ -665,13 +702,6 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
       <button data-scen="blade" class="red" aria-label="블레이드 화재">블레이드</button>
     </div>
   </div>
-  <div class="group g-rver" aria-label="구조 버전 선택">
-    <span class="caption">구조</span>
-    <div class="seg" id="rverSeg">
-      <button data-rver="A" aria-label="버전 A 내부 구조">A 내부</button>
-      <button data-rver="B" aria-label="버전 B 외부 해치 구조">B 해치</button>
-    </div>
-  </div>
   <div class="group g-plan" aria-label="실자료와 개발안">
     <button class="menuBtn" aria-expanded="false" aria-controls="planSeg">교육 자료 ▾</button>
     <div class="seg" id="planSeg">
@@ -689,7 +719,7 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
   <div class="rp-title">구조 시연 조건 <button id="closeRoute" aria-label="조건 닫기">×</button></div>
   <div class="rp-row" id="rpConscious">
     <button data-cond="conscious" class="on">이동 가능 · 리프트</button>
-    <button data-cond="unconscious">무의식·들것</button>
+    <button data-cond="unconscious">들것 필요</button>
   </div>
   <div class="rp-row">
     <button data-cond="smoke" aria-pressed="false">타워 내부 화재·연기</button>
@@ -735,7 +765,17 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
   <div><button id="tourPrev" aria-label="이전 부품">‹</button><div aria-live="polite"><b id="tourTitle"></b><p id="tourNote"></p></div><button id="tourNext" aria-label="다음 부품">›</button></div>
   <div id="tourStops"></div>
 </section>
-<nav id="quick" aria-label="체험 및 차량 보기"><button id="missionStart">구조 미션</button><button id="embark">대원 체험</button><div><button data-car="pump">펌프차</button><button data-car="van">구급차</button><button data-car="bay">환자실</button></div></nav>
+<nav id="quick" aria-label="구조 미션 및 시연">
+  <button id="missionStart">3인 구조 미션</button>
+  <section id="rverSeg" aria-label="구조 경로 시연">
+    <strong>구조 시연</strong>
+    <button data-rver="A" data-route="lift">리프트 동반 하강</button>
+    <button data-rver="A" data-route="internal">타워 내부 들것 하강</button>
+    <button data-rver="B" data-route="external">지붕 밖 들것 하강</button>
+  </section>
+  <button id="embark">대원 체험</button>
+  <div><button data-car="pump">펌프차</button><button data-car="van">구급차</button></div>
+</nav>
 <header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="walkOptions" aria-label="이동 설정" aria-expanded="false" aria-controls="walkPrefs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
 <section id="missionHUD">
   <div><b id="missionCount"></b><strong id="missionTitle"></strong><time id="missionTime">00:00</time></div>
@@ -1616,11 +1656,12 @@ tag(ladderG,'ladder');
 platformMeshes.forEach(function(m){adopt(ladderG,m);});
 // service lift cage (right wall) on guide rails
 var liftG=new THREE.Group(); liftG.position.set(-0.21,0,0.71); interior.add(liftG); /* front-right, beside the ladder */
+var liftGuides=new THREE.Group();liftG.add(liftGuides);
 [-1,1].forEach(function(sd){
-  cyl(.032,.032,59.6,MAT.steel,.95+sd*.45,30,-.84,liftG,12);
+  cyl(.032,.032,59.6,MAT.steel,.95+sd*.45,30,-.84,liftGuides,12);
 });
-box(1.06,.15,.25,MAT.darkSteel,.95,59.84,-.84,liftG);
-box(1.06,.15,.25,MAT.darkSteel,.95,.34,-.84,liftG);
+box(1.06,.15,.25,MAT.darkSteel,.95,59.84,-.84,liftGuides);
+box(1.06,.15,.25,MAT.darkSteel,.95,.34,-.84,liftGuides);
 var liftCage=new THREE.Group();liftCage.position.set(.95,7,-.35);liftG.add(liftCage);
 var cageGlass=M(0x93cdde,.22,.12,{transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
 box(.98,.085,.98,MAT.orange,0,1.06,0,liftCage);
@@ -2170,8 +2211,9 @@ function maintenanceWorker(){
     round(thigh,blue,.084*d,-.17,0,.058,.168,.161,.02);
     var shin=joint(thigh,'shin'+k,0,-.363,0);
     mesh(new THREE.CapsuleGeometry(.087,.232,5,16),navy,0,-.146,0,shin);
-    round(shin,MAT.black,0,-.353,.059,.163,.139,.284,.041);
-    round(shin,MAT.darkSteel,0,-.417,.05,.17,.044,.299,.012);
+    var shoe=joint(shin,"shoe"+k,0,-.353,0);
+    round(shoe,MAT.black,0,0,.059,.163,.139,.284,.041);
+    round(shoe,MAT.darkSteel,0,-.064,.05,.17,.044,.299,.012);
   });
   g.scale.setScalar(.842);
   return g;
@@ -2469,7 +2511,7 @@ var AMB_FRONT=new THREE.Vector3(Math.sin(AMB_YAW),0,Math.cos(AMB_YAW));
 var AMB_REAR_DIR=AMB_FRONT.clone().multiplyScalar(-1);
 var AMB_REAR=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,2.49);
 var AMB_APPROACH=AMB_REAR.clone().addScaledVector(AMB_REAR_DIR,2.6);
-var AMB_BED=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,1.04);
+var AMB_BED=AMB_POS.clone().addScaledVector(AMB_REAR_DIR,1.08);
 var ambulance=new THREE.Group();
 ambulance.position.copy(AMB_POS); ambulance.rotation.y=AMB_YAW;
 ambulance.scale.set(.776,.656,.677); scene.add(ambulance);
@@ -2631,12 +2673,17 @@ tag(ambulance,'ambulance');
 var rescueG=new THREE.Group(); rescueG.visible=false; scene.add(rescueG);
 var HATCH_Y=TOWER_H+5.58; /* world height of nacelle rear service hatch */
 var HATCH_Z=-3.6;         /* rear of the nacelle, away from the rotor */
-var anchorA=new THREE.Vector3(0.85,HATCH_Y+0.28,HATCH_Z);
-var anchorB=new THREE.Vector3(-0.85,HATCH_Y+0.28,HATCH_Z);
-var pulleyP=new THREE.Vector3(1.85,HATCH_Y+0.42,HATCH_Z);
+var anchorA=new THREE.Vector3(.64,HATCH_Y+2.74,HATCH_Z+.42);
+var anchorB=new THREE.Vector3(.64,HATCH_Y+2.74,HATCH_Z-.42);
+var pulleyP=new THREE.Vector3(3.54,HATCH_Y+2.74,HATCH_Z);
+var backupP=pulleyP.clone();backupP.z-=.36;
 var extRig=new THREE.Group(); rescueG.add(extRig);
-tube([[0.9,HATCH_Y+0.05,HATCH_Z],[1.5,HATCH_Y+0.55,HATCH_Z],[1.85,HATCH_Y+0.42,HATCH_Z]],0.055,MAT.darkSteel,extRig);
-tube([[1.85,HATCH_Y+0.42,HATCH_Z],[1.7,HATCH_Y-0.5,HATCH_Z]],0.04,MAT.darkSteel,extRig);
+// Keep the underside of the boom clear while the litter travels across the roof.
+[-1,1].forEach(function(side){
+  box(.13,2.98,.13,MAT.darkSteel,.75,HATCH_Y+1.49,HATCH_Z+side*1.45,extRig);
+});
+box(.16,.16,3.04,MAT.darkSteel,.75,HATCH_Y+3,HATCH_Z,extRig);
+box(2.98,.15,.58,MAT.darkSteel,2.14,HATCH_Y+3,HATCH_Z-.14,extRig);
 var pulleyWheel=mesh(new THREE.TorusGeometry(0.21,0.07,10,24),MAT.yellow,pulleyP.x,pulleyP.y,pulleyP.z,extRig);
 box(0.1,0.5,0.34,MAT.darkSteel,pulleyP.x,pulleyP.y+0.18,pulleyP.z,extRig);
 function descenderDevice(parent,at,color){
@@ -2658,13 +2705,57 @@ var protector=cyl(0.11,0.11,0.95,MAT.orange,pulleyP.x-0.25,pulleyP.y-0.28,HATCH_
 protector.rotation.z=0.5;
 /* internal rig: anchor beam across the tower head + main/backup devices */
 var intRig=new THREE.Group(); rescueG.add(intRig);
-var INT_ANCHOR_Y=TOWER_H+1.7, INT_Z=0.35;
-box(2.5,0.22,0.3,MAT.darkSteel,0,INT_ANCHOR_Y+0.25,INT_Z,intRig);
-box(0.18,1.1,0.24,MAT.darkSteel,-1.15,INT_ANCHOR_Y-0.3,INT_Z,intRig);
-box(0.18,1.1,0.24,MAT.darkSteel,1.15,INT_ANCHOR_Y-0.3,INT_Z,intRig);
+// A separate cutaway is used only in the two training scenes. Do not alter
+// the reference tower's actual decks, cable runs, ladder or door dimensions.
+var drillShaft=new THREE.Group();rescueG.add(drillShaft);
+var drillFloors={};
+function buildDrillShaft(){
+  var wall=M(0x587886,.6,.1,{side:THREE.BackSide,transparent:true,opacity:.64,depthWrite:false});
+  mesh(new THREE.CylinderGeometry(2.12,2.12,56.15,56,1,true),wall,0,31.925,0,drillShaft);
+  mesh(new THREE.CylinderGeometry(2.12,2.12,3.4,56,1,true,.71,2*Math.PI-1.42),wall,0,2.15,0,drillShaft);
+  [-1,1].forEach(function(d){
+    box(.105,3.5,.14,MAT.darkSteel,1.4*d,2.1,1.62,drillShaft);
+    box(.113,1.2,.15,MAT.yellow,1.4*d,1.22,1.62,drillShaft);
+  });
+  box(2.92,.18,.14,MAT.yellow,0,3.76,1.62,drillShaft);
+  [-1,1].forEach(function(side){
+    box(.065,59,.085,MAT.steel,side*1.26,29.86,1.63,drillShaft);
+    box(.047,59,.068,MAT.yellow,side*1.31,29.86,1.58,drillShaft);
+  });
+  function deckSet(key,l,r,b,f){
+    var decks=drillFloors[key]=new THREE.Group();drillShaft.add(decks);
+    var face=new THREE.Shape();face.absarc(0,0,2.11,0,Math.PI*2,false);
+    var hole=new THREE.Path();hole.moveTo(l,-b);hole.lineTo(r,-b);hole.lineTo(r,-f);
+    hole.lineTo(l,-f);hole.closePath();face.holes.push(hole);
+    var slab=new THREE.ExtrudeGeometry(face,{depth:.105,bevelEnabled:false,curveSegments:32});
+    [9.5,19.1,28.7,38.3,47.9,57.5].forEach(function(y){
+      mesh(slab,MAT.steel,0,y-.105,0,decks).rotation.x=-Math.PI/2;
+      [l-.044,r+.044].forEach(function(x){box(.088,.036,f-b+.16,MAT.yellow,x,y+.012,(b+f)/2,decks);});
+      [b-.044,f+.044].forEach(function(z){box(r-l,.036,.088,MAT.yellow,(r+l)/2,y+.012,z,decks);});
+    });
+  }
+  deckSet('internal',-.61,1.36,-1.31,1.31);
+  deckSet('lift',.19,1.32,-.45,1.14);
+}
+buildDrillShaft();
+function syncDrillShaft(){
+  var active=ropeOn&&rescueRoute!=='external';
+  drillShaft.visible=active;
+  drillFloors.lift.visible=rescueRoute==='lift';
+  drillFloors.internal.visible=rescueRoute==='internal';
+  if(active)towerShell.visible=doorG.visible=footing.visible=interior.visible=false;
+  var useLift=active&&rescueRoute==='lift';
+  var parent=useLift?drillShaft:interior;
+  liftGuides.position.z=useLift?-.25:0;
+  if(liftG.parent!==parent)parent.add(liftG);
+}
+var INT_ANCHOR_Y=59.95, INT_Z=0;
+box(3.26,0.22,0.3,MAT.darkSteel,0,INT_ANCHOR_Y+0.25,INT_Z,intRig);
+box(.14,2.7,.22,MAT.darkSteel,-1.56,58.85,INT_Z,intRig);
+box(.14,2.7,.22,MAT.darkSteel,1.56,58.85,INT_Z,intRig);
 descenderDevice(intRig,new THREE.Vector3(0.55,INT_ANCHOR_Y,INT_Z),0xc23a1e);
 descenderDevice(intRig,new THREE.Vector3(-0.55,INT_ANCHOR_Y,INT_Z),0x2456a6);
-cyl(0.32,0.38,0.58,MAT.orange,1.25,TOWER_H+1.55,-0.7,intRig,16);
+cyl(.18,.21,.34,MAT.orange,-1.19,57.67,.88,intRig,16);
 /* dynamic rope segment helper */
 var UP=new THREE.Vector3(0,1,0), tmpD=new THREE.Vector3();
 function ropeSeg(r,color){
@@ -2693,7 +2784,7 @@ var rescuer2=firefighter(0xf3f5fa); rescueG.add(rescuer2);
 rescuer1.rotation.order='YXZ'; rescuer2.rotation.order='YXZ';
 /* harness seat board + personal descender that appear while riding */
 var seatBoard=box(0.44,0.05,0.42,MAT.darkSteel,0,0.6,-0.04,rescuer1);
-var rideDevice=new THREE.Group(); rideDevice.position.set(0.3,1.52,0.3); rescuer1.add(rideDevice);
+var rideDevice=new THREE.Group(); rideDevice.position.set(-.22,1.2,.21); rescuer1.add(rideDevice);
 box(0.16,0.24,0.12,M(0xc23a1e,0.4,0.5),0,0,0,rideDevice);
 var rdWheel=cyl(0.085,0.085,0.06,MAT.darkSteel,0,0.02,0.08,rideDevice,16); rdWheel.rotation.x=Math.PI/2;
 seatBoard.visible=false; rideDevice.visible=false;
@@ -2765,10 +2856,30 @@ function posePerson(g,pose){
 function blendPose(a,b,k){
   var out=[]; for(var i=0;i<8;i++)out.push(a[i]+(b[i]-a[i])*k); return out;
 }
-/* carrying a stretcher: arms down-forward gripping the rail, walking legs */
-function carryPose(t){
-  var s=Math.sin(t*4.6);
-  return [-0.72,0.18, -0.72,-0.18, -0.42+s*0.38,0.55+s*0.3, -0.42-s*0.38,0.55-s*0.3];
+// Scrubbing the timeline must produce the same stride at the same location.
+function demoStride(g,distance,strength,offset){
+  var span=1.04*g.scale.y,state={mode:'demo',phase:(distance/span+offset)%1,
+    stride:clamp(strength,0,1),stepLength:span,y:g.position.y,gaitSpeed:1.26};
+  if(g.userData.body)animateSuit(null,0,0,0,g,state);
+  else workerStride(g,state,0,false);
+}
+function workerStride(g,a,sit,assisted){
+  var limbs=g.userData.parts,move=a.stride*(1-sit),span=a.stepLength/g.scale.y;
+  var bob=.036*move*Math.pow(Math.cos(2*Math.PI*a.phase),2);
+  for(var i=0;i<2;i++){
+    var k=i?'R':'L',u=(a.phase+i*.5)%1,s=clamp((u-.54)/.46,0,1);
+    var reach=span*move*(.27-u+easeK(s));
+    var height=.708-bob-.064*move*Math.pow(Math.sin(s*Math.PI),2);
+    var knee=Math.acos(clamp((height*height+reach*reach-.363*.363-.353*.353)/(2*.363*.353),-1,1));
+    var hip=-Math.atan2(reach*(a.forward??1),height)-knee*.49;
+    limbs['leg'+k].rotation.set(hip*(1-sit)-1.77*sit,0,(a.lateral||0)*reach/.71);
+    limbs['shin'+k].rotation.x=knee*(1-sit)+.75*sit;
+    limbs['shoe'+k].rotation.x=-(hip+knee)*(1-sit);
+    limbs['arm'+k].rotation.x=-.16-.56*sit+.2*Math.cos(u*2*Math.PI)*move;
+    limbs['arm'+k].rotation.z=(i?1:-1)*(assisted?1.08:.08);
+  }
+  g.rotation.x=-.11*sit+.045*(1-sit);
+  g.position.y-=bob*g.scale.y;
 }
 function walkPose(t){
   var s=Math.sin(t*4.6);
@@ -2784,176 +2895,149 @@ function recommendedRoute(){
   return rescueCond.space?'internal':'external';
 }
 var ROUTE_NAME={
-  lift:'동반 리프트 (A · 가상)',
-  internal:'내부 들것 (A)',
-  external:'외부 해치 (B)'
+  lift:'리프트 동반 하강',
+  internal:'타워 내부 들것 하강 · 가상 개구부',
+  external:'지붕 밖 들것 하강 · 가상 장면'
 };
 var ROUTE_STAGES={
   lift:[
-    {until:.055,step:'A-1/7 · 상부 승강장',txt:'화재·연기가 없고 2인 동승이 허용된 리프트가 정상 작동하는 가상 상황입니다.'},
-    {until:.17,step:'A-2/7 · 함께 탑승',txt:'주황색 조끼의 작업자와 방화복을 입은 대원 한 명이 차례로 탑승합니다.'},
-    {until:.36,step:'A-3/7 · 리프트 하강',txt:'문이 닫히고 두 사람이 같은 리프트로 내려갑니다. 다른 대원은 승강장에 남습니다.'},
-    {until:.54,step:'A-4/7 · 중간 발판 통과',txt:'작업자와 대원이 안내 레일을 따라 하부 승강장까지 함께 이동합니다.'},
-    {until:.68,step:'A-5/7 · 지상 도착',txt:'리프트가 멈추고 문이 열리면 작업자와 대원이 지상 인계 지점으로 이동합니다.'},
-    {until:0.86,step:'A-6/7 · 들것 이동',txt:'요구조자를 들것에 눕혀 지상팀이 구급차 후면까지 운반합니다'},
-    {until:1.01,step:'A-7/7 · 구급차 인계',txt:'후면 도어를 열고 들것을 적재한 뒤 도어를 닫아 인계를 마칩니다'}],
+    {until:.055,step:'1/7 · 상부 승강장',txt:'화재·연기가 없고 2인 동승이 허용된 리프트가 정상 작동하는 가상 상황입니다.'},
+    {until:.17,step:'2/7 · 함께 탑승',txt:'주황색 조끼의 작업자와 방화복을 입은 대원 한 명이 차례로 탑승합니다.'},
+    {until:.36,step:'3/7 · 리프트 하강',txt:'문이 닫히고 두 사람이 같은 리프트로 내려갑니다. 다른 대원은 승강장에 남습니다.'},
+    {until:.54,step:'4/7 · 중간 발판 통과',txt:'작업자와 대원이 안내 레일을 따라 하부 승강장까지 함께 이동합니다.'},
+    {until:.68,step:'5/7 · 지상 도착',txt:'리프트가 멈추고 문이 열리면 작업자와 대원이 지상 인계 지점으로 이동합니다.'},
+    {until:0.86,step:'6/7 · 들것 이동',txt:'요구조자를 들것에 눕혀 지상팀이 구급차 후면까지 운반합니다'},
+    {until:1.01,step:'7/7 · 구급차 인계',txt:'후면 도어를 열고 들것을 적재한 뒤 도어를 닫아 인계를 마칩니다'}],
   internal:[
-    {until:0.10,step:'A-1/7 · 시작 전 확인',txt:'들것으로 이동하는 상황입니다. 상부에서 아래까지 이어지는 공간을 살펴보세요.'},
-    {until:0.22,step:'A-2/7 · 앵커 설치',txt:'타워 상부 앵커 빔에 주 하강장치와 백업 로프 설치, 들것 브라이들 4점 연결'},
-    {until:0.34,step:'A-3/7 · 하강 시작',txt:'상부 조작자가 속도를 제어하고, 동행 대원은 하네스에 앉아 들것을 가이드합니다'},
-    {until:0.62,step:'A-4/7 · 내부 하강',txt:'타워 내부 공간으로 들것을 내립니다 — 벽·케이블·플랫폼과 간섭을 계속 확인'},
-    {until:0.68,step:'A-5/7 · 하부 도착',txt:'하부에서 수신팀이 들것을 받아 출입문 밖으로 이동합니다'},
-    {until:0.86,step:'A-6/7 · 들것 이동',txt:'착지 후 로프를 분리하고 지상팀이 들것을 구급차 후면까지 운반합니다'},
-    {until:1.01,step:'A-7/7 · 구급차 인계',txt:'후면 도어를 열고 들것을 적재한 뒤 도어를 닫아 인계를 마칩니다 — 내부 화재·연기가 있으면 이 경로는 금지'}],
+    {until:0.10,step:'1/7 · 시작 전 확인',txt:'교육용 가상 타워입니다. 들것과 동행 대원이 통과할 개구부를 층마다 넓게 설정했습니다.'},
+    {until:0.22,step:'2/7 · 통로 확인',txt:'들것과 동행 대원은 이미 개구부 위에 매달려 있습니다. 아래층의 빈 공간을 확인해 보세요.'},
+    {until:0.34,step:'3/7 · 하강 시작',txt:'상부 조작자가 속도를 제어하고, 동행 대원은 하네스에 앉아 들것을 가이드합니다'},
+    {until:0.62,step:'4/7 · 내부 하강',txt:'노란 테두리가 발판의 열린 부분입니다. 들것과 대원이 이 공간으로 내려갑니다.'},
+    {until:0.68,step:'5/7 · 하부 도착',txt:'하부에서 수신팀이 들것을 받아 출입문 밖으로 이동합니다'},
+    {until:0.86,step:'6/7 · 들것 이동',txt:'착지 후 로프를 분리하고 지상팀이 들것을 구급차 후면까지 운반합니다'},
+    {until:1.01,step:'7/7 · 구급차 인계',txt:'후문이 열리면 대원은 차 밖에 멈추고 들것만 레일을 따라 들어갑니다.'}],
   external:[
-    {until:0.10,step:'B-1/7 · 시작 전 확인',txt:'지붕 구조를 가정한 비교 장면입니다. 참고 기종의 대피용 해치는 바닥에 있습니다.'},
-    {until:0.22,step:'B-2/7 · 시스템 설치',txt:'후방 서비스 해치 앵커 2점에 주/백업 로프, 해치 모서리 도르래와 로프보호대 설치'},
-    {until:0.34,step:'B-3/7 · 해치 밖으로',txt:'상부 조작자가 내보내고 동행 대원은 하네스에 앉아 한 손은 로프, 다른 손은 들것 가이드'},
-    {until:0.62,step:'B-4/7 · 외부 하강',txt:'동행 대원이 발로 타워 벽을 가볍게 밀어 거리를 유지하고 태그라인이 회전을 막습니다'},
-    {until:0.68,step:'B-5/7 · 착지',txt:'지상 수신팀이 태그라인으로 흔들림을 잡고 착지 지점에서 받습니다'},
-    {until:0.86,step:'B-6/7 · 들것 이동',txt:'착지 후 로프를 분리하고 지상팀이 들것을 구급차 후면까지 운반합니다'},
-    {until:1.01,step:'B-7/7 · 구급차 인계',txt:'후면 도어를 열고 들것을 적재한 뒤 도어를 닫아 인계를 마칩니다 — 이후 장치·로프 회수와 재점검'}]
+    {until:0.10,step:'1/7 · 시작 전 확인',txt:'지붕 구조를 가정한 비교 장면입니다. 참고 기종의 대피용 해치는 바닥에 있습니다.'},
+    {until:0.22,step:'2/7 · 시스템 설치',txt:'지붕 위에 있는 들것을 들어 올려 외벽 바깥으로 옮기는 가상 장면입니다.'},
+    {until:0.34,step:'3/7 · 지붕 가장자리',txt:'들것 전체가 지붕 가장자리를 벗어난 뒤에 하강을 시작합니다.'},
+    {until:0.62,step:'4/7 · 외부 하강',txt:'지붕과 외벽을 벗어난 들것이 지상의 인계 지점으로 내려갑니다.'},
+    {until:0.68,step:'5/7 · 착지',txt:'지상 수신팀이 태그라인으로 흔들림을 잡고 착지 지점에서 받습니다'},
+    {until:0.86,step:'6/7 · 들것 이동',txt:'착지 후 로프를 분리하고 지상팀이 들것을 구급차 후면까지 운반합니다'},
+    {until:1.01,step:'7/7 · 구급차 인계',txt:'후문이 열리면 대원은 차 밖에 멈추고 들것만 레일을 따라 들어갑니다.'}]
 };
 var rescueT=0, rescueStageIdx=-1;
-var rescuePaused=false,followRescue=false,rescueDuration=reduced?72:56;
+var rescuePaused=false,followRescue=false,rescueDuration=reduced?94:86;
 var followTarget=new THREE.Vector3(),followOffset=new THREE.Vector3();
 var stageEl=document.getElementById('rescueStage');
-var groundOffset=new THREE.Vector3(9,4,-7);
+var groundOffset=new THREE.Vector3(4.3,2.35,-5.1);
 var stageStepEl=document.getElementById('rescueStep');
 var stageTxtEl=document.getElementById('rescueTxt');
 var stageBarEl=document.getElementById('rescueBar');
 function easeK(u){return u<=0?0:u>=1?1:u*u*(3-2*u);}
 function smooth(a,b,u){return easeK((u-a)/(b-a));}
-function keyLerp(keys,u){
-  for(var i=0;i<keys.length-1;i++){
-    if(u<=keys[i+1][0]){
-      var k=easeK((u-keys[i][0])/(keys[i+1][0]-keys[i][0]));
-      return new THREE.Vector3(
-        keys[i][1]+(keys[i+1][1]-keys[i][1])*k,
-        keys[i][2]+(keys[i+1][2]-keys[i][2])*k,
-        keys[i][3]+(keys[i+1][3]-keys[i][3])*k);
-    }
-  }
-  var last=keys[keys.length-1]; return new THREE.Vector3(last[1],last[2],last[3]);
+var HANDOVER_PATHS={};
+function carryLane(route,points){
+  var lane=points.map(function(p){return new THREE.Vector3(p[0],0,p[1]);});
+  lane.push(AMB_APPROACH.clone().addScaledVector(AMB_REAR_DIR,2.45),AMB_APPROACH.clone());
+  lane.forEach(function(p){p.y=0;});
+  HANDOVER_PATHS[route]=new THREE.CatmullRomCurve3(lane);
 }
-function placeGroundTeam(route,receiveK,t){
-  var spots=route==='external'
-    ?[[5.4,HATCH_Z+2.1,-2.2],[4.7,HATCH_Z-1.9,-2.6],[6.3,HATCH_Z+0.1,-2.4]]
-    :[[2.6,5.2,-2.6],[-2.2,4.6,2.6],[3.4,3.4,-2.2]];
-  groundTeam.forEach(function(gp,i){
-    gp.position.set(spots[i][0],0.35,spots[i][1]);
-    gp.rotation.set(0,spots[i][2],0);
-    posePerson(gp,i===2?blendPose(POSE.tagline,POSE.receive,receiveK)
-                       :blendPose(POSE.stand,POSE.receive,receiveK));
-  });
-  var lx=route==='external'?3.0:0, lz=route==='external'?HATCH_Z:route==='lift'?4.6:3.6;
-  landMat.position.set(lx,0.4,lz); landRing.position.set(lx,0.46,lz);
-  landCones.forEach(function(c,i){
-    var a=i/6*Math.PI*2;
-    c.position.set(lx+Math.cos(a)*2.7,0.72,lz+Math.sin(a)*2.7);
-  });
-  medKit.position.set(lx+2.9,0.62,lz+1.6);
-  return spots;
-}
-/* ---- final stage, identical for versions A and B: landing -> ground
-   team carries the stretcher to the ambulance -> rear doors open ->
-   stretcher loaded -> doors close. u 0.68..1.0 of the cycle. ---- */
-var HANDOVER_PATHS={
-  external:new THREE.CatmullRomCurve3([
-    new THREE.Vector3(3.0,0,HATCH_Z+0.3),new THREE.Vector3(7.5,0,0.5),
-    new THREE.Vector3(10.5,0,6.0),new THREE.Vector3(10.2,0,10.0),
-    new THREE.Vector3(9.68,0,12.83),AMB_APPROACH.clone()]),
-  internal:new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0,0,0.8),new THREE.Vector3(0,0,3.9),
-    new THREE.Vector3(4.0,0,6.8),new THREE.Vector3(8.0,0,9.8),
-    new THREE.Vector3(9.68,0,12.83),AMB_APPROACH.clone()]),
-  lift:new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.4,0,4.6),new THREE.Vector3(4.0,0,7.2),
-    new THREE.Vector3(8.0,0,10.0),
-    new THREE.Vector3(9.68,0,12.83),AMB_APPROACH.clone()])
-};
+carryLane('internal',[[0,.8],[0,3.3],[0,4.45],[2.5,6.95],[7.65,10.24]]);
+carryLane('lift',[[.4,4.6],[.4,5.95],[3.3,8.1],[7.65,10.24]]);
+carryLane('external',[[4.5,HATCH_Z+.3],[4.5,-1.3],[6.6,2.8],[9.2,8.2]]);
 function groundYAt(x,z){
   var r=Math.hypot(x,z);
-  if(r<8.6)return 0.35;
-  if(r>10.2)return 0.1;
-  return 0.35-(r-8.6)/1.6*0.25;
+  return .35-.19*smooth(9,9.48,r)-.06*smooth(13.45,14,r);
+}
+function rearSpace(x,z){
+  return AMB_REAR.clone().addScaledVector(AMB_FRONT,z).addScaledVector(new THREE.Vector3(AMB_FRONT.z,0,-AMB_FRONT.x),x);
+}
+var doorSpot=rearSpace(1.54,-.78);
+function placeGroundTeam(route){
+  var start=HANDOVER_PATHS[route].points[0],x=start.x,z=start.z;
+  var spots=[[x-.76,z,1.57],route==="lift"?[-1.05,z-1.59,.5]:[x,z-1.59,0],[doorSpot.x,doorSpot.z,AMB_YAW-1.34]];
+  groundTeam.forEach(function(g,i){
+    var spot=spots[i];
+    g.position.set(spot[0],groundYAt(spot[0],spot[1]),spot[1]);
+    g.rotation.set(0,spot[2],0);
+    demoStride(g,0,0,0);
+  });
+  if(route==='internal'){x=0;z=4.35;}
+  landMat.position.set(x,.31,z); landRing.position.set(x,.36,z);
+  landCones.forEach(function(c,i){
+    c.position.set(x+(i%2?1:-1)*(route==='external'?1.93:3.3),.71,z-1.9+Math.floor(i/2)*1.18);
+  });
+  medKit.position.set(x+3.35,.62,z-1.32);
+  return spots;
+}
+// The loading tray supports the litter while the crew stays outside the van.
+var loadRails=[-.266,.266].map(function(x){
+  var bar=box(.061,.065,1,MAT.steel,0,0,0,rescueG);bar.rotation.y=AMB_YAW;return bar;
+});
+function carryFraction(u){
+  var x=clamp((u-.7)/.166,0,1),r=.09;
+  return (x<r?x*x/(2*r):x>1-r?1-r-(1-x)*(1-x)/(2*r):x-r/2)/(1-r);
 }
 function updateHandover(route,u,t){
-  var curve=HANDOVER_PATHS[route];
-  var carryK=easeK((u-0.70)/0.16);
-  var loadK=smooth(0.885,0.945,u);
-  var doorK=smooth(0.845,0.885,u)*(1-smooth(0.95,0.985,u));
-  tailgate.rotation.x=doorK*1.67;
-  var pos=curve.getPointAt(Math.min(carryK,1));
-  var tan=curve.getTangentAt(Math.min(carryK,1));
-  var pathYaw=Math.atan2(tan.x,tan.z);
-  var yaw=pathYaw*smooth(0.68,0.75,u);
-  if(loadK>0)yaw=AMB_YAW;
-  var liftK=smooth(0.68,0.71,u);
-  var sy=1.15+(1.02-1.15)*liftK+Math.sin(t*4.6)*0.018*(carryK>0&&carryK<1?1:0);
-  var spos=new THREE.Vector3(pos.x,sy,pos.z);
-  if(loadK>0){
-    spos.lerpVectors(new THREE.Vector3(AMB_APPROACH.x,1.02,AMB_APPROACH.z),
-      new THREE.Vector3(AMB_BED.x,.88,AMB_BED.z),loadK);
-  }
-  stretcher.position.copy(spos);
+  var curve=HANDOVER_PATHS[route],k=carryFraction(u),join=smooth(.68,.7,u);
+  var door=smooth(.823,.863,u)*(1-smooth(.956,.995,u));
+  tailgate.rotation.x=door*1.67;
+  var pos=curve.getPointAt(k),tan=curve.getTangentAt(k);
+  var yaw=k===1?AMB_YAW:Math.atan2(tan.x,tan.z);
+  var distance=k*curve.getLength();
+  var reach=smooth(.865,.885,u),load=smooth(.886,.944,u);
+  var tray=reach*clamp(1-4.01*load/3.22,0,1);
+  loadRails.forEach(function(bar,i){
+    var length=3.22*tray;
+    bar.visible=length>.002;
+    bar.scale.z=length+.32;
+    bar.position.copy(rearSpace(i?.266:-.266,(.32-length)/2));bar.position.y=.868;
+  });
+  var ground=groundYAt(pos.x,pos.z);
+  stretcher.position.copy(pos).lerp(AMB_BED,load);
+  stretcher.position.y=ground+.8+.07*smooth(.77,.85,u);
   stretcher.rotation.set(0,yaw,0);
-  /* ropes detached once the team has the stretcher */
   [segMain,segBackup,segMainTop,segBackupTop,segGuide,segTag1,segTag2,
    segTether,segSeatL,segSeatR,segLink,masterRing].forEach(function(m){m.visible=false;});
   segBridle.forEach(function(m){m.visible=false;});
-  seatBoard.visible=false; rideDevice.visible=false;
-  /* carriers: ground team head + foot, R1 on the side, third member
-     walks ahead to open the rear doors */
-  var cosY=Math.cos(yaw), sinY=Math.sin(yaw);
-  function carrier(person,ox,oz,phase){
-    var stepAside=loadK>0.55?(loadK-0.55)/0.45:0;
-    var lx=ox+(ox===0?(phase>2?1:-1)*stepAside*0.85:ox*stepAside*0.6);
-    var wx=spos.x+lx*cosY+oz*sinY;
-    var wz=spos.z-lx*sinY+oz*cosY;
-    var walking=carryK>0&&carryK<1;
-    person.position.set(wx,groundYAt(wx,wz)+(walking?Math.abs(Math.sin(t*4.6+phase))*0.045:0),wz);
-    person.rotation.set(0,yaw,0);
-    posePerson(person,u>0.95?POSE.stand:carryPose(t+phase*0.7));
+  seatBoard.visible=rideDevice.visible=false;
+  // Keep even the trailing rescuer beyond the full tailgate sweep.
+  var advance=Math.min(2.42,4.01*load),release=smooth(.89,.915,u);
+  var speed=smooth(.7,.712,u)*(1-smooth(.854,.866,u));
+  function carrier(g,side,phase){
+    var push=!side,dx=side*(.755+.47*release),dz=push?-1.59:0;
+    var move=push?advance:Math.min(.66,advance);
+    var goal=pos.clone();
+    goal.x+=Math.cos(yaw)*dx+Math.sin(yaw)*(dz+move);
+    goal.z+=-Math.sin(yaw)*dx+Math.cos(yaw)*(dz+move);
+    var fromYaw=g.rotation.y;
+    g.position.lerp(goal,join);
+    if(push&&route==="lift"){move+=1.45*join;}
+    g.position.y=groundYAt(g.position.x,g.position.z);
+    var face=yaw-side*.28*join-side*release*.64;
+    if(push&&route==="lift")face+=4*join*(1-join)*1.43;
+    var turn=route==="lift"&&push?1:join;
+    g.rotation.set(0,fromYaw+(face-fromYaw)*turn,0);
+    var stepping=push?smooth(.886,.899,u)*(1-smooth(.914,.922,u)):smooth(.886,.896,u)*(1-smooth(.904,.918,u));
+    demoStride(g,distance+move+.47*release*Math.abs(side),speed+stepping+(push&&route==="lift"?4*join*(1-join):0),phase);
+    var grip=join*(1-(push?smooth(.913,.925,u):release));
+    ['L','R'].forEach(function(key,i){
+      if(side&&(i?1:-1)===side)return;
+      var parts=g.userData.parts,arm=parts['arm'+key],elbow=parts['elbow'+key];
+      arm.rotation.x+=((push?-.79:.19)-arm.rotation.x)*grip;
+      arm.rotation.z+=((push?0:-side*.21)-arm.rotation.z)*grip;
+      elbow.rotation.x+=((push?-.62:-1.42)-elbow.rotation.x)*grip;
+    });
   }
-  carrier(groundTeam[0],0,1.32,0);
-  carrier(groundTeam[1],0,-1.32,3.1);
-  carrier(rescuer1,0.7,0,1.6);
-  var opener=groundTeam[2];
-  var sideV=new THREE.Vector3(Math.cos(AMB_YAW),0,-Math.sin(AMB_YAW));
-  var doorSpot=AMB_REAR.clone().addScaledVector(AMB_REAR_DIR,1.0).addScaledVector(sideV,1.55);
-  var walkK=easeK((u-0.70)/0.145);
-  var startSpot=new THREE.Vector3(opener.position.x,0,opener.position.z);
-  if(u<0.70)startSpot.set(opener.position.x,0,opener.position.z);
-  var oPos=doorSpot.clone();
-  if(walkK<1){
-    /* walk from wherever the receiving spot was toward the doors */
-    var from=route==='external'?new THREE.Vector3(6.3,0,HATCH_Z+0.1)
-      :new THREE.Vector3(3.4,0,3.4);
-    oPos.lerpVectors(from,doorSpot,walkK);
-  }
-  if(u>0.95)oPos.addScaledVector(AMB_REAR_DIR,smooth(0.95,0.99,u)*0.9);
-  opener.position.set(oPos.x,groundYAt(oPos.x,oPos.z)+
-    (walkK>0&&walkK<1?Math.abs(Math.sin(t*4.6))*0.045:0),oPos.z);
-  opener.rotation.set(0,walkK<1?Math.atan2(doorSpot.x-oPos.x,doorSpot.z-oPos.z):AMB_YAW,0);
-  posePerson(opener,walkK<1?walkPose(t):(doorK>0&&doorK<1?POSE.receive:POSE.stand));
-  /* conscious casualty (lift route) lies down on the stretcher */
-  if(route==='lift'){
-    var lieK=smooth(0.68,0.72,u);
-    var headDir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-    var lying=spos.clone().addScaledVector(headDir,-0.82);
-    lying.y=spos.y+0.2;
-    casualty.position.lerpVectors(new THREE.Vector3(0.4,0.35,3.55),lying,lieK);
-    casualty.rotation.set(-Math.PI/2*lieK,0.4+(yaw+Math.PI-0.4)*lieK,0);
-    posePerson(casualty,blendPose(POSE.land,POSE.stand,lieK));
-  }
+  carrier(groundTeam[0],-1,.41);carrier(rescuer1,1,.08);carrier(groundTeam[1],0,.72);
+  posePerson(groundTeam[2],blendPose(POSE.stand,POSE.operate,4*door*(1-door)));
 }
 // Two occupants share one moving cabin. All transforms depend only on stage time
 // so seeking backwards restores the same doors, footing and passenger positions.
 function liftEvacuation(u,t){
   var boarding=smooth(.054,.110,u),behind=smooth(.096,.151,u);
   var down=smooth(.17,.54,u),floorY=57.50+(.35-57.50)*down;
-  var open=1-smooth(.15,.17,u)+smooth(.54,.557,u)-smooth(.617,.642,u);
+  var open=1-smooth(.152,.17,u)+smooth(.54,.557,u)-smooth(.624,.642,u);
   liftCage.position.y=floorY+1.01;
   liftCage.scale.z=1.34;
   liftGate.scale.y=Math.max(.02,1-open);
@@ -2961,18 +3045,18 @@ function liftEvacuation(u,t){
   liftGate.visible=true;
   [segMain,segBackup,segMainTop,segBackupTop,segGuide,segTag1,segTag2,segTether,seatBoard,rideDevice]
     .forEach(function(m){m.visible=false;});
-  var out1=smooth(.556,.595,u),out2=smooth(.586,.62,u);
-  var path1=smooth(.585,.652,u),path2=smooth(.611,.68,u);
+  var out1=smooth(.557,.589,u),out2=smooth(.585,.622,u);
+  var path1=smooth(.589,.652,u),path2=smooth(.622,.68,u);
   function rider(person,k,z,x0,z0,exit,street,x1,z1,phase){
-    var x=x0+(.75-x0)*k-.75*exit+x1*smooth(.31,.69,street);
-    var depth=z0+(z-z0)*k+(.30-z)*exit+(z1-.30)*street;
+    var x=x0+(.75-x0)*k-.75*exit+x1*smooth(.49,.91,street);
+    var depth=z0+(z-z0)*k+(z1-z)*street;
     var moving=clamp(4*(k*(1-k)+exit*(1-exit)+street*(1-street)),0,1);
-    person.position.set(x,floorY+moving*.028*Math.abs(Math.sin(t*5+phase)),depth);
+    person.position.set(x,floorY,depth);
     person.rotation.set(0,Math.PI*.5-Math.PI*smooth(.54,.565,u)+Math.PI*.5*smooth(.75,1,exit)+.4*street,0);
-    posePerson(person,blendPose(POSE.stand,walkPose(t*1.35+phase),moving));
+    demoStride(person,k*Math.hypot(.75-x0,z-z0)+exit*.75+street*Math.hypot(x1,z1-z),moving,phase);
   }
-  rider(casualty,boarding,.655,-.065,.38,out1,path1,.4,3.55,0);
-  rider(rescuer1,behind,.075,-.13,-.274,out2,path2,1.1,4.6,.6);
+  rider(casualty,boarding,.655,-.22,.70,out1,path1,.4,4.6,0);
+  rider(rescuer1,behind,.074,-.25,.074,out2,path2,1.155,4.6,.6);
   rescuer2.position.set(-.66,57.5,-.49);
   rescuer2.rotation.set(0,1.13,0);
   posePerson(rescuer2,POSE.operate);
@@ -2983,14 +3067,14 @@ function updateRescue(dt,t){
   var u=rescueT/rescueDuration;
   if(u>=1&&!rescuePaused){rescuePaused=true;syncPlayback();}
   var route=rescueRoute;
-  var receiveK=smooth(0.58,0.68,u);
-  var spots=placeGroundTeam(route,receiveK,t);
+  var spots=placeGroundTeam(route);
+  demoStride(rescuer1,0,0,0);
   extRig.visible=(route==='external');
   intRig.visible=(route==='internal');
   hatchLid.rotation.x=(route==='external')?-1.9:0;
-  casualty.visible=(route==='lift');
+  casualty.visible=route==='lift'&&u<.68;
   stretcher.visible=(route!=='lift'||u>=0.68);
-  stretcherPatient.visible=(route!=='lift');
+  stretcherPatient.visible=true;
   masterRing.visible=(route!=='lift'&&u<0.69);
   segBridle.forEach(function(m){m.visible=(route!=='lift'&&u<0.69);});
   [segSeatL,segSeatR,segLink].forEach(function(m){m.visible=(route!=='lift'&&u<0.69);});
@@ -3003,19 +3087,13 @@ function updateRescue(dt,t){
     liftCage.position.y=52; /* parked clear of the lowering path */
     var internal=(route==='internal');
     if(internal){
-      sp=keyLerp([
-        [0,0,TOWER_H+2.0,-0.6],[0.10,0,TOWER_H+2.0,-0.6],
-        [0.22,0,TOWER_H+0.6,INT_Z],[0.34,0,52,INT_Z],
-        [0.48,0,34,INT_Z],[0.62,0,8,0.45],
-        [0.68,0,1.15,0.8],[1,0,1.15,0.8]],u);
-      swayAmp=u>0.22&&u<0.66?Math.sin((u-0.22)/0.44*Math.PI)*0.35:0;
+      sp=new THREE.Vector3(0,58.22-(58.22-1.15)*smooth(.22,.68,u),.8*smooth(.612,.68,u));
+      swayAmp=0;
     }else{
-      sp=keyLerp([
-        [0,0.2,HATCH_Y+0.55,HATCH_Z],[0.10,0.2,HATCH_Y+0.55,HATCH_Z],
-        [0.22,1.15,HATCH_Y+0.5,HATCH_Z],[0.34,2.45,HATCH_Y-0.9,HATCH_Z],
-        [0.48,2.7,HATCH_Y-13,HATCH_Z],[0.62,2.95,7.5,HATCH_Z+0.15],
-        [0.68,3.0,1.15,HATCH_Z+0.3],[1,3.0,1.15,HATCH_Z+0.3]],u);
-      swayAmp=u>0.34&&u<0.68?Math.sin((u-0.34)/0.34*Math.PI):0;
+      var travelOut=smooth(.114,.32,u),lower=smooth(.34,.68,u);
+      sp=new THREE.Vector3(1.05+2.49*travelOut+.96*lower,
+        HATCH_Y+.68+.24*smooth(.05,.11,u)-(HATCH_Y+.92-1.15)*lower,HATCH_Z+.3*lower);
+      swayAmp=.24*Math.sin(Math.PI*lower);
     }
     sway=Math.sin(t*0.85)*0.3*swayAmp;
     sp.x+=sway; sp.z+=Math.cos(t*0.62)*0.14*swayAmp;
@@ -3038,31 +3116,20 @@ function updateRescue(dt,t){
       var devBackP=anchorB.clone(); devBackP.x+=0.28; devBackP.y+=0.1;
       setSeg(segMainTop,devMainP,pulleyP);
       setSeg(segMain,pulleyP,master);
-      setSeg(segBackupTop,devBackP,new THREE.Vector3(1.55,HATCH_Y+0.6,HATCH_Z-0.35));
-      setSeg(segBackup,new THREE.Vector3(1.55,HATCH_Y+0.6,HATCH_Z-0.35),
+      setSeg(segBackupTop,devBackP,backupP);
+      setSeg(segBackup,backupP,
         new THREE.Vector3(master.x-0.12,master.y+0.05,master.z-0.12));
       protector.position.set(pulleyP.x-0.18,pulleyP.y-0.42,HATCH_Z);
       pulleyWheel.rotation.z-=dt*(u>0.34&&u<0.68?2.4:0.2);
     }
     /* R1: standing guide on the roof/platform, then seated in the harness
        beside the stretcher under rope tension, knees bent at landing */
-    var seatK=smooth(0.20,0.34,u)*(1-smooth(0.62,0.68,u));
-    var landK=smooth(0.62,0.68,u);
-    if(internal){
-      r1=keyLerp([
-        [0,1.05,TOWER_H+1.3,0.4],[0.22,0.92,TOWER_H+0.4,INT_Z],
-        [0.34,0.9,51.4,INT_Z],[0.48,0.9,33.4,INT_Z],
-        [0.62,0.95,7.4,0.45],[0.68,1.05,0.35,1.1],[1,1.05,0.35,1.1]],u);
-    }else{
-      r1=keyLerp([
-        [0,1.15,HATCH_Y+0.05,HATCH_Z+0.55],[0.22,1.95,HATCH_Y+0.05,HATCH_Z+0.5],
-        [0.34,3.4,HATCH_Y-1.55,HATCH_Z+0.35],[0.48,3.65,HATCH_Y-13.6,HATCH_Z+0.35],
-        [0.62,3.9,6.9,HATCH_Z+0.5],[0.68,4.0,0.35,HATCH_Z+0.65],[1,4.0,0.35,HATCH_Z+0.65]],u);
-    }
-    r1.x+=sway*0.92; r1.z+=Math.cos(t*0.62)*0.12*swayAmp;
+    var landK=smooth(.641,.68,u);
+    var seatK=(internal?1:smooth(.033,.115,u))*(1-landK);
+    r1=sp.clone();r1.x+=.755;r1.y-=.8-.185*seatK;
+    if(!internal&&u<.34)r1.y=Math.max(r1.y,HATCH_Y+.02-2*smooth(.2,.34,u));
     rescuer1.position.copy(r1);
-    rescuer1.rotation.set(-0.14*seatK+0.1*landK,-Math.PI/2+Math.sin(t*0.5)*0.06*swayAmp,
-      Math.sin(t*0.85)*0.05*swayAmp);
+    rescuer1.rotation.set(-.11*seatK+.08*landK,-Math.PI*.5*(1-seatK),0);
     posePerson(rescuer1,blendPose(blendPose(POSE.operate,POSE.seated,seatK),POSE.land,landK));
     seatBoard.visible=seatK>0.08; rideDevice.visible=seatK>0.08;
     var chest=new THREE.Vector3(r1.x,r1.y+1.18,r1.z);
@@ -3075,34 +3142,34 @@ function updateRescue(dt,t){
       new THREE.Vector3(sp.x+(internal?0.36:0.36),sp.y+0.12,sp.z));
     /* R2: top operator at the device, leaning over the edge while lowering */
     if(internal){
-      rescuer2.position.set(1.1,TOWER_H+1.3,-0.85);
-      rescuer2.rotation.set(0.18,-2.2,0);
+      rescuer2.position.set(-1.13,57.5,-.13);
+      rescuer2.rotation.set(.08,1.46,0);
     }else{
-      rescuer2.position.set(-0.15+Math.sin(t*0.5)*0.05,HATCH_Y+0.05,HATCH_Z-1.05);
+      rescuer2.position.set(-1.1,HATCH_Y+.05,HATCH_Z-.34);
       rescuer2.rotation.set(u>0.22&&u<0.68?0.2:0.04,1.25,0);
     }
     posePerson(rescuer2,POSE.operate);
-    /* guide + tag lines from the ground receiving team (external), or only
-       for the final metres inside (internal) */
-    var tagOn=(!internal||u>0.56)&&u<0.69;
-    segGuide.visible=!internal&&u<0.69; segTag1.visible=tagOn; segTag2.visible=tagOn;
-    var g1=new THREE.Vector3(spots[0][0],1.7,spots[0][1]);
-    var g2=new THREE.Vector3(spots[1][0],1.7,spots[1][1]);
-    var g3=new THREE.Vector3(spots[2][0],1.7,spots[2][1]);
-    if(!internal)setSeg(segGuide,pulleyP,g3);
+    // Tag lines attach only on the outdoor route.
+    var tagOn=!internal&&u>.32&&u<.68;
+    segGuide.visible=false; segTag1.visible=tagOn; segTag2.visible=tagOn;
+    var g1=new THREE.Vector3(spots[0][0]+.18,1.39,spots[0][1]);
+    var g2=new THREE.Vector3(spots[1][0],1.39,spots[1][1]+.22);
+
+
     if(tagOn){
-      setSeg(segTag1,new THREE.Vector3(sp.x+0.3,sp.y+0.1,sp.z+0.9),g1);
+      posePerson(groundTeam[0],POSE.tagline);posePerson(groundTeam[1],POSE.tagline);
+      setSeg(segTag1,new THREE.Vector3(sp.x-.34,sp.y+.1,sp.z+.9),g1);
       setSeg(segTag2,new THREE.Vector3(sp.x+0.3,sp.y+0.1,sp.z-0.9),g2);
     }
   }
   if(u>=0.68)updateHandover(route,u,t);
-  else{tailgate.rotation.x=0;}
+  else{tailgate.rotation.x=0;loadRails.forEach(function(bar){bar.visible=false;});}
   var stages=ROUTE_STAGES[route];
   var idx=0; while(idx<stages.length-1&&u>=stages[idx].until)idx++;
   if(idx!==rescueStageIdx){
 
     rescueStageIdx=idx;
-    stageStepEl.textContent=(route==='external'?'가상 · ':'')+stages[idx].step;
+    stageStepEl.textContent=({lift:'리프트',internal:'내부 들것',external:'지붕 밖'})[route]+' '+stages[idx].step;
     stageTxtEl.textContent=stages[idx].txt;
     syncPlayback();
   }
@@ -3115,8 +3182,7 @@ function updateRescue(dt,t){
     if(route==='external'){
       followOffset.set(6.2,2.8,-7).lerp(groundOffset,ground);
     }else if(route==='internal'){
-      var angle=2.5-.27*ground;
-      followOffset.set(9.7*Math.sin(angle),2+ground*2,9.7*Math.cos(angle));
+      followOffset.set(4.75,3.55,-3.65).lerp(groundOffset,ground);
     }else{
       var close=smooth(.552,.74,u);
       var cabinEye=new THREE.Vector3(5.2,.66,1.27);
@@ -3125,6 +3191,7 @@ function updateRescue(dt,t){
       cabinEye.set(5.2-4.24*off,.66+1.05*off,1.27+4.05*off);
       followOffset.lerpVectors(cabinEye,groundOffset,close);
     }
+    followOffset.lerp(new THREE.Vector3(2.82,1.55,-5.47),smooth(.827,.913,u));
     if(camera.aspect<0.8)followOffset.multiplyScalar(1.14);
     if(innerHeight<500)followOffset.multiplyScalar(1.25);
     controls.target.copy(followTarget);
@@ -4064,7 +4131,7 @@ function updateDroneSpray(t){
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
     desc:'아래 <b>내부</b>를 누르면 주축부터 하부 전기실까지 일곱 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>A 내부</b>에서 작업자와 대원의 리프트 동승을 보고 <b>조건</b>에서 들것을 선택해 보세요. <b>B 해치</b>에서는 외부로 이동하는 경로를 비교할 수 있습니다.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>3인 구조 미션</b> 아래에서 리프트 동반 하강, 타워 내부 들것 하강, 지붕 밖 들것 하강을 각각 재생해 보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 처음에는 부품 이름이 표시되며 훈련 도구에서 끌 수 있습니다.</p>',
     note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 장비 비교 자료의 대형 기종 수치와 구조 시연은 별도 예시입니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','doeWind','oshaWind','gwoArt']},
   nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
@@ -4112,7 +4179,7 @@ var PARTS={
     note:'장비용 정격은 사람을 매달거나 구조하는 용도의 승인을 의미하지 않습니다.',src:['v100']},
   hatch:{k:'구조 동선',name:'지붕 개구부와 바닥 해치',loc:'지붕 출입 · 바닥 장비 인양 및 대피용 개구부',
     desc:'해치 버튼을 반복해서 누르면 바닥과 지붕을 번갈아 봅니다. 참고 기종의 지붕에는 풍향·풍속 센서와 열 수 있는 채광창이 있습니다. 사양서에서 장비 인양과 대피에 사용하는 해치는 바닥에 구분돼 있습니다.',
-    note:'B 해치는 경로 비교용으로 지붕에 별도 구조 장비를 배치한 가상 장면입니다. 실제 기종의 구조 절차나 인증 앵커 위치를 나타내지 않습니다.',src:['v100']},
+    note:'지붕 밖 들것 하강은 경로 비교용으로 지붕에 별도 구조 장비를 배치한 가상 장면입니다. 실제 기종의 구조 절차나 인증 앵커 위치를 나타내지 않습니다.',src:['v100']},
   feeders:{k:'타워 내부',name:'전력 케이블과 여유 루프',loc:'나셀 하부 → 요 링 → 타워 배전반',
     desc:'나셀이 바람을 따라 회전할 때 케이블이 움직일 여유를 둡니다. 상단의 굽은 선과 타워 뒤쪽으로 이어지는 3상 케이블을 확인하세요. 경로와 곡률은 교육용 예시입니다.',src:['v100']},
   tower:{k:'외부 구조',name:'타워 (Tower)',loc:'허브 높이 95 m · 상부로 갈수록 좁아지는 강재 원통',
@@ -4120,7 +4187,7 @@ var PARTS={
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
     act:['내부 진입 전 상·하부 연기 상황과 작업자 위치 파악','진입조는 공기호흡기·열화상카메라·유도 로프 준비']},
   ladder:{k:'타워 내부',name:'사다리 · 서비스 리프트',loc:'타워 내부 벽면 · 전 구간',
-    desc:'작업자는 보통 소형 리프트나 사다리로 오르내립니다. A 내부 시연은 화재와 연기가 없고 2인 동승이 허용된 정상 리프트를 가정합니다. 실제 이용 여부는 해당 설비의 운행 조건과 현장 구조계획에 따릅니다. 추락방지 레일이 사다리 중앙에 있습니다.',
+    desc:'작업자는 보통 소형 리프트나 사다리로 오르내립니다. 리프트 동반 하강 시연은 화재와 연기가 없고 2인 동승이 허용된 정상 리프트를 가정합니다. 실제 이용 여부는 해당 설비의 운행 조건과 현장 구조계획에 따릅니다. 추락방지 레일이 사다리 중앙에 있습니다.',
     haz:['장거리 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
     act:['구조대상자 체력·부상 상태에 따라 로프 하강·들것 구조 선택','사다리 구간별 플랫폼에서 휴식·교대 지점 설정']},
   baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 하단 · 배전반과 제어 설비',
@@ -4130,8 +4197,8 @@ var PARTS={
     desc:'타워 내부로 들어가는 유일한 문입니다. 내부 화재 시 이 문이 연기 배출구이자 진입구가 되므로, 개방 시 백드래프트·연기 분출에 주의해야 합니다.',
     haz:['문 개방 순간 연기·화염 분출 가능','내부 압력·굴뚝 효과로 연기 흐름 급변'],
     act:['문 개방 전 내부 상황 확인, 풍상측에서 서서히 개방','진입조·안전조 편성 후 진입']},
-  rescue:{k:'구조 시연 · 7단계',name:'구조 경로 비교',loc:'동반 리프트 · 내부 들것 · 외부 해치',
-    desc:'A 내부에서 작업자와 대원의 동반 리프트 이동과 들것 하강을 비교하세요. 리프트는 정상 운행과 2인 탑승 허가를 가정한 모형입니다. B 해치에서는 외부로 이동합니다. 조건에서 타워 내부 연기를 선택하면 이 모형은 내부 경로를 제외합니다. 이전·다음은 해당 단계를 멈춰 보여 주며, 화면을 직접 돌린 뒤 따라보기를 누르면 다시 대원을 따라갑니다.',
+  rescue:{k:'구조 시연 · 7단계',name:'구조 경로 비교',loc:'리프트 동반 하강 · 타워 내부 들것 하강 · 지붕 밖 들것 하강',
+    desc:'타워 내부 들것 하강은 모든 발판에 별도의 수직 통로가 있다고 가정한 가상 시연입니다. 리프트는 정상 운행과 2인 탑승 허가를 가정한 모형입니다. 지붕 밖 들것 하강에서는 외부로 이동합니다. 조건에서 타워 내부 연기를 선택하면 이 모형은 내부 경로를 제외합니다. 이전·다음은 해당 단계를 멈춰 보여 주며, 화면을 직접 돌린 뒤 따라보기를 누르면 다시 대원을 따라갑니다.',
     extra:'<table><tr><th>시스템 구성</th><th>역할</th></tr>'
      +'<tr><td><b>인증 하강/인양장치</b></td><td>원심 브레이크 등으로 하강 속도를 자동 제어하고, 필요하면 짧게 인양해 하중을 옮김</td></tr>'
      +'<tr><td><b>주 로프 + 백업 로프</b></td><td>한 줄이 끊기거나 장치가 고장 나도 다른 줄이 잡음 — 단일 실패점 제거</td></tr>'
@@ -4142,7 +4209,7 @@ var PARTS={
      +'<tr><td><b>인원</b></td><td>장치 조작 대원 + 들것 동행 대원(2명 이상) + 지상 수신팀</td></tr></table>'
      +'<div class="answer"><b>시연 범위</b> 화재와 구조를 별도 장면으로 구성했습니다. 정상 화면으로 돌아가면 구조 경로를 비교할 수 있습니다.</div>',
     haz:['장거리 하강 중 로프 마찰열·꼬임, 해치 모서리 쓸림','강풍 시 진자 운동과 타워 외벽 충돌, 들것 회전','로터·요가 움직이면 로프 동선 자체가 무너짐'],
-    act:['상단의 조작자와 지상 수신팀이 어느 지점에 서 있는지 살펴보세요.','외부 해치와 타워 내부에서 각각 들것 이동을 어렵게 하는 요소를 찾아보세요.'],
+    act:['상단의 조작자와 지상 수신팀이 어느 지점에 서 있는지 살펴보세요.','지붕과 타워 내부에서 각각 들것 이동을 어렵게 하는 요소를 찾아보세요.'],
     note:'장비 범주 예시(제품 추천 아님): Tractel Derope 구조 키트는 10.5mm 로프 85/120/150m 구성, 3M Rollgliss R550은 2인 합계 282kg·최대 175m, SKYLOTEC Milan 2.0은 2인 최대 280kg·0.9m/s·최대 500m 데이터시트 기준입니다. 실제 선정은 기종 높이·앵커·훈련 체계에 맞춰 운영사와 협의해야 합니다.',
     src:['gwoArt','gwoNacelle','tractel','rollgliss','milan']},
   droneWater:{k:'드론 진압 · 중국 대형 플랫폼',name:'아오친형 대형 계류 플랫폼',loc:'웨이항科技 아오친(敖钦) · 덕트팬 8개 · 지상 차량에서 전력·물/폼 연속 공급',
@@ -4353,7 +4420,7 @@ var PLANS={
   note:'확인 못 한 것: 중국 장비 고도별 유량·바람 한계 독립 검증, SDIS 소화 드론 실전 운용, 외부 장비의 풍력 화재 실전 사례, 고정식 소화 성공률 통계, 가스측정 드론 대표 제원. 없는 것을 있는 것처럼 쓰지 않았습니다.',
   src:['aoqinOff','aoqinYouth','aoqinTech','aoqinTrain','aoqinProc','guofei30','guofeiList','guofei75','chongqing','shanhe','ehangCaixin','ehangElec','ehangEk','aeronesRosen','aeronesInter','aeronesWind','sdis64','sdis11','bambi','seoulHeli','hoist','magirus','magirusSeoul','bronto','brontoSpec','osha','gwoArt','tractel','rollgliss','milan','petzl','sked','avanti','avantiProd','m30t','flycart','droneLaw','evtol','marioff','marioffMau','nitrogen','aerosol','fpa','bs9990','dryriser','cafsCube','cafsCompact','luf60']},
  rescue:{k:'구조 계획 · 토의 자료',name:'세 경로의 차이와 제약',loc:'동반 리프트 · 내부 들것 · 후방 해치',
-  desc:'작업자가 동반 리프트를 이용할 수 있는지, 들것이 통과할 공간이 있는지, 연기가 내부 통로를 막는지 비교합니다. A 내부 또는 B 해치를 누르면 지상 인계까지 7단계로 재생됩니다. 화면의 예시만으로 실제 경로를 결정할 수 없습니다.',
+  desc:'작업자가 동반 리프트를 이용할 수 있는지, 들것이 통과할 공간이 있는지, 연기가 내부 통로를 막는지 비교합니다. 구조 시연에서 경로를 누르면 지상 인계까지 7단계로 재생됩니다. 화면의 예시만으로 실제 경로를 결정할 수 없습니다.',
   extra:'<table><tr><th>단계</th><th>방법과 물리</th></tr>'
    +'<tr><td><b>1 자력 탈출</b></td><td>Milan 2.0은 데이터시트 기준 2인 최대 280kg(버전에 따라 260kg 표기, 280kg 하강은 편향 조건), 0.9m/s 정속이면 150m 하강 약 167초. 하중 260kg 예시로 제동 발열은 위치에너지 mgh = 260×9.81×150 ≈ <b>382kJ</b>, 제동 출력 약 2.3kW를 장치가 흡수. 하강장치 상시 비치·훈련이 전제.</td></tr>'
    +'<tr><td><b>2 구조팀 들것 하강</b></td><td>GWO ART 팀이 들것 포장 후 해치 하강. I’D 계열은 250kg 구조 하중, 중하중 시 0.5m/s 이하라 150m에 300초 이상. Sked 들것은 230~260°C에서 녹기 시작해 고열 근접 불가. 포장 시간 실측은 없어 좁은 나셀 10~20분은 설계 가정 — 실측 검증 필요. 측풍 10m/s에서 들것(면적 약 1.5m² 가정) 항력은 수백 N 수준이라 태그라인 없이는 타워 충돌·회전 발생, 태그라인 인원과 지상 경계구역 진입의 충돌을 계획해야 함.</td></tr>'
@@ -4876,6 +4943,7 @@ function setView(mode){
   }else yawG.visible=true;
   pNac.visible=(mode==='xray'&&!ropeOn);
   applySection(mode);
+  syncDrillShaft();
 }
 var tourStops=[
   ['주축','주축과 주베어링','허브에서 전달된 회전력을 주축이 기어박스로 보냅니다.',[5.5,64.9,4.7],[0,62.55,3.52],'shaft'],
@@ -5009,12 +5077,12 @@ var CAMS={
   droneRescue:{p:[38,TOWER_H+22,-62],t:[2,TOWER_H+3,-6],view:'outside'}
 };
 function goCam(name){
-  if(name==='pump'||name==='van'||name==='bay'){
+  if(name==='pump'||name==='van'){
     if(ropeOn||scenario!=='none')setScenario('none');
-    clearSelection();tailgate.rotation.x=name==='bay'?1.67:0;
+    clearSelection();tailgate.rotation.x=0;
     manualCamera();setView('outside');
     var isPump=name==='pump',veh=isPump?truck:ambulance;
-    var eye=isPump?[2.95,2.87,9.87]:name==='bay'?[1.08,1.55,-6.1]:[6.25,2.2,5.94];
+    var eye=isPump?[2.95,2.87,9.87]:[6.25,2.2,5.94];
     var factor=Math.max(1,1.38/camera.aspect),p=veh.position;
     flyTo([p.x+eye[0]*factor,1.15+(eye[1]-1.15)*factor,p.z+eye[2]*factor],[p.x+(isPump?-0.38:0),isPump?1.41:1.11,p.z]);
     renderInfo(PARTS[isPump?'truck':'ambulance'],false);
@@ -5114,6 +5182,8 @@ function toggleRope(on){
     ui('alert').classList.remove('show');
   }
   ropeOn=on; rescueG.visible=on;
+  p1.visible=p2.visible=!on&&!(walk&&walk.active);
+  syncDrillShaft();
   stageEl.classList.toggle('show',on);
   document.body.classList.toggle('rescue-on',on);
   rescueT=0;rescueStageIdx=-1;rescuePaused=false;
@@ -5150,7 +5220,7 @@ function updateRouteVerdict(){
     '<br>현장 경로는 기종별 구조계획과 위험성 평가에 따릅니다.';
   el.classList.toggle('warn',rescueCond.smoke);
   document.querySelectorAll('#rverSeg button').forEach(function(b){
-    b.classList.toggle('on',ropeOn&&b.dataset.rver===rescueVer);
+    b.classList.toggle('on',ropeOn&&b.dataset.route===rescueRoute);
   });
   document.querySelectorAll('#routePanel [data-cond]').forEach(function(b){
     var c=b.dataset.cond,on=false;
@@ -5166,22 +5236,25 @@ function setRescueVersion(v,opts){
   opts=opts||{};
   if(scenario!=='none'){toggleRope(true);return;}
   if(v==='A'&&rescueCond.smoke){
-    showAlert('타워 내부 화재·연기 — 내부 구조 금지, 외부 해치 하강으로 전환합니다',5200);
+    showAlert('내부 연기 조건이 켜져 있어 지붕 밖 들것 하강을 표시합니다.',5200);
     v='B';
   }
   rescueVer=v;
   rescueRoute=(v==='B')?'external':(rescueCond.conscious?'lift':'internal');
   if(v==='A'&&rescueRoute==='internal'&&!rescueCond.space){
-    showAlert('내부 공간 부족 — 들것은 외부 해치로 내립니다',5200);
+    showAlert('공간 부족 조건이 켜져 있어 지붕 밖 들것 하강을 표시합니다.',5200);
     rescueVer='B'; rescueRoute='external';
   }
   rescuePaused=false; rescueT=0; rescueStageIdx=-1;
+  if(ropeOn&&!opts.cam)setView(rescueVer==='A'?'xray':'outside');
   updateRouteVerdict();
   if(opts.turnOn&&!ropeOn)toggleRope(true);
   if(opts.cam&&ropeOn)applyRescueCam();
 }
 document.getElementById('rverSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b)return;
+  if(!b.dataset.route||scenario!=='none'){if(scenario!=='none')toggleRope(true);return;}
+  rescueCond.conscious=b.dataset.route==='lift';
   setRescueVersion(b.dataset.rver,{turnOn:true,cam:true});
 });
 document.getElementById('routePanel').addEventListener('click',function(e){
@@ -5981,7 +6054,7 @@ function addIsoDetail(clone,part,title,depth){
 function isolatePart(part,obj,title){
   if(iso.active)returnIso(true,true);
   clearSelection();
-  if(part==='rescue'&&!ropeOn){rescueT=(reduced?72:56)*0.36;updateRescue(0,0);}
+  if(part==='rescue'&&!ropeOn){rescueT=rescueDuration*0.36;updateRescue(0,0);}
 
   var clone=makePartClone(obj);
   enterIsolation(part,obj,clone,title||titleForPart(part,obj));
@@ -7302,7 +7375,7 @@ function suitedWalker(helmet){
 }
 function advanceStride(state,travel,dt){
   var v=dt?Math.abs(travel)/dt:0;
-  var span=.57+.42*THREE.MathUtils.smoothstep(v,0,1.88);
+  var span=.54+.366*THREE.MathUtils.smoothstep(v,.07,1.28);
   state.stepLength=THREE.MathUtils.damp(state.stepLength||span,span,12,dt);
   state.phase=(state.phase+Math.abs(travel)/state.stepLength)%1;
 }
@@ -7320,12 +7393,12 @@ function animateSuit(stance,weight,travel,dt,walker,walk){
   var move=walk.stride*(1-weight),breath=Math.sin(2.5*elapsed+(walk.offset||0));
   // Hip height is lowest at heel strike and rises at mid-stance.
   var arc=walk.stepLength||.89;
-  var hipReach=.27*arc/sy;
+  var hipReach=Math.min(.285,.27*arc/sy);
   var drop=.749-Math.sqrt(.746*.746-hipReach*hipReach);
-  var hips=-.009-move*(.009+drop*(.5+.5*Math.cos(2*t)));
-  var sway=-.022*move*Math.sin(t)+.018*weight*Math.sin(step*Math.PI);
-  body.rotation.y=-.105*Math.cos(t)*move+.049*weight*Math.sin(step*Math.PI);
-  body.rotation.x=.036+move*(.036+.029*Math.min(2,walk.gaitSpeed))+.062*weight;
+  var hips=-.004-move*(.004+drop*.81*(.5+.5*Math.cos(2*t)));
+  var sway=-.016*move*Math.sin(t)+.018*weight*Math.sin(step*Math.PI);
+  body.rotation.y=-.074*Math.cos(t)*move+.049*weight*Math.sin(step*Math.PI);
+  body.rotation.x=.028+move*(.026+.019*Math.min(2,walk.gaitSpeed))+.062*weight;
   body.position.x=sway;
   body.position.y=.85+hips+.0035*breath;
   body.rotation.z=.022*move*Math.sin(t)+.027*weight*Math.sin(step*Math.PI);
@@ -7354,12 +7427,13 @@ function animateSuit(stance,weight,travel,dt,walker,walk){
     var z=(.27-u+easeBetween(s,0,1))*arc/sy;
     var toeOff=easeBetween(u,.38,.54)*(1-easeBetween(u,.54,.82));
     var heel=1-easeBetween(u,0,.115)+easeBetween(u,.89,1);
-    var foot=move*(.33*toeOff-.13*heel);
-    var lift=move*(swing*swing*(.062+.028*(1-s))+.159*.33*toeOff+.013*heel);
-    var legs=solve(.746+hips-lift,z*move,.376,.372,1);
+    var foot=move*(.24*toeOff-.082*heel)*(walk.forward??1);
+    var lift=move*(swing*swing*(.041+.022*(1-s))+.15*.24*toeOff+.008*heel);
+    var lateral=(walk.lateral||0)*z*move;
+    var legs=solve(Math.hypot(.746+hips-lift,lateral),z*move*(walk.forward??1),.376,.372,1);
     var leg=legs[0],knee=legs[1];
     // The opposite arm leads the stepping leg. Elbow flexion peaks on the forward swing.
-    var arm=.16-.285*side*Math.cos(t-.12)*move,elbow=-.38-.14*move-.13*side*Math.cos(t)*move;
+    var arm=.15-.276*side*Math.cos(t-.12)*move*(walk.forward??1),elbow=-.38-.14*move-.13*side*Math.cos(t)*move;
     if(walk.jumpTime){
       var tuck=Math.sin(Math.PI*walk.jumpTime/.54);
       leg-=tuck*(.56+.12*side);knee+=tuck*.81;foot+=tuck*.26;arm+=tuck*.67;elbow-=tuck*.32;
@@ -7390,6 +7464,12 @@ function animateSuit(stance,weight,travel,dt,walker,walk){
   posePerson(walker,pose);
   p.legL.rotation.z=-(.057-.045*move-.052*weight);
   p.legR.rotation.z=-p.legL.rotation.z;
+  ['L','R'].forEach(function(k,i){
+    var v=(phase+i*.5)%1;
+    var roll=(walk.lateral||0)*move*(.27-v+easeK((v-.54)/.46))*arc/(sy*.74);
+    p['leg'+k].rotation.z+=roll;
+    p['boot'+k].rotation.z=-p['leg'+k].rotation.z;
+  });
 }
 var walk={active:false},walker=suitedWalker();walker.scale.setScalar(.79);walker.visible=false;scene.add(walker);
 var rooms=new THREE.Group();scene.add(rooms);rooms.visible=false;
@@ -8233,8 +8313,8 @@ function goToDestination(index){
     var p=mission.phase;
     yaw=p==='handover'||p==='escort'?Math.PI:0;
     if(p==='approach')pts.push([0,2.92]);
-    if(p==='handover')pts.push([-.29,6.55]);
-    if(p==='escort')pts.push([mission.side*.91,-1.94]);
+    if(p==='handover')pts.push([mission.side===1?-.36:0,6.17]);
+    if(p==='escort')pts.push([mission.side*.90,-1.94]);
     if(p==='search'){
       // Both aisles are available before identifying the worker. Use the entry
       // landing to change aisles without cutting through the central machine.
@@ -8590,9 +8670,18 @@ function doWalk(k){
 var mission=null,teamSet=null;
 var teamFloor=61.33,teamGround=.35;
 var teamSeats=[[0,.39],[-.39,-.39],[.39,-.39]];
-var returnSeats=[[-.39,-.39],[-.39,.39],[.39,-.39],[.39,.39]];
+// The front row leaves first. Mirror the whole formation when the worker
+// is found on the opposite side, including the two ground escorts.
+function returnFormation(m,exit){
+  var d=m.side,ally=d===1?2:1,other=3-ally,slots=[];
+  slots[0]=exit?[0,3.45]:[-d*.39,-.39];
+  slots[other]=exit?[-d*.76,3.15]:[-d*.39,.39];
+  slots[ally]=exit?[d*.96,3.39]:[d*.39,-.39];
+  slots[3]=exit?[d*.47,3.4]:[d*.39,.39];
+  return slots;
+}
 var teamDeck=[[0,-1.72],[-1.28,-1.57],[1.28,-1.57]];
-var teamExit=[[0,3.45],[-.76,3.15],[.96,3.39],[.49,3.4]];
+
 var teamObstacles=[[-.83,.83,-4.9,-2.63]];
 function makeTeamScene(){
   var world=new THREE.Group();scene.add(world);
@@ -8680,10 +8769,10 @@ function makeTeamScene(){
     box(.15,3.33,.12,iron,2.17*d,1.665,-.965,back);
     for(j=0;j<4;j++){
       var z=-1.88-1.29*j;
-      box(.195,2.23,1.18,MAT.cabinet,2.254*d,1.12,z,room);
-      box(.03,2.02,1.116,MAT.cabinetD,2.14*d,1.14,z,room);
-      box(.039,1.948,1.076,pale,2.117*d,1.14,z,room);
-      box(.06,.404,.665,enamel,2.08*d,1.48,z,room);
+      box(.195,2.23,1.18,MAT.cabinet,2.398*d,1.12,z,room);
+      box(.03,2.02,1.116,MAT.cabinetD,2.284*d,1.14,z,room);
+      box(.039,1.948,1.076,pale,2.261*d,1.14,z,room);
+      box(.06,.404,.665,enamel,2.224*d,1.48,z,room);
       for(var n=0;n<4;n++){
         box(.043,.053,.079,n===0?mint:n===1?warm:dark,d*2.04,1.48,z-.211+n*.14,room);
         box(.045,.038,.76,iron,d*2.08,.35+n*.09,z,room);
@@ -8711,7 +8800,7 @@ function makeTeamScene(){
   box(.181,.01,.043,MAT.white,0,.231,0,kit);box(.044,.01,.167,MAT.white,0,.232,0,kit);
   var aid=group(world,0,teamGround,7.06);
   var ring=mesh(new THREE.RingGeometry(.947,1.01,48),mint,0,.013,0,aid);ring.rotation.x=-Math.PI/2;
-  var cot=group(aid,1.19,0,.114);
+  var cot=group(aid,1.47,0,.114);
   box(.62,.1,1.73,MAT.orange,0,.60,0,cot);
   box(.56,.114,1.63,M(0x226481,.8,.09),0,.698,0,cot);
   [-1,1].forEach(function(d){
@@ -8722,7 +8811,7 @@ function makeTeamScene(){
       cyl(.077,.077,.061,dark,d*.246,.073,k*.62,cot,14).rotation.z=Math.PI/2;
     });
   });
-  var medic=maintenanceWorker();medic.scale.setScalar(.815);medic.position.set(-1.23,0,.16);medic.rotation.y=2.01;aid.add(medic);
+  var medic=maintenanceWorker();medic.scale.setScalar(.815);medic.position.set(-1.46,0,.16);medic.rotation.y=2.01;aid.add(medic);
   medic.traverse(function(o){if(o.isMesh&&o.material.color.getHex()===0xff6b17)o.material=M(0x116d66,.72,.07);});
   box(.182,.182,.032,MAT.white,0,1.256,.162,medic);
   box(.129,.039,.014,MAT.red,0,1.255,.184,medic);box(.039,.129,.014,MAT.red,0,1.255,.184,medic);
@@ -8745,7 +8834,7 @@ function beginMission(){
   beginWalk();
   if(!teamSet)teamSet=makeTeamScene();
   var side=Math.random()<.5?-1:1;
-  var spawns=[[0,5.84],[-.79,5.12],[.79,5.12],[side*1.19,-5.57]];
+  var spawns=[[0,5.84],[-.79,5.37],[.79,5.37],[side*1.19,-5.57]];
   mission={phase:'approach',stage:0,time:0,age:0,side:side,carY:teamGround,paused:false,
     actors:spawns.map(function(p,i){
       return {x:p[0],z:p[1],y:i===3?teamFloor:teamGround,face:i===3?-.21*side:Math.PI,
@@ -8753,9 +8842,9 @@ function beginMission(){
     })};
   walk.mode='mission';walk.x=0;walk.y=teamGround;walk.z=5.84;walk.yaw=0;walk.pitch=-.18;walk.zoom=1;
   rooms.visible=turbine.visible=false;teamSet.world.visible=true;
-  teamSet.kit.position.set(side*1.78,.01,-5.58);
+  teamSet.kit.position.set(side*1.72,.01,-6.37);
   ui('missionStart').blur();document.body.classList.add('mission');
-  ui('walkTop').querySelector('b').textContent='가상 구조 미션';
+  ui('walkTop').querySelector('b').textContent='3인 구조 미션';
   ui('walkTop').classList.remove('section');ui('airChoices').hidden=true;
   ui('act').classList.remove('jump');
   teamSet.team.forEach(function(g,i){g.rotation.y=mission.actors[i].face;});
@@ -8882,16 +8971,37 @@ function missionFormation(m,slots,duration,stagger){
     // The deeper row enters first and the row next to the exit steps out first.
     var rank=i;
     if(m.phase==='boardUp'||m.phase==='exitUp')rank=i===0?2:0;
-    if(m.phase==='boardDown'||m.phase==='exitDown')rank=i===1||i===3?0:3;
+    if(m.phase==='boardDown'){
+      // Assemble on the landing before crossing the doorway, in two columns.
+      var row=slots[i][1]>0?0:1,side=Math.sign(slots[i][0]);
+      var start=m.from[i],stageX=side*.395,stageZ=row?-2.26:-1.60;
+      var align=easeBetween(m.age,0,.66);
+      var across=easeBetween(m.age-(i===3?.59:i===0?.22:row?.31:0),0,1.73);
+      var enter=easeBetween(m.age,2.36+row*.58,4.27+row*.58);
+      a.x=start[0]+(stageX-start[0])*across+(slots[i][0]-stageX)*enter;
+      a.z=start[1]+(stageZ-start[1])*align+(slots[i][1]-stageZ)*enter;
+      if(enter<1)done=false;
+      return;
+    }
+    if(m.phase==='exitDown'){
+      var start=m.from[i];
+      var first=start[1]>0;
+      var leave=easeBetween(m.age-(first?0:.88),0,3.23);
+      a.z=start[1]+(slots[i][1]-start[1])*leave;
+      var split=easeBetween(a.z,2.21,3.12);
+      a.x=start[0]+(slots[i][0]-start[0])*split;
+      if(leave<1)done=false;
+      return;
+    }
     var k=easeBetween(m.age-rank*stagger,0,duration),start=m.from[i];
     if(k<1)done=false;
     a.x=start[0]+(slots[i][0]-start[0])*k;
     a.z=start[1]+(slots[i][1]-start[1])*k;
-    if(m.phase==='boardDown'||m.phase==='exitUp'){
+    if(m.phase==='exitUp'){
       var edge=easeBetween(-a.z,1.01,1.56);
       a.x=clamp(a.x,-.59-1.35*edge,.59+1.35*edge);
     }
-    if(m.phase==='boardUp'||m.phase==='exitDown'){
+    if(m.phase==='boardUp'){
       var door=easeBetween(a.z,1.94,2.67);
       a.x=clamp(a.x,-.62-1.56*door,.62+1.56*door);
     }
@@ -8901,7 +9011,7 @@ function missionFormation(m,slots,duration,stagger){
 function missionMove(m,dt,f,r){
   var p=m.phase,a=m.actors[0],worker=m.actors[3],inside=p==='search'||p==='escort';
   var rush=moveKeys.shift||padKeys.shift;
-  var pace=(p==='escort'||p==='handover'?1.02:1.53)*(rush?1.45:[.58,1,1.43][walkPace]);
+  var pace=(p==='escort'||p==='handover'?.74:1.01)*(rush?1.52:[.63,1,1.4][walkPace]);
   var input=guideInput(dt,pace,f||r||thumb);
   if(input){f=input[0];r=input[1];}
   var speed=pace*dt/Math.max(1,Math.hypot(f,r));
@@ -8919,10 +9029,10 @@ function missionMove(m,dt,f,r){
       gx=0;gz=-1.68;
       // Keep both escorts on the open side of the reducer until the landing.
       var sign=m.side;
-      x=sign*clamp(x*sign,z< -2.44?.84:-.78,1.01);
-      worker.x=x+sign*.41;worker.z=z-.10;
+      x=sign*clamp(x*sign,z< -2.44?.84:-.78,.90);
+      worker.x=x+sign*.48;worker.z=z-.11;
       var partner=m.actors[sign===1?2:1];
-      partner.x=worker.x+sign*.42;partner.z=z-.05;
+      partner.x=worker.x+sign*.48;partner.z=z-.04;
     }
   }else{
     x=clamp(x,-2.08,2.08);z=clamp(z,2.56,7.91);
@@ -8933,10 +9043,14 @@ function missionMove(m,dt,f,r){
       });
     }else{
       x=clamp(x,-.68,.64);z=clamp(z,2.96,6.93);
-      if(z>5.89)x=clamp(x,-.51,.23-.52*easeBetween(z,5.89,6.6));
-      worker.x=x+.47;worker.z=z-.05;
-      m.actors[1].x=x-.76;m.actors[1].z=z-.30;
-      m.actors[2].x=x+.96;m.actors[2].z=z-.06;
+      if(z>5.5){
+        var join=easeBetween(z,5.5,6.05),target=m.side===1?-.36:0;
+        x=clamp(x,-.68+(target+.68)*join,.64+(target-.64)*join);
+      }
+      worker.x=x+m.side*.47;worker.z=z-.05;
+      var partner=m.actors[m.side===1?2:1],peer=m.actors[m.side===1?1:2];
+      peer.x=x-m.side*.76;peer.z=z-.30;
+      partner.x=x+m.side*.96;partner.z=z-.06;
     }
   }
   a.x=x;a.z=z;
@@ -8967,15 +9081,15 @@ function stepMission(dt){
     missionMove(m,dt,f,r);
   }else if(p==='boardUp'||p==='boardDown'){
     var leave=p==='boardDown';
-    var seated=missionFormation(m,leave?returnSeats:teamSeats,2.07,.24);
-    if(seated&&m.age>3.12)missionPhase(leave?'readyDown':'readyUp');
+    var seated=missionFormation(m,leave?returnFormation(m,false):teamSeats,2.07,.24);
+    if(seated&&m.age>(leave?5.26:3.12))missionPhase(leave?'readyDown':'readyUp');
   }else if(p==='up'||p==='down'){
     var progress=easeBetween(m.age,0,11);
     m.carY=teamGround+(teamFloor-teamGround)*(p==='up'?progress:1-progress);
     if(progress===1)missionPhase(p==='up'?'exitUp':'exitDown');
   }else if(p==='exitUp'||p==='exitDown'){
     var top=p==='exitUp';
-    if(missionFormation(m,top?teamDeck:teamExit,top?1.7:2.79,.19)){
+    if(missionFormation(m,top?teamDeck:returnFormation(m,true),1.7,.19)){
       walk.yaw=top?0:Math.PI;walk.pitch=-.22;walk.zoom=1;
       missionPhase(top?'search':'handover',top?2:5);
     }
@@ -8983,17 +9097,19 @@ function stepMission(dt){
     var t=easeBetween(m.age,0,2.35);
     var escort=m.side===1?2:1;
     var ally=u[escort],from=m.from[escort];
-    ally.x=from[0]+(m.side*1.77-from[0])*easeBetween(t,0,.24);
+    ally.x=from[0]+(m.side*1.74-from[0])*easeBetween(t,0,.24);
     ally.z=from[1]+(-5.49-from[1])*t;
     var stand=easeBetween(m.age,1.82,2.98);
     worker.sit=1-stand;
     player.x=m.from[0][0]+(m.side*.9-m.from[0][0])*stand;
     player.z=m.from[0][1]+(-5.27-m.from[0][1])*stand;
-    worker.z=-5.57+.21*stand;
-    ally.z+=.17*stand;ally.x-=m.side*.04*stand;worker.x=m.side*(1.19+.12*stand);
+    worker.z=-5.57+.19*stand;
+    ally.z+=.18*stand;ally.x+=m.side*.12*stand;worker.x=m.side*(1.19+.19*stand);
     if(m.age>=3.12){missionPhase('escort');walk.yaw=Math.PI;walk.pitch=-.27;walk.zoom=1;}
   }else if(p==='receive'){
-    if(missionFormation(m,[[.12,6.1],[-.79,5.86],[.99,5.77],[-.55,7.05]],1.54,.08))missionPhase('done');
+    var meeting=m.side===1?[[-.52,5.99],[-1.16,5.83],[.73,5.73],[-.35,7.05]]:
+        [[.12,5.91],[-1.22,5.83],[.86,5.76],[-.49,7.05]];
+    if(missionFormation(m,meeting,1.54,.08))missionPhase('done');
   }
   p=m.phase;
   var cab=m.stage===1||m.stage===4,atTop=m.carY===teamFloor;
@@ -9004,7 +9120,7 @@ function stepMission(dt){
   s.gateA.scale.y=atTop||p==='up'||p==='down'||p==='readyUp'?1:.012;
   s.gateB.scale.y=!atTop||p==='readyDown'||p==='down'||p==='up'?1:.012;
   if(p==='boardUp')s.gateA.scale.y=Math.max(.01,easeBetween(m.age,2.58,3.1));
-  if(p==='boardDown')s.gateB.scale.y=Math.max(.01,easeBetween(m.age,2.79,3.11));
+  if(p==='boardDown')s.gateB.scale.y=Math.max(.01,easeBetween(m.age,4.87,5.25));
   s.kit.visible=m.stage===2||m.stage===3;
   u.forEach(function(a,i){
     var g=s.team[i],patient=i===3;
@@ -9024,6 +9140,11 @@ function stepMission(dt){
     var d=a.face-g.rotation.y;
     g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*12));
     advanceStride(a,travel,dt);
+    if(travel>.0001){
+      var heading=Math.atan2(dx,dz)-g.rotation.y;
+      a.forward=Math.cos(heading);a.lateral=Math.sin(heading);
+    }
+    g.position.set(a.x,a.y+(patient?-.485*a.sit:0)+.004,a.z);
     if(!patient){
       animateSuit(null,0,travel,dt,g,a);
       if((p==='escort'||p==='handover'||p==='support')&&Math.hypot(a.x-worker.x,a.z-worker.z)<.97){
@@ -9033,18 +9154,9 @@ function stepMission(dt){
         parts['elbow'+side].rotation.x=-.95;
       }
     }else{
-      var sit=a.sit,limbs=g.userData.parts;
-      var stride=Math.min(1,travel/Math.max(dt,.001)),cycle=a.phase*Math.PI*2;
-      for(var j=0;j<2;j++){
-        var k=j?'R':'L',sine=Math.sin(cycle+j*Math.PI);
-        limbs['leg'+k].rotation.x=-1.77*sit-.14-.27*sine*stride;
-        limbs['shin'+k].rotation.x= .75*sit+.19+.33*Math.max(0,sine)*stride;
-        limbs['arm'+k].rotation.x=-.22-.56*sit+.13*sine*stride;
-        limbs['arm'+k].rotation.z=(j?1:-1)*(p==='escort'||p==='handover'?1.33:.08);
-      }
-      g.rotation.x=-.11*sit+.09*(1-sit);
+      a.stride=THREE.MathUtils.damp(a.stride,travel>.0001?1:0,15,dt);
+      workerStride(g,a,a.sit,p==='escort'||p==='handover');
     }
-    g.position.set(a.x,a.y+(patient?-.485*a.sit:0)+.013,a.z);
     s.shadows[i].position.set(a.x,a.y+.026,a.z);s.shadows[i].scale.setScalar(patient?.72:.79);
   });
   walk.x=player.x;walk.y=m.carY;walk.z=player.z;
@@ -9055,7 +9167,7 @@ function stepMission(dt){
     yaw=m.stage===1?.33:Math.PI+.33;pitch=-.12;dist=3.15+.61*portrait;ax=0;ay=m.carY+1;az=0;
     if(p==='boardUp'||p==='boardDown'||p==='exitUp'||p==='exitDown'){
       var outward=p==='exitUp'||p==='exitDown';
-      var blend=outward?easeBetween(m.age,.25,p==='exitUp'?2.08:3.36):1-easeBetween(m.age,0,2.66);
+      var blend=outward?easeBetween(m.age,.25,p==='exitUp'?2.08:4.1):1-easeBetween(m.age,p==='boardDown'?2.31:0,p==='boardDown'?4.85:2.66);
       ax=player.x*blend;az=player.z*blend;
       yaw=(m.stage===1?0:Math.PI)+.33*(1-blend);pitch=-.12-.1*blend;
     }
@@ -9144,7 +9256,7 @@ function stepWalk(dt){
     if(walk.lockSteer){if(!r)walk.lockSteer=false;else r=0;}
     if(f||r)walk.landed=false;
   }
-  var pace=(down('shift')?2:[.52,1,1.58][walkPace])*(m==='yard'?1.68:1.28);
+  var pace=(down('shift')?1.56:[.65,1,1.41][walkPace])*(m==='yard'?1.09:.96);
   var input=guideInput(dt,pace,f||r||turn||thumb);
   if(input){f=input[0];r=input[1];}
   var t=walk.busy,k=0;
@@ -9230,6 +9342,8 @@ function stepWalk(dt){
   var onSteps=m==='link'&&walk.link>linkRise+.62&&walk.link<linkRise+2;
   var gait=onSteps?(walk.link-linkRise-.62)*5*Math.PI/(1.38*4.6):walk.phase*.75;
   var stance=abs(travel)>.00001||onSteps?walkPose(gait):[-.12,.03,-.12,-.03,-.055,.1,-.055,.1];
+  walk.forward=climb?1:Math.cos(walk.face-walker.rotation.y);
+  walk.lateral=climb?0:Math.sin(walk.face-walker.rotation.y);
   animateSuit(stance,weight,travel,dt,walker,walk);
   walker.position.set(walk.x,walk.y+weight*.045,walk.z);
   var turnDelta=walk.face-walker.rotation.y;
