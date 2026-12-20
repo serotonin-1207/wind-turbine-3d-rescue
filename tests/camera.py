@@ -22,7 +22,9 @@ window.inputTest={
       yaw:controls.getAzimuthalAngle(),walkYaw:walk.yaw,combined:combinedLook};
   },
   walk(){beginWalk();walk.yaw=0;},
-  reset(){frameOverview();}
+  reset(){frameOverview();},
+  flying(){return !!camTween;},
+  quality(){return [ultra,renderer.getPixelRatio(),sun.shadow.mapSize.x];}
 };
 """
 
@@ -60,6 +62,26 @@ with sync_playwright() as playwright:
         settled = run("inputTest.step(30)")
         mouse.up()
         return immediate, first, settled
+
+    # A second click can select the tower, but it must not start a flight.
+    run('inputTest.mount(8,18)')
+    assert run("document.elementFromPoint(640,360).tagName") == "CANVAS"
+    before = run("inputTest.state()")
+    mouse.dblclick(640, 360)
+    after = run("inputTest.step(30)")
+    assert not run("inputTest.flying()")
+    for field in ('eye', 'focus'):
+        assert max(abs(x-y) for x,y in zip(before[field],after[field]))<1e-6
+    page.locator('[aria-controls="tgls"]').click()
+    quality = page.locator('[data-tgl="quality"]')
+    high = run("inputTest.quality()")
+    quality.click()
+    low = run("inputTest.quality()")
+    assert high[0] and not low[0] and low[1] < high[1]
+    quality.click()
+    assert run("inputTest.quality()") == high
+    page.locator('[aria-controls="tgls"]').click()
+    print("PASS: double-click preserves camera and target, quality toggle restores resolution")
 
     speeds = [travel(y, 120) for y in (.5, 2, 10, 20, 50)]
     assert 2 < speeds[0] < speeds[1] < 4 < speeds[2] < speeds[3] < speeds[4]
