@@ -20,8 +20,7 @@ window.checkCases=function(){
      test(!board.querySelector('.feedback').hidden&&incident.n===n,'hint');
      if(n===2&&id<2){
        test(ropeOn&&rescuePaused,'stretcher');
-       if(id===0)test(craneLeaf.rotation.z<-1&&hatchLid.rotation.x===0&&masterRing.position.y<60,'hatch clearance');
-       else test(Math.abs((stretcher.position.y-.35)*UNIT_M-12.192)<.01,'height');
+       test(craneLeaf.rotation.z===0&&rescueRoute==='ground'&&stretcher.position.y<1.4&&!drillShaft.visible,'ground only');
      }
      hit('[data-answer="'+a+'"]');
    }
@@ -30,10 +29,6 @@ window.checkCases=function(){
      act('pause');test(rescuePaused,'pause');act('pause');
      for(let i=0;i<480&&incident.playing;i++){
        updateRescue(.15,0);trackTransfer();
-       if(incident.playing&&rescuePaused&&!incident.handover){
-         test(Math.abs(rescueT/rescueDuration-.68)<1e-7,'handover point');
-         act('advance');test(incident.handover&&!rescuePaused,'ground transfer');
-       }
        test(!rescuePaused||!incident.playing,'interruption');
      }
      test(rescueT===rescueDuration,'complete');
@@ -44,13 +39,13 @@ window.checkCases=function(){
  }
  hit('[data-open="1"]');
  for(const a of [1,0,1])hit('[data-answer="'+a+'"]');
- for(let i=0;i<4;i++)act('advance');
+ for(let i=0;i<2;i++)act('advance');
  test(!incident.playing&&rescueT===rescueDuration,'skip');
  act('exit');
  test(!incident&&!ropeOn&&truck.visible&&ambulance.visible&&kitLine.visible&&dropKit.visible,'close');
- ui('rverSeg').querySelector('[data-route=internal]').click();
+ ui('rverSeg').querySelector('[data-route=ground]').click();
  ui('routePanel').querySelector('[data-cond=smoke]').click();
- test(rescuePaused&&rescueRoute==='internal'&&ui('playStage').disabled,'smoke hold');
+ test(rescuePaused&&rescueRoute==='ground'&&ui('playStage').disabled,'smoke hold');
  ui('endRescue').click();
  return 'PASS: 4 incidents, 12 retries, no water, both full transports, skip, smoke hold and restore';
 };

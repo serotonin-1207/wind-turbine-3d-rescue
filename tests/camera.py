@@ -12,7 +12,7 @@ window.inputTest={
   step(n=1,hz=60){
     for(let i=0;i<n;i++){
       if(walk.active){turnWalker(1/hz);continue;}
-      stepMouseTurn(1/hz);
+      stepMouseTurn(1/hz);stepWheelZoom(1/hz);
       updateKeyboardMove(1/hz);controls.update();
     }
     return this.state();
@@ -21,6 +21,12 @@ window.inputTest={
     return {eye:camera.position.toArray(),focus:controls.target.toArray(),
       yaw:controls.getAzimuthalAngle(),walkYaw:walk.yaw,combined:combinedLook};
   },
+  gear(r=3){
+    manualCamera();setView('xray');controls.target.set(0,63,1.5);camera.position.set(r,63.35,1.5);
+    controls.update();camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+  },
+  selected(){return selection.part;},
+  isolated(){return iso.active;},
   walk(){beginWalk();walk.yaw=0;},
   reset(){frameOverview();},
   flying(){return !!camTween;},
@@ -94,9 +100,9 @@ with sync_playwright() as playwright:
     speeds = [travel(y, 120) for y in (.5, 2, 10, 20, 50)]
     assert 2 < speeds[0] < speeds[1] < 4 < speeds[2] < speeds[3] < speeds[4]
     assert abs(speeds[4] - 46) < 1e-6
-    assert abs(travel(2, 8, "ArrowRight", 30) - speeds[1]) < 1e-6
+    assert abs(travel(2, 120, "ArrowRight", 30) - speeds[1]) < 1e-6
     keys.down("Shift")
-    assert abs(travel(2, 8) - 2.6 * speeds[1]) < 1e-6
+    assert abs(travel(2, 120) - 2.6 * speeds[1]) < 1e-6
     keys.up("Shift")
 
     def check_turn(samples, field="yaw"):
@@ -128,6 +134,37 @@ with sync_playwright() as playwright:
     before = run("inputTest.state()")
     assert abs(run("inputTest.step(30)")["yaw"] - before["yaw"]) < 1e-7
 
+    run('inputTest.gear()')
+    mouse.move(640,360)
+    mouse.wheel(0,-220)
+    page.wait_for_timeout(120)
+    first=run('inputTest.step(10)')
+    mouse.click(640,360)
+    mouse.down()
+    mouse.move(643,357)
+    after=run('inputTest.step(16)')
+    mouse.up()
+    assert run('inputTest.selected()') and not run('inputTest.flying()')
+    for field in ('eye','focus'):
+        assert max(abs(x-y) for x,y in zip(first[field],after[field]))<1e-6
+    mouse.move(640,360)
+    mouse.down()
+    heights=[]
+    for offset in [25,44,65,100]:
+        mouse.move(640,360-offset)
+        heights.append(run('inputTest.step(10)')['eye'][1])
+    mouse.up()
+    assert all(b<a for a,b in zip(heights,heights[1:])),heights
+    assert not run('inputTest.isolated()') and not run('inputTest.flying()')
+    for key in ['ArrowRight','d','q','w']:
+        run('inputTest.gear()')
+        start=run('inputTest.state()')['eye']
+        keys.down(key)
+        end=run('inputTest.step(6)')['eye']
+        keys.up(key)
+        assert .01<sum((a-b)**2 for a,b in zip(start,end))**.5<.055,(key,end)
+        assert max(abs(x-y) for x,y in zip(end,run('inputTest.step(10)')['eye']))<1e-6
+    print('PASS: nacelle key tap, wheel, 3px click jitter and 100px selected drag')
     run("inputTest.walk()")
     check_turn(drag(), "walkYaw")
     assert not errors, errors

@@ -16,6 +16,15 @@ window.testMenu=function(){
     controls.update();
   }
   function same(v,w){return v.distanceTo(w)<1e-5;}
+  check(!document.querySelector('[data-route=internal],[data-route=external]'),'obsolete paths');
+  document.querySelector('#rverSeg [data-review]').click();
+  check(review.open&&ui('openingDiff').textContent.includes('1.216'),'tower opening');
+  review.querySelector('[data-check=hatch]').click();
+  check(ui('openingDiff').textContent.includes('0.396'),'hatch');
+  review.querySelector('[data-check=lines]').click();
+  review.querySelector('[data-path=backup]').click();
+  check(!ui('checkLines').hidden&&ui('ropeSketch').dataset.line==='backup','rope diagram');
+  press('reviewEnd');
   for(const b of document.querySelectorAll('[data-plan]')){
     b.click();check(infoEl.querySelector('h2').textContent===PLANS[b.dataset.plan].name,'guide '+b.dataset.plan);
   }

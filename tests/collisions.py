@@ -10,7 +10,7 @@ window.checkCollisions = function () {
   }
   function start(route) {
     rescueCond.conscious = route === 'lift';
-    setRescueVersion(route === 'external' ? 'B' : 'A', {turnOn:true, cam:true});
+    setRescueVersion({turnOn:true, cam:true});
     expect(rescueRoute === route, route);
   }
   // Pose two characters independently even though both draw the same Bob geometry.
@@ -66,15 +66,15 @@ window.checkCollisions = function () {
     expect(maxSlip<.0001 && peakLift>.058 && maxTurn<.16,'sole drift, swing and knee continuity '+[maxSlip,peakLift,maxTurn]);
     g.position.copy(backup);g.rotation.copy(rotation);demoStride(g,0,0,0);
   }
-  start('internal');
+  start('ground');
   const v = (x,y,z) => new THREE.Vector3(x,y,z);
   const rear = (x,z) => rearSpace(x,z).setY(AMB_POS.y+.972);
   const sweep = (id,a,b,tag,yaw) => {
     const actual = physics.test(id,a,b,yaw);
     expect(actual === tag, id+' expected '+tag+' got '+actual);
   };
-  sweep('litter',v(-1.22,31,0),v(-1.22,21,0),'타워 발판');
-  sweep('litter',v(0,31,0),v(0,21,0),'');
+  expect(!drillShaft.visible && stretcher.position.y<1.4,'ground handover only');
+  sweep('litter',v(0,5,0),v(0,.35,0),'기초');
   sweep('guide',v(0,11,0),v(-4,11,0),'타워 벽');
   sweep('guide',v(6,3,1),v(6,-3,1),'지면');
   sweep('guide',v(18,.4,2.5),v(26,.4,2.5),'펌프차');
@@ -85,7 +85,7 @@ window.checkCollisions = function () {
   sweep('litter',rear(3,1.3),rear(0,1.3),'구급차 측벽',AMB_YAW);
   toggleRope(false);
 
-  for (const route of ['internal','lift','external']) {
+  for (const route of ['ground','lift']) {
     start(route);
     const subject=route==='lift'?casualty:stretcher;
     const entry=subject.position.clone();
@@ -100,13 +100,13 @@ window.checkCollisions = function () {
     expect(demoRate===2&&!rescuePaused,'resume at double speed');
     const seen=new Set([0]);
     for (let i=0;i<620&&!rescuePaused;i++){updateRescue(.23,0);seen.add(rescueStageIdx);}
-    expect(seen.size===7,route+' missed stage '+rescueT+' '+JSON.stringify(physics.stats));
+    expect(seen.size===ROUTE_STAGES[route].length,route+' missed stage '+rescueT+' '+JSON.stringify(physics.stats));
     ui('demoSpeed').click();ui('demoSpeed').click();
     expect(demoRate===1,'return to normal');
     expect(rescueT===rescueDuration && !physics.stats.blocks,route+' did not finish '+rescueT+' '+JSON.stringify(physics.stats));
     toggleRope(false);
   }
-  start('internal');
+  start('ground');
   ui('checkGate').click();
   for (let i=0;i<70&&!rescuePaused;i++) updateRescue(.08,0);
   expect(gateStopped && physics.stats.last.includes('구급차 후문'),'gate failed to stop litter');
@@ -115,12 +115,12 @@ window.checkCollisions = function () {
   expect(!gateStopped && rescueT===rescueDuration,'failed to load after opening gate');
   toggleRope(false);
 
-  for(const route of ['internal','external','lift']){
+  for(const route of ['ground','lift']){
     start(route);
     const walking=route==='lift';
     let prev,park;
     rescuePaused=true;
-    for(let j=650;j<=1000;j++){
+    for(let j=walking?650:700;j<=1000;j++){
       rescueT=rescueDuration*j/1000; updateRescue(0,0);
       expect(casualty.visible===walking && stretcher.visible!==walking && cotDeck.visible!==walking,'wrong transport '+route);
       const subject=walking?casualty:stretcher;
@@ -138,7 +138,7 @@ window.checkCollisions = function () {
     toggleRope(false);
   }
   // Check both inside hands, the rear handles and the sole clearance on turns.
-  for(const type of ['internal','external']){
+  for(const type of ['ground']){
     start(type);
     let peak=0,feet=0;
     for(let j=704;j<=865;j++){
@@ -246,7 +246,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through walking and folded cot loading, 3 immediate starts, speed changes, 7 stages per route, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through walking and folded cot loading, 2 immediate starts, speed changes, all walking and ground transfer stages, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 
