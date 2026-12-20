@@ -65,6 +65,14 @@ with sync_playwright() as playwright:
 
     # A second click can select the tower, but it must not start a flight.
     run('inputTest.mount(8,18)')
+    before = run('inputTest.state()')
+    page.keyboard.down("Control")
+    page.keyboard.down("Shift")
+    after = run('inputTest.step(60)')
+    page.keyboard.up("Shift")
+    page.keyboard.up("Control")
+    assert abs(after["eye"][1]-before["eye"][1])<1e-6 and abs(after["focus"][1]-before["focus"][1])<1e-6
+    run('inputTest.mount(8,18)')
     assert run("document.elementFromPoint(640,360).tagName") == "CANVAS"
     before = run("inputTest.state()")
     mouse.dblclick(640, 360)

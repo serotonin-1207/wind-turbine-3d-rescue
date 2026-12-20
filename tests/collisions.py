@@ -81,7 +81,7 @@ window.checkCollisions = function () {
   sweep('litter',rear(0,-4),rear(0,1.4),'구급차 후문',AMB_YAW);
   tailgate.rotation.x=1.67;
   sweep('litter',rear(0,-4),rear(0,1.4),'',AMB_YAW);
-  sweep('litter',rear(0,-4).setY(.97),rear(0,1.4).setY(.97),'환자실 레일',AMB_YAW);
+  sweep('litter',rear(0,-4).setY(.97),rear(0,1.4).setY(.97),'',AMB_YAW);
   sweep('litter',rear(3,1.3),rear(0,1.3),'구급차 측벽',AMB_YAW);
   toggleRope(false);
 
@@ -100,10 +100,10 @@ window.checkCollisions = function () {
     expect(demoRate===2&&!rescuePaused,'resume at double speed');
     const seen=new Set([0]);
     for (let i=0;i<620&&!rescuePaused;i++){updateRescue(.23,0);seen.add(rescueStageIdx);}
-    expect(seen.size===7,route+' missed stage');
+    expect(seen.size===7,route+' missed stage '+rescueT+' '+JSON.stringify(physics.stats));
     ui('demoSpeed').click();ui('demoSpeed').click();
     expect(demoRate===1,'return to normal');
-    expect(rescueT===rescueDuration && !physics.stats.blocks,route+' did not finish');
+    expect(rescueT===rescueDuration && !physics.stats.blocks,route+' did not finish '+rescueT+' '+JSON.stringify(physics.stats));
     toggleRope(false);
   }
   start('internal');
@@ -115,8 +115,30 @@ window.checkCollisions = function () {
   expect(!gateStopped && rescueT===rescueDuration,'failed to load after opening gate');
   toggleRope(false);
 
+  for(const route of ['internal','external','lift']){
+    start(route);
+    const walking=route==='lift';
+    let prev,park;
+    rescuePaused=true;
+    for(let j=650;j<=1000;j++){
+      rescueT=rescueDuration*j/1000; updateRescue(0,0);
+      expect(casualty.visible===walking && stretcher.visible!==walking && cotDeck.visible!==walking,'wrong transport '+route);
+      const subject=walking?casualty:stretcher;
+      if(prev)expect(subject.position.distanceTo(prev)<.24,route+' discontinuity '+j);
+      prev=subject.position.clone();
+      if(walking)continue;
+      if(!park)park=cotDeck.position.clone();
+      if(j<882)expect(park.distanceTo(cotDeck.position)<.00001,'moving parked cot');
+      if(j>=882)expect(Math.abs(stretcher.position.distanceTo(cotDeck.position)-.064)<1e-5,'basket left pad');
+    }
+    const end=prev.clone().sub(AMB_REAR);
+    expect(end.dot(AMB_FRONT)>1.3 && tailgate.rotation.x===0,'failed to board');
+    if(walking)expect(end.x>.55 && casualty.userData.parts.legL.rotation.x< -1.4,'worker not seated');
+    else expect(cotEnds[0][0].position.y>-.26,'undercarriage still extended');
+    toggleRope(false);
+  }
   // Check both inside hands, the rear handles and the sole clearance on turns.
-  for(const type of ['internal','external','lift']){
+  for(const type of ['internal','external']){
     start(type);
     let peak=0,feet=0;
     for(let j=704;j<=865;j++){
@@ -156,7 +178,7 @@ window.checkCollisions = function () {
       } else if (['found','readyUp','readyDown'].includes(phase)) missionAction('f');
       else if (phase==='done') break;
     }
-    expect(mission.phase==='done' && physics.stats.blocks===blocked,'team '+mission.phase);
+    expect(mission.phase==='done' && mission.entry?.seat===1 && tailgate.rotation.x===0 && physics.stats.blocks===blocked,'team '+mission.phase);
     leaveWalk();
   }
 
@@ -224,7 +246,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, 3 immediate starts, speed changes, 7 stages per route, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through walking and folded cot loading, 3 immediate starts, speed changes, 7 stages per route, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 
