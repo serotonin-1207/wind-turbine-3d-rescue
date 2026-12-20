@@ -1,0 +1,99 @@
+"""Chrome navigation, responsive layout, and consecutive part viewer regression checks."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+CHECKS = """
+document.getElementById('loading').remove();
+window.testMenu=function(){
+  function check(ok,why){if(!ok)throw Error(why);}
+  function press(id){ui(id).click();}
+  function settle(){
+    if(camTween){
+      camera.position.copy(camTween.toP);
+      controls.target.copy(camTween.toT);
+      camTween=null;
+    }
+    controls.update();
+  }
+  function same(v,w){return v.distanceTo(w)<1e-5;}
+  for(const b of document.querySelectorAll('[data-plan]')){
+    b.click();check(infoEl.querySelector('h2').textContent===PLANS[b.dataset.plan].name,'guide '+b.dataset.plan);
+  }
+  document.querySelector('[data-cam=van]').click();settle();
+  var pos=camera.position.clone(),target=controls.target.clone(),info=infoEl.innerHTML;
+  function select(i){
+    ui('partChips').querySelector('[data-index="'+i+'"]').click();settle();
+  }
+  press('partsMain');check(pickerEl.open,'list open');select(0);
+  press('infoToggle');
+  for(let i=0;i<PART_LIST.length;i++){
+    check(iso.active&&partIndex()===i&&iso.stack.length===1,'index '+i);
+    check(ui('isoName').textContent===PART_LIST[i][1]&&infoOpen,'title or info '+i);
+    check(iso.fitPoints.length&&Number.isFinite(camera.position.x),'empty '+i);
+    check(infoEl.innerText.includes('찾아볼 부분'),'missing details '+i);
+    press('isoNext');settle();
+  }
+  check(partIndex()===0,'wrap to start');
+  press('isoPrev');settle();check(partIndex()===23,'wrap to last');
+  press('isoList');check(pickerEl.querySelector('[aria-current=true]').dataset.index==='23','selected');
+  select(4);
+  const child=iso.clone.children.find(o=>o.userData.detailName);
+  enterIsolation('gearbox',child,makePartClone(child),'detail');settle();
+  check(iso.stack.length===2&&!ui('isoBack').hidden,'nested view');
+  press('isoBack');settle();check(partIndex()===4&&infoOpen,'parent');
+  enterIsolation('gearbox',child,makePartClone(child),'detail');settle();
+  press('isoNext');settle();
+  check(partIndex()===5&&iso.stack.length===1,'nested to next');
+  press('isoReturn');settle();
+  check(!iso.active&&same(pos,camera.position)&&same(target,controls.target),'return camera');
+  check(infoEl.innerHTML===info,'return info');
+  press('resetScene');
+  return 'PASS: all 24 parts, six lessons, details, wrap, return camera and info';
+};
+"""
+with sync_playwright() as playwright:
+    source = Path(__file__).resolve().parents[1] / "index.html"
+    html = source.read_text(encoding="utf8")
+    marker = "animate();\n})();"
+    assert html.count(marker) == 1
+    html = html.replace(marker, CHECKS + "\n})();")
+    browser = playwright.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
+    page = browser.new_page(reduced_motion="reduce")
+    page.route("**/index.html", lambda route: route.fulfill(
+        body=html, content_type="text/html; charset=utf-8"))
+    page.goto("https://localhost/index.html", timeout=120000)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    print(page.evaluate("testMenu()"))
+    page.set_default_timeout(3500)
+    for w,h in [(320,640),(360,800),(390,844),(568,320),(844,390),(768,1024),
+                (800,600),(960,650),(960,540),(820,570),(1024,600),(1280,560),(900,760),(780,560),(1024,768),(1200,800),(1366,768),(1920,1080)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        page.wait_for_timeout(75)
+        problems = page.evaluate("""()=>{
+          let problems=[];
+          const el=[...document.querySelectorAll('#topbar button,#credit a,#credit>span,#bottom button,#quick button,#keyGuide,#zoomCtl')].filter(b=>b.offsetWidth);
+          el.forEach((b,i)=>{
+            const r=b.getBoundingClientRect(),name=b.id||b.innerText;
+            if(r.left<-.1||r.top<-.1||r.bottom>innerHeight+.1||r.right>innerWidth+.1||b.scrollWidth>b.clientWidth+2)problems.push('bounds '+name);
+            for(const other of el.slice(i+1)){
+              const p=other.getBoundingClientRect();
+              if(Math.min(r.right,p.right)>Math.max(r.left,p.left)+1&&Math.min(r.bottom,p.bottom)>Math.max(r.top,p.top)+1)problems.push(name+' vs '+(other.id||other.innerText));
+            }
+          });
+          return problems;
+        }""")
+        if problems:
+            errors.append((w,h,problems,page.evaluate("['keyGuide','quick','zoomCtl'].map(k=>[k,document.getElementById(k).getBoundingClientRect().top])")))
+    page.locator('#partsMain').click()
+    page.locator('[data-index="15"]').click()
+    page.keyboard.press('ArrowRight')
+    assert '리프트' in page.locator('#isoName').inner_text()
+    page.locator('#isoList').click()
+    page.keyboard.press('Escape')
+    assert page.locator('#isoBar').is_visible()
+    page.keyboard.press('Escape')
+    assert not page.locator('#isoBar').is_visible()
+    assert not errors, errors
+    print('PASS: desktop and mobile toolbars, mouse, arrows, escape')
+    browser.close()
