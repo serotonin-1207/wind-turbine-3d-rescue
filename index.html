@@ -856,6 +856,34 @@ body.iso #info.collapsed .info-head{position:static}
  #partChips button{font-size:12px;padding:3px}
 }
 #info .note{line-height:1.55}
+
+#jetPanel{position:fixed;left:50%;bottom:calc(var(--foot) + 12px);transform:translateX(-50%);z-index:12;
+  padding:8px 9px 9px;text-align:center;background:#0e2436f5;border:1px solid #73ddda8c;border-radius:14px;
+  box-shadow:0 6px 22px #00101a38;white-space:nowrap;font-size:13px;color:#9af3e7;font-weight:700}
+#jetPanel div{display:flex;gap:5px;margin-top:7px}
+#jetPanel button{padding:7px 11px;background:#294557;color:white;font:inherit;min-height:34px;border:0;border-radius:7px}
+#jetPanel button:hover{background:#366571}
+#jetPanel [data-shot=stop]{background:#9df0df;color:#092b3b}
+#jetPanel [hidden],#jetPanel[hidden],body:is(.iso,.walking,.ui-hidden,.route-open,.picker-open,.rescue-on) #jetPanel,
+body:has(#jetPanel:not([hidden])) #camHint,body:has(#tour:not([hidden])) #jetPanel{display:none}
+body:has(#jetPanel:not([hidden])) :is(#quick,#zoomCtl),
+body:has(#equipmentMenu):has(.menuBtn[aria-expanded=true]) #jetPanel{display:none}
+@media(max-width:650px){
+  body:not(.iso):has(#jetPanel:not([hidden])) #info{bottom:calc(var(--foot) + 85px);max-height:36dvh}
+}
+@media(max-width:760px),(pointer:coarse){
+  body.move-on:not(.iso):has(#jetPanel:not([hidden])) #joyWrap{bottom:calc(var(--foot) + 86px)}
+  #jetPanel{font-size:clamp(10px,3.1vw,13px);padding:6px;bottom:calc(var(--foot) + 6px)}
+  #jetPanel button{padding:5px min(1.25vw,10px)}
+  body:not(.iso):has(#jetPanel:not([hidden])) #keyGuide{display:none}
+  #jetPanel div{gap:3px;margin-top:4px}
+}
+@media(max-height:500px){
+  body:not(.iso):has(#jetPanel:not([hidden])) :is(#info.collapsed,#keyGuide){display:none}
+  #jetPanel{padding:4px;font-size:11px;bottom:calc(var(--foot) + 4px)}
+  #jetPanel button{padding:4px 8px;min-height:28px}
+  #jetPanel div{margin-top:3px}
+}
 </style>
 </head>
 <body>
@@ -944,7 +972,7 @@ body.iso #info.collapsed .info-head{position:static}
       <button data-tgl="zone"><span class="dot"></span>낙하 경계</button>
       <button data-tgl="disc" title="회전 범위와 나셀 후방 위치 비교"><span class="dot"></span>로터 위험 구역</button>
       <strong>장비 시연</strong>
-      <button data-tgl="water"><span class="dot"></span>지상 방수</button>
+      <button data-tgl="water"><span class="dot"></span>펌프차 방수</button>
       <button data-tgl="droneWater"><span class="dot"></span>드론 방수</button>
       <button data-tgl="droneRescue"><span class="dot"></span>구조 지원 드론</button>
     </div>
@@ -1039,6 +1067,10 @@ body.iso #info.collapsed .info-head{position:static}
   </div>
   <span class="bar"><i id="rescueBar"></i></span>
 </section>
+<div id="jetPanel" hidden>
+  <span role="status"></span>
+  <div><button data-shot="source">방수포</button><button data-shot="arc">물줄기 전체</button><button data-shot="impact">낙수 지점</button><button data-shot="compare">높이 비교</button><button data-shot="stop">방수 종료</button></div>
+</div>
 <div id="camHint">드래그로 회전 · 휠로 확대 · 부품을 눌러 설명 보기</div>
 <div id="joyWrap" aria-label="화면 이동 조이스틱">
   <div id="joy"><div id="joyKnob"></div></div>
@@ -2900,7 +2932,7 @@ function grilleTex(c,w,h){
 var truck=new THREE.Group();truck.position.set(21.5,.096,2.5);truck.rotation.y=-.5;scene.add(truck);
 var truckBeaconMat=coat('a81421',.2,.22,'flashA'),truckBlueMat=coat('a81421',.2,.22,'flashB');
 box(6.5,.125,11.3,MAT.concrete,21.5,.032,2.5,scene).rotation.y=-.5;
-var jetSocket;
+var jetSocket,truckMonitor,truckBarrel,airCannon,airSocket;
 
 (function buildTruck(){
   fleetModel('pavis',truck);shadowFoot(truck,3.94,10.4);
@@ -2992,11 +3024,22 @@ var jetSocket;
   for(var j=0;j<6;j++)mesh(new THREE.TorusGeometry(.254-j*.032,.016,7,34),j?black:MAT.red,rx,.194,.146,unitPanel);
   tube([[.806,.191,.143],[.788,-.164,.129],[.681,-.424,.082],[.456,-.413,.084]],.027,black,unitPanel);
   box(.155,.105,.126,chrome,.395,-.413,.077,unitPanel);
-  var monitor=new THREE.Group();monitor.position.set(.665,2.789,.482);monitor.rotation.y=-1.21;truck.add(monitor);
-  cyl(.156,.193,.261,black,0,.092,0,monitor,16);
-  tube([[0,.14,0],[0,.259,.032],[0,.327,.21],[0,.417,.516]],.085,paint,monitor);
-  cyl(.067,.092,.279,chrome,0,.45,.636,monitor,18).rotation.x=1.26;
-  jetSocket=new THREE.Object3D();jetSocket.position.set(0,.494,.772);monitor.add(jetSocket);
+  truckMonitor=new THREE.Group();truckMonitor.position.set(.665,2.789,.482);truckMonitor.rotation.y=-1.21;truck.add(truckMonitor);
+  cyl(.22,.24,.075,black,0,.043,0,truckMonitor,20);
+  cyl(.153,.173,.249,paint,0,.2,0,truckMonitor,20);
+  cyl(.173,.179,.046,chrome,0,.136,0,truckMonitor,20);
+  cyl(.133,.133,.44,paint,0,.335,0,truckMonitor,20).rotation.z=Math.PI/2;
+  truckBarrel=new THREE.Group();truckBarrel.position.y=.335;truckBarrel.rotation.x=-.36;truckMonitor.add(truckBarrel);
+  [-1,1].forEach(function(sign){
+    cyl(.087,.087,.054,chrome,sign*.224,0,0,truckBarrel,16).rotation.z=Math.PI/2;
+    cyl(.048,.048,.074,black,sign*.235,0,0,truckBarrel,8).rotation.z=Math.PI/2;
+  });
+  function nozzle(rt,rb,length,z,finish){cyl(rt,rb,length,finish,0,0,z,truckBarrel,24).rotation.x=Math.PI/2;}
+  nozzle(.118,.132,.51,.21,paint);nozzle(.14,.14,.064,.424,chrome);
+  nozzle(.09,.127,.245,.58,chrome);nozzle(.11,.11,.17,.763,black);
+  nozzle(.112,.112,.036,.791,paint);nozzle(.083,.103,.079,.887,chrome);nozzle(.066,.066,.006,.928,black);
+  jetSocket=new THREE.Object3D();jetSocket.position.z=.933;truckBarrel.add(jetSocket);
+  truckMonitor.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
   tag(truck,'truck');
 })();
 /* Korean 119 ambulance parked beside the pump truck, rear doors facing
@@ -3768,7 +3811,7 @@ function seekStage(idx){
   updateRescue(0,0);
 }
 function manualCamera(){
-  camTween=null;
+  camTween=null;jetPreset='';
   if(followRescue){followRescue=false;syncPlayback();}
   document.querySelectorAll('#camSeg .on').forEach(function(b){b.classList.remove('on');});
 }
@@ -4523,7 +4566,10 @@ function makeHeavyDrone(){
   var dome=mesh(new THREE.SphereGeometry(1.05,22,14),M(0xf2f5f6,0.4,0.15),0,0.42,0,g); dome.scale.y=0.55;
   box(1.5,0.55,1.9,MAT.darkSteel,0,-0.62,0,g);
   mesh(new THREE.SphereGeometry(0.34,14,10),MAT.black,0,-0.85,0.95,g); // thermal camera gimbal
-  var cannon=cyl(0.13,0.2,1.5,MAT.copper,0,-0.55,1.35,g,12); cannon.rotation.x=Math.PI/2.35;
+  airCannon=new THREE.Group();airCannon.position.set(0,-.60,.91);g.add(airCannon);
+  cyl(.127,.182,1.32,MAT.copper,0,0,.66,airCannon,16).rotation.x=Math.PI/2;
+  cyl(.083,.145,.29,MAT.darkSteel,0,0,1.42,airCannon,18).rotation.x=Math.PI/2;
+  airSocket=new THREE.Object3D();airSocket.position.z=1.565;airCannon.add(airSocket);
   var rotors=[];
   for(var i=0;i<8;i++){
     var a=i/8*Math.PI*2+Math.PI/8, x=Math.cos(a)*2.35, z=Math.sin(a)*2.35;
@@ -4599,87 +4645,245 @@ tag(approachG,'disc');
 
 upgradeSceneMaterials(scene);
 
-/* ---------- fire / smoke / water particles ---------- */
-function spriteTex(inner,outer){
-  var c=document.createElement('canvas'); c.width=c.height=128;
-  var x=c.getContext('2d'); var g=x.createRadialGradient(64,64,4,64,64,62);
-  g.addColorStop(0,inner); g.addColorStop(0.45,outer); g.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=g; x.fillRect(0,0,128,128);
-  var t=new THREE.CanvasTexture(c); return t;
-}
-function makeParticles(n,size,tex,opacity,additive){
-  var geo=new THREE.BufferGeometry();
-  var pos=new Float32Array(n*3); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var mat=new THREE.PointsMaterial({size:size,map:tex,transparent:true,opacity:opacity,depthWrite:false,
-    blending:additive?THREE.AdditiveBlending:THREE.NormalBlending,sizeAttenuation:true});
-  var pts=new THREE.Points(geo,mat); pts.frustumCulled=false; pts.visible=false; pts.renderOrder=10; scene.add(pts);
-  var seeds=[]; for(var i=0;i<n;i++)seeds.push(Math.random());
-  return {pts:pts,pos:pos,seeds:seeds,n:n};
-}
-var fire=makeParticles(215,1.8,spriteTex('rgba(255,208,83,1)','rgba(255,59,2,0.78)'),0.8,false);
-var smoke=makeParticles(160,4.4,spriteTex('rgba(70,74,80,0.55)','rgba(45,48,54,0.28)'),0.6,false);
-var embers=makeParticles(120,0.18,spriteTex('rgba(255,220,150,1)','rgba(255,110,20,0.9)'),1,true);
-var fireLight=new THREE.PointLight(0xff7a22,0,55,1.6); scene.add(fireLight);
-var fireGlow=new THREE.Sprite(new THREE.SpriteMaterial({
-  map:spriteTex('rgba(255,190,90,0.95)','rgba(255,80,10,0.45)'),
-  transparent:true,opacity:0.18,depthWrite:false,blending:THREE.AdditiveBlending}));
-fireGlow.scale.set(11,11,1); fireGlow.visible=false; fireGlow.renderOrder=9; scene.add(fireGlow);
-var hotspot=mesh(new THREE.TorusGeometry(1.65,0.038,10,40),M(0xff3b30,0.4,0,{emissive:0xb01005,emissiveIntensity:1.2,transparent:true,opacity:0.45}),0,-50,0);
-hotspot.visible=false; hotspot.castShadow=false;
+/* ---------- Fire, smoke and discharge: illustrative effects, not a performance model ---------- */
 var FIRE_POS={
-  nacelle:new THREE.Vector3(0.6,TOWER_H+3.4,-1.6),
-  base:new THREE.Vector3(0.4,3.2,0.9),
-  blade:new THREE.Vector3(-12.2,TOWER_H+17.5,6.4)
+  nacelle:new THREE.Vector3(.6,TOWER_H+3.4,-1.6),
+  base:new THREE.Vector3(.4,3.2,.9),
+  blade:new THREE.Vector3()
 };
-var scenario='none';
-function updateParticles(sys,t,origin,spread,rise,drift,swirl){
-  if(!sys.pts.visible)return;
-  for(var i=0;i<sys.n;i++){
-    var s=sys.seeds[i], life=((t*(0.24+s*0.22)+s*7)%1);
-    var ang=s*Math.PI*2*7+t*swirl*(0.6+s);
-    var rad=spread*(0.25+life*0.95)*(0.4+((s*13)%1)*0.6);
-    sys.pos[i*3]  =origin.x+Math.cos(ang)*rad+drift*life*life*14;
-    sys.pos[i*3+1]=origin.y+life*rise;
-    sys.pos[i*3+2]=origin.z+Math.sin(ang)*rad+drift*life*life*5;
+var scenario='none',waterOn=false;
+var fxSmall=coarsePointer||softwareRenderer;
+var fxClock={value:0},fxSeed=77837;
+function fxRandom(){fxSeed=(Math.imul(fxSeed,1664525)+1013904223)>>>0;return fxSeed/4294967296;}
+// Periodic turbulence, shared by all the layers. No image downloads or per-frame texture uploads.
+var fxNoise={value:(function(){
+  var n=256,data=new Uint8Array(n*n),grid=new Float32Array(n*n);
+  for(var i=0;i<grid.length;i++)grid[i]=fxRandom();
+  function mix(a,b,u){return a+(b-a)*u;}
+  function sample(x,y,m){
+    x*=m/n;y*=m/n;
+    var a=Math.floor(x),b=Math.floor(y),c=(a+1)%m,d=(b+1)%m;
+    x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);
+    return mix(mix(grid[b*n+a],grid[b*n+c],x),mix(grid[d*n+a],grid[d*n+c],x),y);
   }
-  sys.pts.geometry.attributes.position.needsUpdate=true;
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    data[y*n+x]=255*(.45*sample(x,y,8)+.26*sample(x,y,16)+.16*sample(x,y,32)+.09*sample(x,y,64)+.04*sample(x,y,128));
+  }
+  var tex=new THREE.DataTexture(data,n,n,THREE.RedFormat);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.generateMipmaps=true;
+  tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;return tex;
+})()};
+var fxGL='uniform float tm;uniform sampler2D tex;varying vec2 q;varying vec4 r;varying float age;\n';
+function fxLayer(root,geo,order,uniforms,vertex,fragment,add){
+  var mat=new THREE.ShaderMaterial({uniforms:Object.assign({tm:fxClock,tex:fxNoise},uniforms),
+    vertexShader:fxGL+vertex,fragmentShader:fxGL+'float noiseAt(vec2 p){return texture2D(tex,p).r;}\nvoid main(){'+fragment+'}',
+    transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,forceSinglePass:true,
+    blending:add?THREE.AdditiveBlending:THREE.NormalBlending});
+  var layer=new THREE.Mesh(geo,mat);
+  layer.frustumCulled=false;layer.renderOrder=order;layer.userData.noIso=true;
+  layer.raycast=function(){};root.add(layer);
 }
-// water jet from truck monitor toward target (falls short for nacelle = teaching point)
-var water=makeParticles(620,0.62,spriteTex('rgba(220,245,255,0.95)','rgba(70,160,230,0.55)'),0.85,false);
-var waterOn=false;
-function updateWater(t){
-  if(!water.pts.visible)return;
-  var from=jetSocket.getWorldPosition(new THREE.Vector3());
-  var target=scenario==='base'?FIRE_POS.base:(scenario==='none'?new THREE.Vector3(0,4,2):FIRE_POS[scenario]);
-  // reach limit: jet apex/range capped ~ 26 units high
-  var reachY=Math.min(target.y,24);
-  var end=new THREE.Vector3(target.x+(target.y>24?7:0),Math.max(0.6,reachY-9),target.z+2);
-  for(var i=0;i<water.n;i++){
-    var s=water.seeds[i], u=((t*0.55+s)%1);
-    var x=from.x+(end.x-from.x)*u, z=from.z+(end.z-from.z)*u;
-    var y=from.y+(end.y-from.y)*u+Math.sin(u*Math.PI)*(reachY*0.62);
-    var jitter=(s-0.5)*1.6*u;
-    water.pos[i*3]=x+jitter; water.pos[i*3+1]=y+(s-0.5)*0.8*u; water.pos[i*3+2]=z+jitter*0.7;
+function fxPuffs(root,count,order,uniforms,vertex,fragment,add){
+  var geo=new THREE.InstancedBufferGeometry(),quad=new THREE.PlaneGeometry(1,1);
+  geo.index=quad.index;geo.attributes=quad.attributes;
+  geo.instanceCount=fxSmall?Math.ceil(count*.6):count;
+  var seeds=new Float32Array(geo.instanceCount*4);
+  for(var i=0;i<geo.instanceCount;i++)seeds.set([(i+fxRandom())/geo.instanceCount,fxRandom(),fxRandom(),fxRandom()],4*i);
+  geo.setAttribute('seed',new THREE.InstancedBufferAttribute(seeds,4));
+  fxLayer(root,geo,order,uniforms,'attribute vec4 seed;\n'+vertex,fragment,add);
+}
+var fireFX=new THREE.Object3D();fireFX.visible=false;scene.add(fireFX);
+var fireLight=new THREE.PointLight(0xff7324,0,22,1.55);scene.add(fireLight);
+var plume={sizeFX:{value:1},driftFX:{value:1}};
+var plumeVS=`
+uniform float sizeFX,driftFX;
+void main(){
+  r=seed;q=uv*2.-1.;
+  float a=r.y*6.283185, w=sin(tm*1.6+a);
+  vec3 side=vec3(cos(a),0.,sin(a));
+  vec3 wind=vec3(.878,0.,-.479)*driftFX;
+  vec3 p; vec2 span;
+`;
+var faceCam=`
+  vec4 eye=modelViewMatrix*vec4(p,1.);
+  eye.xy+=position.xy*span;
+  gl_Position=projectionMatrix*eye;
+}`;
+// Smoke rises, then folds downwind. Separate shaded lobes keep their world scale while orbiting.
+fxPuffs(fireFX,52,10,plume,plumeVS+`
+  age=fract(r.x+tm*(.103+.043*r.w));
+  float h=age*17., width=1.6+age*6.5;
+  p=side*(.35+age*1.85)*r.z+wind*(.22+h*(.18+.66*age)+w*age*.55);
+  p.y=2.3+h;
+  p*=sizeFX;span=vec2(1.,1.12)*width*(1.05+.57*r.w)*sizeFX;
+`+faceCam,`
+  vec2 uvv=q*.36+vec2(r.y*2.+tm*.012,r.w-tm*.037);
+  float f=noiseAt(uvv)+.28*(noiseAt(uvv*2.4)-.5);
+  float d=length(q)+.85*(f-.5);
+  float alpha=(1.-smoothstep(.12,.89,d))*smoothstep(.0,.14,age)*(1.-smoothstep(.48,1.,age));
+  float light=clamp(.12+.46*age+.27*q.y-.14*q.x+.82*(f-.42),0.,1.);
+  vec3 c=mix(vec3(.048,.044,.048),vec3(.55,.56,.58),light);
+  c+=vec3(.55,.145,.025)*(1.-smoothstep(.04,.23,age));
+  gl_FragColor=vec4(c,alpha*.83);
+`);
+fxPuffs(fireFX,1,11,plume,plumeVS+`
+  age=0.;p=vec3(.2,1.75,0.)*sizeFX;span=vec2(8.,9.)*sizeFX;
+`+faceCam,`
+  gl_FragColor=vec4(1.,.33,.035,.4*pow(max(0.,1.-length(q)),2.));
+`,true);
+fxPuffs(fireFX,32,12,plume,plumeVS+`
+  age=fract(r.x+tm*(.54+.38*r.z));
+  p=side*(.35+r.w)*(.86-.37*age)+wind*(age*age*1.45);
+  p.x+=w*.23*age;
+  p.y=.32+age*(3.2+2.85*r.z);
+  p*=sizeFX;span=vec2(1.7+.85*r.z,3.35+1.4*r.w)*sizeFX*(1.-.48*age);
+`+faceCam,`
+  vec2 pos=vec2(.34*q.x,.23*q.y)+vec2(r.w,2.*r.y-tm*.22);
+  float warp=noiseAt(pos*.85);
+  float n=noiseAt(pos+warp*.12)+.24*(noiseAt(pos*2.7)-.5);
+  vec2 st=vec2(q.x+(.5-warp)*1.35*(q.y+.98),q.y);
+  st.x*=1.24+.42*q.y;
+  float heat=1.-length(st)+1.18*(n-.5)-.30*age;
+  float fade=smoothstep(0.,.13,age)*(1.-smoothstep(.64,1.,age));
+  float opacity=smoothstep(.015,.31,heat)*fade*(1.-smoothstep(.72,1.,length(q)));
+  vec3 c=mix(vec3(.79,.068,.008),vec3(1.,.47,.024),smoothstep(.08,.47,heat));
+  c=mix(c,vec3(1.,.967,.57),smoothstep(.41,.9,heat-.15*age));
+  gl_FragColor=vec4(c,opacity);
+`);
+fxPuffs(fireFX,158,13,plume,plumeVS+`
+  age=fract(r.x+tm*(.24+.4*r.z));
+  p=side*(.42+r.w*1.38+w*.31)+wind*(age*age*4.7);
+  p.y=.5+age*(4.+7.*r.w);
+  p*=sizeFX;span=vec2(.044,.146)*sizeFX*(.47+r.z);
+`+faceCam,`
+  gl_FragColor=vec4(1.,.39+.53*r.w,.063,(1.-smoothstep(.6,1.,age))*(1.-smoothstep(.2,1.,length(q))));
+`,true);
+function placeFire(name){
+  fireFX.visible=name!=='none';fireLight.intensity=0;
+  if(!fireFX.visible)return;
+  if(name==='blade'){
+    rotor.rotation.z=.2;blades[0].localToWorld(FIRE_POS.blade.set(0,19,.4));
   }
-  water.pts.geometry.attributes.position.needsUpdate=true;
+  plume.sizeFX.value=name==='base'?.62:name==='blade'?.84:1.22;
+  plume.driftFX.value=name==='base'?.08:1;
+  fireFX.position.copy(FIRE_POS[name]);fireLight.position.copy(fireFX.position);fireLight.position.y+=.82;
 }
 
-// drone spray jet: nozzle -> nacelle shell / hatch cooling curtain
-var droneSpray=makeParticles(1250,0.95,spriteTex('rgba(230,250,255,0.95)','rgba(90,180,240,0.5)'),0.9,false);
-function updateDroneSpray(t){
-  if(!droneSpray.pts.visible)return;
-  var from=new THREE.Vector3(8.2,TOWER_H+7.2,-22.4);
-  var to=scenario==='blade'?new THREE.Vector3(-6,TOWER_H+10,4):new THREE.Vector3(1.2,TOWER_H+3.8,-4.2);
-  for(var i=0;i<droneSpray.n;i++){
-    var s=droneSpray.seeds[i], u=((t*0.85+s)%1);
-    var spread=u*u*2.6;
-    droneSpray.pos[i*3]  =from.x+(to.x-from.x)*u+(s-0.5)*spread;
-    droneSpray.pos[i*3+1]=from.y+(to.y-from.y)*u-Math.sin(u*Math.PI)*0.7+(((s*7)%1)-0.5)*spread*0.8;
-    droneSpray.pos[i*3+2]=from.z+(to.z-from.z)*u+(((s*13)%1)-0.5)*spread;
-  }
-  droneSpray.pts.geometry.attributes.position.needsUpdate=true;
+// Both jets follow the moving nozzle. The launch tangent and the endpoint define a quadratic arc.
+var arcGL=`
+uniform vec3 outlet,landing;
+uniform float lift,front;
+vec3 arc(float u){
+  vec3 p=mix(outlet,landing,u);
+  p.y+=4.*lift*u*(1.-u);
+  p.xz+=vec2(sin(18.*u-5.*tm),cos(24.*u-7.*tm))*.12*u*u*(1.-u);
+  return p;
 }
-
+`;
+function buildJet(air){
+  var root=new THREE.Object3D();scene.add(root);root.visible=false;
+  var u={outlet:{value:new THREE.Vector3()},landing:{value:air?new THREE.Vector3(.68,TOWER_H+3.48,-6.36):new THREE.Vector3(6.52,.36,-.25)},
+    lift:{value:0},front:{value:0}};
+  var tubeGeo=new THREE.PlaneGeometry(1,1,10,80);
+  fxLayer(root,tubeGeo,14,u,arcGL+`
+    void main(){
+      age=uv.y*min(1.,front);q=vec2(uv.x,age);r=vec4(0.);
+      vec3 dir=normalize(arc(age+.001)-arc(age-.001));
+      vec3 right=normalize(cross(dir,vec3(0.,1.,0.)));
+      float a=uv.x*6.283185;
+      vec3 radial=right*cos(a)+cross(dir,right)*sin(a);
+      float radius=(.059+.115*age+.11*age*age)*(1.+(.04+.13*age)*sin(age*103.-tm*22.+1.8*sin(a))+.1*age*sin(age*41.-tm*15.+3.*a));
+      vec3 p=arc(age)+radial*radius;
+      r.x=abs(dot(normalize(cameraPosition-p),radial));
+      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }`,`
+      float n=noiseAt(vec2(q.x*.87,q.y*5.6-tm*3.9));
+      float breakup=smoothstep(.18,.95,age);
+      float alpha=(.49+.38*r.x)*(1.-breakup*smoothstep(.20,.67,n));
+      vec3 c=mix(vec3(.32,.64,.83),vec3(1.),clamp(n+.32*(1.-r.x)+.18*age,0.,1.));
+      gl_FragColor=vec4(c,alpha);
+    `);
+  fxPuffs(root,880,15,u,arcGL+`
+    void main(){
+      r=seed;age=fract(r.x+tm*(.61+.1*r.w));q=uv*2.-1.;
+      float a=r.y*6.283185+age*1.48;
+      float spread=.035+age*(.18+.78*age)*r.z*r.z;
+      vec3 p=arc(age)+vec3(cos(a+r.w*2.),sin(a)*.74,cos(a))*spread;
+      p.y=max(landing.y,p.y-age*age*r.z*.36);
+      `+(air?'p.z=min(landing.z,p.z);':'')+`
+      vec4 eye=viewMatrix*vec4(p,1.);
+      vec2 tangent=(viewMatrix*vec4(arc(age+.01)-arc(age),0.)).xy;
+      tangent=normalize(tangent+vec2(.00001));
+      float size=(.018+age*(.064+.125*r.w))*(.48+.9*r.z)*step(age,front);
+      eye.xy+=size*(position.x*vec2(-tangent.y,tangent.x)+position.y*tangent*(2.9-1.67*age));
+      gl_Position=projectionMatrix*eye;
+    }`,`
+      float d=length(q);
+      gl_FragColor=vec4(.8+.2*r.z,.943,1.,(1.-smoothstep(.05,1.,d))*(.26+.55*r.w));
+    `);
+  // Rebound droplets, surface mist and a wet ring are gated by the arriving front.
+  fxPuffs(root,330,16,u,arcGL+`
+    void main(){
+      r=seed;age=fract(r.x+tm*(.85+.72*r.z));q=uv*2.-1.;
+      float a=6.283185*r.y;
+      vec3 p=landing+vec3(cos(a),0.,sin(a))*age*(.28+1.6*r.z);
+      p.y+=age*(1.-age)*(.54+4.35*r.w);
+      `+(air?'p.z=landing.z-abs(p.z-landing.z);p.y-=age*age*3.2;':'p.x-=.44*age;')+`
+      vec4 eye=viewMatrix*vec4(p,1.);
+      eye.xy+=position.xy*vec2(.075,.17)*(.44+r.z)*step(1.+age*.35,front);
+      gl_Position=projectionMatrix*eye;
+    }`,`
+      gl_FragColor=vec4(.91,.97,1.,(1.-smoothstep(.12,1.,length(q)))*(1.-age));
+    `);
+  fxPuffs(root,34,17,u,arcGL+`
+    void main(){
+      r=seed;age=fract(r.x+tm*(.46+.32*r.z));q=uv*2.-1.;
+      vec3 p=landing+age*vec3(2.6*r.y-1.12,1.55*r.w,`+(air?'-2.*r.z':'2.7*r.z-1.35')+`);
+      vec2 span=vec2(1.55,1.31)*(.5+age)*step(1.+age*.5,front);
+      vec4 eye=viewMatrix*vec4(p,1.);
+      eye.xy+=position.xy*span;
+      gl_Position=projectionMatrix*eye;
+    }`,`
+      float f=length(q)+.69*(noiseAt(q*.4+r.y-age*.15)-.5);
+      gl_FragColor=vec4(.83,.94,1.,.31*(1.-smoothstep(.05,.91,f))*(1.-age));
+    `);
+  if(!air)fxLayer(root,new THREE.PlaneGeometry(1,1),9,u,arcGL+`
+    void main(){
+      q=uv*2.-1.;r=vec4(0.);age=smoothstep(1.,1.75,front);
+      vec3 p=landing+vec3(q.x,0.,q.y)*age*2.05;
+      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }`,`
+      float d=length(q)+.16*(noiseAt(q*.6)-.5);
+      float foamy=(1.-smoothstep(.14,.55,d))*.74+.22*pow(.5+.5*sin(d*34.-tm*11.),4.);
+      gl_FragColor=vec4(mix(vec3(.12,.27,.34),vec3(.92,.98,1.),foamy),.68*(1.-smoothstep(.52,.94,d)));
+    `);
+  return {root:root,u:u,start:0,air:air};
+}
+var truckJet=buildJet(false),airJet=buildJet(true);
+var pivotFX=new THREE.Vector3(),aimFX=new THREE.Vector3();
+function updateJet(j,t){
+  var u=j.u,air=j.air,socket=air?airSocket:jetSocket,axis=air?airCannon:truckBarrel;
+  var end=u.landing.value,from=u.outlet.value;
+  axis.getWorldPosition(pivotFX);
+  var h=air?.96:scenario==='none'?3.85:15.75;
+  aimFX.copy(end);aimFX.y+=4*h;
+  if(air)axis.lookAt(aimFX);
+  else{
+    aimFX.sub(pivotFX);
+    truckMonitor.rotation.y=Math.atan2(aimFX.x,aimFX.z)-truck.rotation.y;
+    axis.rotation.x=-Math.atan2(aimFX.y,Math.hypot(aimFX.x,aimFX.z));
+  }
+  socket.getWorldPosition(from);
+  // The outlet lies on the line to landing + 4h. Keep that same tangent target after shifting the origin.
+  u.lift.value=h;
+  u.front.value=Math.min(2,(t-j.start)*(air?1.7:h>10?.57:1.13));
+}
+function updateFX(t){
+  fxClock.value=t;
+  fireLight.intensity=scenario==='none'||iso.active?0:plume.sizeFX.value*(84+13*Math.sin(t*16)+8*Math.sin(t*29)+14*Math.sin(t*6.1));
+  if(waterOn&&!iso.active)updateJet(truckJet,t);
+  if(droneWaterOn&&!iso.active)updateJet(airJet,t);
+}
 /* ---------- part data (training content) ---------- */
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
@@ -5346,6 +5550,7 @@ function closeTour(){
 function visitStop(idx){
   if(ropeOn)toggleRope(false);
   if(scenario!=='none')setScenario('none');
+  else if(waterOn||droneWaterOn){toggleWater(false);toggleDroneWater(false);}
   clearSelection();manualCamera();
   tourIndex=(idx+tourStops.length)%tourStops.length;
   var stop=tourStops[tourIndex];
@@ -5448,7 +5653,7 @@ function flyTo(pos,target){
 var CAMS={
   all:{p:[66,34,104],t:[0,35,0],view:'outside'},
   nacelle:{p:[14.6,TOWER_H+7.1,2.4],t:[0,TOWER_H+2.8,-0.4],view:'cut'},
-  nacelleFire:{p:[15,TOWER_H+8,19],t:[0,TOWER_H+2.4,-1],view:'xray'},
+  nacelleFire:{p:[20,TOWER_H+9,8],t:[1,TOWER_H+5.6,-1],view:'xray'},
   tower:{p:[10.8,31.2,3.4],t:[0,28.6,0],view:'cut'},
   base:{p:[7.2,4.5,9.5],t:[0,3.1,0],view:'xray'},
   underside:{p:[3.8,54,-8.8],t:[0,60.25,-3.62],view:'outside'},
@@ -5460,7 +5665,12 @@ var CAMS={
   droneRescue:{p:[38,TOWER_H+22,-62],t:[2,TOWER_H+3,-6],view:'outside'}
 };
 function goCam(name){
+  if((waterOn||droneWaterOn)&&name!=='pump'&&name!=='rescue'){
+    toggleWater(false);toggleDroneWater(false);
+  }
   if(name==='pump'||name==='van'){
+    if(name==='pump'&&waterOn){jetView('source');return;}
+    if(droneWaterOn)toggleDroneWater(false);
     if(ropeOn||scenario!=='none')setScenario('none');
     clearSelection();tailgate.rotation.x=0;
     manualCamera();setView('outside');
@@ -5493,7 +5703,12 @@ function goCam(name){
     var topic={all:'overview',hatch:'hatch',base:'baseElec',tower:'tower',nacelle:'nacelle'}[name];
     if(topic&&PARTS[topic])renderInfo(PARTS[topic],false);
   }
-  var scale=name==='nacelle'?Math.max(1,1.24/camera.aspect):1;
+  if(name==='base'&&scenario==='base')c={p:[9.3,6.8,12.3],t:[0,4.22,0]};
+  if(name==='bladeFire'){
+    var f=FIRE_POS.blade;
+    c={p:[f.x+11,f.y+5,f.z+23],t:[f.x+1,f.y+2.7,f.z]};
+  }
+  var scale=(name==='nacelleFire'||name==='bladeFire')?Math.max(1,1.08/camera.aspect):name==='nacelle'?Math.max(1,1.24/camera.aspect):1;
   flyTo(c.p.map(function(v,j){return c.t[j]+(v-c.t[j])*scale;}),c.t);
   document.querySelectorAll('#camSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.cam===name);});
 }
@@ -5505,18 +5720,8 @@ function setScenario(name){
   scenario=name;
   document.querySelectorAll('#scenSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.scen===name);});
   var on=name!=='none';
-  fire.pts.visible=smoke.pts.visible=embers.pts.visible=on;
-  hotspot.visible=on; fireGlow.visible=on;
+  placeFire(name);
   if(on){
-    if(name==='blade'){
-      rotor.rotation.z=0.2;
-      blades[0].localToWorld(FIRE_POS.blade.set(0,19,0.4));
-    }
-    var fp=FIRE_POS[name];
-    fireLight.position.copy(fp); fireLight.intensity=65; fireGlow.position.copy(fp);
-    hotspot.position.copy(fp);
-    hotspot.scale.setScalar(name==='blade'?0.7:1);
-
     showAlert(SCEN[name].alert,0);
     setRotor(false);
     if(!zoneOn)toggleZone(true);
@@ -5665,22 +5870,69 @@ function canSpray(){
   }
   return true;
 }
+var jetPanel=ui('jetPanel'),jetPreset='';
+function jetView(which){
+  closeTour();clearSelection();manualCamera();
+  if(viewMode==='inside')setView('outside');
+  jetPreset=which;
+  var air=droneWaterOn;
+  renderInfo(PARTS[air?'droneWater':'truck'],false);
+  var center,offset,fit=1;
+  if(which==='source'){
+    center=(air?airSocket:jetSocket).getWorldPosition(new THREE.Vector3()).toArray();
+    offset=air?[6,2.3,5.6]:[1.6,1.62,4.2];fit=.97;
+  }else if(which==='impact'){
+    center=(air?airJet:truckJet).u.landing.value.toArray();
+    center[1]+=.55;offset=air?[6,1.8,-5]:[2.3,2.5,5.8];
+  }else if(which==='compare'){
+    center=[7,scenario==='blade'?38:31,0];offset=[31,8,scenario==='blade'?173:146];fit=.56;
+  }else if(air){
+    center=[5,65.8,-14];offset=[28,6,6];fit=1.42;
+  }else if(scenario!=='none'){
+    center=[14,7.66,1.4];offset=[3,5.3,41.2];fit=.87;
+  }else{
+    center=[14,2.65,1.4];offset=[2.1,6.2,20];fit=1.4;
+  }
+  var scale=Math.max(innerHeight<500?1.46:1,(innerWidth<700?.8:1)*fit/camera.aspect);
+  flyTo(center.map(function(v,i){return v+offset[i]*scale;}),center);
+}
+function displayJet(){
+  var air=droneWaterOn;
+  jetPanel.hidden=!(air||waterOn);
+  if(jetPanel.hidden)return;
+  jetPanel.querySelector('span').textContent=air?'드론 방수 예시 · 나셀 외피에 닿습니다':scenario==='none'?'펌프차 방수 예시 · 실제 사거리와 다릅니다':'지상 방수 예시 · '+(scenario==='blade'?'블레이드':'나셀')+' 화점에 닿지 않습니다';
+  jetPanel.querySelector('[data-shot=impact]').textContent=air?'외피 접촉':'낙수 지점';
+  jetPanel.querySelector('[data-shot=compare]').hidden=air||scenario==='none';
+  jetView('arc');
+}
+jetPanel.onclick=function(e){
+  var b=e.target.closest('button[data-shot]');if(!b)return;
+  if(b.dataset.shot==='stop'){if(droneWaterOn)toggleDroneWater(false);else toggleWater(false);}
+  else jetView(b.dataset.shot);
+};
 function toggleWater(on){
   if(on&&!canSpray())return;
-  waterOn=on;water.pts.visible=on;
+  if(on&&droneWaterOn)toggleDroneWater(false);
+  waterOn=truckJet.root.visible=on;
   document.querySelector('[data-tgl="water"]').classList.toggle('on',on);
-  if(on){selectPart('truck');showAlert('방수 궤적 예시 · 실제 방수 가능 여부와 도달 거리는 별도 검토가 필요합니다.',3700);}
+  if(on){
+    truckJet.start=elapsed;updateJet(truckJet,elapsed);
+    displayJet();
+  }else {
+    truckBarrel.rotation.x=-.36;truckMonitor.rotation.y=-1.21;
+    if(!droneWaterOn)jetPanel.hidden=true;
+  }
 }
 function toggleDroneWater(on){
   if(on&&!canSpray())return;
-  droneWaterOn=on; sprayDroneG.visible=on; droneSpray.pts.visible=on;
+  if(on&&waterOn)toggleWater(false);
+  droneWaterOn=sprayDroneG.visible=airJet.root.visible=on;
   document.querySelector('[data-tgl="droneWater"]').classList.toggle('on',on);
   if(on){
     if(rotorOn)setRotor(false);
-    toggleDisc(true);
-    showAlert('드론 방수 모형 · 실제 비행 경로나 진압 효과를 보장하지 않습니다.',4200);
-    selectPart('droneWater');goCam('drone');
-  }
+    airJet.start=elapsed;updateJet(airJet,elapsed);
+    displayJet();
+  }else if(!waterOn)jetPanel.hidden=true;
 }
 function toggleDroneRescue(on){
   if(on&&ropeOn){showAlert('구조 시연을 종료한 뒤 드론 보조를 선택하세요.',3000);return;}
@@ -7562,6 +7814,7 @@ addEventListener('resize',function(){
   renderer.setSize(innerWidth,innerHeight);
   if(walk.active){releaseWalkDrag();walkLens();return;}
   if(iso.active)frameIso(true);
+  else if(!jetPanel.hidden&&jetPreset)jetView(jetPreset);
   else if(viewMode==='inside')visitStop(tourIndex);
   else if(document.querySelector('[data-cam="all"].on'))frameOverview();
 });
@@ -9840,7 +10093,7 @@ document.addEventListener('visibilitychange',cancelWheelZoom);
 var lastFrame=performance.now(), elapsed=0, frameNo=0;
 var projV=new THREE.Vector3();
 var hudRects=[];
-var hudBlocks=document.querySelectorAll('#info,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#equipmentMenu,#camSeg,#planSeg');
+var hudBlocks=document.querySelectorAll('#info,#jetPanel,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#equipmentMenu,#camSeg,#planSeg');
 function refreshHudRects(){
   hudRects.length=0;
   hudBlocks.forEach(function(el){
@@ -10237,26 +10490,12 @@ function animate(){
       liftCage.position.y=scenario!=='none'?7:parkLift?27.7:26+Math.sin(t*0.14)*18;
     }
     if(ropeOn&&!iso.active)updateRescue(Math.min(rawDt,0.25),t);
-    if(scenario!=='none'){
-      var fp=FIRE_POS[scenario];
-      var big=scenario==='base'?0.75:1.25;
-      updateParticles(fire,t,fp,1.1*big,4.2*big,0.13,2.2);
-      updateParticles(smoke,t,new THREE.Vector3(fp.x,fp.y+2.5*big,fp.z),1.8*big,15,0.72,0.7);
-      updateParticles(embers,t,fp,1.1*big,10*big,1.15,3.4);
-      fireLight.intensity=65+Math.sin(t*15)*12+Math.sin(t*21)*6;
-      var gs2=(scenario==='base'?4:7)*(1+Math.sin(t*17)*0.08+Math.sin(t*29)*0.05);
-      fireGlow.scale.set(gs2,gs2,1);
-      hotspot.rotation.x=Math.PI/2.6; hotspot.rotation.z=t*0.8;
-      var hs=(scenario==='blade'?0.7:1)*(1+Math.sin(t*4)*0.09);
-      hotspot.scale.setScalar(hs);
-    }
-    if(waterOn)updateWater(t);
     if(droneWaterOn){
       sprayDrone.position.y=TOWER_H+8+Math.sin(t*1.7)*0.22;
       sprayDrone.rotation.z=Math.sin(t*1.3)*0.045;
       sprayDrone.userData.rotors.forEach(function(r,i){r.rotation.y+=dt*(i%2? -46:46);});
-      updateDroneSpray(t);
     }
+    updateFX(t);
     if(droneRescueOn){
       scoutDrone.position.y=TOWER_H+11+Math.sin(t*2.1+1)*0.18;
       scoutDrone.rotation.z=Math.sin(t*1.6)*0.04;
@@ -10298,7 +10537,10 @@ if(softwareRenderer){
 }
 
 var initialEquipment=new URLSearchParams(location.search).get('view');
-if(initialEquipment==='return'){
+if(initialEquipment==='fire')setScenario('nacelle');
+else if(initialEquipment==='water')toggleWater(true);
+else if(initialEquipment==='compare'){setScenario('nacelle');toggleWater(true);jetView('compare');}
+else if(initialEquipment==='return'){
   // Open a fresh practice checkpoint at the lift door, without skipping collision checks.
   beginMission();
   var startSide=mission.side;

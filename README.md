@@ -5,6 +5,14 @@
 - 공개 페이지: https://serotonin-1207.github.io/wind-turbine-3d-rescue/
 - 전체 코드가 `index.html` 한 파일에 들어 있습니다.
 
+## 화재와 방수 시연
+
+- [나셀 화재](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=fire)에서 외부와 투시를 번갈아 보며 연기와 내부 화점의 위치를 비교합니다. 상단에서 하부 전기실과 블레이드 화재도 선택할 수 있습니다.
+- **현장 대응 → 펌프차 방수**에서 [방수포와 물줄기](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=water)를 관찰합니다. 나셀 또는 블레이드 화재를 먼저 선택하면 [높이 비교](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=compare)로 화점과 물줄기를 한 화면에서 볼 수 있습니다.
+- **드론 방수**를 켜면 나셀 뒤쪽 외피로 향하는 별도 시연으로 바뀝니다. **방수 종료**로 물줄기를 끄고 **정상**으로 화재를 해제합니다.
+- 화염, 연기 이동과 물줄기 높이는 시각적 예시입니다. 실제 유량·압력·바람에 따른 도달 거리, 화재 확산 또는 소화 효과는 계산하지 않습니다. 하부 전기실 화재와 구조 시연 중에는 방수 기능이 잠깁니다.
+- Chrome과 Python용 Playwright가 설치된 환경에서 `python tests/effects.py`로 화점, 노즐 방향, 방수 제한, 종료와 화면 크기별 조작을 확인합니다.
+
 ## 수업에 쓰기 전에
 
 전남광주소방 영광소방서 소방위 이은호가 개인 제작한 교육 보조자료입니다. 기관 공식 교재, 현장 지침 또는 실기 평가용 자료로 사용하지 마세요.
