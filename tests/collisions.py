@@ -13,6 +13,37 @@ window.checkCollisions = function () {
     setRescueVersion(route === 'external' ? 'B' : 'A', {turnOn:true, cam:true});
     expect(rescueRoute === route, route);
   }
+  // Pose two characters independently even though both draw the same Bob geometry.
+  function garment(actor, name) {
+    let piece;
+    actor.traverse(o=>{
+      if(o.name===name && o.morphTargetInfluences && !piece)piece=o;
+    });
+    expect(piece && piece.geometry.morphAttributes.normal.length>=2,'missing cloth '+name);
+    piece.onBeforeRender();
+    return piece;
+  }
+  const sleeve=garment(p1,'Bob / ffFore'),other=garment(p2,'Bob / ffFore');
+  const first=other.morphTargetInfluences[0];
+  expect(sleeve.geometry===other.geometry && sleeve.morphTargetInfluences!==other.morphTargetInfluences,'rig isolation');
+  const elbow=p1.userData.parts.elbowL,rest=elbow.rotation.x;
+  elbow.rotation.x=-1.45;sleeve.onBeforeRender();
+  expect(sleeve.morphTargetInfluences[0]>first+.3 && other.morphTargetInfluences[0]===first,'flex sleeve');
+  elbow.rotation.x=rest;
+  for (const actor of [p1,casualty]) {
+    const coat=garment(actor,actor===p1?'Bob / ffBody':'Bob / ptBody');
+    const leg=garment(actor,actor===p1?'Bob / ffShin':'Bob / ptShin');
+    let lo=1,hi=-1,bend=0;
+    for(let n=0;n<20;n++){
+      demoStride(actor,n*.05,1,0);
+      coat.onBeforeRender();leg.onBeforeRender();
+      const swing=coat.morphTargetInfluences[2];
+      lo=Math.min(swing,lo);hi=Math.max(swing,hi);
+      bend=Math.max(bend,leg.morphTargetInfluences[0]);
+    }
+    expect(hi-lo>1.5 && bend>.24,'coat and knee response');
+    demoStride(actor,0,0,0);
+  }
   start('internal');
   const v = (x,y,z) => new THREE.Vector3(x,y,z);
   const rear = (x,z) => rearSpace(x,z).setY(AMB_POS.y+.972);
@@ -156,7 +187,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: sweeps, 3 demos, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: joint-driven clothing, sweeps, 3 demos, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
 };
 """
 

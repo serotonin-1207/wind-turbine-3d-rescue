@@ -15,6 +15,10 @@ Bob에서 만든 모델을 웹용으로 변환해 내장했습니다. 시뮬레�
 
 ## 구조대원과 환자
 
+[소방관 얼굴 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=portrait) · [환자 얼굴 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=patient)
+
+기존 Bob 장비에 [MakeHuman의 CC0 인체 모델과 체형 데이터](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md)에서 추출하고 가공한 머리 부분을 결합했습니다. 피부색과 눈, 머리카락은 코드로 표현합니다. 방화복은 팔꿈치와 무릎 굽힘, 어깨 각도, 보행 주기에 따라 미리 계산한 옷감의 형태를 섞어 표현합니다. 모바일에서는 옷감의 표면 분할 수를 줄입니다.
+
 [소방대원 장비 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=crew) · [리프트 복귀부터 연습](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=return)
 
 Bob으로 만든 관절별 모델을 공유합니다. 지상 이송 시 회전 반경에 따라 대원마다 보폭을 조절하고 손 위치는 들것 손잡이에 맞춥니다.
