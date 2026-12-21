@@ -23,6 +23,14 @@ window.testEffects=function(){
   for(const name of ['nacelle','blade','base','none']){
     click('[data-scen='+name+']');
     if(name==='none')toggleWater(true);
+    else{
+      frame();check(!isolatedDemo&&!waterOn&&!droneWaterOn&&jetPanel.hidden,'initial fire state '+name);
+      toggleWater(true);toggleDroneWater(true);
+      check(!waterOn&&!droneWaterOn,'unverified power '+name);
+      click('[data-tgl=isolation]');
+      check(isolatedDemo&&!waterOn&&!droneWaterOn,'assumption alone must not spray');
+      click(name==='base'?'[data-tgl=water]':'[data-tgl=droneWater]');
+    }
     frame();
     const air=name==='nacelle'||name==='blade';
     const jet=air?airJet:truckJet,socket=air?airSocket:jetSocket;
@@ -58,10 +66,10 @@ window.testEffects=function(){
       const b=jetPanel.querySelector('[data-shot='+k+']');
       if(!b.hidden){b.click();check(camTween&&camTween.toP.length()>0,'shot '+k);}
     }
-    if(name==='base'){
+    if(name!=='none'){
       click('[data-tgl=isolation]');toggleWater(true);toggleDroneWater(true);
       check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'unverified electrical isolation');
-      click('[data-tgl=isolation]');check(waterOn&&!droneWaterOn,'isolation assumed');
+      click('[data-tgl=isolation]');click(air?'[data-tgl=droneWater]':'[data-tgl=water]');check(air?droneWaterOn:waterOn,'equipment selected');
     }
     click('[data-shot=stop]');check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'stop');
   }
@@ -71,6 +79,7 @@ window.testEffects=function(){
   click('#resetScene');frame();
   check(!fireFX.visible&&!fireLight.intensity&&!airJet.root.visible&&!truckJet.root.visible,'reset');
   setScenario('nacelle');
+  click('[data-tgl=isolation]');click('[data-tgl=droneWater]');
   return 'PASS: flames, electrical interlock, trajectories, nozzle tracking, switch, stop and reset';
 };
 """

@@ -17,7 +17,8 @@ window.testMenu=function(){
   }
   function same(v,w){return v.distanceTo(w)<1e-5;}
   check(!document.querySelector('#review,[data-review],[data-route=lift],[data-cond=conscious],[data-cond=unconscious],[data-plan=rescue]'),'obsolete controls');
-  check(ui('rverSeg').querySelectorAll('button').length===1 && ui('rverSeg').querySelector('[data-route=ground]'),'ground demo only');
+  check(!document.querySelector('#missionStart,#missionHUD,#openIncidents,#rverSeg,[data-route=ground]'),'no public transfer or team entry');
+  check(ui('quick').querySelectorAll('button').length===1 && ui('quick').querySelector('#embark'),'solo only');
   for(const part of [PARTS.ladder,PARTS.hatch,PARTS.rescue]){
     renderInfo(part,true);
     check(infoEl.innerText.includes('들것 하강을 제외한 이유') && infoEl.innerText.includes('수평'),'missing reason');

@@ -167,62 +167,6 @@ window.checkCollisions = function () {
     toggleRope(false);
   }
 
-  const blocked=physics.stats.blocks;
-  for (const dt of [.016,.05,.08]) for (const side of [-1,1]) {
-    beginMission();
-    assistWalk=true;
-    document.body.classList.add('move-on');
-    mission.side=side;
-    mission.actors[3].x=side*1.19;
-    for (let n=0;n<6500;n++) {
-      stepMission(dt);
-      const phase=mission.phase;
-      if (['approach','search','escort','handover'].includes(phase)) {
-        if (!walk.guide && mission.ready) missionAction('f');
-        else if (!walk.guide) goToDestination(phase==='search' && side===1 ? 1 : 0);
-      } else if (['found','readyUp','readyDown'].includes(phase)) missionAction('f');
-      else if (phase==='done') break;
-    }
-    expect(mission.phase==='done' && mission.entry?.seat===1 && tailgate.rotation.x===0 && physics.stats.blocks===blocked,'team '+mission.phase);
-    leaveWalk();
-  }
-
-  // The manual approach can finish anywhere across the threshold, including
-  // directly in front of the doors. Test F and the same button used on touch.
-  function manualEntry(dt,side,offset,forward){
-    beginMission();
-    assistWalk=false;
-    document.body.classList.add('move-on');
-    mission.side=side; mission.actors[3].x=side*1.19;
-    for(let i=0;i<4100&&mission.phase!=='escort';i++){
-      const p=mission.phase;
-      if(p==='approach'||p==='search'){
-        assistWalk=true;
-        if(!walk.guide && mission.ready)missionAction('f');
-        else if(!walk.guide)goToDestination(p==='search'&&side===1?1:0);
-      }else if(['readyUp','found'].includes(p))missionAction('f');
-      stepMission(dt);
-    }
-    assistWalk=false;
-    expect(mission.phase==='escort','enter escort');
-    moveKeys.arrowup=true;
-    for(let j=0;j<forward/dt;j++)stepMission(dt);
-    moveKeys={}; moveKeys[side===1?'d':'a']=true;
-    for(let j=0;j<offset/dt;j++)stepMission(dt);
-    moveKeys={};stepMission(dt);
-    const info=JSON.stringify([walk.x,walk.z,mission.ready,ui('walkDistance').textContent,ui('act').disabled]);
-    expect(mission.ready && ui('walkDistance').textContent==='도착' && !ui('act').disabled,info);
-    if(side===1)ui('act').click();
-    else window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF',key:'f'}));
-    for(let j=0;j<8/dt;j++)stepMission(dt);
-    expect(mission.phase==='readyDown' && physics.stats.blocks===blocked,'board '+info+' '+mission.phase);
-    leaveWalk();
-  }
-  for(const side of [-1,1])for(const offset of [0,1.19,2.5]){
-    manualEntry(.05,side,offset,6.6);
-    manualEntry(.08,side,offset,4.08);
-  }
-
   function run(n) { for(let i=0;i<n;i++) stepWalk(.033); }
   function act(n,key='f') { doWalk(key); run(n); }
   function walkTo(n) { goToDestination(0); run(n); }
@@ -251,7 +195,7 @@ window.checkCollisions = function () {
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
   leaveWalk();
-  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through folded cot loading, basic lift clearance, speed changes, ground transfer stages, carrying grips and soles, rear gate stop and restart, 6 missions, 12 manual lift approaches, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through folded cot loading, basic lift clearance, speed changes, ground transfer stages, carrying grips and soles, rear gate stop and restart, entrance and roof round trip';
 };
 """
 

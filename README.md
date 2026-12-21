@@ -5,22 +5,22 @@
 - 공개 페이지: https://serotonin-1207.github.io/wind-turbine-3d-rescue/
 - 전체 코드가 `index.html` 한 파일에 들어 있습니다.
 
-## [실제 사고 미션](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=cases)
+## [실제 사고 사례](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=cases)
 
-첫 화면 왼쪽이나 **교육 자료 → 실제 사고 미션 4건**에서 시작합니다. 3D 장면과 출동 기록을 살펴보고 사례별 질문 세 개에 답합니다. 다시 선택할 때는 놓친 단서를 알려 줍니다. 구조 사례는 지상 인계부터 구급차 적재까지 이어지며, 시점과 재생을 조절하거나 다음 지점으로 바로 이동할 수 있습니다. 마지막에 실제 결과와 모형의 한계를 확인하세요.
+**교육 자료 → 실제 사고 사례 4건**에서 시작합니다. 3D 장면과 기록을 살펴보고 사례별 질문 세 개에 답합니다. 선택한 답에 따라 놓친 단서를 설명합니다.
 
 | 사례 | 실제 기록과 교육용 각색 |
 | --- | --- |
-| [독일 그로스슈비소 • 2024.01.11](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=schwiesow) | [지역 보도](https://www.ostsee-zeitung.de/lokales/rostock-lk/unfall-auf-windrad-bei-guestrow-feuerwehr-seilt-verletzten-techniker-aus-130-metern-hoehe-ab-42GM3LSMRVFQTPLUAOLZGXLR3A.html)에는 약 130 m 높이의 나셀로 의료진이 승강기를 이용해 올라가고, 환자는 해치를 통해 바깥으로 내려온 것으로 나옵니다. 현장 기록은 설명으로 남기고 지상 인계부터 재생합니다. |
-| [미국 해노버 • 2012.12.14](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=hanover) | [소방지휘관 인터뷰](https://www.boston.com/uncategorized/noprimarytagmatch/2012/12/14/hanover-firefighters-rescue-worker-who-fell-24-feet-inside-wind-turbine/)에 나온 추락 거리 24 ft와 바닥 기준 환자 높이 40 ft를 구별합니다. 지상 이송만 재생합니다. |
+| [독일 그로스슈비소 • 2024.01.11](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=schwiesow) | [지역 보도](https://www.ostsee-zeitung.de/lokales/rostock-lk/unfall-auf-windrad-bei-guestrow-feuerwehr-seilt-verletzten-techniker-aus-130-metern-hoehe-ab-42GM3LSMRVFQTPLUAOLZGXLR3A.html)에는 약 130 m 높이의 나셀로 의료진이 승강기를 이용해 올라가고, 환자는 해치를 통해 바깥으로 내려온 것으로 나옵니다. |
+| [미국 해노버 • 2012.12.14](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=hanover) | [소방지휘관 인터뷰](https://www.boston.com/uncategorized/noprimarytagmatch/2012/12/14/hanover-firefighters-rescue-worker-who-fell-24-feet-inside-wind-turbine/)에 나온 추락 거리 24 ft와 바닥 기준 환자 높이 40 ft를 구별합니다. |
 | [경북 영덕 • 2026.03.23](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=yeongdeok) | [연합뉴스 후속 보도](https://www.yna.co.kr/amp/view/AKR20260324097400053)와 [강원소방본부 자료](https://fire.gwd.go.kr/fire/partici/partici_press/coverage?articleSeq=11132111)를 참고했습니다. 작업 인원과 대피 여부를 구분하고 블레이드 낙하와 산림 확산을 다룹니다. 사망 장면과 낙하 과정은 묘사하지 않습니다. |
 | [호주 코딩턴 • 2023.08.27](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=codrington) | [빅토리아주 CFA 출동 기록](https://www.cfa.vic.gov.au/ArticleDocuments/556/Brigade-Magazine-Summer-2024.pdf#page=24)에 따른 기술자 대피, 지상 관측과 드론 정찰, 내부 확인을 비교합니다. 정찰 드론은 방수하지 않습니다. |
 
-두 화재 사례에는 자동 방수와 환자 이송을 넣지 않았습니다. 기종이나 현장별 대응을 규정하는 자료가 아닙니다. 질문 순서와 선택지, 현장 지형, 대원 배치, 구급차 인계와 소요 시간은 수업을 위한 구성입니다. 출처를 열 때만 인터넷 연결이 필요합니다.
+사례를 살펴볼 때 방수나 환자 이송은 재생하지 않습니다. 질문과 선택지, 현장 지형은 토의용으로 구성했습니다. 출처를 열 때만 인터넷 연결이 필요합니다.
 
 [참고 기종 Vestas V100 일반사양서 §§ 5.2, 5.5](https://aeolian-dynamics.com.cy/wp-content/uploads/2022/10/0004-0153_V07-General-Specification-V100-1.8MW.pdf#page=22)는 크레인 해치를 대체 대피 경로로 설명합니다. 이 사실만으로 들것의 통과 여부를 판단할 수 없습니다.
 
-검사는 `python tests/incidents.py`로 실행합니다. 네 사건의 분기와 피드백, 이송 경로, 화재 시 방수 여부, 화면 복구를 확인합니다.
+검사는 `python tests/incidents.py`로 실행합니다. 사례 4건, 전기 위험 문제와 피드백, 방수·이송 비활성화, 화면 복구를 확인합니다.
 
 ## 화면과 마우스 조작
 
@@ -30,19 +30,23 @@
 - 최고 화질은 화면 크기와 기기에 따라 해상도와 그림자 크기를 조절합니다. 부동소수점 렌더링을 지원하는 환경에서 근접 음영과 윤곽선 보정을 적용합니다. 소프트웨어 렌더링 환경에서는 실시간 그림자를 생략합니다.
 - 날개의 형상과 적색 표시, 내부 기계 디테일과 주변 지형은 교육을 위한 가상 표현입니다.
 
-## 구조 시연 재생
+## [화재·파손 시 전기 위험](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=electrical)
 
-[지상 들것 이송·적재](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=ground)
+첫 화면에서 **교육 자료 → 화재·파손 시 전기 위험**을 선택합니다. 각 장면에서 대원이 관찰한 사실과 아직 확인하지 못한 사실을 구분한 뒤 답을 고릅니다. 네 문제를 마치면 보고 예시와 운영사에 물어볼 내용이 표시됩니다.
 
-- 지상에서 환자를 인계받은 뒤부터 구급차에 싣기까지 네 단계로 재생합니다. **설명 보기**에서 들것 하강을 제외한 이유를 읽을 수 있습니다.
-- **1×** 버튼을 누르면 1.5배, 2배, 0.75배, 1배 순으로 바뀝니다. 일시정지 중에도 선택할 수 있습니다. 아래 막대는 시연 진행률입니다. 실제 이송 속도와 소요 시간을 나타내지 않습니다.
+1. **나셀**에서 로터 정지와 전원 분리의 차이를 설명합니다. 계통·예비 전원과 축전기의 잔류전하를 고려합니다.
+2. **하부 전기실**에서 절연이 손상된 배전반의 아크로 인한 열과 압력, 접근·임의 조작의 위험을 토의합니다.
+3. **파손 지점**에서 지락 시 두 발 사이의 보폭전압과 금속 구조물에 닿은 손과 발 사이의 접촉전압을 비교합니다.
+4. **현장 보고**에서 확인된 격리 구간과 미확인 구간을 구분합니다. 운영사 전기 담당자에게 재투입 방지, 잔류전하 처리, 검전 지점·시각·결과를 묻습니다.
+
+[국내 전기작업 기준 제319조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030668601), [온타리오 소방대원 풍력발전기 지침](https://www.ontario.ca/document/firefighter-guidance-notes/6-35-wind-turbines), [OSHA 풍력 전기 위험](https://www.osha.gov/green-jobs/wind-energy/electrical), [보폭전압과 접촉전압](https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926SubpartVAppC)을 참고했습니다. 실제 현장은 설비별 비상대응계획과 지휘부 지시 및 소속 기관의 절차를 따릅니다. 이 자료는 진입이나 방수를 승인하지 않습니다.
 
 ## 화재와 방수 시연
 
-- [하부 전기실](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=base)을 선택하면 전원 격리 후 외벽으로 번진 화점을 펌프차가 겨냥합니다. **현장 대응 → 전원 격리 가정**을 끄면 방수가 중단됩니다. 실제 설비의 격리 상태를 확인하는 기능은 없습니다.
-- [나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=fire) 또는 [블레이드](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=blade)를 선택하면 정지한 설비의 외부 화점으로 계류 드론이 방수합니다. 물줄기가 닿은 뒤 화염이 작아지는 효과는 가상 연출입니다.
-- **방수포 / 물줄기 전체 / 화점 확대**로 비교하고 **방수 종료**를 누르면 불꽃만 관찰할 수 있습니다. 같은 화재를 다시 선택하면 처음부터 재생합니다. **정상**으로 돌아가면 [펌프차 단독 시연](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=water) 또는 구조 시연을 선택할 수 있습니다.
-- 실제 비행 경로·압력·유량·열·풍향에 따른 도달 거리나 소화 성능을 계산하지 않습니다. 구조 시연 중에는 방수 기능이 잠깁니다.
+- [하부 전기실](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=base) · [나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=fire) · [블레이드](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=blade) 화재는 전원 상태 미확인으로 시작합니다. **설명 보기**에서 전기 위험 판단 연습을 열 수 있습니다.
+- 방수 연출을 보려면 **현장 대응 → 전원 격리 가정**을 켠 후, **현장 대응**에서 하부는 펌프차 방수, 상부는 드론 방수를 별도로 선택합니다. 격리 가정을 끄면 방수가 멈춥니다. 화재 위치가 바뀌면 가정도 초기화됩니다.
+- **방수포 / 물줄기 전체 / 화점 확대**로 비교하고 **방수 종료**를 누르면 불꽃만 관찰할 수 있습니다. 같은 화재를 다시 선택하면 처음부터 재생합니다. **정상**으로 돌아가면 [펌프차 단독 시연](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=water)을 선택할 수 있습니다.
+- 실제 비행 경로·압력·유량·열·풍향에 따른 도달 거리나 소화 성능을 계산하지 않습니다.
 - Chrome과 Python용 Playwright가 설치된 환경에서 `python tests/effects.py`로 화점, 노즐 방향, 방수 제한, 종료와 화면 크기별 조작을 확인합니다.
 
 ## 수업에 쓰기 전에
@@ -56,34 +60,22 @@
 
 ## 장비 바로 보기
 
-[119 스타리아 구급차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=van) · [영광2호 중형펌프차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=pump) · [바스켓 들것 이송](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=basket)
+[119 스타리아 구급차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=van) · [영광2호 중형펌프차](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=pump)
 
-[들것 운반부터 재생](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=carry)을 누르면 지상 인계 지점에서 출발합니다. 바스켓 들것 이송 링크는 대원들이 환자를 옮기는 순간에 일시 정지됩니다. 재생하면 구급차 적재까지 이어집니다.
+
 펌프차는 웹에서 직접 모델링했고 구급차와 들것은 Bob에서 만든 모델을 변환해 내장했습니다. 시뮬레이션 실행에 Bob 설치는 필요 없습니다.
 차량과 장비는 국내 실차 사진을 참고해 단순화한 교육용 모델입니다. 실제 장비의 치수나 적재 가능 여부를 판정하는 용도로 사용할 수 없습니다.
 
 ## 구조대원과 환자
 
-[소방관 얼굴 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=portrait) · [환자 얼굴 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=patient)
+[소방관 얼굴 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=portrait)
 
 기존 Bob 장비에 [MakeHuman의 CC0 인체 모델과 체형 데이터](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md)에서 추출하고 가공한 머리 부분을 결합했습니다. 피부색과 눈, 머리카락은 코드로 표현합니다. 방화복은 팔꿈치와 무릎 굽힘, 어깨 각도, 보행 주기에 따라 미리 계산한 옷감의 형태를 섞어 표현합니다. 모바일에서는 옷감의 표면 분할 수를 줄입니다.
 
-[소방대원 장비 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=crew) · [리프트 복귀부터 연습](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=return)
+[소방대원 장비 확대](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=crew)
 
 Bob으로 만든 관절별 모델을 공유합니다. 발뒤꿈치부터 앞꿈치까지 무게가 이동하는 동안 지지점을 유지하고, 각 발이 닿는 높이에 맞춰 골반과 무릎을 조정합니다. 들것 운반 중에는 세 대원의 이동 거리를 따로 계산합니다. 코너에서 가장 긴 경로를 걷는 대원에 맞춰 함께 감속하고, 양쪽 손잡이와 뒤쪽 손잡이에 맞춰 어깨와 팔꿈치를 굽힙니다.
 방화복과 장구류는 [전남소방 훈련](https://www.nocutnews.co.kr/news/5729333)과 [국내 소방대원 훈련](https://mobile.newsis.com/view/NISX20240730_0002830480) 사진을 참고했습니다.
-
-## 3인 구조 미션
-
-첫 화면의 **3인 구조 미션**을 선택하면 한 명을 직접 조작하고 두 동료가 자동으로 합류합니다. **대원 체험**은 기존의 자유 탐색 모드입니다.
-
-1. 지상에서 노란 선까지 걸어가 **전원 탑승**을 누릅니다. 3명이 모두 타면 **나셀로 상승**을 선택합니다. 이동 중에는 일시 정지와 재출발이 가능합니다.
-2. 나셀에서 중앙 기계의 양옆을 살펴봅니다. 주황색 조끼를 입은 작업자에게 다가가 **환자 확인 → 부축 시작**을 선택합니다. 작업자는 매번 왼쪽이나 오른쪽 통로에 배치됩니다.
-3. 동료와 함께 작업자를 부축해 리프트로 돌아갑니다. 문 앞에 **도착** 표시가 뜨면 **동반 탑승**을 누릅니다. 네 명이 탄 후 **지상으로 하강**을 누르고, 지상에서 청록색 원까지 이동해 **구급대 인계**를 선택하면 작업자가 구급차에 직접 탑승합니다.
-
-PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는 화면에 표시된 행동을 실행하고, V는 시점 전환, C는 안내 방향으로 시점을 맞춥니다. 모바일에서는 우측 하단의 목적지 버튼으로 이동한 뒤 행동을 선택하세요.
-
-이 미션의 4인승 직통 리프트, 기계실 배치, 이동 시간과 부축 보행이 가능한 환자는 게임을 위해 설정한 가상 조건입니다. 실제 기종의 탑승 정원이나 현장 구조 절차를 나타내지 않습니다.
 
 ## 들것 하강을 제외한 이유
 
@@ -93,17 +85,17 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 [기어박스 단면](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=gear)에서 고정 링과 유성 기어, 두 평행축 기어 쌍을 확인할 수 있습니다. [KHK의 인벌류트 곡선 설명](https://khkgears.net/new/gear_knowledge/gear-nomenclature/involute-curve.html)을 참고했습니다. 교육용 모형은 실제 설비와 톱니 수가 다릅니다. 형상 검사는 Node.js와 Shapely 2가 있는 환경에서 `python tests/gear_clearance.py`로 실행합니다.
 
-[들것 적재](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=loading)에서는 대기 중인 이동형 들것 위에 구조용 들것을 얹고 바퀴 다리를 접어 함께 싣습니다. 접이식 하부 프레임은 [FERNO 35A 제품 안내서](https://www.ferno.com/getmedia/36ba8c8c-177c-45fd-aac9-17701a6c8865/product-guide_us_2022_v3.pdf#page=12)를 참고했습니다. 치수와 승차 동작은 교육용으로 단순화했습니다. **조건 → 닫힌 후문 충돌 시험**을 선택하면 들것이 닫힌 후문에 닿아 멈춥니다. **후문 열기**를 누르면 문을 열고 적재 장면을 다시 시작합니다.
+접이식 이동형 들것은 [FERNO 35A 제품 안내서](https://www.ferno.com/getmedia/36ba8c8c-177c-45fd-aac9-17701a6c8865/product-guide_us_2022_v3.pdf#page=12)를 참고했습니다. 지상 이송 장면은 이후 활용을 위해 소스에 보관하며 일반 메뉴에 표시하지 않습니다.
 
 ## 충돌 판정
 
-대원 체험, 3인 구조 미션, 구조 시연에 [cannon-es 0.20.0](https://github.com/pmndrs/cannon-es)의 충돌 검사를 적용했습니다. 라이브러리와 MIT 라이선스가 HTML에 들어 있어 별도 설치 없이 실행됩니다.
+대원 체험과 보관 중인 지상 이송 장면에 [cannon-es 0.20.0](https://github.com/pmndrs/cannon-es)의 충돌 검사를 적용했습니다. 라이브러리와 MIT 라이선스가 HTML에 들어 있어 별도 설치 없이 실행됩니다.
 
 - 대원과 들것의 이동 경로를 짧게 나눠 검사합니다. 들것이 회전할 때는 양 끝의 이동 거리도 반영합니다.
 - 벽과 발판은 통과할 수 없습니다. 구급차 후문이 열려야 적재할 수 있습니다. 대원 체험에서는 장애물을 비스듬히 만나면 빈 방향으로 이동합니다.
 - 신체와 설비를 단순한 충돌 상자로 표현하므로 손발이나 장비 끝이 일부 겹칠 수 있습니다. 이동은 프로그램이 제어하며 로프 장력, 장비 하중, 추락 시 충격은 계산하지 않습니다.
 
-개발용 회귀 검사는 Chrome과 Python용 Playwright가 설치된 환경에서 `python tests/collisions.py`로 실행합니다. 고속 이동, 발판과 개구부, 후문 개폐, 기본 리프트와 들것의 치수, 지상 이송, 양쪽 환자 위치에서의 미션, 지붕 왕복을 확인합니다.
+개발용 회귀 검사는 Chrome과 Python용 Playwright가 설치된 환경에서 `python tests/collisions.py`로 실행합니다. 고속 이동, 발판과 개구부, 후문 개폐, 기본 리프트와 들것의 치수, 지상 이송, 지붕 왕복을 확인합니다.
 
 
 ## 모형의 기준
@@ -121,10 +113,10 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 ## 모바일 조작
 
-- **목적지 버튼**이 기본입니다. **리프트로 이동**을 한 번 누르면 대원들이 입구까지 걷습니다. 도착하면 **전원 탑승**을 누르세요. 수색할 때는 입구 기준으로 **왼쪽 통로**나 **오른쪽 통로**를 고릅니다. 빈 통로에 도착하면 반대편을 선택할 수 있습니다.
+- **대원 체험**에서는 **출입문으로 이동**을 눌러 타워 입구로 이동합니다. 문을 연 뒤 들어가면 리프트와 수직 사다리를 선택할 수 있습니다.
 - 이동 중 화면을 밀어 주변을 살펴봐도 경로는 유지됩니다. **이동 멈추기**를 누르거나 왼쪽 스틱을 잡으면 직접 움직일 수 있습니다. **대원 체험**에서도 출입문, 지붕 사다리, 해치 등으로 이동할 수 있습니다.
 - **이동 설정 → 모바일 이동 → 스틱만**을 선택하면 기존 조작 방식으로 돌아갑니다. 이때는 왼쪽 아래 빈 곳을 눌러도 스틱이 생깁니다. 선택한 방식은 같은 브라우저에 저장됩니다.
-- **두 손가락**을 3D 화면에 대고 비틀면 좌우로 회전합니다. 벌리면 확대, 오므리면 축소됩니다. 두 동작을 동시에 할 수 있습니다. 1인칭에서는 시야 배율을, 3인칭에서는 카메라 거리를 조절합니다. 리프트 탑승 등 자동 연출 중에는 미션 카메라가 고정됩니다.
+- **두 손가락**을 3D 화면에 대고 비틀면 좌우로 회전합니다. 벌리면 확대, 오므리면 축소됩니다. 두 동작을 동시에 할 수 있습니다. 1인칭에서는 시야 배율을, 3인칭에서는 카메라 거리를 조절합니다.
 - **한 손가락**으로 화면을 밀면 상하좌우를 둘러볼 수 있습니다. **이동 설정 → 터치 감도**에서 미세, 낮음(기본), 보통 중 회전 감도를 선택하세요. **시점 맞춤**을 누르면 안내 방향과 기본 배율로 돌아옵니다.
 - **대원 체험**에서 지상 점프 버튼은 문 앞에서 문 열기와 입장으로 바뀝니다. 사다리와 리프트에서는 스틱을 위아래로 밀거나 상승·하강 버튼을 누르세요.
 - **부품**은 한 번 누른 다음 **확대 보기**를 누릅니다. 터치로 화면을 돌리는 동안은 부품이 분리되지 않습니다.
@@ -200,9 +192,9 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 ## 시연 순서
 
 1. 하단에서 나셀이나 타워 시점을 고른 뒤 외부·투시·단면을 비교합니다.
-2. 화재 위치를 선택해 발화 지점과 주변 위험을 살펴봅니다. 정상으로 돌아오면 구조 시연을 시작할 수 있습니다.
-3. **지상 들것 이송·적재**를 선택합니다. **이전**과 **다음**으로 각 단계를 살펴보고, **조건**에서 닫힌 후문 충돌 시험을 해 볼 수 있습니다.
-4. 이전·다음은 해당 단계의 대표 장면에서 멈춥니다. 재생을 누르면 이어집니다. 화면을 직접 돌린 뒤 따라보기를 누르면 다시 대원 중심으로 돌아옵니다.
+2. 화재 위치를 바꿔 화점과 주변 전기설비를 살펴봅니다.
+3. **교육 자료 → 화재·파손 시 전기 위험**에서 네 가지 상황을 검토하고 무전 보고를 연습합니다.
+4. 정상 화면에서 **대원 체험**을 열어 출입문과 이동 경로를 찾아봅니다.
 5. 처음으로(↺)를 누르면 시나리오와 카메라가 초기화됩니다.
 
 교육 자료에서 참고 출처를 확인할 수 있습니다. 하단 **현장 대응**에서 위험 구역과 가상 장비 시연을, **화면 설정**에서 라벨과 이동 패드를 선택합니다.
@@ -211,7 +203,7 @@ PC에서는 WASD나 방향키로 이동하고 드래그로 둘러봅니다. F는
 
 - 외부·투시·단면 보기, 나셀·타워 내부 부품
 - 나셀·하부 전기실·블레이드 화재 시나리오
-- 지상 인계부터 구급차 적재까지의 들것 이송 시연
-- 구급차 인계까지의 구조 애니메이션
+- 화재·파손 시 전기 위험 판단 연습과 실제 사고 사례 4건
+- 대원 체험과 내부 동선 탐방
 
 거리·소요 시간·장비 동작을 단순화한 교육용 모형입니다. 현장 판단에는 기종별 도면과 비상대응계획, 담당 기관의 안전 절차를 적용하세요.

@@ -37,7 +37,6 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .seg button.on{background:var(--chip-on);color:#fff}
 .seg button.on.blue{background:#1279a8}
 .seg button.on.red{background:#c62f24}
-#quick #rverSeg button.on{background:#1f7a6d;color:#fff}
 /* rescue route judgement: conditions -> recommended path */
 #routePanel{position:fixed;z-index:10;left:10px;top:calc(env(safe-area-inset-top,0px) + 104px);
   width:min(348px,calc(100vw - 20px));display:none;background:var(--panel2);
@@ -239,7 +238,6 @@ button:disabled{opacity:.42;cursor:default}
 .seg,.tgl{flex-wrap:nowrap}
 .seg button,.tgl button,.menuBtn,#resetScene,.playback button{background:#233c50;color:#edf6fc;font-size:13px;font-weight:700;border-radius:8px;min-height:36px;padding:6px 12px;white-space:nowrap}
 .seg button.on.blue,#camSeg button.on,#scenSeg [data-scen=none].on,.playback [aria-pressed=true]{background:#8be6d9;color:#092d32}
-#rverSeg button.on{outline:1px solid white}
 .g-plan{margin-left:auto}
 .menuBtn{border:1px solid #7294ad;background:transparent}
 #resetScene{background:none;padding:4px;font-size:17px}
@@ -553,52 +551,6 @@ body:has(#walkPrefs:not([hidden])) #alignView{visibility:hidden}
  #walkTop>div:last-child{flex-shrink:0}
  #alignView{font-size:12px}
 }
-#quick #missionStart{display:block;width:100%;margin-bottom:6px;color:#261b0a;background:linear-gradient(115deg,#ffdc91,#ffac58);font-size:15px;min-height:39px}
-#missionHUD{display:none}
-body.mission #missionHUD{display:block;position:fixed;z-index:13;top:calc(var(--mh,65px) + 10px);left:14px;width:258px;max-width:calc(100vw - 22px);padding:11px 13px;border:1px solid #adcecb59;color:#f2f9fc;background:#0a2031ed;border-radius:14px;box-shadow:0 6px 16px #081d2d33;pointer-events:none}
-#missionHUD>div{display:flex;gap:8px;align-items:center;font-size:14px}
-#missionCount{font-size:12px;color:#ffd188}
-#missionTime{font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums}
-#missionHUD #missionSteps{gap:4px;margin:9px 0 5px}
-#missionSteps i{flex:1;border-radius:5px;height:4px;background:#425768}
-#missionSteps .done{background:#7be7d5}
-#missionSteps .now{background:#ffc374}
-#missionCrew{color:#d2e4ee;font-size:12px;letter-spacing:-.2px}
-body.mission #walkTop>div:first-child::after{content:'가상 4인승 리프트 · 게임 전용';color:#ffda98}
-body.mission #walkTop.section #walkPlace::after{content:none}
-body.mission #walkDock{border-color:#8bcfc780}
-body.mission #walkActions button:not([hidden]){min-height:44px}
-body.mission #act:disabled{background:#364e60;color:#eee}
-body.mission #walkDock #act:not(:disabled){background:#ffce82;color:#152738}
-body.mission #trailToggle{display:none}
-body.mission #walkNav:has(#walkPrefs:not([hidden])) #alignView{display:none}
-body.mission:has(#walkPrefs:not([hidden])) #missionHUD{display:none}
-@media(max-width:780px),(max-height:600px){
- #quick #missionStart{padding:5px;font-size:13px;min-height:34px;margin-bottom:4px}
- body.mission #missionHUD{left:8px;width:223px;padding:8px 10px;top:calc(var(--mh,55px) + 6px)}
- #missionHUD>div{font-size:12px}#missionHUD #missionSteps{margin:6px 0 3px}
- #missionCrew{font-size:11px}
-}
-@media(max-width:820px) and (min-height:541px){
- body.mission #alignView{top:calc(var(--walk-head,50px) + 81px)}
- body.mission #missionHUD{left:50%;transform:translateX(-50%);width:250px}
-}
-@media(max-height:755px) and (min-width:781px),(max-height:560px){
- #quick{width:min(408px,97vw)}
- #quick #missionStart{width:96px;flex:none;margin:0;font-size:13px;padding:5px;min-height:32px}
-}
-@media(max-height:560px){
- #quick{width:min(340px,96vw)}
- #quick #missionStart{width:80px}
- body.mission #missionHUD{width:194px}
-}
-@media(max-height:540px) and (max-width:650px){
- body.mission #alignView{left:auto;right:8px;transform:none}
- body.mission #alignView .alignLabel{display:none}
-}
-@media(min-width:781px) and (min-height:756px) and (max-height:850px){
- body:not(.move-on):has(#quick) #keyGuide{top:calc(var(--top) + 300px);max-height:calc(100dvh - var(--top) - var(--foot) - 386px);overflow:auto}
-}
 /* Destination controls share the existing action tray and leave the scene touchable. */
 #goChoices,#assistPrefs,#gestureTip{display:none}
 .move-on #gestureTip{display:block;margin:8px 0 10px;color:#b9e5e5;font-size:12px;line-height:1.55;word-break:keep-all}
@@ -613,7 +565,6 @@ body.mission:has(#walkPrefs:not([hidden])) #missionHUD{display:none}
 #goChoices.split #goFirst:before,#goChoices.left #goFirst:before{transform:rotate(-135deg)}
 #goChoices.split #goSecond:before,#goChoices.right #goFirst:before{transform:rotate(45deg)}
 #walkDock #goChoices button:active{filter:brightness(.81)}
-body.mission.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions{display:none}
 body.walking.move-on #walkDock:has(#goChoices:not([hidden])):has(.jump){padding:10px;background:#102334ed;border:1px solid #b7e5ff40}
 body.walking.move-on #walkDock:has(#goChoices:not([hidden])):has(.jump) #statusWalk{padding:0;background:none}
 body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #act.jump{position:absolute;bottom:calc(100% + 8px);right:0;width:48px;height:48px;margin:0;padding:0;font-size:12px}
@@ -637,12 +588,7 @@ body.walking.move-on #walkDock:has(#goChoices:not([hidden])) #walkActions:has(.j
 /* Separate interactive play from narrated routes. */
 body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!important}
 #quick{width:176px;display:grid;gap:6px}
-#quick #missionStart,#quick #embark{width:100%;margin:0}
-#quick #rverSeg{display:grid;gap:4px}
-#quick #rverSeg strong{font-size:11px;text-align:left;color:#aad8e4;padding:1px 4px}
-#quick #rverSeg button{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;min-height:34px;padding:6px 8px}
-#quick #rverSeg button::before{content:"";border:5px solid transparent;border-left:7px solid #91eadd;border-right:none}
-#quick #rverSeg button:hover{background:#316070}
+#quick #embark{width:100%;margin:0}
 @media(min-width:781px) and (min-height:756px){
  body:not(.walking):not(.move-on) #keyGuide{top:max(calc(var(--top) + 302px),42%);transform:none}
  body:not(.walking):not(.move-on):not(.iso) #zoomCtl{top:calc(max(calc(var(--top) + 302px),42%) + 242px)}
@@ -652,21 +598,15 @@ body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!im
 }
 @media(max-width:780px){
  #quick{width:136px;padding:5px;gap:4px}
- #quick #rverSeg button{font-size:12px;padding:6px 4px;gap:4px}
- #quick #rverSeg strong{font-size:10px}
 }
 @media(max-height:755px) and (min-width:781px),(max-height:560px){
  #quick{grid-template-columns:repeat(3,1fr);width:min(456px,58vw);padding:5px;gap:4px}
-#quick #rverSeg{grid-column:1/-1;grid-row:2;grid-template-columns:1fr}
- #quick #rverSeg strong{display:none}
- #quick #rverSeg button{font-size:12px;white-space:normal;line-height:1.2;padding:4px;justify-content:center}
- #quick #missionStart,#quick #embark{font-size:12px;min-height:31px;padding:4px}
+ #quick #embark{font-size:13px;min-height:33px;padding:4px}
  #quick>div{gap:3px;flex-wrap:nowrap}
  #quick button[data-car]{min-width:0;font-size:11px}
 }
 @media(max-height:560px) and (max-width:780px){
  body.move-on #quick{width:min(425px,58vw)}
- #quick #rverSeg button::before{display:none}
 }
 @media(max-width:650px) and (max-height:560px){
  body.move-on #quick{width:calc(100vw - 16px)}
@@ -691,15 +631,10 @@ body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!im
 #bottom .g-equip:has(button.on)>.menuBtn{color:#ffdc91;border-color:#ffce73}
 #topbar .g-plan .menuBtn,#bottom .g-tgl .menuBtn{border-color:#55758b}
 #quick{gap:6px}
-#quick #rverSeg{border-top:1px solid #486173;padding-top:6px}
-#quick #rverSeg strong{color:#a3d6df;font-size:12px}
 #camSeg button,#topbar button,.menuBtn,#quick button,#partPicker button,#isoBar button{transition:background-color .13s,color .13s}
 @media(hover:hover){#partPicker button:hover,#isoBar button:hover,#quick button:hover,.menuBtn:hover{background-color:#34576c}}
 @media(max-height:755px) and (min-width:781px),(max-height:560px){
  #quick{grid-template-columns:1fr 1fr;width:min(316px,42vw)}
- #quick #rverSeg{grid-template-columns:1fr;gap:3px;grid-column:1/-1}
- #quick #rverSeg button{min-height:29px;justify-content:flex-start;padding-inline:9px}
- #quick #rverSeg strong{display:block;grid-column:1/-1}
 }
 @media(min-width:781px) and (min-height:561px) and (max-height:755px){
  #quick{width:247px}
@@ -712,9 +647,6 @@ body.rescue-on :is(#labels,#keyGuide,#zoomCtl,#joyWrap,#camHint){display:none!im
 }
 @media(max-height:560px){
  #quick,body.move-on #quick{width:min(310px,48vw);grid-template-columns:1fr 1fr}
-#quick #rverSeg{display:grid;grid-template-columns:1fr;padding-top:4px}
- #quick #rverSeg strong{display:none}
- #quick #rverSeg button{white-space:normal;justify-content:center;text-align:center;word-break:keep-all;padding:4px}
 }
 @media(max-width:950px) and (min-height:501px),(max-width:559px){
  #topbar{grid-template-columns:1fr auto auto auto;display:grid;gap:3px 6px}
@@ -886,20 +818,31 @@ body:has(#equipmentMenu):has(.menuBtn[aria-expanded=true]) #jetPanel{display:non
 }
 </style>
 <style>
-#quick #openIncidents,#planSeg #casesMenu{color:#aafbf2;border:1px solid #529f9b;background:#113f4c;font-weight:800}
-#quick #openIncidents:hover{background:#185867}
-#quick #openIncidents{padding:5px;min-height:32px;white-space:normal}
-@media(min-width:781px) and (min-height:756px){
- body:not(.walking):not(.move-on) #keyGuide{top:max(calc(var(--top) + 328px),42%)}
+#planSeg #casesMenu{color:#aafbf2;border:1px solid #529f9b;background:#113f4c;font-weight:800}
+#planSeg #electricMenu{color:#ffdb9d;background:#433622;border:1px solid #aa8045;font-weight:800}
+#quick,body.move-on #quick{width:132px;grid-template-columns:1fr;padding:5px}
+#quick #embark{min-height:37px;display:flex;justify-content:center;align-items:center;gap:8px}
+#embark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:780px),(max-height:560px){
+ #quick,body.move-on #quick{width:108px}
+ #quick #embark{min-height:32px;font-size:13px;gap:4px}
 }
-@media(max-height:755px) and (min-width:781px),(max-height:560px){
- #quick,body.move-on #quick{grid-template-columns:1fr 1fr .89fr;width:min(337px,48vw)}
- #quick :is(#missionStart,#openIncidents,#embark){font-size:12px;padding:4px;min-width:0;white-space:normal;line-height:1.23;word-break:keep-all}
+@media(min-width:781px) and (min-height:561px){
+ body:not(.walking):not(.move-on):not(.iso) #keyGuide{top:calc(var(--top) + 79px);max-height:calc(100dvh - var(--foot) - var(--top) - 140px)}
 }
-@media(max-height:560px) and (max-width:580px){
- #quick,body.move-on #quick{width:54vw}
- #quick :is(#missionStart,#openIncidents,#embark){font-size:11px}
-}
+#incidentPanel .electroNav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px}
+#incidentPanel .electroNav button{text-align:center;font-size:13px;padding:5px 1px;min-height:36px}
+#incidentPanel .electroNav [aria-current=step]{background:#ffcb81;color:#241a0e;border-color:#ffcb81}
+#incidentPanel .electroNav .passed:not([aria-current]){border-color:#70d8c7;color:#8ee4d6}
+#incidentPanel .electroRisk{border-left:3px solid #ffc075;padding:6px 11px;background:#20384a;color:#ffdeb0;margin:10px 0}
+#incidentPanel .electroReply.good{border-color:#47988c;color:#94efdd}
+#incidentPanel .electroRefs{margin-top:14px;font-size:13px;color:#acd2e6}
+#incidentPanel .electroRefs a{display:block;padding:5px 0}
+#incidentPanel .electroRefs summary{cursor:pointer;padding-block:6px}
+#incidentPanel .stack button[aria-pressed=true]{outline:2px solid #ffce82}
+#incidentPanel .stack button[aria-pressed=true].good{outline-color:#8deed6}
+#info .electricLink{padding:8px 12px;background:#ffcd82;border-radius:8px;font-weight:800;color:#172532;margin-top:6px}
+
 body.in-case> :not(#scene,#incidentPanel,#sceneNote,#err,#loading,script,style){display:none!important}
 body.in-case{--rail:min(384px,42vw);background:#0c2030}
 .in-case #scene{right:var(--rail)}
@@ -932,7 +875,7 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
 #incidentPanel .track i{height:4px;background:#355169;flex:1;border-radius:3px}
 #incidentPanel .track i.done{background:#71e3da}
 #sceneNote{position:fixed;z-index:16;left:13px;top:13px;padding:8px 12px;max-width:calc(100vw - var(--rail) - 40px);color:#ffdb9f;background:#071d2fe8;border-radius:9px;pointer-events:none;font-size:13px;font-weight:bold;word-break:keep-all}
-#incidentPanel progress{width:100%;height:9px;accent-color:#8ce6db;margin:10px 0}
+#incidentPanel [hidden]{display:none!important}
 @media(max-width:730px) and (min-height:501px),(max-aspect-ratio:4/5){
  body.in-case{--rail:0px;--dock:55dvh}
  .in-case #scene{bottom:var(--dock)}
@@ -989,7 +932,8 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
   <div class="group g-plan" aria-label="교육 자료">
     <button class="menuBtn" aria-expanded="false" aria-controls="planSeg">교육 자료 ▾</button>
     <div class="seg" id="planSeg">
-      <button id="casesMenu">실제 사고 미션 4건</button>
+      <button id="electricMenu">화재·파손 시 전기 위험</button>
+      <button id="casesMenu">실제 사고 사례 4건</button>
       <button data-plan="guide">수업 안내와 한계</button>
       <button data-plan="strategy" aria-label="화재 상황 토의">화재 상황 토의</button>
       <button data-plan="approach">회전 위험</button>
@@ -1057,23 +1001,12 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
   <div><button id="tourPrev" aria-label="이전 부품">‹</button><div aria-live="polite"><b id="tourTitle"></b><p id="tourNote"></p></div><button id="tourNext" aria-label="다음 부품">›</button></div>
   <div id="tourStops"></div>
 </section>
-<section id="incidentPanel" aria-label="실제 사고 미션" tabindex="-1" hidden></section>
+<section id="incidentPanel" aria-label="현장 안전 교육" tabindex="-1" hidden></section>
 <div id="sceneNote" hidden></div>
-<nav id="quick" aria-label="구조 미션 및 시연">
-  <button id="openIncidents">실제 사고 미션</button>
-  <button id="missionStart">3인 구조 미션</button>
-  <button id="embark">대원 체험</button>
-  <section id="rverSeg" aria-label="지상 이송 시연">
-    <strong>구조 시연</strong>
-    <button data-route="ground">지상 들것 이송·적재</button>
-  </section>
+<nav id="quick" aria-label="체험">
+  <button id="embark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="M6 12l2-4 5-1 3 5 4 1M13 7l-2 7 4 3 1 5M11 14l-2 5-5 2"/></svg>대원 체험</button>
 </nav>
 <header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="walkOptions" aria-label="이동 설정" aria-expanded="false" aria-controls="walkPrefs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
-<section id="missionHUD">
-  <div><b id="missionCount"></b><strong id="missionTitle"></strong><time id="missionTime">00:00</time></div>
-  <div id="missionSteps"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <small id="missionCrew"></small>
-</section>
 <div id="walkNav">
   <button id="alignView" title="시점 맞춤 (C)" aria-label="안내 방향으로 시점 맞춤">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#173e49" stroke="#68dbcc"/><path id="walkArrow" d="M12 3.5 19 19 12 15.5 5 19Z" fill="#8dffea"/></svg>
@@ -3762,13 +3695,6 @@ ui('demoSpeed').onclick=function(){
   this.textContent=demoRate+'×';
   this.setAttribute('aria-label','시연 배속 변경, 현재 '+demoRate+'배');
 };
-// Short, finite acceleration and deceleration instead of many seconds of near-still motion.
-function descent(a,b,u){
-  var t=THREE.MathUtils.clamp((u-a)/(b-a),0,1),r=.029;
-  if(t<r)return t*t/(2*r*(1-r));
-  if(t>1-r)return 1-(1-t)*(1-t)/(2*r*(1-r));
-  return (t-r/2)/(1-r);
-}
 var rescuePaused=false,followRescue=false,rescueDuration=reduced?94:86;
 var followTarget=new THREE.Vector3(),followOffset=new THREE.Vector3();
 var stageEl=document.getElementById('rescueStage');
@@ -3858,34 +3784,6 @@ function cotAt(u){
   });
   cotWheels.forEach(function(w){w[0].rotation.x=(w[1]<.07?2.45*push:1.56*dock)/w[1];});
   return travel;
-}
-// A shared walking path keeps the original worker in view from the lift to the seat.
-function walkAisle(k){
-  var enter=smooth(.20,.76,k),turn=smooth(.718,.91,k),sit=smooth(.87,1,k);
-  var t=descent(0,.775,k),z=-2.6+3.94*t;
-  var pt=rearSpace(.028*enter+.485*sit,z);
-  var step=smooth(.35,.42,k),up=smooth(.42,.514,k);
-  pt.y=.12+.275*step+.306*up-.162*sit;
-  return {point:pt,yaw:AMB_YAW-Math.PI/2*turn,seat:sit,
-    duck:smooth(.288,.421,k)*(1-sit),step:step,up:up,distance:t*3.94+.49*sit,
-    stride:smooth(0,.065,k)*(1-smooth(.71,.79,k))};
-}
-function boardWorker(g,a){
-  g.position.copy(a.point);g.rotation.set(0,a.yaw,0);
-  demoStride(g,a.distance,a.stride,.17);
-  var P=g.userData.parts;
-  P.torso.rotation.x+=.56*a.duck+.12*a.seat;
-  P.skull.rotation.x-=.23*a.duck;
-  P.torso.position.y-=.176*a.duck;
-  ['L','R'].forEach(function(key,i){
-    var leg=P['leg'+key],shin=P['shin'+key],boot=P['boot'+key];
-    leg.position.y-=.176*a.duck;
-    var step=i?4*a.up*(1-a.up):4*a.step*(1-a.step);
-    leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x-.56*a.duck-.68*step,-1.5,a.seat);
-    shin.rotation.x=THREE.MathUtils.lerp(shin.rotation.x+1.24*a.duck+.67*step,1.47,a.seat);
-    boot.rotation.x=-leg.rotation.x-shin.rotation.x;
-    P['arm'+key].rotation.x-=.38*a.duck+.31*a.seat;
-  });
 }
 function carryFraction(u){
   var x=clamp((u-.7)/.166,0,1),r=.09;
@@ -5365,9 +5263,9 @@ var clearanceNote='<h3>들것 하강을 제외한 이유</h3>'
   +'<p>숫자는 모형 안의 상대 치수입니다. 실제 설비에서 기울인 들것이 통과할 수 있는지는 문과 발판, 회전 공간, 장비 사양과 현장 구조계획을 따로 확인해야 합니다.</p>';
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
-    desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 구조 시연을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>실제 사고 미션</b>에서 화재 두 건과 인명구조 두 건을 살펴보세요. <b>3인 구조 미션</b>은 걸을 수 있는 작업자를 부축합니다. <b>지상 들것 이송·적재</b>에서는 지상에서 인계받은 환자를 구급차에 싣습니다.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
-    note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 3인 미션은 게임용으로 확대한 가상 4인승 리프트를 사용합니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
+    desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 대원 체험을 시작하세요.',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>대원 체험</b>으로 정상 설비의 출입문과 내부 통로를 살펴보세요. <b>교육 자료</b>에서 전기 위험을 판단하는 연습을 하고 실제 사고 사례 4건과 비교해 보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
+    note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','elevation','nacelleFig','doeWind','oshaWind','gwoArt']},
   nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
     desc:'유리섬유 강화 플라스틱 외피 안에 주축·기어박스·발전기가 놓입니다. 뒤쪽에는 변압기실이 분리돼 있습니다. 타워에서는 요 장치 중앙을 거쳐 나셀에 접근합니다.',
@@ -5421,7 +5319,7 @@ var PARTS={
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
     act:['내부 진입 전 상·하부 연기 상황과 작업자 위치 파악','진입조는 공기호흡기·열화상카메라·유도 로프 준비']},
   ladder:{k:'타워 내부',name:'사다리 · 서비스 리프트',loc:'타워 내부 벽면 · 전 구간',
-    desc:'타워 안에는 수직 사다리와 서비스 리프트가 있습니다. 사다리 옆 추락방지 레일과 접힌 휴식 발판을 찾아보세요. 3인 구조 미션의 4인승 리프트는 게임용으로 확대한 가상 설비입니다.',
+    desc:'타워 안에는 수직 사다리와 서비스 리프트가 있습니다. 사다리 옆 추락방지 레일과 접힌 휴식 발판을 찾아보세요.',
     extra:clearanceNote,src:['v100','openings','gwoArt'],
     haz:['장거리 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
     note:'리프트가 멈췄을 때 사다리가 환자 이송에 적합하다고 단정할 수 없습니다. 실제 구조는 환자 상태와 기종별 비상대응계획에 따릅니다.'},
@@ -5433,7 +5331,7 @@ var PARTS={
     haz:['문 개방 순간 연기·화염 분출 가능','내부 압력·굴뚝 효과로 연기 흐름 급변'],
     act:['문과 계단의 위치를 살펴보세요. 출입구 쪽에 연기가 모이면 어떤 경로가 영향을 받을까요?']},
   basket:{k:'차량과 구조 장비',name:'바스켓 들것',loc:'탑승자와 들것을 함께 표시한 모형',
-    desc:'옆면을 돌려 보고 들것의 테두리와 손잡이, 환자 위치를 찾아보세요. 구조 시연 마지막 단계의 구급차 적재 장면과 비교할 수 있습니다.',
+    desc:'옆면을 돌려 보고 들것의 테두리와 손잡이, 환자 위치를 찾아보세요. 실제 구조 가능 여부는 통로와 장비 사양에 따라 달라집니다.',
     act:['들것을 회전시킬 공간이 필요한 구간은 어디인가요?'],
     note:'장비 치수, 환자 고정, 들것과 차량의 호환성을 검증한 모형이 아닙니다.',src:['gwoArt']},
   rescue:{k:'구조 시연 · 배속 조절 가능',name:'지상 들것 이송·적재',loc:'지상 인계 지점 → 구급차 후문',
@@ -5457,27 +5355,27 @@ var PARTS={
     haz:['낙하물 반경 내 차량·인원 배치 금지','연약 지반·접근로 협소로 차량 진입 제한 가능'],
     act:['차량과 타워의 위치를 비교해 보세요. 이 모형에서 지반과 낙하 위험까지 확인할 수 있을까요?']},
   ambulance:{k:'국내 차량 · 의료 인계',name:'스타리아 119 소방특수구급차',loc:'하이루프 · 상향식 테일게이트',src:['staria','autech','vanPhoto'],
-    desc:'스타리아 하이루프 구급차 사진을 참고해 심전도 무늬와 일체형 경광등을 표현했습니다. 보행이 가능한 작업자는 직접 탑승합니다. 들것 경로에서는 구조용 들것을 이동형 들것에 올려 함께 싣습니다. 특장 사양은 차량별로 다릅니다.',
+    desc:'스타리아 하이루프 구급차 사진을 참고해 심전도 무늬와 일체형 경광등을 표현했습니다. 후문을 열 때 필요한 공간과 후면 적재 높이를 살펴보세요. 특장 사양은 차량별로 다릅니다.',
     haz:['낙하물 경계구역 안에 구급차를 세우지 말 것','들것 이동 경로의 케이블·요철 확인'],
     act:['들것의 이동 경로와 후문이 열릴 때 필요한 공간을 비교해 보세요.']}
 };
 var SCEN={
   none:{alert:'',view:null,cam:null,part:'overview'},
-  nacelle:{alert:'나셀 화재 — 상부 작업자와 낙하물 위험 확인',view:'xray',cam:'nacelleFire',part:'nacelle',
+  nacelle:{alert:'나셀 화재 · 전원 미확인 · 방수 잠금',view:'xray',cam:'nacelleFire',part:'nacelle',
     k:'시나리오 1',name:'나셀 화재 대응',loc:'발화 추정: 기어박스·발전기·제어반',
-    desc:'내부에서 시작된 불이 나셀 측면으로 번진 상황입니다. 계류 드론은 외부로 드러난 화점을 겨냥합니다. 지상에서는 직접 진화가 어려우므로, 작업자 구조와 낙하물·비산 통제가 핵심입니다.',
+    desc:'내부에서 시작된 불이 나셀 측면으로 번진 상황입니다. 제어반과 변압기의 전원 상태가 확인되지 않았습니다. 지상에서는 직접 진화가 어려우므로, 작업자 구조와 낙하물·비산 통제가 핵심입니다.',
     haz:['오일·복합재 연소로 화세 급확대, 커버 낙하','내부 진입은 고열·연기로 사실상 불가한 경우가 많음','타는 파편이 경계구역 밖까지 비산 가능'],
     act:['발화 설비 위쪽과 아래쪽에 있는 작업자의 위치를 구분해 보세요.','화재가 내부 통로를 막으면 어떤 경로가 영향을 받는지 살펴보세요.'],
     note:'화면 속 경계선은 거리 기준이 아닙니다. 정지된 로터만 보고 내부 진입이나 드론 접근 가능 여부를 판단할 수 없습니다.',src:['oshaWind']},
-  base:{alert:'하부 전기실 화재 · 전원 격리를 마친 가상 상황',view:'xray',cam:'base',part:'baseElec',
+  base:{alert:'하부 전기실 화재 · 전원 미확인 · 방수 잠금',view:'xray',cam:'base',part:'baseElec',
     k:'시나리오 2',name:'하부 전기실 화재 대응',loc:'발화 가정 · 배전반과 케이블 단자',
-    desc:'전원 격리 후 하부 외벽으로 번진 화점에 펌프차가 방수하는 가상 장면입니다. 투시로 발화 위치를 확인하고 타워 시점에서 연기가 올라갈 수 있는 내부 통로를 살펴보세요.',
-    haz:['고전압 감전 위험 — 물 방수 전 차단 필수','연기가 굴뚝 효과로 상부 작업자를 고립','케이블 피복의 연소와 연기 발생'],
+    desc:'배전반에서 외벽으로 번진 화재입니다. 타워가 멈춰 있어도 인입선과 단자에 전압이 남을 수 있습니다. 출입구나 배전반을 열어 확인하려 하지 마세요.',
+    haz:['감전과 아크에 의한 화상·폭압','케이블 피복이 타면서 연기가 상부로 이동할 위험'],
     act:['설비의 정지와 전기 에너지 격리가 어떻게 다른지 토의하세요.','출입구가 연기로 막히면 상부 인원의 대피에 어떤 영향이 있는지 확인하세요.'],
-    note:'현장 대응에서 ‘전원 격리 가정’을 끄면 물줄기가 멈춥니다. 실제 전원 상태나 방수 가능 여부를 판단하는 기능은 없습니다.',src:['oshaWind']},
-  blade:{alert:'블레이드 화재 — 비산 파편 경계구역 확대, 풍하측 감시',view:'outside',cam:'bladeFire',part:'blade',
+    note:'전원 격리 가정은 화면 속 장비 시연에만 적용됩니다.',src:['arcWind','powerRule']},
+  blade:{alert:'블레이드 화재 · 전원 미확인 · 방수 잠금',view:'outside',cam:'bladeFire',part:'blade',
     k:'시나리오 3',name:'블레이드 화재 대응',loc:'발화 추정: 낙뢰·피치 전기 계통',
-    desc:'정지한 날개 중간의 화점으로 계류 드론이 방수하는 가상 장면입니다. 바람에 따라 연기와 파편이 이동할 수 있는 방향을 살펴보세요.',
+    desc:'정지한 날개 중간에 화점이 있습니다. 파손된 전선과 떨어진 금속 부재가 닿아 있는지 떨어진 곳에서 살펴보세요. 바람에 따라 연기와 파편이 이동할 수 있는 방향을 살펴보세요.',
     haz:['연소 파편 장거리 비산 — 산림·시설 화재로 확대 가능','블레이드 구조 손상 시 낙하 위험','허브·나셀로 연소 확대 가능'],
     act:['날개 아래쪽뿐 아니라 주변 산림과 시설물에 미칠 영향도 살펴보세요.'],
     note:'요(Yaw)는 나셀의 수평 방향을 바꾸는 장치입니다. 날개의 높이를 바꾸는 동작과 구분하세요.',src:['doeWind']}
@@ -5486,6 +5384,13 @@ var SCEN={
 
 /* ---------- classroom references and discussion prompts ---------- */
 var SRC={
+  powerRule:['산업안전보건기준에 관한 규칙 제319조 · 정전전로 전기작업','https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030668601'],
+  fireWind:['온타리오 소방대원 지침 6-35 · 풍력발전기','https://www.ontario.ca/document/firefighter-guidance-notes/6-35-wind-turbines'],
+  arcWind:['OSHA · 풍력설비의 감전과 아크 위험','https://www.osha.gov/green-jobs/wind-energy/electrical'],
+  stored:['OSHA 1910.333 · 저장 에너지와 무전압 확인','https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333'],
+  stepTouch:['OSHA · 보폭전압과 접촉전압 개념도','https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926SubpartVAppC'],
+  fireStream:['NIOSH · 전기 도체 인근 직사 주수 위험 사례','https://stacks.cdc.gov/view/cdc/163688/cdc_163688_DS1.pdf#page=7'],
+  shockAid:['OSHA · 감전된 사람과의 접촉 위험','https://www.osha.gov/sites/default/files/2019-04/Basic_Electricity_Materials.pdf#page=11'],
   openings:['G+ · 풍력발전기 발판과 구조 통로 검토 (31쪽)','https://www.gplusoffshorewind.com/__data/assets/pdf_file/0010/633556/Work-at-Height-Guidelines-2nd-Edition-B31jk-web-version.pdf#page=31'],
   characterBase:['MakeHuman · 얼굴 기본 메시 및 체형 데이터 (CC0)','https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md'],
   krCrew:['전남소방 실화재 훈련 사진 · 노컷뉴스','https://www.nocutnews.co.kr/news/5729333'],
@@ -5508,8 +5413,8 @@ var PLANS={
   desc:'개인이 제작한 교육 보조자료입니다. 기관의 공식 대응 지침이나 실기 평가에 사용하지 마세요.',
   extra:'<h3>10분 시연 순서</h3><p><b>① 3분 · 구조 찾기</b><br>부품 구성에서 주축을 고르고 다음 버튼으로 기어박스와 발전기까지 살펴봅니다.</p>'
    +'<p><b>② 3분 · 화재 위치 비교</b><br>나셀과 하부 화재를 번갈아 선택합니다. 지상 출입구가 보이지 않을 때 상부 작업자의 위치를 어떻게 확인할지 토의합니다.</p>'
-   +'<p><b>③ 4분 · 지상 인계</b><br>정상으로 돌아가 지상 들것 이송·적재를 재생하세요. 설명 보기에서 타워 상부부터 들것을 내리는 장면을 제외한 이유를 확인합니다.</p>',
-  act:['주축과 발전기를 화면에서 찾을 수 있나요?','가상 리프트와 실제 설비가 다를 수 있는 점 두 가지를 설명해 보세요.'],
+   +'<p><b>③ 4분 · 전기 위험 판단</b><br>교육 자료에서 화재·파손 시 전기 위험을 선택하세요. 장면마다 무엇에 접근하면 위험한지 짚고, 마지막에 전기 담당자에게 확인할 내용을 말해 보세요.</p>',
+  act:['두 발 사이에도 전압 차이가 생길 수 있을까요?','비상정지 버튼을 누른 뒤에도 전압이 남을 수 있는 이유는 무엇일까요?'],
   note:'실제 운용은 기종별 도면, 운영사 비상대응계획과 소속 기관의 승인된 절차를 확인하세요. 아래 자료는 이해를 돕는 참고 문헌입니다.',src:['v100','doeWind','oshaWind','gwoArt']},
  strategy:{k:'화재 상황 토의',name:'불이 난 위치가 달라지면?',loc:'상단 화재 메뉴 · 나셀과 하부 비교',
   desc:'먼저 단면에서 작업자의 위치와 출입구를 찾아보세요. 화재 위치를 바꾸면 어느 구간이 가려지는지 비교합니다.',
@@ -5589,6 +5494,7 @@ function renderInfo(d,open){
     +'<button id="infoToggle" aria-expanded="'+infoOpen+'">'+(infoOpen?'접기':'설명 보기')+'</button></div>'
     +'<div class="info-body"><div class="loc">'+d.loc+'</div><p>'+d.desc+'</p>';
   if(d.extra&&d!==PARTS.overview&&d!==PLANS.guide)html+='<div class="note">교육용 예시입니다. 수치·경로·장비 설명은 현장 안전 기준이나 운용 승인을 대신하지 않습니다.</div>';
+  if(scenario!=='none'&&d===SCEN[scenario])html+='<button class="electricLink">전기 위험 판단 연습 ›</button><p>가상 방수는 현장 대응에서 전원 격리를 가정한 뒤 '+(scenario==='base'?'펌프차':'드론')+' 방수를 선택하세요. 실제 진입·방수 판단은 현장 지휘와 소속 기관 절차에 따릅니다.</p>';
   if(d.extra)html+=d.extra;
   if(d.haz){html+='<h3 class="haz">위험요인</h3><ul>'+d.haz.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
   if(d.act){html+='<h3 class="act">확인할 사항</h3><ul class="act">'+d.act.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
@@ -5606,6 +5512,7 @@ infoEl.addEventListener('click',function(e){
   b.textContent=infoOpen?'접기':'설명 보기';
   b.setAttribute('aria-expanded',infoOpen);
 });
+infoEl.addEventListener('click',function(e){if(e.target.closest('.electricLink'))startElectric();});
 /* Inverted-hull outline: a back-face shell pushed out along vertex normals.
    It follows the real silhouette (unlike a bounding box) and rides along
    with rotating or descending parts because it is parented to each mesh. */
@@ -6184,7 +6091,7 @@ function setScenario(name){
   clearSelection();
   clearTimeout(alertTimer);
   scenario=name;
-  setIsolation(name==='base');
+  setIsolation(false);
   document.querySelectorAll('#scenSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.scen===name);});
   var on=name!=='none';
   p1.visible=p2.visible=!on&&!walk.active;
@@ -6193,8 +6100,8 @@ function setScenario(name){
     showAlert(SCEN[name].alert,0);
     setRotor(false);
     if(!zoneOn)toggleZone(true);
-    setView('outside');
-    if(name==='base')toggleWater(true);else toggleDroneWater(true);
+    goCam(SCEN[name].cam);
+    renderInfo(SCEN[name],false);
     clearSelection();
     LABELS.forEach(function(L){L.el.classList.remove('sel');});
   }else{
@@ -6209,7 +6116,7 @@ function showAlert(text,ms){
   if(alertTimer)clearTimeout(alertTimer);
   if(ms)alertTimer=setTimeout(function(){
     if(scenario==='none')alertEl.classList.remove('show');
-    else alertEl.textContent=SCEN[scenario].alert;
+    else alertEl.textContent=isolatedDemo?'전원 격리 가정 · 장비 시연 전용':SCEN[scenario].alert;
   },ms);
 }
 function setRotor(on){
@@ -6275,9 +6182,6 @@ function updateRouteVerdict(){
   ['playStage','prevStage','nextStage','checkGate'].forEach(function(id){ui(id).disabled=!!hold;});
   if(hold&&ropeOn)rescuePaused=true;
   syncPlayback();
-  document.querySelectorAll('#rverSeg button').forEach(function(b){
-    b.classList.toggle('on',ropeOn&&b.dataset.route===rescueRoute);
-  });
   document.querySelectorAll('#routePanel [data-cond]').forEach(function(b){
     var on=rescueCond.smoke;
     b.classList.toggle('on',on);
@@ -6290,7 +6194,6 @@ function startGroundTransfer(){
   toggleRope(true);
   applyRescueCam();
 }
-ui('rverSeg').querySelector('[data-route="ground"]').onclick=startGroundTransfer;
 ui('routePanel').querySelector('[data-cond="smoke"]').onclick=function(){
   rescueCond.smoke=!rescueCond.smoke;
   updateRouteVerdict();
@@ -6302,16 +6205,16 @@ function toggleZone(on){
 function setIsolation(on){
   isolatedDemo=on;
   var button=document.querySelector('[data-tgl=isolation]');
-  button.hidden=scenario!=='base';button.classList.toggle('on',on);
+  button.hidden=scenario==='none';button.classList.toggle('on',on);
   button.setAttribute('aria-pressed',String(on));
-  if(!on&&scenario==='base'){
-    toggleWater(false);
-    showAlert('전원 격리 미확인 · 하부 방수 잠금',0);
+  if(!on&&scenario!=='none'){
+    toggleWater(false);toggleDroneWater(false);
+    showAlert(SCEN[scenario].alert,0);
   }
 }
 function canSpray(air){
   var reason=(ropeOn||walk.active)?'구조 시연을 먼저 종료하세요.':
-    scenario==='base'&&!isolatedDemo?'전원 격리 미확인 · 하부 방수 잠금':
+    scenario!=='none'&&!isolatedDemo?'전원 상태 미확인 · 방수 잠금 · 교육 자료에서 전기 위험 확인':
     scenario==='base'&&air?'하부 화점에는 펌프차를 사용합니다.':
     !air&&(scenario==='nacelle'||scenario==='blade')?'상부 화점에는 드론을 사용합니다.':'';
   if(reason)showAlert(reason,3500);
@@ -6351,7 +6254,7 @@ function displayJet(){
   if(jetPanel.hidden)return;
   jetPanel.querySelector('span').textContent=scenario==='base'?'펌프차 → 하부 화점 · 전원 격리 가정':
     scenario==='none'?(air?'계류 드론 → 나셀 외피 · 장비 시연':'펌프차 방수 예시 · 실제 사거리와 다릅니다'):
-    '계류 드론 → '+(scenario==='blade'?'블레이드':'나셀')+' 화점 · 가상 시연';
+    '계류 드론 → '+(scenario==='blade'?'블레이드':'나셀')+' · 전원 격리 가정';
   jetPanel.querySelector('[data-shot=impact]').textContent=scenario!=='none'?'화점 확대':air?'외피 접촉':'낙수 지점';
   jetPanel.querySelector('[data-shot=compare]').hidden=!air||scenario==='none';
   jetView('arc');
@@ -6430,9 +6333,9 @@ ui('bottom').addEventListener('click',function(e){
   if(t==='rotor')setRotor(!rotorOn);
   if(t==='zone'){toggleZone(!zoneOn);if(zoneOn)showAlert('표시된 경계는 가상 범위입니다. 현장 통제 거리로 사용하지 마세요.',3400);}
   if(t==='disc'){toggleDisc(!discOn); if(discOn)selectPart('disc');}
-  if(t==='isolation'&&scenario==='base'){
+  if(t==='isolation'&&scenario!=='none'){
     setIsolation(!isolatedDemo);
-    if(isolatedDemo){showAlert(SCEN.base.alert,0);toggleWater(true);}
+    if(isolatedDemo)showAlert('전원 격리 가정 · 장비 시연 전용 · 실제 방수 허가와 무관',0);
   }
   if(t==='water')toggleWater(!waterOn);
   if(t==='sensitivity')changeSensitivity();
@@ -7867,7 +7770,7 @@ ui('walkPrefs').onclick=function(e){
 document.addEventListener('pointerdown',function(e){
   if(!ui('walkPrefs').hidden&&!e.target.closest('#walkPrefs,#walkOptions'))showWalkPrefs(false);
 },true);
-new ResizeObserver(function(){var pos=ui('walkTop').getBoundingClientRect().bottom+'px';ui('walkNav').style.setProperty('--walk-head',pos);ui('missionHUD').style.setProperty('--mh',pos);}).observe(ui('walkTop'));
+new ResizeObserver(function(){var pos=ui('walkTop').getBoundingClientRect().bottom+'px';ui('walkNav').style.setProperty('--walk-head',pos);}).observe(ui('walkTop'));
 syncWalkPrefs(false);
 function resetTouches(){
   stopGuide();
@@ -7917,9 +7820,6 @@ function applyPair(){
   if(turn)orbitView(clamp(turn,-.55,.55)*[.54,.8,1][touchGainIndex],0);
   if(scale)zoomTouch(Math.exp(clamp(scale,-.52,.52)*.78));
 }
-function fixedMissionView(){
-  return mission&&!['approach','search','escort','handover'].includes(mission.phase);
-}
 function setLensZoom(value){
   if(camera.zoom!==value){camera.zoom=value;camera.updateProjectionMatrix();}
 }
@@ -7929,7 +7829,7 @@ function rotateTouch(dx,dy){
 }
 function orbitView(yaw,pitch){
   if(walk.active){
-    if(walk.busy||fixedMissionView())return;
+    if(walk.busy)return;
     if(walk.guide)walk.guide.look=false;
     walk.align=null;walk.yaw+=yaw;
     walk.pitch=clamp(walk.pitch+pitch,walk.first?-1.4:-.95,walk.first?1.43:.49);
@@ -7946,10 +7846,10 @@ function orbitView(yaw,pitch){
 }
 function zoomTouch(factor){
   if(walk.active){
-    if(walk.busy||fixedMissionView())return;
+    if(walk.busy)return;
     walk.align=null;
     if(walk.first)setLensZoom(clamp(camera.zoom/factor,.88,2.25));
-    else walk.zoom=clamp((walk.zoom||1)*factor,mission ? .72 : .68,mission ? 1.21 : 1.35);
+    else walk.zoom=clamp((walk.zoom||1)*factor,.68,1.35);
     return;
   }
   var delta=camera.position.clone().sub(controls.target);
@@ -8707,7 +8607,6 @@ function leaveWalk(){
   cancelWheelZoom();
   if(!walk.active)return;
   stopGuide();physics.enter("");
-  if(mission)endMission();
   navKeys.querySelector('[data-move=w]').lastChild.textContent='전진';
   navKeys.querySelector('[data-move=s]').lastChild.textContent='후진';
   navKeys.querySelector('[data-move=q]').lastChild.textContent='하강';
@@ -8722,7 +8621,6 @@ function leaveWalk(){
   document.querySelector('[data-cam=all]').classList.add('on');
 }
 function walkUI(){
-  if(mission){missionUI();return;}
   var m=walk.mode,where='',txt='',a='',b='',back='',no=false,up=walk.y>=towerTop-.005,down=walk.y<=lower+.005;
   if(m==='yard'){
     where='타워 입구';var near=Math.hypot(walk.x,walk.z-2.3)<1.93&&walk.z>2&&abs(walk.x)<=.94;
@@ -9090,18 +8988,7 @@ function stopGuide(){
 function guideOptions(){
   if(!assistWalk||!walk.active||walk.busy||walk.drop||walk.landed||walk.jumpTime||
      !document.body.classList.contains('move-on'))return null;
-  if(mission){
-    if(mission.ready)return null;
-    switch(mission.phase){
-      case 'approach':return ['리프트로 이동'];
-      case 'search':
-        if(walk.z< -4.65&&Math.abs(walk.x)>1.02&&Math.sign(walk.x)!==mission.side)
-          return [walk.x<0?'오른쪽 통로로':'왼쪽 통로로'];
-        return ['왼쪽 통로','오른쪽 통로'];
-      case 'escort':return ['리프트로 복귀'];
-      case 'handover':return ['구급대로 이동'];
-    }
-  }else if(walk.pathKey&&walk.path&&isFinite(walk.path.length)){
+  if(walk.pathKey&&walk.path&&isFinite(walk.path.length)){
     if(walk.mode==='yard')return ['출입문으로 이동'];
     if(walk.mode==='deck')return [walk.returning?'승강장으로 이동':'지붕 사다리로'];
     if(walk.mode==='roof')return ['해치로 이동'];
@@ -9114,9 +9001,6 @@ function guideUI(){
   if(choices.dataset.key!==key){
     choices.dataset.key=key;choices.hidden=!opts;
     choices.classList.toggle('moving',!!walk.guide);
-    choices.classList.toggle('split',!!opts&&opts.length>1);
-    choices.classList.toggle('left',key==='왼쪽 통로로');
-    choices.classList.toggle('right',key==='오른쪽 통로로');
     ui('goFirst').textContent=opts?opts[0]:'';
     ui('goSecond').hidden=!opts||opts.length<2;
     ui('goSecond').textContent=opts&&opts[1]||'';
@@ -9126,34 +9010,9 @@ function goToDestination(index){
   if(walk.guide){stopGuide();walkUI();return;}
   var opts=guideOptions();
   if(!opts||!opts[index]||thumb||!ui('walkPrefs').hidden)return;
-  var pts=[],yaw=null;
-  if(mission){
-    var p=mission.phase;
-    yaw=p==='handover'||p==='escort'?Math.PI:0;
-    if(p==='approach')pts.push([0,2.92]);
-    if(p==='handover')pts.push([mission.side===1?-.36:0,6.17]);
-    if(p==='escort')pts.push([walk.x,-1.94]);
-    if(p==='search'){
-      // Both aisles are available before identifying the worker. Use the entry
-      // landing to change aisles without cutting through the central machine.
-      var d=opts.length===1?-Math.sign(walk.x):index?1:-1;
-      if(walk.z< -2.46&&walk.x*d<.84){
-        var lane=Math.sign(walk.x||1)*1.16;
-        if(walk.z<=-4.9&&abs(walk.x)<.84){
-          // Pick the clear side when starting from behind the machine.
-          lane=-mission.side*1.16;
-          pts.push([lane,walk.z]);
-        }
-        if(walk.z<=-2.63)pts.push([lane,-2.26]);
-      }
-      if(walk.z>=-2.46||walk.x*d<.84)pts.push([d*1.17,-2.26]);
-      pts.push([d*1.17,-4.693]);
-    }
-  }else{
-    pts=walkingPath(walk.mode,walk.mode==='deck'&&walk.returning).pts.slice(1);
-    if(walk.mode==='deck')yaw=walk.returning?Math.PI:0;
-    if(walk.inspect){walk.inspect=false;inspectMachine();}
-  }
+  var pts=walkingPath(walk.mode,walk.mode==='deck'&&walk.returning).pts.slice(1);
+  var yaw=walk.mode==='deck'?(walk.returning?Math.PI:0):null;
+  if(walk.inspect){walk.inspect=false;inspectMachine();}
   if(!pts.length)return;
   walk.align=null;releaseWalkDrag();walk.waitForRelease=false;
   walk.guide={mode:walk.mode,points:pts,yaw:yaw,stuck:0,look:true};
@@ -9179,7 +9038,7 @@ function guideInput(dt,speed,manual){
     var angle=g.yaw===null?Math.atan2(-dx,-dz):g.yaw;
     var delta=angle-walk.yaw;
     walk.yaw+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-dt*2.15,dt*2.15);
-    walk.pitch=THREE.MathUtils.damp(walk.pitch,walk.first?-.14:mission?-.235:-.15,4,dt);
+    walk.pitch=THREE.MathUtils.damp(walk.pitch,walk.first?-.14:-.15,4,dt);
   }
   // Convert world-space path segments into the same camera-relative axes as the stick.
   var length=Math.max(Math.hypot(dx,dz),speed*dt);
@@ -9188,7 +9047,7 @@ function guideInput(dt,speed,manual){
 }
 function alignWalkView(){
   cancelWheelZoom();
-  if(!walk.active||walk.busy||walk.drop||walk.landed||mission&&ui('alignView').hidden)return;
+  if(!walk.active||walk.busy||walk.drop||walk.landed)return;
   if(walk.guide)walk.guide.look=false;
   setLensZoom(1);
   var delta=walk.guideYaw-walk.yaw;
@@ -9441,7 +9300,6 @@ function advanceDrop(dt,f,r){
 }
 function doWalk(k){
   if(k!=='v'&&walk.guide){stopGuide();walkUI();return;}
-  if(mission){missionAction(k);return;}
   if(!walk.active||walk.busy)return;
   walk.align=null;
   var m=walk.mode;
@@ -9494,626 +9352,7 @@ function doWalk(k){
   walkUI();
 }
 
-/* Team mission. The four-seat training cabin and direct landing are fictional.
-   Keep the original tower, inspection paths and rescue timeline independent. */
-var mission=null,teamSet=null;
-var teamFloor=61.33,teamGround=.35;
-var teamSeats=[[0,.39],[-.39,-.39],[.39,-.39]];
-// The front row leaves first. Mirror the whole formation when the worker
-// is found on the opposite side, including the two ground escorts.
-function returnFormation(m,exit){
-  var d=m.side,ally=d===1?2:1,other=3-ally,slots=[];
-  slots[0]=exit?[0,3.45]:[-d*.39,-.39];
-  slots[other]=exit?[-d*.76,3.15]:[-d*.39,.39];
-  slots[ally]=exit?[d*.96,3.39]:[d*.39,-.39];
-  slots[3]=exit?[d*.47,3.4]:[d*.39,.39];
-  return slots;
-}
-var teamDeck=[[0,-1.72],[-1.28,-1.57],[1.28,-1.57]];
-
-var teamObstacles=[[-.83,.83,-4.9,-2.63]];
-function makeTeamScene(){
-  var world=new THREE.Group();scene.add(world);
-  function group(parent,x,y,z){
-    var g=new THREE.Group();g.position.set(x||0,y||0,z||0);parent.add(g);return g;
-  }
-  var lobby=group(world),shaftRoom=group(world),deck=group(world,0,teamFloor,0);
-  var car=group(world),frame=group(car),gateA=group(car),gateB=group(car);
-  var steel=MAT.steel,iron=MAT.darkSteel,trim=MAT.yellow,dark=MAT.black;
-  var enamel=M(0x134654,.44,.32),mint=new THREE.MeshBasicMaterial({color:0x6effdc});
-  var light=new THREE.MeshBasicMaterial({color:0xf0faff}),warm=new THREE.MeshBasicMaterial({color:0xffb65a});
-  var glass=M(0x8bddeb,.18,.25,{transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
-  var pale=MAT.shellIn;
-  // A cutaway service shaft with paired rails, traction lines and numbered landings.
-  var liningMat=MAT.cabinetD.clone();liningMat.side=THREE.BackSide;
-  mesh(new THREE.CylinderGeometry(1.58,2.24,teamFloor,48,1,true),liningMat,0,teamFloor/2,0,shaftRoom);
-  for(var j=0;j<=20;j++){
-    var y=j*3+.34;
-    var rib=mesh(new THREE.TorusGeometry(2.17-j*.032,.034,6,48),steel,0,y,0,shaftRoom);rib.rotation.x=Math.PI/2;
-    if(j%2===0){
-      box(1.15,.065,.07,iron,0,y+1.02,-1.29,shaftRoom);
-      box(.94,.042,.055,light,0,y+1.02,-1.242,shaftRoom);
-      walkSign('WTG 01    /    '+Math.round((y-teamGround)*UNIT_M)+' m',.98,.225,0,y+.819,-1.28,0,shaftRoom);
-    }
-    [-1,1].forEach(function(d){box(.21,.153,.19,iron,d*1.13,y,0,shaftRoom);});
-  }
-  [-1,1].forEach(function(d){
-    box(.085,teamFloor,.114,steel,1.05*d,teamFloor/2,0,shaftRoom);
-    for(var n=0;n<4;n++)cyl(.015,.015,teamFloor,dark,d*(1.07+n*.04),teamFloor/2,-.42,shaftRoom,7);
-    box(.06,teamFloor,.06,trim,d*1.04,teamFloor/2,-.8,shaftRoom);
-    box(.065,2.1,.065,trim,d*.867,1.06,.87,frame);
-    box(.065,2.1,.065,trim,d*.867,1.06,-.87,frame);
-    box(.035,1.78,1.69,glass,d*.863,1.01,0,frame);
-    box(.036,.08,1.71,steel,d*.848,.79,0,frame);
-    box(.04,.05,1.63,mint,d*.836,1.91,0,frame);
-    box(.049,.12,1.71,enamel,d*.854,.108,0,frame);
-    box(.058,1.89,.11,iron,d*.89,1.06,0,frame);
-    for(var h=0;h<3;h++)cyl(.028,.028,2.12,steel,d*(.56+.07*h),3.12,0,frame,8);
-    var gate=d>0?gateA:gateB;
-    gate.position.z=d*.877;
-    box(1.69,.06,.045,trim,0,.625,0,gate);
-    box(1.69,.041,.034,steel,0,.105,0,gate);
-    for(var q=-5;q<=5;q++)box(.019,.50,.023,iron,q*.15,.36,0,gate);
-    box(1.67,.55,.017,glass,0,.36,0,gate);
-    box(.075,2.61,.235,iron,d*.98,1.61,1.94,lobby);
-    box(.05,2.06,.059,warm,d*.944,1.56,2.085,lobby);
-  });
-  box(1.85,.12,1.89,iron,0,-.06,0,frame);
-  box(1.765,.013,1.76,MAT.grate,0,.003,0,frame);
-  box(1.875,.126,1.886,enamel,0,2.115,0,frame);
-  box(1.87,.143,.064,trim,0,2.02,.896,frame);
-  box(1.18,.04,.98,light,0,2.034,0,frame);
-  box(.209,.56,.1,iron,.765,1.31,.262,frame);
-  for(var c=0;c<3;c++)cyl(.037,.037,.041,[mint,light,MAT.red][c],.754,1.448-c*.143,.321,frame,14).rotation.x=Math.PI/2;
-  walkSign('LIFT   01     •     SIM',1.07,.129,0,2.023,.937,0,frame);
-  box(2.28,.36,.253,enamel,0,2.814,1.95,lobby);
-  walkSign('01    /    구조 리프트',1.45,.24,0,2.815,2.084,0,lobby);
-  var sleeve=mesh(new THREE.CylinderGeometry(2.24,2.27,3.25,60,1,true,.495,Math.PI*2-.99),pale,0,1.955,0,lobby);
-  sleeve.material=pale.clone();sleeve.material.side=THREE.DoubleSide;
-  mesh(new THREE.CylinderGeometry(1.61,2.24,teamFloor-3.56,56,1,true),MAT.shell,0,(teamFloor+3.56)/2,0,lobby);
-  for(j=-5;j<=5;j++)box(.069,.01,.23,trim,j*.155,.365,2.22,lobby).rotation.y=.41;
-  // Lit service aisle, two banks of switchgear, pumps, inspection markings and a central reducer.
-  var room=group(deck),back=group(deck),endWall=group(deck),landing=group(world,0,teamFloor,0);
-  box(5.0,.19,2.82,iron,0,-.24,.331,back);
-  box(4.88,3.61,.114,MAT.cabinetD,0,1.72,1.19,landing);
-  for(var ribIndex=-3;ribIndex<=3;ribIndex++){
-    box(.079,3.58,.074,steel,ribIndex*.67,1.72,1.11,landing);
-  }
-  box(2.99,.058,.066,light,0,2.27,1.07,landing);
-  box(4.84,.12,2.18,iron,0,-.23,.122,landing);
-  for(var railSide of [-1,1]){
-    box(1.4,3.52,.14,MAT.cabinet,1.668*railSide,1.69,-.932,landing);
-    box(.06,2.34,.068,trim,.97*railSide,1.17,-1.04,landing);
-  }
-  walkSign('복귀    /    LIFT',1.36,.223,0,2.49,-.98,Math.PI,landing);
-  box(1.96,.39,.11,enamel,0,2.49,-.9,landing);
-  box(4.9,.16,5.91,MAT.grate,0,-.08,-3.87,room);
-  box(4.91,3.48,.115,pale,0,1.73,-6.865,endWall);
-  box(4.91,.145,5.91,iron,0,3.52,-3.87,room);
-  walkSign('WTG 01    /    나셀 정비 구역',2.13,.30,0,2.35,-6.787,0,endWall);
-  [-1,1].forEach(function(d){
-    box(.13,3.4,6.14,pale,2.495*d,1.7,-3.83,room);
-    box(.04,.013,5.68,trim,.694*d,.012,-3.865,room);
-    box(.043,.017,5.69,trim,1.94*d,.012,-3.865,room);
-    box(.15,3.33,.12,iron,2.17*d,1.665,-.965,back);
-    for(j=0;j<4;j++){
-      var z=-1.88-1.29*j;
-      box(.195,2.23,1.18,MAT.cabinet,2.398*d,1.12,z,room);
-      box(.03,2.02,1.116,MAT.cabinetD,2.284*d,1.14,z,room);
-      box(.039,1.948,1.076,pale,2.261*d,1.14,z,room);
-      box(.06,.404,.665,enamel,2.224*d,1.48,z,room);
-      for(var n=0;n<4;n++){
-        box(.043,.053,.079,n===0?mint:n===1?warm:dark,d*2.04,1.48,z-.211+n*.14,room);
-        box(.045,.038,.76,iron,d*2.08,.35+n*.09,z,room);
-      }
-      box(.049,.312,.046,dark,d*2.064,.999,z+.425,room);
-      box(.15,.08,.98,light,d*1.15,3.335,z,room);
-      box(.21,.064,1.05,iron,d*1.15,3.402,z,room);
-    }
-    for(n=0;n<3;n++){
-      cyl(.057,.057,5.75,[MAT.copper,steel,MAT.genBlue][n],d*(1.64+n*.16),2.88,-3.94,room,14).rotation.x=Math.PI/2;
-    }
-    for(n=0;n<7;n++)box(.58,.039,.047,iron,d*1.796,2.804,-1.49-n*.845,room);
-    for(n=0;n<5;n++)box(.11,.015,.224,trim,d*(.19+n*.159),.017,-1.035,room).rotation.y=.37;
-  });
-  box(1.03,.21,1.625,iron,0,.105,-3.78,room);
-  box(.871,.47,1.517,MAT.castIron,0,.366,-3.78,room);
-  cyl(.489,.489,1.425,enamel,0,.835,-3.78,room,32).rotation.x=Math.PI/2;
-  for(j=0;j<12;j++)cyl(.514,.514,.048,MAT.castIron,0,.835,-4.45+j*.116,room,28).rotation.x=Math.PI/2;
-  cyl(.341,.341,.105,steel,0,.835,-3.054,room,28).rotation.x=Math.PI/2;
-  cyl(.213,.213,.116,iron,0,.835,-3.028,room,24).rotation.x=Math.PI/2;
-  for(j=0;j<10;j++)cyl(.032,.032,.041,trim,.276*Math.sin(j*.628),.835+.276*Math.cos(j*.628),-2.986,room,6).rotation.x=Math.PI/2;
-  walkSign('DRIVE     01',.67,.141,0,.334,-2.998,0,room);
-  var kit=group(deck);
-  box(.41,.212,.267,MAT.red,0,.12,0,kit);
-  box(.181,.01,.043,MAT.white,0,.231,0,kit);box(.044,.01,.167,MAT.white,0,.232,0,kit);
-  var aid=group(world,0,teamGround,7.06);
-  var ring=mesh(new THREE.RingGeometry(.947,1.01,48),mint,0,.013,0,aid);ring.rotation.x=-Math.PI/2;
-  var medic=maintenanceWorker(true);medic.scale.setScalar(.815);medic.position.set(-1.46,0,.16);medic.rotation.y=2.01;aid.add(medic);
-  box(.182,.182,.032,MAT.white,0,1.256,.162,medic);
-  box(.129,.039,.014,MAT.red,0,1.255,.184,medic);box(.039,.129,.014,MAT.red,0,1.255,.184,medic);
-  walkSign('119   구급대',.919,.222,-1.22,1.702,.16,Math.PI,aid,'#106d63');
-  var lamp=new THREE.PointLight(0xd9faff,3.3,5,1.5);world.add(lamp);
-  var team=[walker,firefighter(0xff792b),firefighter(0xf3f6fa),maintenanceWorker()];
-  var shadows=team.map(function(g,i){
-    if(i)world.add(g);
-    g.scale.setScalar(i===3?.77:.79);
-    var s=new THREE.Mesh(bootShade.geometry,bootShade.material);s.rotation.x=-Math.PI/2;world.add(s);return s;
-  });
-  [room,frame,gateA,gateB,shaftRoom].forEach(function(g){mergeStaticMeshes(g,false);});
-  world.traverse(function(o){if(o.isMesh)o.castShadow=false;});
-  return {world:world,lobby:lobby,shaft:shaftRoom,deck:deck,endWall:endWall,landing:landing,car:car,gateA:gateA,gateB:gateB,kit:kit,team:team,aid:aid,shadows:shadows,lamp:lamp};
-}
-
-var missionNames=['현장 진입','동반 상승','나셀 수색','환자 구조','동반 하강','구급대 인계'];
-function beginMission(){
-  if(walk.active||iso.active)return;
-  beginWalk();
-  if(!teamSet)teamSet=makeTeamScene();
-  var side=Math.random()<.5?-1:1;
-  var spawns=[[0,5.84],[-.79,5.37],[.79,5.37],[side*1.19,-5.57]];
-  mission={phase:'approach',stage:0,time:0,age:0,side:side,carY:teamGround,paused:false,
-    actors:spawns.map(function(p,i){
-      return {x:p[0],z:p[1],y:i===3?teamFloor:teamGround,face:i===3?-.21*side:Math.PI,
-        phase:i*.23,stride:0,offset:i*1.37,mode:'mission',sit:i===3?1:0};
-    })};
-  walk.mode='mission';walk.x=0;walk.y=teamGround;walk.z=5.84;walk.yaw=0;walk.pitch=-.18;walk.zoom=1;
-  rooms.visible=turbine.visible=false;teamSet.world.visible=true;
-  teamSet.kit.position.set(side*1.72,.01,-6.37);
-  ui('missionStart').blur();document.body.classList.add('mission');
-  ui('walkTop').querySelector('b').textContent='3인 구조 미션';
-  ui('walkTop').classList.remove('section');ui('airChoices').hidden=true;
-  ui('act').classList.remove('jump');
-  teamSet.team.forEach(function(g,i){g.rotation.y=mission.actors[i].face;});
-  stepMission(0);
-}
-function endMission(){
-  tailgate.rotation.x=0;
-  teamSet.world.visible=false;turbine.visible=true;mission=null;
-  document.body.classList.remove('mission');
-  ui('walkTop').querySelector('b').textContent='소방대원 체험';
-  ui('pov').disabled=false;ui('alignView').hidden=false;
-  ui('walkArrow').style.transform='';ui('walkTrack').firstElementChild.style.width='0%';
-  ui('act').disabled=false;
-}
-function missionPhase(name,stage){
-  cancelWheelZoom();
-  stopGuide();
-  var m=mission;m.phase=name;m.ready=false;m.age=0;m.paused=false;
-  if(stage!==undefined)m.stage=stage;
-  if(fixedMissionView())setLensZoom(1);
-  m.from=m.actors.map(function(a){return [a.x,a.z];});
-  releaseWalkDrag();
-  walk.align=null;
-  if(['readyUp','readyDown','search','escort','handover','done'].includes(name)){
-    resetTouches();moveKeys={};pressedPointers.clear();syncKeyState();
-  }
-}
-function missionAction(k){
-  var m=mission;
-  if(!m||!ui('walkPrefs').hidden)return;
-  var p=m.phase;
-  if(k==='v'&&!ui('pov').disabled){
-    walk.first=!walk.first;walkLens();walk.pitch=walk.first?-.12:-.19;walk.align=null;return;
-  }
-  if(k!=='f'||ui('act').disabled)return;
-  if(p==='approach'&&m.ready)missionPhase('boardUp',1);
-  else if(p==='readyUp')missionPhase('up');
-  else if(p==='up'||p==='down')m.paused=!m.paused;
-  else if(p==='search'&&m.ready)missionPhase('found',3);
-  else if(p==='found')missionPhase('support');
-  else if(p==='escort'&&m.ready)missionPhase('boardDown',4);
-  else if(p==='readyDown')missionPhase('down');
-  else if(p==='handover'&&m.ready)missionPhase('receive');
-  else if(p==='done'){leaveWalk();beginMission();return;}
-  stepMission(0);
-}
-function missionUI(){
-  var m=mission,p=m.phase,touch=document.body.classList.contains('move-on'),a='',msg='',hint='',place='';
-  var occupants=m.stage>=4?'대원 3명 · 작업자 1명':'대원 3명 · 작업자 수색';
-  if(m.stage===0)occupants='대원 3명 · 가상 4인승 리프트';
-  if(m.stage===1)occupants=p==='exitUp'?'대원 3명 · 나셀 도착':p==='boardUp'?'대원 3명 탑승 중':'탑승 3 / 4 · 구조대 전원';
-  if(m.stage===3)occupants='대원 3명 · 작업자 발견';
-  if(m.stage===4)occupants=p==='exitDown'?'대원 3명 · 작업자 1명 도착':p==='boardDown'?'대원 3명과 작업자 탑승 중':'탑승 4 / 4 · 작업자 동반';
-  if(p==='approach'){
-    msg=m.ready?'동료 2명과 리프트에 탑승하세요.':'정지된 설비입니다. 입구의 노란 선까지 이동하세요.';
-    a='전원 탑승';hint='리프트 입구';
-  }else if(p==='boardUp'||p==='boardDown')msg='모두 탑승하면 출발할 수 있습니다.';
-  else if(p==='readyUp'||p==='readyDown'){
-    msg=p==='readyUp'?'대원 3명 탑승 완료. 나셀로 올라가세요.':'작업자와 대원 3명이 탔습니다. 지상으로 내려가세요.';
-    a=p==='readyUp'?'나셀로 상승':'지상으로 하강';
-  }else if(p==='up'||p==='down'){
-    msg=m.paused?'리프트가 멈췄습니다.':p==='up'?'나셀로 함께 이동 중입니다.':'작업자와 지상으로 이동 중입니다.';
-    a=m.paused?'계속 이동':'일시 정지';
-  }else if(p==='exitUp'||p==='exitDown')msg=p==='exitUp'?'대원들이 수색 구역 입구를 확보합니다.':'구급대가 인계 지점에서 기다립니다.';
-  else if(p==='search'){
-    msg=m.ready?'주황색 조끼의 작업자를 확인하세요.':'중앙 기계 양쪽 통로를 살펴보세요. 작업자에게 가까이 다가가세요.';
-    a='환자 확인';hint='수색 구역';
-  }else if(p==='found'){
-    msg='정비 작업자 1명 발견. 이 미션에서는 부축을 받아 걸을 수 있습니다.';a='부축 시작';
-  }else if(p==='support')msg='동료가 합류하고 작업자가 일어섭니다.';
-  else if(p==='escort'){
-    msg=m.ready?'문 앞에 도착했습니다. 동반 탑승을 누르세요.':'작업자를 부축해 리프트 문 앞까지 이동하세요.';a='동반 탑승';hint='리프트 입구';
-  }else if(p==='handover'){
-    msg=m.ready?'구급대에 작업자를 인계하세요.':'바닥의 청록색 원으로 작업자와 함께 이동하세요.';a='구급대 인계';hint='구급대';
-  }else if(p==='receive')msg='작업자가 구급대에 도착했습니다.';
-  else if(p==='boardingVan')msg=m.entry?'후문으로 들어가 좌석에 앉습니다.':'인계받은 작업자가 구급차까지 걸어갑니다.';
-  else if(p==='done'){msg='구조 완료 · 작업자 1명 구급차 탑승, 대원 3명 복귀';a='다시 도전';occupants='작업자 인계 완료 · 전원 복귀';}
-  function textOf(id,s){var el=ui(id);if(el.textContent!==s)el.textContent=s;}
-  var step=m.stage;
-  textOf('missionTitle',p==='done'?'미션 완료':missionNames[step]);
-  textOf('missionCount',String(step+1).padStart(2,'0')+' / 06');
-  textOf('missionCrew',occupants);
-  var sec=Math.floor(m.time);
-  textOf('missionTime',String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
-  if(m.lastHUD!==p){
-    m.lastHUD=p;
-    Array.from(ui('missionSteps').children).forEach(function(el,i){
-      el.className=i<step||p==='done'?'done':i===step?'now':'';
-    });
-  }
-  var ride=step===1||step===4;
-  place=ride?'가상 리프트':step===0?'타워 입구':step===5?'지상 인계점':'나셀';
-  guideUI();
-  if(assistWalk&&touch&&hint&&(!m.ready||walk.guide)){
-    if(p==='search')msg=walk.z< -4.65&&abs(walk.x)>1.02&&Math.sign(walk.x)!==m.side?'이쪽은 비어 있습니다. 반대편을 살펴보세요.':'입구 기준으로 살펴볼 통로를 고르세요.';
-    if(p==='approach')msg='리프트까지 대원들과 함께 걸어가세요.';
-    if(walk.guide)msg='이동 중 · 화면을 밀어 둘러보세요.';
-  }
-  if(m.blockedUntil>m.time)msg='진로가 막혔습니다. 조금 물러나 통로 중앙으로 이동하세요.';
-  textOf('walkPlace',place);textOf('walkText',msg);
-  textOf('walkHeight',Math.round((m.carY-teamGround)*UNIT_M)+' m');
-  textOf('pov',(touch?'':'V · ')+(walk.first?'3인칭':'1인칭'));
-  ui('pov').disabled=ride||p==='found'||p==='support'||p==='receive'||p==='boardingVan'||p==='done';
-  textOf('act',a&&!touch?'F · '+a:a);ui('act').hidden=!a;
-  ui('act').disabled=!!hint&&(!m.ready||!!walk.guide);
-  ui('other').hidden=ui('backWalk').hidden=true;
-  ui('alignView').hidden=!hint;
-  if(hint){
-    var angle=(walk.yaw-walk.guideYaw)*180/Math.PI;
-    ui('walkArrow').style.transform='rotate('+Math.round(angle)+'deg)';
-    textOf('walkGoal',hint);
-    textOf('walkDistance',m.ready?'도착':p==='search'?'':(m.range*UNIT_M).toFixed(1)+' m');
-  }
-  var portion=ride?(m.carY-teamGround)/(teamFloor-teamGround):.4;
-  if(step===4)portion=1-portion;
-  ui('walkTrack').firstElementChild.style.width=(p==='done'?100:(step+portion)*100/6)+'%';
-}
-function moveTeamActor(a,x,z,speed,dt){
-  var dx=x-a.x,dz=z-a.z,len=Math.hypot(dx,dz);
-  if(len<.001)return;
-  var k=Math.min(1,dt*speed/len);
-  a.x+=dx*k;a.z+=dz*k;
-}
-function missionFormation(m,slots,duration,stagger){
-  var done=true;
-  m.actors.forEach(function(a,i){
-    if(!slots[i])return;
-    // The deeper row enters first and the row next to the exit steps out first.
-    var rank=i;
-    if(m.phase==='boardUp'||m.phase==='exitUp')rank=i===0?2:0;
-    if(m.phase==='boardDown'){
-      // Assemble on the landing before crossing the doorway, in two columns.
-      var row=slots[i][1]>0?0:1,side=Math.sign(slots[i][0]);
-      var start=m.from[i],stageX=side*.395,stageZ=row?-2.26:-1.60;
-      var align=easeBetween(m.age,0,.66);
-      var across=easeBetween(m.age-(i===3?.72:i===0?.66:row?.70:.66),0,1.59);
-      var enter=easeBetween(m.age,2.36+row*.58,4.27+row*.58);
-      a.x=start[0]+(stageX-start[0])*across+(slots[i][0]-stageX)*enter;
-      a.z=start[1]+(stageZ-start[1])*align+(slots[i][1]-stageZ)*enter;
-      if(enter<1)done=false;
-      return;
-    }
-    if(m.phase==='exitDown'){
-      var start=m.from[i];
-      var first=start[1]>0;
-      var leave=easeBetween(m.age-(first?0:.88),0,3.23);
-      a.z=start[1]+(slots[i][1]-start[1])*leave;
-      var split=easeBetween(a.z,2.21,3.12);
-      a.x=start[0]+(slots[i][0]-start[0])*split;
-      if(leave<1)done=false;
-      return;
-    }
-    var k=easeBetween(m.age-rank*stagger,0,duration),start=m.from[i];
-    if(k<1)done=false;
-    a.x=start[0]+(slots[i][0]-start[0])*k;
-    a.z=start[1]+(slots[i][1]-start[1])*k;
-    if(m.phase==='exitUp'){
-      var edge=easeBetween(-a.z,1.28,1.57);
-      a.x=clamp(a.x,-.58,.58)*(1-edge)+slots[i][0]*edge;
-    }
-    if(m.phase==='boardUp'){
-      var door=easeBetween(a.z,2.31,2.67);
-      a.x=clamp(a.x,-.62-1.56*door,.62+1.56*door);
-    }
-  });
-  return done;
-}
-function missionMove(m,dt,f,r){
-  var p=m.phase,a=m.actors[0],worker=m.actors[3],inside=p==='search'||p==='escort';
-  var rush=moveKeys.shift||padKeys.shift;
-  var pace=(p==='escort'||p==='handover'?.74:1.01)*(rush?1.52:[.63,1,1.4][walkPace]);
-  var input=guideInput(dt,pace,f||r||thumb);
-  if(input){f=input[0];r=input[1];}
-  var speed=pace*dt/Math.max(1,Math.hypot(f,r));
-  var x=a.x+(r*Math.cos(walk.yaw)-f*Math.sin(walk.yaw))*speed;
-  var z=a.z-(f*Math.cos(walk.yaw)+r*Math.sin(walk.yaw))*speed;
-  var gx=0,gz=0;
-  if(inside){
-    x=clamp(x,-1.79,1.79);z=clamp(z,-6.31,-1.28);
-    var limits=teamObstacles;
-    if(!canStep(x,a.z,limits))x=a.x;
-    if(!canStep(x,z,limits))z=a.z;
-    if(p==='search'&&Math.hypot(x-worker.x,z-worker.z)<.83){x=a.x;z=a.z;}
-    gx=worker.x;gz=worker.z;
-    if(p==='escort'){
-      // Keep both escorts on the open side of the reducer until the landing.
-      var sign=m.side;
-      x=sign*clamp(x*sign,z< -2.44?.84:-.78,.90);
-      worker.x=x+sign*.48;worker.z=z-.11;
-      var partner=m.actors[sign===1?2:1];
-      partner.x=worker.x+sign*.48;partner.z=z-.04;
-    }
-  }else{
-    x=clamp(x,-2.08,2.08);z=clamp(z,2.56,7.91);
-    gz=p==='approach'?2.82:6.86;
-    if(p==='approach'){
-      m.actors.slice(1,3).forEach(function(other,i){
-        moveTeamActor(other,clamp(x+(i?1:-1)*.79,-1.87,1.87),clamp(z-.47,2.68,7.25),2.2,dt);
-      });
-    }else{
-      x=clamp(x,-.68,.64);z=clamp(z,2.96,6.93);
-      if(z>5.5){
-        var join=easeBetween(z,5.5,6.05),target=m.side===1?-.36:0;
-        x=clamp(x,-.68+(target+.68)*join,.64+(target-.64)*join);
-      }
-      worker.x=x+m.side*.47;worker.z=z-.05;
-      var partner=m.actors[m.side===1?2:1],peer=m.actors[m.side===1?1:2];
-      peer.x=x-m.side*.76;peer.z=z-.30;
-      partner.x=x+m.side*.96;partner.z=z-.06;
-    }
-  }
-  a.x=x;a.z=z;
-  m.range=Math.hypot(x-gx,z-gz);
-  m.ready=m.range<(p==='search'?1.29:1.08);
-  if(p==='search')m.ready=m.ready&&z< -4.65&&z> -5.1&&x*m.side>.84&&x*m.side<1.36;
-  if(p==='approach')m.ready=m.ready&&Math.abs(x)<.25&&z<3.38;
-  if(p==='handover')m.ready=m.ready&&z>6.06;
-  if(p==='escort'){
-    // The entire landing accepts a supported arrival. Queue in two rows
-    // before moving sideways so the team never crosses the waiting escort.
-    gx=x;gz=-2.34;
-    m.range=Math.max(0,gz-z);
-    m.ready=m.range===0;
-    if(m.ready&&walk.guide)stopGuide();
-  }
-  if(p==='search'&&!m.ready){gx=x<0?-1.17:1.17;gz=z> -2.64?-2.48:-4.7;}
-  if(p==='escort'&&m.ready)gz=0;
-  walk.guideYaw=Math.atan2(x-gx,z-gz);
-}
-
-function stepMission(dt){
-  var m=mission,p=m.phase,s=teamSet,u=m.actors,player=u[0],worker=u[3];
-  var old=u.map(function(a){return [a.x,a.z,a.sit];});
-  var savedY=m.carY,priorAge=m.age,priorStage=m.stage,priorPhase=p;
-  var savedFrom=m.from,gateA=s.gateA.scale.y,gateB=s.gateB.scale.y;
-  var locked=!ui('walkPrefs').hidden||document.hidden;
-  if(locked)dt=0;
-  if(p!=='done'&&!m.paused)m.time+=dt;
-  if(!m.paused)m.age+=dt;
-  var down=function(k){return !!(moveKeys[k]||padKeys[k]);};
-  if(walk.guide&&(down('q')||down('e')||walk.lookX||walk.lookY))walk.guide.look=false;
-  var f=+(down('w')||down('arrowup'))-+(down('s')||down('arrowdown'))-joyVec.y;
-  var r=+(down('d')||down('arrowright'))-+(down('a')||down('arrowleft'))+joyVec.x;
-  if(down('q')||down('e')||walk.lookX||walk.lookY)walk.align=null;
-  if(walk.align)stepAlignment(dt);
-  turnWalker(dt);walk.yaw+=(+down('q')-+down('e'))*dt*1.78;
-  if(p==='approach'||p==='search'||p==='escort'||p==='handover'){
-    missionMove(m,dt,f,r);
-  }else if(p==='boardUp'||p==='boardDown'){
-    var leave=p==='boardDown';
-    var seated=missionFormation(m,leave?returnFormation(m,false):teamSeats,2.07,.24);
-    if(seated&&m.age>(leave?5.26:3.12))missionPhase(leave?'readyDown':'readyUp');
-  }else if(p==='up'||p==='down'){
-    var progress=easeBetween(m.age,0,11);
-    m.carY=teamGround+(teamFloor-teamGround)*(p==='up'?progress:1-progress);
-    if(progress===1)missionPhase(p==='up'?'exitUp':'exitDown');
-  }else if(p==='exitUp'||p==='exitDown'){
-    var top=p==='exitUp';
-    if(missionFormation(m,top?teamDeck:returnFormation(m,true),1.7,.19)){
-      walk.yaw=top?0:Math.PI;walk.pitch=-.22;walk.zoom=1;
-      missionPhase(top?'search':'handover',top?2:5);
-    }
-  }else if(p==='support'){
-    var t=easeBetween(m.age,0,2.35);
-    var escort=m.side===1?2:1;
-    var ally=u[escort],from=m.from[escort];
-    ally.x=from[0]+(m.side*1.74-from[0])*easeBetween(t,0,.24);
-    ally.z=from[1]+(-5.49-from[1])*t;
-    var stand=easeBetween(m.age,1.82,2.98);
-    worker.sit=1-stand;
-    player.x=m.from[0][0]+(m.side*.9-m.from[0][0])*easeBetween(m.age,1.31,2.41);
-    player.z=m.from[0][1]+(-5.27-m.from[0][1])*stand;
-    worker.z=-5.57+.19*stand;
-    ally.z+=.18*stand;ally.x+=m.side*.12*easeBetween(m.age,1.62,2.72);worker.x=m.side*(1.19+.19*easeBetween(m.age,1.62,2.72));
-    if(m.age>=3.12){missionPhase('escort');walk.yaw=Math.PI;walk.pitch=-.27;walk.zoom=1;}
-  }else if(p==='receive'){
-    var meeting=m.side===1?[[-.65,5.91],[-1.26,5.83],[.78,5.73],[.03,7.05]]:
-        [[.12,5.91],[-1.22,5.83],[.86,5.76],[-.49,7.05]];
-    if(missionFormation(m,meeting,1.54,.08)){
-      missionPhase('boardingVan');
-      walk.first=false;
-      m.road=new THREE.CatmullRomCurve3([new THREE.Vector3(worker.x,0,worker.z),
-        new THREE.Vector3(2.8,0,9.2),new THREE.Vector3(7.4,0,10.9),
-        AMB_APPROACH.clone().addScaledVector(AMB_REAR_DIR,2.45),AMB_APPROACH.clone()]);
-    }
-  }
-  if(m.road){
-    var tm=p==='done'?20:m.age;
-    var nextPoint=m.road.getPointAt(descent(0,13,tm));
-    tailgate.rotation.x=1.67*smooth(9,12.6,tm)*(1-smooth(18.4,20,tm));
-    m.entry=tm<13?null:walkAisle((tm-13)/5.4);
-    if(m.entry)nextPoint=m.entry.point;
-    worker.x=nextPoint.x;worker.z=nextPoint.z;
-    worker.roadY=m.entry?nextPoint.y:physics.surface(worker.x,worker.z);
-    if(tm>=20&&p!=='done')missionPhase('done');
-  }
-  p=m.phase;
-  var cab=m.stage===1||m.stage===4,atTop=m.carY===teamFloor;
-  var onDeck=m.stage===2||m.stage===3,ground=m.stage===0||m.stage===5;
-  s.car.position.y=m.carY;s.deck.visible=onDeck||p==='exitUp'||p==='boardDown';
-  s.shaft.visible=cab&&p!=='exitDown'&&p!=='boardUp'&&(!atTop||p==='exitUp');
-  s.aid.visible=m.stage===5||p==='exitDown';
-  s.gateA.scale.y=atTop||p==='up'||p==='down'||p==='readyUp'?1:.012;
-  s.gateB.scale.y=!atTop||p==='readyDown'||p==='down'||p==='up'?1:.012;
-  if(p==='boardUp')s.gateA.scale.y=Math.max(.01,easeBetween(m.age,2.58,3.1));
-  if(p==='boardDown')s.gateB.scale.y=Math.max(.01,easeBetween(m.age,4.87,5.25));
-  var barrier=physics.team(m);
-  if(barrier){
-    u.forEach(function(a,i){a.x=old[i][0];a.z=old[i][1];a.sit=old[i][2];});
-    m.carY=savedY;s.car.position.y=savedY;
-    m.age=priorAge;m.stage=priorStage;p=m.phase=priorPhase;m.from=savedFrom;
-    s.gateA.scale.y=gateA;s.gateB.scale.y=gateB;
-    m.ready=false;stopGuide();
-    m.blockedUntil=m.time+1.25;
-  }
-  s.kit.visible=m.stage===2||m.stage===3;
-  u.forEach(function(a,i){
-    var g=s.team[i],patient=i===3;
-    var active=!patient||onDeck||m.stage>=4||p==='exitUp';
-    g.visible=active&&(i!==0||!walk.first||cab);
-    s.shadows[i].visible=g.visible;
-    if(!active)return;
-    a.y=patient&&m.road?a.roadY:m.carY;
-    var dx=a.x-old[i][0],dz=a.z-old[i][1],travel=Math.hypot(dx,dz);
-    if(p==='escort'||p==='handover'){
-      if(travel>.0001)a.face=clamp(Math.atan2(dx,Math.abs(dz)+.001),-.54,.54);
-      else a.face=0;
-    }
-    else if(travel>.0001)a.face=Math.atan2(dx,dz);
-    else if(cab)a.face=m.stage===1?Math.PI:0;
-    else if(p==='found'||p==='support')a.face=patient?0:Math.atan2(worker.x-a.x,worker.z-a.z);
-    else if(p==='done')a.face=patient?-Math.PI/2:0;
-    else if(p==='search'&&patient)a.face=-m.side*.23;
-    else if(p==='search'&&i)a.face=-i*.11+Math.PI;
-    var d=a.face-g.rotation.y;
-    g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*12));
-    a.supported=(p==='escort'||p==='handover')&&(patient||i===0||i===(m.side===1?2:1));
-    a.loaded=THREE.MathUtils.damp(a.loaded||0,a.supported?.62:0,10,dt);
-    advanceStride(a,travel,dt);
-    if(a.supported&&i&&travel>.0001){
-      // Keep supported steps together; correct the relative phase without a snap.
-      var diff=player.phase+(patient?.052:.1)-a.phase;
-      a.phase=(a.phase+1+(diff-Math.round(diff))*(1-Math.exp(-7*dt)))%1;
-    }
-    if(travel>.0001){
-      var heading=Math.atan2(dx,dz)-g.rotation.y;
-      a.forward=Math.cos(heading);a.lateral=Math.sin(heading);
-    }
-    g.position.set(a.x,a.y+(patient?-.485*a.sit:0)+.004,a.z);
-    if(!patient){
-      animateSuit(null,0,travel,dt,g,a);
-      var separation=Math.hypot(a.x-worker.x,a.z-worker.z);
-      var helping=(p==='escort'||p==='handover'||p==='support')&&separation<.99;
-      var side=(worker.x-a.x)*Math.cos(g.rotation.y)-(worker.z-a.z)*Math.sin(g.rotation.y)>0?'R':'L';
-      ['L','R'].forEach(function(k){
-        var key='hold'+k,P=g.userData.parts,s=k==='R'?1:-1;
-        a[key]=THREE.MathUtils.damp(a[key]||0,helping&&side===k?1:0,9,dt);
-        var w=a[key];
-        if(w<.001)return;
-        var wave=.04*Math.sin(2*Math.PI*a.phase)*a.stride;
-        var shoulder=P['arm'+k].rotation,forearm=P['elbow'+k].rotation;
-        shoulder.x+=(-.66+wave-shoulder.x)*w;
-        shoulder.z+=(s*(.64+.12*worker.sit)-shoulder.z)*w;
-        forearm.x+=(-.97-wave-forearm.x)*w;
-        P.skull.rotation.y+=s*.21*w;
-      });
-    }else{
-      a.stride=THREE.MathUtils.damp(a.stride,travel>.0001?1:0,15,dt);
-      if(m.entry){boardWorker(g,m.entry);s.shadows[i].visible=false;}
-      else workerStride(g,a,a.sit);
-    }
-    s.shadows[i].position.set(a.x,a.y+.026,a.z);s.shadows[i].scale.setScalar(patient?.72:.79);
-  });
-  walk.x=player.x;walk.y=m.carY;walk.z=player.z;
-  var yaw=walk.yaw,pitch=walk.pitch,dist=2.68,ax=walk.x,ay=walk.y+.86,az=walk.z;
-  var portrait=clamp((.9-camera.aspect)*2.3,0,1);
-  var side=0,first=walk.first&&!cab&&p!=='receive'&&p!=='done';
-  if(cab){
-    yaw=m.stage===1?.33:Math.PI+.33;pitch=-.12;dist=3.15+.61*portrait;ax=0;ay=m.carY+1;az=0;
-    if(p==='boardUp'||p==='boardDown'||p==='exitUp'||p==='exitDown'){
-      var outward=p==='exitUp'||p==='exitDown';
-      var blend=outward?easeBetween(m.age,.25,p==='exitUp'?2.08:4.1):1-easeBetween(m.age,p==='boardDown'?2.31:0,p==='boardDown'?4.85:2.66);
-      ax=player.x*blend;az=player.z*blend;
-      yaw=(m.stage===1?0:Math.PI)+.33*(1-blend);pitch=-.12-.1*blend;
-    }
-  }else if(p==='found'||p==='support'){
-    ax=(player.x+worker.x)*.5;az=(player.z+worker.z)*.5;
-    yaw=-m.side*.96;pitch=-.55;dist=2.66;ay=walk.y+.64;
-    if(p==='support'){
-      var follow=easeBetween(m.age,1.54,3.12);
-      yaw-=m.side*(Math.PI-.96)*follow;
-      ax+=(worker.x-ax)*follow;pitch+=.28*follow;
-    }
-    first=false;walker.visible=true;
-  }else if(m.road){
-    var boardTime=p==='done'?20:m.age;
-    var camIn=smooth(0,2,boardTime),boardLook=smooth(10,16,boardTime);
-    yaw=Math.PI+.23+.52*camIn-.66*boardLook;pitch=-.345+.14*camIn+.17*boardLook;
-    dist=3.68+1.94*portrait+1.33*boardLook;ax=worker.x*camIn;az=6.7+(worker.z-6.7)*camIn;
-    ay=worker.roadY+.86;walker.visible=true;
-  }else if(p==='receive'){
-    yaw=Math.PI+.23;dist=3.68+1.94*portrait;pitch=-.345;ax=0;az=6.7;walker.visible=true;
-  }else if(p==='escort'){
-    ax=worker.x;az=worker.z;dist=2.75+.36*portrait;
-    // Keep the reducer out of the foreground when facing the lift.
-    dist-=(.81+.21*portrait)*smooth(-2.75,-1.44,walk.z)*smooth(.55,1,-Math.cos(yaw));
-  }else if(onDeck){
-    var nearWorker=1-easeBetween(m.range||5,1,2.24);
-    var lean=(1-Math.abs(Math.sin(yaw)))*nearWorker;
-    dist=2.57+.37*portrait;
-    side=-.16*(1-nearWorker);
-    // Look over the shoulder on approach without rotating movement away from the stick.
-    dist-=1.04*lean;
-    pitch-=.59*lean;
-    ay-=.17*lean;
-    if(!first)ax+=(worker.x-ax)*.32*nearWorker;
-  }else if(ground){
-    side=-.2*(1-portrait);dist=2.94+.93*portrait;
-    if(p==='handover'){ax+=.13;pitch-=.13;dist+=.34;}
-  }
-  if(first){
-    camera.position.set(walk.x,walk.y+1.245,walk.z);
-    aim.copy(camera.position).add(walkDir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)));
-  }else{
-    if(!fixedMissionView())dist*=walk.zoom||1;
-    pitch=clamp(pitch,-.78,.13);
-    var sx=side*Math.cos(yaw),sz=-side*Math.sin(yaw);
-    aim.set(ax+sx,ay,az+sz);
-    var cx=ax+sx+Math.sin(yaw)*Math.cos(pitch)*dist,cz=az+sz+Math.cos(yaw)*Math.cos(pitch)*dist;
-    if(onDeck){
-      cx=clamp(cx,-1.97,1.97);cz=Math.min(cz,1.76);
-      if(Math.hypot(cx-ax,cz-az)<.72){cx=clamp(ax-m.side*.87,-1.96,1.96);cz=az+.04;}
-    }
-    var cy=ay+.34-Math.sin(pitch)*dist;
-    if(p==='search')cy+=.72*lean;
-    camera.position.set(cx,onDeck?Math.min(cy,m.carY+3.09):cy,cz);
-  }
-  // Cut away only the wall between the camera and the crew.
-  s.endWall.visible=camera.position.z> -6.76;
-  s.car.visible=atTop?camera.position.z<-.995:!ground||camera.position.z>2.52;
-  if(p==='exitUp')s.car.visible=player.z> -1.03;
-  if(p==='exitDown'&&camera.position.z<1.07&&player.z>1.61)s.car.visible=false;
-  s.lobby.visible=(ground&&s.car.visible)||p==='boardUp';
-  s.landing.visible=atTop&&camera.position.z<-.995;
-  camera.lookAt(aim);controls.target.copy(aim);
-  if(p==='exitUp'&&player.z< -1.03)s.shaft.visible=false;
-  s.lamp.position.set(ax,m.carY+1.96,az+.13);s.lamp.intensity=cab?2.4:onDeck?4.8:1.12;
-  missionUI();
-}
-
 function stepWalk(dt){
-  if(mission){stepMission(dt);return;}
   var m=walk.mode,travel=0,climb=false;
   var prior={x:walk.x,y:walk.y,z:walk.z,mode:m,link:walk.link,sky:walk.sky,liftY:walk.liftY};
   var down=function(k){return moveKeys[k]||padKeys[k];};
@@ -10325,7 +9564,6 @@ function stepWalk(dt){
   camera.lookAt(aim);controls.target.copy(aim);
   walkUI();
 }
-ui('missionStart').onclick=beginMission;
 ui('embark').onclick=beginWalk;ui('leave').onclick=function(){leaveWalk();};
 [['pov','v'],['act','f'],['other','r'],['backWalk','b'],['glideBtn','p'],['lineBtn','g']].forEach(function(p){ui(p[0]).onclick=function(){doWalk(p[1]);};});
 addEventListener('keydown',function(e){
@@ -10365,7 +9603,7 @@ var wheelTravel=0;
 function cancelWheelZoom(){wheelTravel=0;}
 function wheelBlocked(){
   if(viewTouches.size||activePointers.size)return true;
-  if(walk.active)return walk.first||walk.busy||walk.drag||fixedMissionView();
+  if(walk.active)return walk.first||walk.busy||walk.drag;
   return !controls.enabled;
 }
 function queueWheelZoom(e){
@@ -10504,7 +9742,7 @@ var physics=(function(C){
   var world=new C.World(),axis=new C.Vec3(),mask='',walls=[],cast={},last={},dynamic=[];
   var cabinParts=[],lastCabinY=null;
   function cabinY(){
-    return mask==='mission'?mission.carY:walk.liftY;
+    return walk.liftY;
   }
   function shiftCabin(y){
     for(var b of cabinParts){b.position.y=y+b.mount;b.updateAABB();}
@@ -10577,8 +9815,8 @@ var physics=(function(C){
     boxAt('컨테이너',-11,1.35,-8,6.14,2.65,2.65,-.35);
     ring('울타리',16.5,0,1.45,.36,Math.PI/2-.96);
   }
-  function cabin(team){
-    var x=team?0:.74,z=team?0:.36;
+  function cabin(){
+    var x=.74,z=.36;
     function part(name,dx,dy,dz,w,h,d,closed){
       var panel=follower(name,w,h,d,function(b){
         if(closed&&!closed())return false;
@@ -10587,41 +9825,20 @@ var physics=(function(C){
       });
       panel.mount=dy;cabinParts.push(panel);
     }
-    var width=team?1.85:.98,depth=team?1.88:.98;
+    var width=.98,depth=.98;
     part('리프트 바닥',0,-.054,0,width,.10,depth);
     part('리프트 천장',0,2.084,0,width,.12,depth);
     [-1,1].forEach(function(s){
-      if(team){
-        part('리프트 벽',s*.88,1.02,0,.07,2,1.81);
-        part('승강기 문',0,.39,s*.877,1.7,.74,.05,function(){
-          return (s>0?teamSet.gateA:teamSet.gateB).scale.y>.06;
-        });
-      }else part('리프트 벽',0,1,s*(depth/2-.034),.91,2,.042);
+      part('리프트 벽',0,1,s*(depth/2-.034),.91,2,.042);
     });
-    if(!team){
-      part('리프트 벽',.45,1,0,.04,2,depth);
-      part('리프트 문',-.45,1,0,.04,1.89,depth,function(){return liftGate.visible&&liftGate.scale.y>.12;});
-    }
+    part('리프트 벽',.45,1,0,.04,2,depth);
+    part('리프트 문',-.45,1,0,.04,1.89,depth,function(){return liftGate.visible&&liftGate.scale.y>.12;});
   }
   function demo(){
     ring('타워 벽',2.31,.35,60,0);
     boxAt('기초',0,.5,0,5.7,1,5.7);
     landCones.forEach(function(c){follower('안전콘',.38,.7,.38,function(b){place(b,c.position.x,.71,c.position.z);});});
     follower('구급 가방',.8,.5,.55,function(b){place(b,medKit.position.x,.62,medKit.position.z);});
-  }
-  function teamRoom(){
-    ring('타워 입구',2.26,.35,3.2,.495);
-    [-1,1].forEach(function(s){
-      boxAt('타워 출입문',s*.97,1.62,1.94,.10,2.66,.24);
-      boxAt('나셀 입구',s*1.668,teamFloor+1.72,-.932,1.4,3.52,.14);
-      boxAt('배전반',s*2.34,teamFloor+1.2,-3.87,.31,2.4,5.24);
-    });
-    panel('나셀 바닥',-2.49,2.49,teamFloor-.17,teamFloor,-6.87,-.916);
-    panel('나셀 벽',-2.49,2.49,teamFloor,teamFloor+3.5,-6.95,-6.81);
-    panel('승강장 벽',-2.49,2.49,teamFloor,teamFloor+3.5,1.11,1.26);
-    panel('증속기',-.516,.516,teamFloor,teamFloor+1.42,-4.61,-2.96);
-    boxAt('구급대원',-1.46,1.12,7.22,.48,1.54,.48);
-    cabin(true);
   }
   function training(){
     ring('타워 외벽',2.28,.35,2.5,.282);
@@ -10635,7 +9852,7 @@ var physics=(function(C){
     towerLandings.forEach(function(y){
       opening('중간 발판',y,-1.54,1.54,-1.54,1.54,-1.16,1.3,-.175,1.16);
     });
-    cabin(false);
+    cabin();
     opening('요 데크',yawFloor,-1.47,1.47,-1.28,1.52,-.49,.49,-.34,.58);
     follower('요 해치',.966,.058,.892,function(b){
       var a=yawLid.rotation.z;
@@ -10662,12 +9879,12 @@ var physics=(function(C){
     if(!key)return;
     vehicles();
     boxAt('지면',0,-.54,0,76,1,76);
-    if(key==='mission')teamRoom();else if(key==='walk')training();else demo(key);
+    if(key==='walk')training();else demo();
   }
   function actor(id){
     if(cast[id])return cast[id];
-    var size=id==='litter'?[.79,.517,2.2]:id==='cot'?[.675,.12,1.99]:id==='wheels'?[.55,.18,1.52]:id==='seated'?[.38,.73,.40]:id==='worker'?[.404,1.392,.418]:
-      mask==='walk'?[.397,1.48,.397]:mask==='mission'?[.45,1.474,.45]:[.488,1.628,.486];
+    var size=id==='litter'?[.79,.517,2.2]:id==='cot'?[.675,.12,1.99]:id==='wheels'?[.55,.18,1.52]:
+      mask==='walk'?[.397,1.48,.397]:[.488,1.628,.486];
     var b=cast[id]=body(id,size[0],size[1],size[2],true);
     b.offset=id==='litter'?.1935:size[1]/2+.005;
     return b;
@@ -10677,7 +9894,6 @@ var physics=(function(C){
       b.hull,a.position,a.quaternion,b.position,b.quaternion,axis);
   }
   function surface(x,z){
-    if(mask==='mission'&&Math.hypot(x,z)<9)return teamGround;
     var y=groundYAt(x,z);
     var lane=Math.abs((x-10)*Math.cos(.1)-(z-58)*Math.sin(.1));
     if(mask==='walk'){
@@ -10760,14 +9976,6 @@ var physics=(function(C){
     }
     lastCabinY=cy;last=next;return '';
   }
-  function boardPose(pt){
-    // The crouched worker steps into the free centre aisle and turns to the bench.
-    var z=pt.clone().sub(AMB_REAR).dot(AMB_FRONT);
-    if(z< -1.19)return pose('worker',pt);
-    var hip=pt.clone();hip.y=Math.max(.706,pt.y)+.24;
-    if(z>1.15)hip.y=Math.max(hip.y,1.17);
-    return pose('seated',hip);
-  }
   function rescue(seek){
     enter(rescueRoute);
     var goals=[pose('guide',rescuer1.position)];
@@ -10779,16 +9987,6 @@ var physics=(function(C){
       goals.push(pose('wheels',wheels,AMB_YAW));
     }
     return batch(goals,seek);
-  }
-  function team(m){
-    enter('mission');
-    var goals=m.actors.map(function(a,i){return pose(i===3?'worker':'member'+i,{x:a.x,y:m.carY,z:a.z});});
-    if(m.stage<2&&m.phase!=='exitUp')goals.pop();
-    if(m.road){
-      var w=m.actors[3];
-      goals[3]=boardPose(new THREE.Vector3(w.x,w.roadY,w.z));
-    }
-    return batch(goals,false);
   }
   function move(start,goal,slide){
     enter('walk');sync();
@@ -10818,7 +10016,7 @@ var physics=(function(C){
     }
     return p;
   }
-  return {enter:enter,move:move,team:team,rescue:rescue,stats:stats,surface:surface,
+  return {enter:enter,move:move,rescue:rescue,stats:stats,surface:surface,
     test:function(id,a,b,yaw){sync();return sweep(pose(id,a,yaw),pose(id,b,yaw),[]);}};
 })(WindPhysics);
 // Close-range contact shading in linear light. Balanced mode keeps the native MSAA path.
@@ -10920,7 +10118,7 @@ function animate(){
       var parkLift=(viewMode==='inside'&&tourIndex===5)||viewMode==='cut';
       liftCage.position.y=scenario!=='none'?7:parkLift?27.7:26+Math.sin(t*0.14)*18;
     }
-    if(ropeOn&&!iso.active){updateRescue(Math.min(rawDt,0.25),t);trackTransfer();}
+    if(ropeOn&&!iso.active){updateRescue(Math.min(rawDt,0.25),t);}
     if(droneWaterOn){
       hoverDrone(t);
       sprayDrone.userData.rotors.forEach(function(r,i){r.rotation.y+=dt*(i%2? -46:46);});
@@ -10973,9 +10171,9 @@ var RECORDS=[
   tasks:[
    ['machine','정비 중 추락한 작업자가 약 130 m 높이의 나셀에 있습니다. 의사는 승강기로 올라가 응급처치를 시작했습니다.','현재 확인된 승강기 이용 범위는?',0,'의료진이 올라간 경로','환자와 들것의 하강 경로','의료진이 탄 사실만으로 들것의 탑승 가능 여부를 알 수 없습니다.'],
    ['opening','기록에는 구조대가 바스켓 들것을 준비해 나셀 해치로 환자를 내렸다고 나옵니다.','해치에서 확인할 수 있는 사실은?',1,'이 모형의 해치도 통과 가능','사고기에서 외부로 이송한 기록','해치 유효 치수와 장비는 기종마다 다릅니다.'],
-   ['suspended','이 모형의 허브 높이는 95 m이고 사고 현장은 약 130 m였습니다.','이 화면에 붙일 설명을 고르세요.',0,'지상 인계 이후의 교육용 예시','해당 기종의 하중 검증 완료','고정점 허용 하중과 해치 치수는 이 기록으로 검증할 수 없습니다.']],
+   ['suspended','이 모형의 허브 높이는 95 m이고 사고 현장은 약 130 m였습니다.','사례에서 알 수 있는 사실은?',0,'해당 사고에서 외부 이송이 이뤄졌다','이 모형도 같은 이송이 가능하다','사고 기록만으로 다른 기종의 해치 치수와 허용 하중을 확인할 수 없습니다.']],
   result:'고소구조대가 나셀 해치를 통해 환자를 타워 밖으로 내렸습니다. 지상 구급대가 인계받아 병원으로 이송했습니다.',
-  limit:'사고기의 해치 치수와 고정 방식은 확인되지 않았습니다. 지상 인계 이후부터 보여 줍니다.'},
+  limit:'사고기와 모형의 해치 규격이 일치하는지 확인되지 않았습니다.'},
  {id:'hanover',tag:'내부 구조',place:'미국 · 해노버',date:'2012.12.14',title:'발판 사이로 추락한 작업자',route:'ground',
   source:'Boston.com · 현장 소방지휘관 인터뷰',url:'https://www.boston.com/uncategorized/noprimarytagmatch/2012/12/14/hanover-firefighters-rescue-worker-who-fell-24-feet-inside-wind-turbine/',
   tasks:[
@@ -10983,7 +10181,7 @@ var RECORDS=[
    ['suspended','하체를 다친 작업자가 스스로 움직일 수 없었습니다. 현장 소방지휘관은 대원들이 스토크스 바스켓에 환자를 실었다고 설명했습니다.','기록과 맞는 이송 장면은?',0,'타워 내부에서 들것을 내려보낸다','나셀 밖으로 들것을 옮긴다','작업자는 나셀에 있지 않았습니다. 구조대가 타워 안의 발판에서 접근했습니다.'],
    ['door','구조대는 사고 전부터 타워 내부를 살펴본 적이 있습니다.','다른 타워에서 다시 확인할 사항은?',1,'사고 현장의 통로 폭을 그대로 적용','실제 발판 개구부와 출입문 치수','현장 설비마다 통로와 발판 구조가 다릅니다.']],
   result:'대원들이 약 12.2 m 높이에서 환자를 바스켓 들것으로 바닥까지 내렸고, 환자는 병원으로 이송됐습니다.',
-  limit:'실제 환자 위치는 약 12.2 m 높이의 발판이었습니다. 지상 운반과 적재만 교육용으로 재구성했습니다.'},
+  limit:'실제 환자 위치는 약 12.2 m 높이의 발판이었습니다. 모형에서는 타워 구조와 출입구 위치만 비교합니다.'},
  {id:'yeongdeok',tag:'화재 · 인원 확인',place:'한국 · 경북 영덕군 창포리',date:'2026.03.23',title:'정비 중 화재와 산불 확산',
   source:'연합뉴스 · 3월 24일 후속 보도',url:'https://www.yna.co.kr/amp/view/AKR20260324097400053',
   tasks:[
@@ -11027,30 +10225,34 @@ function clearRecord(){
   rotor.rotation.z=.82;
   p1.visible=p2.visible=pNac.visible=false;
   camera.zoom=1;camera.updateProjectionMatrix();
-  incident.playing=false;
 }
-function incidentHome(){
+function openBoard(){
+  if(walk.active||iso.active)return false;
   if(!incident){
-    if(walk.active||iso.active)return;
     closeMenus();resetTouches();clearSelection();resetMouseTurn();cancelWheelZoom();
-    incident={labels:labelsOn,speed:demoRate,visited:new Set()};
+    incident={labels:labelsOn,visited:new Set()};
     document.body.classList.add('in-case');board.hidden=note.hidden=false;
     incidentSize();
   }
   clearRecord();incident.file=null;
+  return true;
+}
+function incidentHome(){
+  if(!openBoard())return;
   watchIncident([16,69,-19],[0,63,-1]);
   note.textContent='3D 교육 모형 · 화면을 밀어 회전';
-  board.innerHTML=caseBar('실제 사고 미션')+'<h2>어떤 현장을 살펴볼까요?</h2><p>사고 기록을 읽고 세 가지 판단을 내려 보세요. 선택에 따라 3D 장면이 바뀝니다.</p><div class="stack">'+
+  board.innerHTML=caseBar('실제 사고 사례')+'<h2>어떤 현장을 살펴볼까요?</h2><p>사고 기록을 읽고 세 가지 판단을 내려 보세요. 선택에 따라 3D 장면이 바뀝니다.</p><div class="stack">'+
     RECORDS.map(function(f,i){return '<button class="file" data-open="'+i+'"><small>'+f.tag+'</small><span>'+f.place+' · '+f.date+'</span><strong>'+(incident.visited.has(i)?'✓ ':'')+f.title+' ›</strong></button>';}).join('')+
-    '</div><div class="context">실제 출동 기록과 보도를 토대로 만든 토의용 미션입니다. 질문과 선택지, 3D 배치는 교육용으로 각색했습니다. 실제 구조 절차는 현장별 계획을 따르세요.</div>';
+    '</div><div class="context">실제 출동 기록과 보도를 토대로 만든 토의 자료입니다. 질문과 선택지, 3D 배치는 교육용으로 각색했습니다. 실제 구조 절차는 현장별 계획을 따르세요.</div>';
   focusRecord();
 }
 function closeRecord(){
   if(!incident)return;
   clearRecord();var old=incident;incident=null;
   board.hidden=note.hidden=true;document.body.classList.remove('in-case');
-  demoRate=old.speed;fitOverview();renderer.setSize(innerWidth,innerHeight);
-  ui('resetScene').click();setLabels(old.labels);ui('openIncidents').focus();
+  fitOverview();renderer.setSize(innerWidth,innerHeight);
+  ui('resetScene').click();setLabels(old.labels);
+  document.querySelector('[aria-controls="planSeg"]').focus({preventScroll:true});
 }
 function focusRecord(){
   board.scrollTop=0;board.focus({preventScroll:true});renderer.shadowMap.needsUpdate=true;
@@ -11058,19 +10260,114 @@ function focusRecord(){
 function caseBar(caption){
   return '<header><b>'+caption+'</b><button class="minor" data-do="exit">종료 ×</button></header>';
 }
+var electricalSteps=[
+  {tab:'나셀',caption:'나셀 단면 · 발전기와 제어반',view:'cut',eye:[12.2,68,1],target:[0,63,-1.8],
+   title:'날개가 멈췄다면 전기도 끊겼을까요?',
+   scene:'비상정지 후 로터가 멈췄습니다. 나셀 내부의 발전기 옆에는 전력 변환 장치가 있고, 뒤쪽에는 변압기가 있습니다.',
+   risk:'계통이나 예비 전원에서 전기가 들어올 수 있습니다. 차단 후에도 컨버터 내부 축전기에 전하가 남을 수 있습니다.',
+   ask:'무전으로 “정지 완료”만 들었습니다. 어떻게 판단할까요?',
+   choices:['멈췄으니 전기 위험도 해소됐다','전원 격리 범위와 무전압 확인 결과를 요청한다'],answer:1,
+   why:'정지 신호는 전원을 분리하지 못할 수 있습니다. 설비별 방전 절차와 검전 결과를 전기 담당자에게 확인하세요. 경과 시간만으로 판단하지 않습니다.',
+   src:['powerRule','stored','fireWind']},
+  {tab:'전기실',caption:'하부 전기실 · 배전반과 케이블',view:'xray',eye:[5.9,3.5,4.2],target:[0,1.94,-.25],
+   title:'배전반에서 연기가 나면?',
+   scene:'타워 하부 배전반에서 연기가 나고 케이블 피복이 손상됐다는 신고입니다. 외함 밖에서는 불꽃이 보이지 않습니다.',
+   risk:'손상된 절연부에서 전기 아크가 생기면 직접 만지지 않아도 강한 열과 압력으로 다칠 수 있습니다.',
+   ask:'차단 여부를 모를 때 우선할 일은?',
+   choices:['접근을 통제하고 운영사에 전기 위험 확인을 요청한다','배전반 문을 열어 내부 상태를 확인한다'],answer:0,
+   why:'반을 열거나 스위치를 임의로 조작하지 마세요. 전압이 걸린 도체 근처에서는 직사 물줄기를 통해 감전될 수 있습니다. 임의 방수를 보류하고 지휘부에 알립니다. 방화복만으로 전기 위험이 해소되지 않습니다.',
+   src:['arcWind','fireWind','fireStream','powerRule']},
+  {tab:'파손',caption:'타워 기초 · 손상된 케이블 가정',view:'outside',eye:[4.3,2.8,7.4],target:[0,1.68,1.2],
+   title:'전선을 만지지 않아도 감전될까요?',
+   scene:'출입구 옆 손상된 케이블에서 땅으로 전류가 흐른다고 가정합니다. 금속 출입문 옆에 작업자가 쓰러졌다는 신고입니다.',
+   risk:'보폭전압은 두 발 사이의 전압 차이입니다. 접촉전압은 손이 닿은 금속과 발밑 지면 사이의 전압 차이입니다.',
+   ask:'대원에게 어떤 위험을 알릴까요?',
+   choices:['전선만 피하면 금속 문을 잡아도 된다','주변 지면과 금속 문, 작업자도 감전 경로가 될 수 있다'],answer:1,
+   why:'사람과 차량의 접근을 통제하세요. 전류가 흐를 가능성이 있는 작업자나 금속 부재에 직접 손대지 않습니다. 현장 전기 담당자와 위험 구역을 확인합니다. 화면은 실제 전압 분포나 안전거리를 표시하지 않습니다.',
+   src:['stepTouch','shockAid','arcWind']},
+  {tab:'보고',caption:'현장 전경 · 통제와 정보 공유',view:'outside',eye:[62,36,97],target:[0,34,0],
+   title:'“차단했습니다” 다음에 물을 것은?',
+   scene:'운영사에서 일부 회로를 차단했다고 연락했습니다. 어떤 설비가 여전히 전원에 연결됐는지 불분명합니다.',
+   risk:'차단한 구간과 작업할 구간이 다를 수 있습니다. 원격 재가동이나 다른 전원에서의 역송전 가능성도 확인해야 합니다.',
+   ask:'현장 지휘부에 무엇을 보고할까요?',
+   choices:['확인한 구간과 아직 확인하지 못한 구간을 구분한다','전원 차단 연락을 받았으니 전 구역 접근 가능으로 보고한다'],answer:0,
+   why:'누가 언제 어디까지 확인했는지 공유하세요. 전기 위험을 통제한 뒤에도 연기, 구조 손상, 회전체와 낙하 위험은 따로 평가합니다.',
+   src:['powerRule','stored','fireWind']}
+];
+function startElectric(){
+  if(!openBoard())return;
+  incident.answers=[];
+  electricStep(0);
+}
+function electricalSources(keys){
+  return '<details class="electroRefs"><summary>근거 자료 보기</summary>'+keys.map(function(key){
+    return '<a target="_blank" rel="noopener noreferrer" href="'+SRC[key][1]+'">'+SRC[key][0]+' ↗</a>';
+  }).join('')+'<p>제319조는 정전 상태에서 전기작업을 할 때의 기준입니다. 소방대의 진입·방수 허가 기준으로 사용할 수 없습니다.</p></details>';
+}
+// The contacts mark voltage differences, not current directions or safe distances.
+function contactIllustration(){
+  return `<svg viewBox="0 0 328 153" role="img" aria-label="보폭전압은 지면에 놓인 두 발 사이, 접촉전압은 금속을 잡은 손과 지면에 닿은 발 사이의 전압 차이입니다." style="width:100%;display:block;background:#081b2a;border-radius:12px">
+    <g stroke="#38566b"><path d="M164 12V141M12 108H152M176 108H316"/></g>
+    <g stroke="#c2ddea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="82" cy="21" r="8"/><path d="M82 35V63L66 81 51 102H42M82 63L100 76 113 102H122M61 56L82 37 101 55"/>
+      <circle cx="256" cy="21" r="8"/><path d="M256 35V64L246 102H237M256 64L267 102H276M256 38L234 52 209 45M257 39L276 68"/>
+    </g>
+    <path stroke="#849ead" stroke-width="8" d="M206 12V106"/><path stroke="#ffba70" fill="none" stroke-width="2" stroke-dasharray="4 3" d="M47 108H118M206 45H221V108H244"/>
+    <g fill="#ffba70" stroke="#081b2a"><circle cx="47" cy="108" r="5"/><circle cx="118" cy="108" r="5"/><circle cx="206" cy="45" r="5"/><circle cx="244" cy="108" r="5"/></g>
+    <g fill="#ffda9d" font-size="13" font-weight="bold" text-anchor="middle"><text x="82" y="135">보폭전압 · 발과 발</text><text x="246" y="135">접촉전압 · 손과 발</text></g>
+  </svg>`;
+}
+function electricStep(i){
+  incident.page=i;
+  var s=electricalSteps[i];
+  setView(s.view);watchIncident(s.eye,s.target);
+  note.textContent='교육 가정 · '+s.caption;
+  var nav=electricalSteps.map(function(p,n){
+    return '<button data-step="'+n+'" class="'+(incident.answers[n]?'passed':'')+'"'+(n===i?' aria-current="step"':'')+'>'+(n+1)+' '+p.tab+'</button>';
+  }).join('');
+  board.innerHTML=caseBar('화재·파손 시 전기 위험')+'<nav class="electroNav" aria-label="전기 위험 학습 순서">'+nav+'</nav>'+
+    '<h2>'+s.title+'</h2><p>'+s.scene+'</p><div class="electroRisk">'+s.risk+'</div>'+(i===2?contactIllustration():'')+'<h3>'+s.ask+'</h3><div class="stack">'+
+    s.choices.map(function(c,n){return '<button aria-pressed="false" data-pick="'+n+'">'+c+'</button>';}).join('')+
+    '</div><div hidden class="feedback electroReply" role="status"></div><footer hidden><button class="primary" data-do="next"></button></footer>'+electricalSources(s.src);
+  if(incident.answers[i])electricAnswer(s.answer,false);
+  focusRecord();
+}
+function electricAnswer(n,scroll){
+  var i=incident.page,s=electricalSteps[i],right=n===s.answer;
+  incident.answers[i]=right;
+  board.querySelector('[aria-current=step]').classList.toggle('passed',right);
+  var fb=board.querySelector('.electroReply'),foot=board.querySelector('footer');
+  board.querySelectorAll('[data-pick]').forEach(function(el){
+    el.setAttribute('aria-pressed',String(+el.dataset.pick===n));el.classList.toggle('good',right&&+el.dataset.pick===n);
+  });
+  fb.hidden=false;fb.classList.toggle('good',right);
+  fb.textContent=(right?'맞습니다. ':'다시 판단해 보세요. ')+s.why;
+  foot.hidden=!right;
+  var next=(i+1)%electricalSteps.length;
+  while(next!==i&&incident.answers[next])next=(next+1)%electricalSteps.length;
+  foot.firstChild.textContent=next===i?'현장 보고 예시 보기 ›':'다음 · '+electricalSteps[next].tab+' ›';
+  foot.firstChild.dataset.next=next;
+  if(scroll)(right?foot:fb).scrollIntoView({block:'nearest'});
+}
+function electricSummary(){
+  note.textContent='교육용 예시 · 실제 통제 거리 표시 없음';
+  setView('outside');watchIncident([62,36,97],[0,34,0]);
+  board.innerHTML=caseBar('전기 위험 판단 · 4개 장면 완료')+
+    '<h2>현장 보고 연습</h2><div class="electroRisk">“로터 정지는 확인했습니다. 하부 배전반과 출입구 주변의 무전압은 확인되지 않았습니다. 접근을 통제하고 전기 담당자의 확인을 요청했습니다.”</div>'+
+    '<h3>운영사 전기 담당자에게 물을 세 가지</h3><p>① 계통과 예비 전원은 어디까지 분리했고, 전압이 남은 구간은 어디입니까?</p><p>② 원격·자동 재투입 방지 조치와 잔류전하 처리는 완료됐습니까?</p><p>③ 누가 언제 어느 지점에서 검전했으며, 접근을 제한할 구간은 어디입니까?</p>'+
+    '<div class="context">전기 조작과 검전은 권한이 있는 전기 담당자의 업무입니다. 현장 지휘와 소속 기관 절차, 기종별 비상대응계획을 따르세요. 전기 상태만으로 진입이나 방수를 결정할 수 없습니다.</div>'+
+    '<footer><button data-do="again">다시 연습</button><button class="primary" data-do="exit">전경으로</button></footer>'+electricalSources(['powerRule','fireWind','arcWind','stored','stepTouch','shockAid','fireStream']);
+  focusRecord();
+}
 function recordView(kind){
   var f=incident.file;
-  if(kind==='suspended'||kind==='door'){
-    if(!ropeOn){
-      clearRecord();
-      startGroundTransfer();
-    }
-    rescuePaused=true;updateRescue(0,0);
-    if(kind==='door')watchIncident([4.3,2.8,7.4],[0,1.8,1.2]);
-    else applyRescueCam();
+  clearRecord();
+  if(kind==='door'){watchIncident([4.3,2.8,7.4],[0,1.8,1.2]);return;}
+  if(kind==='suspended'){
+    if(f.id==='hanover'){setView('cut');watchIncident([11,10,6],[0,8.4,0]);}
+    else watchIncident([26,60,-26],[0,62,0]);
     return;
   }
-  clearRecord();
   if(kind==='machine'){setView('cut');watchIncident([16,67,4],[0,63,0]);}
   if(kind==='opening')watchIncident([4.1,54.7,-9],[0,60.2,-3.6]);
   if(kind==='tower'){setView('cut');watchIncident([11,10,6],[0,8.4,0]);}
@@ -11101,40 +10398,18 @@ function recordView(kind){
     watchIncident(kind==='spread'?[-20,19,42]:[-16,33,49],[-24,1.6,22]);
   }else watchIncident([22,72,-19],[0,66,-1]);
 }
-var sceneCaptions={machine:'나셀 단면',opening:'나셀 하부 · 닫힌 바닥 해치',tower:'타워 하부 단면',suspended:'지상 인계 · 교육용 예시',door:'타워 출입구',fire:'상부 화재',debris:'지상 낙하물 · 위치 가정',spread:'주변으로 번진 불 · 위치 가정',smoke:'나셀 연기',survey:'다음 날 · 드론 관측',inspect:'내부 확인'};
+var sceneCaptions={machine:'나셀 단면',opening:'나셀 하부 · 닫힌 바닥 해치',tower:'타워 하부 단면',suspended:'사고 위치 비교 · 구조 동작 생략',door:'타워 출입구',fire:'상부 화재',debris:'지상 낙하물 · 위치 가정',spread:'주변으로 번진 불 · 위치 가정',smoke:'나셀 연기',survey:'다음 날 · 드론 관측',inspect:'내부 확인'};
 function recordStep(id,n){
-  if(incident.index!==id&&ropeOn)toggleRope(false);
   incident.index=id;incident.file=RECORDS[id];incident.n=n;
   var f=incident.file,q=f.tasks[n];
   recordView(q[0]);note.textContent='교육 모형 · '+sceneCaptions[q[0]];
   board.innerHTML=caseBar(f.place+' · '+f.date)+'<div class="track">'+[0,1,2].map(function(k){return '<i class="'+(k<=n?'done':'')+'"></i>';}).join('')+'</div><b>상황 판단 '+(n+1)+' / 3</b><h2>'+f.title+'</h2><p>'+q[1]+'</p><h3>'+q[2]+'</h3><div class="stack">'+[0,1].map(function(i){return '<button data-answer="'+i+'">'+q[4+i]+'</button>';}).join('')+'</div><div class="feedback" role="status" hidden></div><footer><button class="minor" data-do="list">‹ 사례 목록</button><span>교육용 각색 · 현장 지침 아님</span></footer>';
   focusRecord();
 }
-function transport(){
-  var f=incident.file;
-  if(!ropeOn)return;
-  applyRescueCam();rescuePaused=false;incident.playing=true;
-  demoRate=2;
-  board.innerHTML=caseBar(f.tag+' · 3D 경로 확인')+'<h2>'+f.title+'</h2><p>'+f.limit+'</p><b id="caseStatus"></b><progress id="caseTrack" max="1"></progress><div class="stack"><button class="primary" data-do="advance">다음 지점으로 이동 ›</button><button data-do="pause">일시정지</button><button data-do="follow">시점 다시 맞추기</button></div><footer><button class="minor" data-do="list">‹ 사례 목록</button><span>시간 압축 · 교육용</span></footer>';
-  trackTransfer();focusRecord();
-}
-function trackTransfer(){
-  if(!incident||!incident.playing)return;
-  var u=rescueT/rescueDuration;
-  var advance=board.querySelector('[data-do=advance]');
-  var label=u<.866?'구급차 앞으로 건너뛰기':'인계 결과 보기';
-  if(advance.textContent!==label)advance.textContent=label;
-  var status=u>=1?'구급차 인계 완료':u>=.866?'구급차 적재 중':'지상 운반 중';
-  if(ui('caseStatus').textContent!==status)ui('caseStatus').textContent=note.textContent=status;
-  ui('caseTrack').value=(u-routeStart())/(1-routeStart());
-  if(u>=1){finishRecord();return;}
-  var button=board.querySelector('[data-do=pause]'),txt=rescuePaused?'계속 재생':'일시정지';
-  if(button.textContent!==txt)button.textContent=txt;
-}
 function finishRecord(){
   var f=incident.file,id=incident.index;
-  incident.visited.add(id);incident.playing=false;
-  note.textContent='교육 모형 · '+(f.route?'지상 인계':'상황 검토');
+  incident.visited.add(id);
+  note.textContent='교육 모형 · 상황 검토';
   board.innerHTML=caseBar('사례 검토 · '+incident.visited.size+' / 4')+'<b>'+f.place+' · '+f.date+'</b><h2>'+f.title+'</h2><h3>실제 기록</h3><p>'+f.result+'</p><a target="_blank" rel="noopener noreferrer" href="'+f.url+'">'+f.source+' ↗</a><p class="context"><b>모형의 한계</b><br>'+f.limit+'</p><div class="stack"><button class="primary" data-open="'+((id+1)%4)+'">다음 사례 · '+RECORDS[(id+1)%4].tag+' ›</button></div><footer><button class="minor" data-do="list">‹ 사례 목록</button><button class="minor" data-open="'+id+'">다시 풀기</button></footer>';
   focusRecord();
 }
@@ -11142,6 +10417,10 @@ board.onclick=function(e){
   var btn=e.target.closest('button');if(!incident||!btn)return;
   var d=btn.dataset,k=d.do;
   if(k==='exit')return closeRecord();
+  if(d.step!==undefined)return electricStep(+d.step);
+  if(d.pick!==undefined)return electricAnswer(+d.pick,true);
+  if(k==='next')return +d.next===incident.page?electricSummary():electricStep(+d.next);
+  if(k==='again')return startElectric();
   if(k==='list')return incidentHome();
   if(d.open!==undefined)return recordStep(+d.open,0);
   if(d.answer!==undefined){
@@ -11150,17 +10429,11 @@ board.onclick=function(e){
       var fb=board.querySelector('.feedback');fb.hidden=false;fb.textContent=q[6]+' 다시 선택해 보세요.';fb.scrollIntoView({block:'nearest'});return;
     }
     if(incident.n<2)return recordStep(incident.index,incident.n+1);
-    return incident.file.route?transport():finishRecord();
-  }
-  if(k==='pause'){rescuePaused=!rescuePaused;trackTransfer();}
-  if(k==='follow')applyRescueCam();
-  if(k==='advance'){
-    var u=rescueT/rescueDuration;
-    rescueT=(u<.866?.882:1)*rescueDuration;
-    rescuePaused=true;applyRescueCam();trackTransfer();
+    return finishRecord();
   }
 };
-ui('openIncidents').onclick=ui('casesMenu').onclick=incidentHome;
+ui('casesMenu').onclick=incidentHome;
+ui('electricMenu').onclick=startElectric;
 addEventListener('keydown',function(e){
  if(incident&&e.key==='Escape'){e.stopImmediatePropagation();closeRecord();}
 },true);
@@ -11169,6 +10442,8 @@ var initialEquipment=new URLSearchParams(location.search).get('view');
 var initialRecord=RECORDS.findIndex(function(f){return f.id===initialEquipment;});
 if(['internal','external','clearance','rigging','lift','boarding'].includes(initialEquipment)){
   renderInfo(PARTS.ladder,true);
+}else if(initialEquipment==='electrical'){
+  startElectric();
 }else if(initialEquipment==='cases'||initialRecord>=0){
   incidentHome();if(initialRecord>=0)recordStep(initialRecord,0);
 }else if(initialEquipment==='rotor') {
@@ -11189,24 +10464,10 @@ else if(initialEquipment==='roof'){
   flyTo([10*f,64+6.48*f,-1.7-12.15*f],[0,64,-1.7]);renderInfo(PARTS.nacelle,false);
 }
 else if(initialEquipment==='ground')startGroundTransfer();
-else if(initialEquipment==='fire')setScenario('nacelle');
+else if(initialEquipment==='fire'||initialEquipment==='compare')setScenario('nacelle');
 else if(initialEquipment==='water')toggleWater(true);
 else if(initialEquipment==='base'||initialEquipment==='blade')setScenario(initialEquipment);
-else if(initialEquipment==='compare'){setScenario('nacelle');jetView('compare');}
-else if(initialEquipment==='return'){
-  // Open a fresh practice checkpoint at the lift door, without skipping collision checks.
-  beginMission();
-  var startSide=mission.side;
-  var entry=[[0,-1.54],[-1.28,-1.57],[1.28,-1.57],[.48*startSide,-1.65]];
-  entry[startSide===1?2:1]=[.96*startSide,-1.58];
-  mission.carY=teamFloor;
-  mission.actors.forEach(function(a,i){
-    a.x=entry[i][0];a.z=entry[i][1];a.sit=0;a.face=0;teamSet.team[i].rotation.y=0;
-  });
-  missionPhase('escort',3);physics.enter('');
-  walk.yaw=Math.PI;walk.pitch=-.24;walk.zoom=1;
-  stepMission(0);
-}else if(initialEquipment==='crew'||initialEquipment==='portrait'){
+else if(initialEquipment==='crew'||initialEquipment==='portrait'){
   var eye=p1.position.clone().add(new THREE.Vector3(.95,.53,2.65)
     .applyQuaternion(p1.quaternion).multiplyScalar(Math.max(1,.92/camera.aspect)));
   eye.y+=.81;
