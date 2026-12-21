@@ -30,17 +30,48 @@ window.checkCases=function(){
  ui('electricMenu').click();
  test(!board.querySelector('[data-pick]')&&scenario==='base','demo instead of quiz');
  act('pause');tickElectric(3);test(incident.demo.sec===0,'pause');act('pause');
- for(let i=0;i<4;i++){
+ const cs=controlSet;
+ cs.room.updateWorldMatrix(true,true);
+ const foot=new THREE.Box3().setFromObject(cs.footing),floor=new THREE.Box3().setFromObject(cs.floor);
+ for(const x of [foot.min.x,foot.max.x])for(const z of [foot.min.z,foot.max.z]){
+   const h=valleyHeight(x,z);
+   test(foot.min.y<=h&&foot.max.y>=h,'foundation floats at '+x+' / '+z);
+ }
+ test(Math.abs(floor.min.y-foot.max.y)<.002,'gap at slab');
+ test(powerSeconds===90,'timeline');
+ for(let i=0;i<powerEnd;i++){
    test(incident.demo.i===i&&!isolatedDemo&&!waterOn&&!droneWaterOn,'locked until end');
    test(!board.querySelector('[data-do=apply]'),'no skipping');
-   test(controlSet.field.visible===(i===1)&&controlSet.room.visible===(i>=2),'set '+i);
+   test(cs.field.visible===(i===1||i===6)&&cs.room.visible===(i>=2&&i<=5),'set '+i);
+   if(i===1){
+     tickElectric(7);camera.updateMatrixWorld();
+     const size=new THREE.Box3().setFromObject(cs.crew).applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+     test(size.min.y>-.97&&size.max.y<.98&&size.max.y-size.min.y<.95,'full figure');
+   }
+   if(i===2){
+     const dist=camera.position.distanceTo(controls.target);act('frame');
+     test(camera.position.distanceTo(controls.target)>dist*1.5,'wide');act('frame');
+     tickElectric(6);test(Math.abs(cs.tech.position.y+cs.room.position.y-floor.max.y)<.004,'worker floor');
+   }
+   if(i===3){
+     tickElectric(5);test(cs.key.position.z<-.33,'pushed');
+     test(cs.devices.every(v=>!v.lock.visible)&&!isolatedDemo,'command cannot clear');
+   }
+   if(i===4){
+     tickElectric(10);test(cs.devices[0].lock.visible&&!cs.devices[1].lock.visible,'first lock only');
+     tickElectric(3);test(cs.devices.every(v=>v.lock.visible&&v.lever.rotation.z< -1.5),'both tagged');
+   }
    tickElectric(powerScenes[i][2]);
  }
  test(board.innerText.includes('무인 방수'),'report');
+ act('branch');tickElectric(powerScenes[5][2]);tickElectric(powerScenes[6][2]);
+ test(incident.demo.i===powerEnd&&incident.demo.unavailable&&!board.querySelector('[data-do=apply]'),'unavailable');
+ closeRecord(true);test(!isolatedDemo&&scenario==='none','fail closed');
+ ui('electricMenu').click();
  act('rewind');test(incident.demo.i===0,'restart');act('exit');
  test(!incident&&scenario==='none'&&!controlSet.room.visible&&!controlSet.field.visible,'close');
  setScenario('blade');infoEl.querySelector('.electricLink').click();
- tickElectric(5);tickElectric(7);tickElectric(5);
+ tickElectric(9);tickElectric(12);tickElectric(12);tickElectric(5);
  test(controlSet.key.position.z<-.33,'operator reaches control');
  act('exit');
  test(!incident&&scenario==='blade'&&!isolatedDemo&&!controlSet.room.visible,'abort');
@@ -49,7 +80,7 @@ window.checkCases=function(){
  ui('routePanel').querySelector('[data-cond=smoke]').click();
  test(rescuePaused&&rescueRoute==='ground'&&ui('playStage').disabled,'smoke hold');
  ui('endRescue').click();
- return 'PASS: 4 incidents, 12 retries, no water, transfer parked, electrical exercise, smoke hold and restore';
+ return 'PASS: 4 incidents, 12 retries, no water, transfer parked, grounded room, wide camera, staged locks and blocked verification, smoke hold and restore';
 };
 """
 with sync_playwright() as pw:

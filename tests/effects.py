@@ -11,7 +11,7 @@ window.testEffects=function(){
     const fire=scenario;
     click('[data-tgl=isolation]');
     check(incident.demo.fire===fire,'same fire');
-    for(let i=0;i<4;i++)tickElectric(powerScenes[i][2]);
+    for(let i=0;i<powerEnd;i++)tickElectric(powerScenes[i][2]);
     check(!isolatedDemo&&!droneWaterOn&&!waterOn,'manual confirmation');
     click('#incidentPanel [data-do=apply]');
     check(!incident&&scenario===fire&&isolatedDemo,'return to fire');

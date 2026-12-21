@@ -835,8 +835,12 @@ body:has(#equipmentMenu):has(.menuBtn[aria-expanded=true]) #jetPanel{display:non
 .powerFlow .done{color:#85e8d8}
 .powerProgress{height:4px;border-radius:5px;background:#355262;margin:7px 0 16px}
 .powerProgress i{display:block;transform-origin:left;background:#8ce5da;height:100%}
-#incidentPanel .drillActions{display:flex;gap:6px}
-#incidentPanel .drillActions button{flex:auto;text-align:center;font-size:14px}
+#incidentPanel .drillActions{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+#incidentPanel .drillActions button{flex:auto;text-align:center;font-size:13px;padding:6px}
+#incidentPanel .powerAlt{font-size:13px;padding:5px 10px;min-height:34px}
+#incidentPanel .powerClock{display:flex;justify-content:space-between;color:#c2d9e7;font-size:13px;font-variant-numeric:tabular-nums}
+#incidentPanel .powerFlow{flex-wrap:wrap;gap:3px}
+@media(max-width:680px){#incidentPanel .powerFlow{font-size:11px}}
 @media(max-width:780px),(max-height:560px){.powerProgress{margin:4px 0 6px}}
 #incidentPanel .electroRisk{border-left:3px solid #ffc075;padding:6px 11px;background:#20384a;color:#ffdeb0;margin:10px 0}
 #incidentPanel .electroRefs{margin-top:14px;font-size:13px;color:#acd2e6}
@@ -4218,6 +4222,11 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
       }
     }
   });
+  function clearTrainingGround(items){
+    return items.filter(function(p){
+      return !(p[0]>33&&p[0]<47&&p[2]>5&&p[2]<20||p[0]>13&&p[0]<34&&p[2]>-13&&p[2]<8);
+    });
+  }
   var hedgeGeo=new THREE.IcosahedronGeometry(0.95,1);
   (function(){
     var p=hedgeGeo.attributes.position;
@@ -4228,7 +4237,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     }
     hedgeGeo.computeVertexNormals();
   })();
-  hedgeSpots=hedgeSpots.filter(function(v){return Math.abs(v[0]-10)>8&&valleyNoise(v[0]*.081,v[2]*.081)>.49;});
+  hedgeSpots=clearTrainingGround(hedgeSpots).filter(function(v){return Math.abs(v[0]-10)>8&&valleyNoise(v[0]*.081,v[2]*.081)>.49;});
   var hedges=inst(hedgeGeo,surfMat(0xffffff,0.98,0,SURF.leaf,{bumpScale:0.06,flatShading:true}),hedgeSpots);
   hedges.castShadow=false;
   hedgeSpots.forEach(function(_,i){
@@ -4293,7 +4302,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     if((Math.abs(tx-10)<6&&tz>-8)||Math.hypot(tx-21.5,tz-2.5)<5.8)continue;
     tufts.push([tx,0.03,tz,0,srand()*3,0,0.65+srand()*1.05]);
   }
-  var tuftIM=inst(tuftGeo,tuftMat,tufts); tuftIM.castShadow=false; tuftIM.receiveShadow=false;
+  var tuftIM=inst(tuftGeo,tuftMat,clearTrainingGround(tufts)); tuftIM.castShadow=false; tuftIM.receiveShadow=false;
   var rockGeo=new THREE.DodecahedronGeometry(0.42,0);
   (function(){
     var p=rockGeo.attributes.position;
@@ -4303,10 +4312,11 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   var rocks=[];
   for(var rki=0;rki<46;rki++){var ra=srand()*Math.PI*2,rd=18+srand()*85;
     rocks.push([Math.cos(ra)*rd,0.14,Math.sin(ra)*rd-10,srand(),srand()*3,0,0.45+srand()*1.25]);}
-  inst(rockGeo,surfMat(0x8a877d,0.97,0,SURF.cast,{bumpScale:0.05}),rocks).castShadow=false;
+  inst(rockGeo,surfMat(0x8a877d,0.97,0,SURF.cast,{bumpScale:0.05}),clearTrainingGround(rocks)).castShadow=false;
   var bushes=[];
   for(var bu=0;bu<34;bu++){var ba2=srand()*Math.PI*2,bd=20+srand()*68;
     bushes.push([Math.cos(ba2)*bd,0.55,Math.sin(ba2)*bd-10,0,srand()*3,0,0.7+srand()*1.25]);}
+  bushes=clearTrainingGround(bushes);
   var bushIM=inst(hedgeGeo,surfMat(0xffffff,0.98,0,SURF.leaf,{bumpScale:0.06,flatShading:true}),bushes);
   bushIM.castShadow=false;
   bushes.forEach(function(_,i){
@@ -5453,6 +5463,7 @@ var SRC={
   powerRule:['산업안전보건기준에 관한 규칙 제319조 · 정전전로 전기작업','https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030668601'],
   fireWind:['온타리오 소방대원 지침 6-35 · 풍력발전기','https://www.ontario.ca/document/firefighter-guidance-notes/6-35-wind-turbines'],
   arcWind:['OSHA · 풍력설비의 감전과 아크 위험','https://www.osha.gov/green-jobs/wind-energy/electrical'],
+  windLock:['OSHA · 풍력 설비 잠금과 표지','https://www.osha.gov/green-jobs/wind-energy/lockout-tagout'],
   stored:['OSHA 1910.333 · 저장 에너지와 무전압 확인','https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333'],
   stepTouch:['OSHA · 보폭전압과 접촉전압 개념도','https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926SubpartVAppC'],
   remoteJet:['HD Fire · 원격 방수포 전기 위험 경고','https://www.hdfire.com/wp-content/uploads/2024/07/HD-311-Remote-Controlled-Monitor-VARUN-443.pdf#page=2'],
@@ -8073,7 +8084,7 @@ function frameOverview(){
   controls.update();
 }
 addEventListener('resize',function(){
-  resetTouches();if(incident){incidentSize();return;}fitOverview();
+  resetTouches();if(incident){incidentSize();if(incident.demo)powerFrame(incident.demo.wide);return;}fitOverview();
   renderer.setSize(innerWidth,innerHeight);
   if(walk.active){releaseWalkDrag();walkLens();return;}
   if(iso.active)frameIso(true);
@@ -10195,6 +10206,7 @@ function animate(){
     if(walk.active)stepWalk(Math.min(rawDt,.08));
     else updateKeyboardMove(dt);
     if(!walk.active)controls.update();
+    if(incident&&incident.demo)revealControlRoom();
     if(camera.position.y<0.5){var gy=0.5-camera.position.y;camera.position.y+=gy;controls.target.y+=gy;} // never sink under the ground, keep pitch
     rulerG.visible=labelsOn&&!iso.active&&!ropeOn&&viewMode==='outside'&&camera.position.distanceTo(controls.target)>80;
     drawTraining();
@@ -10312,7 +10324,7 @@ function closeRecord(apply){
   ui('resetScene').click();setLabels(old.labels);
   if(old.demo){
     controlSet.field.visible=controlSet.room.visible=false;
-    var assume=apply===true&&old.demo.i===4;
+    var assume=apply===true&&old.demo.i===powerEnd&&!old.demo.unavailable;
     if(assume||old.demo.prior!=='none')setScenario(old.demo.fire);
     if(assume){
       setIsolation(true);
@@ -10331,12 +10343,18 @@ function caseBar(caption){
 var controlSet;
 function buildControlSet(){
   var field=new THREE.Group(),room=new THREE.Group();
-  scene.add(field,room);field.position.set(33,.75,2);room.position.set(48,8,35);
+  scene.add(field,room);
+  field.position.set(25,.132,-2.4);field.rotation.y=-2.82;
+  room.position.set(40,.185,9);
   var crew=firefighter(0xff792b),tech=maintenanceWorker();
   field.add(crew);room.add(tech);tech.rotation.y=Math.PI;
   var ink=M(0x132937,.42,.16),slate=M(0x405d70,.45,.27),pale=M(0xb7cad2,.53,.12);
   var amber=M(0xff9c24,.48,.09),rubber=M(0x111c21,.75,0);
-  box(6,.8,6,MAT.grate,0,-.4,0,field);
+  box(14,.36,12,MAT.asphalt,1.65,-.18,-1,field);
+  [-3.85,6.28].forEach(function(x){box(.09,.008,11.5,pale,x,.005,-1,field);});
+  var partner=firefighter(0xf3f5fa);field.add(partner);
+  partner.position.set(-1.62,0,-1.22);partner.rotation.y=.84;
+  demoStride(partner,0,0,0);
   [-1.33,1.33].forEach(function(x){
     box(.43,.065,.43,rubber,x,.033,.62,field);
     cyl(.051,.174,.59,MAT.orange,x,.36,.62,field);
@@ -10349,11 +10367,38 @@ function buildControlSet(){
   box(.077,.155,.059,ink,0,-.332,.039,radio);
   cyl(.008,.011,.106,rubber,0,-.456,.049,radio);
   // Independent operator room, not the burning turbine cabinet.
-  box(12,.12,10,MAT.grate,0,-.06,1,room);
-  box(12,6,.15,ink,0,2.8,-1,room);
-  box(6,6,.14,slate,-2.7,2.8,1,room).rotation.y=Math.PI/2;
-  box(12,.16,.12,slate,0,.08,-.88,room);
-  for(var i=-5;i<6;i++)box(.018,5,.02,slate,i*.79,2,-.91,room);
+  // Open-front cutaway. The footing extends through the yard surface into the terrain.
+  var ground=valleyHeight(room.position.x,room.position.z);
+  var depth=room.position.y-ground+.22;
+  var footing=box(9,depth,6.8,MAT.concrete,0,-depth/2,1.7,room);
+  var floor=box(8.24,.035,5.96,MAT.grate,0,-.017,1.94,room);
+  footing.position.y-=.035;
+  box(8.24,3.25,.18,ink,0,1.625,-1.13,room);
+  box(8.24,.19,.11,slate,0,.095,-.98,room);
+  for(var i=-5;i<6;i++)box(.018,3,.02,slate,i*.79,1.56,-1.024,room);
+  var sides=[];
+  [-1,1].forEach(function(side){
+    var wall=new THREE.Group();room.add(wall);sides.push(wall);
+    box(.18,3.25,6.15,slate,4.03*side,1.625,1.855,wall);
+    for(var i=0;i<5;i++)box(.035,2.75,.037,ink,3.933*side,1.57,-.66+1.2*i,wall);
+    box(.06,.115,6,pale,3.91*side,2.82,1.94,wall);
+    box(.29,.16,6.39,ink,4.01*side,3.26,1.85,wall);
+    box(.07,.01,4,amber,3.33*side,.01,2.45,room);
+    box(.14,3.28,.18,ink,3.93*side,1.64,4.84,wall);
+    box(.18,.19,.35,MAT.steel,4.02*side,.095,4.86,room);
+    box(.09,.67,.025,amber,3.93*side,.53,4.94,wall);
+    box(.97,2.35,.08,slate,3.14*side,1.175,-.97,room);
+    box(.12,.29,.06,pale,2.81*side,1.08,-.91,room);
+  });
+  box(8.32,.18,.69,ink,0,3.26,-.95,room);
+  box(7.73,.077,.12,new THREE.MeshBasicMaterial({color:0xe3fbff}),0,2.87,-.88,room);
+  box(8.9,.12,.47,MAT.concrete,0,-.10,5.32,room);
+  box(8.9,.15,.55,MAT.concrete,0,-.201,5.83,room);
+  box(10,.10,3.3,MAT.asphalt,0,-.20,7.68,room);
+  box(5.68,.01,.055,amber,0,.01,.86,room);
+  walkSign('운영사   /   전력 관제실',2.55,.32,0,2.53,-.90,0,room);
+  walkSign('출입 통제',.73,.193,-3.14,1.56,-.912,0,room,'#994424');
+  walkSign('관계자 전용',.73,.193,3.14,1.56,-.912,0,room);
   for(var i=-1;i<=1;i++){
     box(1.55,2.18,.46,slate,1.57*i,1.09,-.67,room);
     box(1.51,2.08,.06,ink,1.57*i,1.09,-.418,room);
@@ -10361,10 +10406,7 @@ function buildControlSet(){
     for(var n=0;n<6;n++)box(.76,.019,.012,ink,1.57*i,.24+n*.057,-.35,room);
     box(.034,.18,.037,pale,1.57*i+.643,.68,-.34,room);
     if(i){
-      for(var j=0;j<4;j++){
-        box(1.21,.215,.056,slate,i*1.57,1.06+j*.262,-.373,room);
-        for(var k=0;k<5;k++)cyl(.023,.023,.04,k===0?amber:pale,i*1.57-.47+k*.112,1.06+j*.262,-.333,room).rotation.x=Math.PI/2;
-      }
+      box(1.45,1.165,.085,ink,i*1.57,1.431,-.35,room);
     }
   }
   walkSign('WTG 01   /   운영사 제어실',1.38,.185,0,1.962,-.37,0,room);
@@ -10382,7 +10424,7 @@ function buildControlSet(){
     c.lineWidth=11;c.lineCap='round';c.textBaseline='middle';c.textAlign='center';
     function text(str,x,y,size,color){c.fillStyle=color;c.font='bold '+size+'px sans-serif';c.fillText(str,x,y);}
     function path(x,y,x2,y2,color){c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
-    text(['전원 상태 미확인','개방 응답 · 검전 대기','재투입 방지 보고','지정 구간 검전 회신'][mode],480,66,62,mode===3?mint:gold);
+    text(['전원 상태 미확인','개방 응답 · 검전 대기','재투입 방지 보고','지점 A 검전 회신','분리 보고 · 잠금 대기','검전 불가','검전 대기'][mode],480,66,62,mode===3?mint:gold);
     ['계통','예비'].forEach(function(src,i){
       var y=186+i*89,cut=mode>i;
       text(src,115,y,45,'#daeaf6');path(197,y,348,y,gold);
@@ -10390,28 +10432,79 @@ function buildControlSet(){
     });
     path(677,186,677,275,'#9daebc');path(677,230,746,230,'#9daebc');
     text('01호기',838,230,44,'#e5efff');
-    text(['방수 보류','예비전원 별도 확인','잔류전하 처리 · 검전 대기','확인 범위 밖 접근 통제'][mode],480,366,48,mode===3?mint:gold);
+    text(['방수 보류','예비전원 별도 확인','잔류전하 처리 · 검전 대기','확인 범위 밖 접근 통제','검전 전 · 접근 통제','전압 미확인 · 통제 유지','잔류전하 처리 보고'][mode],480,366,48,mode===3?mint:gold);
     tex.needsUpdate=true;
   }
-  return {field:field,room:room,crew:crew,tech:tech,key:key,draw:draw};
+  // The left display visualises field reports. These are not remote locking controls.
+  var devices=[];
+  walkSign('현장 분리 상태  /  모형',1.38,.185,-1.57,1.962,-.262,0,room);
+  box(1.44,.978,.072,ink,-1.57,1.35,-.297,room);
+  [-1.91,-1.23].forEach(function(x,n){
+    walkSign(n?'예비 전원':'계통 전원',.58,.148,x,1.744,-.242,0,room,'#245369');
+    box(.49,.49,.035,slate,x,1.378,-.235,room);
+    var lever=new THREE.Group();room.add(lever);lever.position.set(x,1.39,-.187);
+    cyl(.078,.078,.084,rubber,x,1.39,-.201,room,24).rotation.x=Math.PI/2;
+    box(.08,.242,.058,amber,0,.085,.036,lever);
+    box(.05,.058,.151,pale,x,1.285,-.156,room);
+    var lock=new THREE.Group();room.add(lock);lock.position.set(x,1.182,-.091);
+    box(.165,.15,.083,M(0xb62212,.45,.15),0,0,0,lock);
+    mesh(new THREE.TorusGeometry(.052,.014,8,22),pale,0,.094,0,lock);
+    walkSign('투입 금지',.41,.133,0,-.146,.009,0,lock,'#ab3121');
+    devices.push({lever:lever,lock:lock});
+  });
+  var meter=document.createElement('canvas');meter.width=900;meter.height=564;
+  var signal=new THREE.CanvasTexture(meter);signal.colorSpace=THREE.SRGBColorSpace;signal.anisotropy=4;
+  mesh(new THREE.PlaneGeometry(1.43,.893),new THREE.MeshBasicMaterial({map:signal}),1.57,1.41,-.289,room);
+  walkSign('전기팀 회신  /  모의 기록',1.38,.185,1.57,1.962,-.285,0,room);
+  var prev='';
+  function report(step,unavailable){
+    var cache=step+'/'+unavailable;
+    if(prev===cache)return;prev=cache;
+    var c=meter.getContext('2d');
+    c.fillStyle='#061927';c.fillRect(0,0,900,564);
+    function row(i,title,value,color){
+      c.font='bold 59px sans-serif';c.fillStyle='#c8dfe9';c.fillText(title,40,110+i*131);
+      c.fillStyle=color;c.textAlign='right';c.fillText(value,856,110+i*131);
+      c.textAlign='left';c.fillStyle='#365868';c.fillRect(36,151+i*131,828,3);
+    }
+    var mint='#83eed8',warn='#ffcc7c',dim='#b4cadb';
+    row(0,'분리 · 잠금',step>=1?'양쪽 확인':'미확인',step>=1?mint:dim);
+    row(1,'잔류전하',step>=2?'처리 보고':'미확인',step>=2?mint:dim);
+    row(2,'지정 지점 A',step>=3?(unavailable?'검전 불가':'무전압 확인'):'검전 대기',step>=3&&!unavailable?mint:warn);
+    row(3,'다른 구간','접근 통제',warn);
+    signal.needsUpdate=true;
+  }
+  return {field:field,room:room,crew:crew,tech:tech,key:key,draw:draw,footing:footing,floor:floor,
+    sides:sides,devices:devices,report:report};
 }
 var powerScenes=[
-  ['화점','회전이 멎어도 전압이 남을 수 있습니다',5,
-   '지휘대가 화점과 파손 전선을 멀리서 살핍니다. 전원 상태가 확인될 때까지 충전된 설비로 보고 접근과 방수를 보류합니다.',
-   '발전기 정지와 전기적 격리는 다릅니다. 계통에서 전기가 들어오거나 예비 전원과 축전기에 에너지가 남을 수 있습니다.'],
-  ['통제','대원이 통제선에서 무전합니다',7,
-   '“운영사, 01호기 화재입니다. 전원 분리와 재투입 방지를 요청합니다. 확인 구간과 미확인 구간을 회신해 주세요.”',
-   '대원은 배전반을 열지 않습니다. 아크의 열·압력, 손상된 케이블 주변의 보폭전압과 금속부의 접촉전압을 경계합니다.'],
-  ['차단','전기 담당자가 계통을 분리합니다',8,
-   '조작 권한이 있는 전기 담당자가 별도 제어실에서 설비 번호와 전원 계통을 대조하고, 연계 차단기에 개방 명령을 보냅니다.',
-   '원격 조작 설비가 있는 경우의 예입니다. 차단기의 개방 응답만으로 무전압을 입증할 수 없습니다. 응답이 없으면 통제를 유지합니다.'],
-  ['검전','현장 확인 결과를 기다립니다',9,
-   '전기 담당자가 예비 전원과 역송전 경로까지 분리하고 재투입을 막습니다. 잔류전하를 처리한 뒤 안전하게 접근 가능한 지정 지점에서 검전합니다.',
-   '현장 전기팀의 잠금·표지, 자동 재투입 차단 및 검전 절차를 회신으로 요약했습니다. 검전할 수 없는 곳은 계속 충전 상태로 봅니다.'],
-  ['보고','무인 방수도 별도로 판단합니다',0,
-   '“전기팀 보고. 01호기 지정 구간에서만 무전압 확인. 그 밖의 구간은 접근 통제 유지.” 확인자·시각·검전 지점·결과를 기록합니다.',
-   '원격 방수포와 드론은 대원의 노출을 줄입니다. 하지만 직사 물줄기가 전류 경로가 될 수 있고 주변 지면·금속부도 위험합니다. 계류선·급수 호스도 확인 대상입니다. 이 드론의 활선 방수 적합성은 검증되지 않았습니다.']
+  ['화점','먼저 화재 위치를 확인합니다',9,
+   '지휘대가 발전기 번호와 화점, 인원 위치를 확인합니다. 파손된 전선과 떨어지는 부품을 경계하고 접근을 통제합니다.',
+   '날개가 멈춰도 전압이 남을 수 있습니다. 이 시연의 차량 위치와 통제선은 안전거리 기준이 아닙니다.'],
+  ['통제','통제선 밖에서 운영사에 요청합니다',12,
+   '“운영사, 01호기 화재입니다. 전기 담당자를 연결해 주세요. 전원 분리와 재투입 방지 후 확인된 범위를 회신 바랍니다.”',
+   '소방대가 화재 구역의 배전반을 직접 열지 않습니다. 지락 시에는 발과 발 사이, 금속부와 지면 사이에도 전압 차이가 생길 수 있습니다.'],
+  ['식별','도면으로 전원 경로를 찾습니다',12,
+   '운영사 전기 담당자가 01호기 번호와 단선도를 대조합니다. 주 회로 외에 예비 전원, 다른 회로의 역송전 가능성과 저장 에너지를 살핍니다.',
+   '이 설비는 두 전원으로 단순화한 예입니다. 실제 차단 범위와 조작 순서는 해당 설비의 도면과 비상계획으로 확인합니다.'],
+  ['개방','버튼은 계통 차단 명령만 보냅니다',12,
+   '담당자가 계통 연계 차단기에 개방 명령을 내립니다. 위쪽 선이 끊어져도 아래쪽 예비 전원은 아직 연결돼 있습니다.',
+   '제어실의 개방 응답은 검전 결과가 아닙니다. 신호가 돌아오지 않거나 설비 상태가 다르면 통제를 유지합니다.'],
+  ['잠금','다른 전원도 분리하고 재투입을 막습니다',16,
+   '전기팀이 안전하게 접근할 수 있는 분리 지점에서 모든 관련 전원과 단로기 개방 상태를 확인합니다. 잠금장치와 꼬리표를 적용하고 자동 재투입을 방지합니다.',
+   '왼쪽은 전기팀이 보고한 현장 상태를 나타내는 모형입니다. 제어실에서 버튼으로 현장 자물쇠를 거는 기능은 없습니다.'],
+  ['검전','잔류전하 처리와 검전을 구분합니다',17,
+   '전기팀이 설비 절차에 따라 잔류전하를 처리한 뒤 적합한 검전기로 지정 지점 A를 확인합니다. 유도·역송전 등으로 다시 전압이 생길 우려가 있으면 단락접지 조치도 필요합니다.',
+   '오른쪽은 현장 전기팀의 모의 회신입니다. 실제 측정 작업은 생략했습니다. 검전이 불가능한 경우와 비교해 보세요.'],
+  ['회신','확인한 범위만 지휘대에 전달합니다',12,
+   '“운영사 전기팀입니다. 01호기 지정 지점 A에서만 무전압 확인했습니다. 나머지 구간은 미확인입니다.” 지휘대가 확인자, 시각, 지점과 조치 내용을 복창하고 기록합니다.',
+   '검전 지점 밖의 화재 구역까지 전기가 끊겼다고 추정할 수 없습니다. 붕괴·낙하·연기 위험은 별도로 판단합니다.'],
+  ['종료','방수 여부는 별도로 판단합니다',0,
+   '전기팀이 확인한 범위와 화점의 위치를 다시 대조합니다. 확인되지 않은 곳은 계속 전압이 걸린 상태로 보고 통제합니다.',
+   '무인 방수도 직사 물줄기와 젖은 장비를 통한 감전 위험이 있습니다. 이 모형은 드론의 활선 방수 적합성을 검증하지 않습니다.']
 ];
+var powerEnd=powerScenes.length-1;
+var powerSeconds=powerScenes.reduce(function(sum,s){return sum+s[2];},0);
 function startElectric(){
   var prior=scenario;
   if(incident||!openBoard())return;
@@ -10438,62 +10531,109 @@ function contactIllustration(){
     <g fill="#ffda9d" font-size="13" font-weight="bold" text-anchor="middle"><text x="82" y="135">보폭전압 · 발과 발</text><text x="246" y="135">접촉전압 · 손과 발</text></g>
   </svg>`;
 }
-function powerStep(i){
-  var d=incident.demo,s=powerScenes[i],a=controlSet;
-  d.i=i;d.sec=0;
-  a.room.visible=i===2||i===3;a.field.visible=i===1;
-  var eye,aim,f=Math.max(1,1.12/camera.aspect);
-  if(a.room.visible||a.field.visible){
-    var pos=(i===1?a.field:a.room).position;
-    aim=pos.clone().add(new THREE.Vector3(i===1?0:.03,i===1?.91:i===2?1.13:1.46,i===1?0:i===2?.06:-.26));
-    eye=aim.clone().add((i===1?new THREE.Vector3(1.3,.53,2.8):i===2?new THREE.Vector3(-1.31,.34,2.42):new THREE.Vector3(-.84,.14,1.49)).multiplyScalar(f));
+function powerFrame(wide){
+  var d=incident.demo,i=d.i,a=controlSet,v=THREE.Vector3;
+  var f=Math.max(1,1.28/(camera.aspect*Math.tan(camera.fov*Math.PI/360)/Math.tan(47*Math.PI/360)));
+  var aim,offset;
+  if(a.room.visible){
+    var shots=[
+      [[0,1.15,.57],[-1.62,.88,4.88]],
+      [[.05,1.10,0],[-1.28,.38,3.16]],
+      [[-1.19,1.09,-.08],[.07,.53,3.38]],
+      [[1.17,1.10,-.08],[-.06,.52,3.36]]];
+    var shot=wide?[[0,1.14,1.34],[-1.52,2.55,12.42]]:shots[i-2];
+    aim=a.room.position.clone().add(new v(...shot[0]));offset=new v(...shot[1]);
+  }else if(a.field.visible){
+    aim=a.field.localToWorld(new v(1.17,1.16,-.86));
+    offset=new v(wide?-5:-3.28,wide?4:1.82,wide?11:7.35).applyQuaternion(a.field.quaternion);
   }else{
     aim=fireFX.position.clone();aim.y+=.98;
-    eye=aim.clone().add((scenario==='base'?new THREE.Vector3(11,2.5,6):scenario==='blade'?new THREE.Vector3(9,4,14):new THREE.Vector3(12,4,-9)).multiplyScalar(f));
+    offset=scenario==='base'?new v(21,6,14):scenario==='blade'?new v(17,8,25):new v(24,8,-19);
+    if(wide)offset.multiplyScalar(2.1);
   }
-  watchIncident(eye.toArray(),aim.toArray());
-  var name={base:'하부 전기실',blade:'블레이드',nacelle:'나셀'}[d.fire];
-  note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  위치 예시','운영사 전기 담당자 · 별도 제어실','현장 전기팀 → 제어실  /  모의 회신',name+' 화재  /  방수 보류'][i];
+  cancelWheelZoom();watchIncident(aim.clone().addScaledVector(offset,f).toArray(),aim.toArray());
+  d.wide=!!wide;
+  var toggle=board.querySelector('[data-do=frame]');
+  if(toggle)toggle.textContent=wide?'기본 시점':'전체 보기';
+  revealControlRoom();
+}
+function revealControlRoom(){
+  if(!controlSet||!controlSet.room.visible)return;
+  var dx=camera.position.x-controlSet.room.position.x;
+  controlSet.sides[0].visible=dx>-3.85;
+  controlSet.sides[1].visible=dx<3.85;
+}
+function powerTime(t){
+  return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+}
+function powerStep(i){
+  var d=incident.demo,s=powerScenes[i],a=controlSet;
+  d.i=i;d.sec=0;d.elapsed=powerScenes.slice(0,i).reduce(function(sum,row){return sum+row[2];},0);
+  a.room.visible=i>=2&&i<=5;a.field.visible=i===1||i===6;
+  var name={base:'하부 전기실',blade:'블레이드',nacelle:'나셀'}[d.fire],blocked=d.unavailable&&i>=6;
+  note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  배치 예시','운영사 제어실 · 단선도 확인','운영사 제어실 · 계통 개방','현장 조치 보고 · 분리 및 잠금 모형','현장 전기팀 → 제어실  /  모의 회신','소방대 · 무전 복창 및 기록',name+' 화재  /  방수 보류'][i];
+  var title=blocked?(i===6?'검전 불가를 지휘대에 알립니다':'확인할 수 없어 통제를 유지합니다'):s[1];
+  var body=blocked?'“전기팀 보고. 지정 지점 A에 안전하게 접근할 수 없어 검전하지 못했습니다.” 전원이 살아 있다고 보고 통제와 방수 보류를 유지합니다.':s[3];
+  var last=i===powerEnd;
   board.innerHTML=caseBar('전원 차단 행동 시연')+
-    '<div class="powerFlow">'+powerScenes.map(function(row,n){return '<span class="'+(n===i?'current':n<i?'done':'')+'">'+(n+1)+' '+row[0]+'</span>';}).join('')+'</div>'+
-    '<div class="powerProgress"><i></i></div><h2>'+s[1]+'</h2>'+
-    '<b id="switchStatus" role="status"></b><p>'+s[3]+'</p>'+
-    (i<4?'<div class="drillActions"><button data-do="rewind">장면 다시 보기</button><button class="primary" data-do="pause">'+(d.paused?'계속 재생':'일시 정지')+'</button></div>':
-    '<div class="drillActions"><button data-do="rewind">처음부터</button><button class="primary" data-do="apply">격리 가정 후 화재로 복귀</button></div>')+
+    '<div class="powerFlow">'+powerScenes.map(function(row,n){return '<span class="'+(n===i?'current':n<i?'done':'')+'">'+row[0]+'</span>';}).join('')+'</div>'+
+    '<div class="powerProgress"><i></i></div><div class="powerClock"><b>'+(i+1)+' / '+powerScenes.length+' · '+s[0]+'</b><span></span></div><h2>'+title+'</h2>'+
+    '<b id="switchStatus" role="status"></b>'+
+    '<div class="drillActions"><button data-do="frame">전체 보기</button><button data-do="rewind">'+(last?'처음부터':'장면 반복')+'</button>'+
+    (!last?'<button class="primary" data-do="pause">'+(d.paused?'계속 재생':'일시 정지')+'</button>':'<button data-do="exit">종료</button>')+'</div>'+
+    '<p>'+body+'</p>'+
+    (i>=5?'<button class="powerAlt" data-do="branch">'+(d.unavailable?'검전 가능 사례 보기':'검전 불가 사례 보기')+'</button>':'')+
     '<div class="electroRisk">'+s[4]+'</div>'+
-    (i===1?contactIllustration():i===4?'<p>모의 격리를 적용해도 물은 자동으로 나오지 않습니다. 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수를 따로 선택하세요.</p>':'')+
-    '<div class="context">교육용 예시입니다. 실제 현장에서는 기종별 비상계획과 현장 지휘, 소속 기관 절차에 따라 낙하·화재·전기 위험과 장비 사용 조건을 함께 확인하세요.</div>'+
-    electricalSources(['fireWind','powerRule','stored','arcWind','stepTouch','fireStream','remoteJet']);
-  d.meter=board.querySelector('.powerProgress i');d.status=ui('switchStatus');
-  posePower();focusRecord();
+    (i===1?contactIllustration():last&&!blocked?'<p>장비 동작만 보려면 화점까지 격리됐다고 별도로 가정하고 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수를 선택하세요.</p><button class="primary" data-do="apply">화점 격리 가정 후 장비 시연</button>':'')+
+    '<div class="context">교육용 모형입니다. 재생 시간은 실제 소요 시간과 다릅니다. 현장에서는 기종별 비상계획, 현장 지휘와 소속 기관 절차를 따르세요.</div>'+
+    electricalSources(['fireWind','powerRule','windLock','stored','arcWind','stepTouch','fireStream','remoteJet']);
+  d.meter=board.querySelector('.powerProgress i');d.clock=board.querySelector('.powerClock span');d.status=ui('switchStatus');
+  posePower();powerFrame(false);focusRecord();
 }
 function posePower(){
-  var d=incident.demo,t=d.sec,i=d.i,a=controlSet,span=powerScenes[i][2];
-  d.meter.style.transform='scaleX('+((i+(span?t/span:1))/5)+')';
-  var msg='화점 관찰 · 방수 대기';
-  if(i===1||i===2||i===3){
-    var ff=i===1,g=ff?a.crew:a.tech,parts=g.userData.parts,end=ff?2.5:3;
-    var u=i===3?1:smooth(.15,end,t),move=4*u*(1-u);
-    g.position.set(ff?.17:.53,0,(ff?.06:.205)-(ff?1.21:-.94)*(1-u));
-    demoStride(g,u*(ff?1.21:.94),move,0);
-    var hand=ff?smooth(2.3,3.17,t)-smooth(6.1,6.88,t):i===2?smooth(3.85,4.76,t)-smooth(5.3,6.17,t):0;
+  var d=incident.demo,t=d.sec,i=d.i,a=controlSet,now=d.elapsed+t;
+  d.meter.style.transform='scaleX('+(now/powerSeconds)+')';
+  var time=powerTime(now)+' / '+powerTime(powerSeconds);
+  if(d.clock.textContent!==time)d.clock.textContent=time;
+  var msg='화점 관찰 · 방수 보류';
+  if(a.field.visible||a.room.visible){
+    var ff=a.field.visible,g=ff?a.crew:a.tech,parts=g.userData.parts;
+    var u=i===1?smooth(.35,4.7,t):i===2?smooth(.6,5.4,t):1;
+    var x=i===4?smooth(.3,3.5,t):i===5?1-smooth(.4,5,t):0;
+    var dist=ff?2.62:2.26;
+    g.position.set(ff?.17:.53-1.33*x,0,(ff?.06:.205)-(ff?dist:-dist)*(1-u)+.29*x);
+    demoStride(g,u*dist+1.36*(i===5?1-x:x),Math.max(4*u*(1-u),4*x*(1-x)),0,0,i===4?1.36:i===5?-1.36:0);
+    var hand=ff?smooth(i===1?4.65:.6,i===1?5.6:1.5,t)-smooth(10.25,11.5,t):
+      i===3?smooth(3.2,4.5,t)-smooth(5.5,6.58,t):0;
     var arm=parts.armR,elbow=parts.elbowR;
     arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,ff?-.51:-1.05,hand);
     elbow.rotation.x=THREE.MathUtils.lerp(elbow.rotation.x,ff?-2.27:-.748,hand);
     arm.rotation.z*=1-hand;
-    g.userData.head.rotation.y=ff?-.27*hand:.42*u;
-    if(ff)msg=t<2.4?'통제선 바깥에서 정지':'무전 · 운영사에 격리 요청';
+    g.userData.head.rotation.y=ff?-.27*hand:i===5?-.71*(1-x):.44*u;
+    if(ff)msg=i===1?(t<4.7?'통제선 외부로 이동':'무전 · 전기 담당자에게 격리 요청'):
+      d.unavailable?'접근 불가 · 전압 미확인':t<6?'무전 수신 · 지정 지점 A만 확인':'지휘대 복창 · 다른 구간 통제 유지';
     else{
-      var mode=i===2?(t<4.95?0:1):(t<5.3?2:3);
-      a.draw(mode);a.key.position.z=-.321-.018*(smooth(4.73,4.97,t)-smooth(5.15,5.4,t))*(i===2?1:0);
-      msg=['01호기 확인 · 계통 연결 상태 확인 중','계통 개방 응답 · 아직 검전 전','모의 회신 · 예비 전원 분리 및 재투입 방지','모의 회신 · 지정 구간만 무전압 확인'][mode];
+      var cut=i>3||(i===3&&t>=4.8),both=i>4||(i===4&&t>=6);
+      var locks=i>4||(i===4&&t>=12),discharged=i===5&&t>=5,reported=i===5&&t>=11;
+      a.devices.forEach(function(v,n){
+        v.lever.rotation.z=-1.57*(i>4?1:i===4?smooth(4+n,5+n,t):0);
+        v.lock.visible=i>4||(i===4&&t>=9+n*3);
+      });
+      a.draw(reported?(d.unavailable?5:3):discharged?6:locks?2:both?4:cut?1:0);
+      a.report(reported?3:discharged?2:locks?1:0,d.unavailable);
+      a.key.position.z=-.321-.018*(smooth(4.28,4.66,t)-smooth(5.18,5.6,t))*(i===3?1:0);
+      msg=i===2?(t<5?'01호기 단선도 대조':'계통과 예비 전원 · 두 경로 확인'):
+        i===3?(cut?'개방 응답 · 예비 전원은 연결 상태':'개방 대상과 설비 번호 확인'):
+        i===4?(locks?'양쪽 잠금·표지 및 재투입 방지 보고':t>=9?'계통 잠금 확인 · 예비 측 회신 대기':both?'두 전원 분리 보고 · 잠금 확인 중':'분리 지점별 개방 확인 중'):
+        reported?(d.unavailable?'검전 불가 · 통제 유지':'지점 A만 무전압 확인 · 그 밖은 미확인'):
+        discharged?'잔류전하 처리 보고 · 검전 회신 대기':'저장 에너지 확인 · 잔류전하 처리 중';
     }
-  }else if(i===4)msg='격리 보고 ≠ 진입·방수 허가';
+  }else if(i===powerEnd)msg=d.unavailable?'검전 불가 · 방수 잠금 유지':'검전 회신은 방수 허가가 아닙니다';
   if(d.status.textContent!==msg)d.status.textContent=msg;
 }
 function tickElectric(dt){
   var d=incident.demo;
-  if(d.paused||d.i===4||document.hidden)return;
+  if(d.paused||d.i===powerEnd||document.hidden)return;
   d.sec+=dt;
   if(d.sec>=powerScenes[d.i][2])powerStep(d.i+1);
   else posePower();
@@ -10558,9 +10698,11 @@ board.onclick=function(e){
   if(k==='exit')return closeRecord();
   if(incident.demo){
     var demo=incident.demo;
-    if(k==='rewind'){demo.paused=false;powerStep(demo.i===4?0:demo.i);}
+    if(k==='frame')powerFrame(!demo.wide);
+    if(k==='branch'){demo.unavailable=!demo.unavailable;demo.paused=false;powerStep(5);}
+    if(k==='rewind'){demo.paused=false;if(demo.i===powerEnd){demo.unavailable=false;powerStep(0);}else powerStep(demo.i);}
     if(k==='pause'){demo.paused=!demo.paused;btn.textContent=demo.paused?'계속 재생':'일시 정지';}
-    if(k==='apply'&&demo.i===4)closeRecord(true);
+    if(k==='apply'&&demo.i===powerEnd&&!demo.unavailable)closeRecord(true);
     return;
   }
   if(k==='list')return incidentHome();
