@@ -15,6 +15,36 @@ window.testMenu=function(){
     }
     controls.update();
   }
+  // Test rotating shells, blade seats and instanced bolt heads in the fixed shaft frame.
+  const originalSpin=rotor.rotation.z;
+  turbine.updateWorldMatrix(true,true);
+  const inv=fixedNose.matrixWorld.clone().invert();
+  function limit(group,sign){
+    let z=-Infinity;
+    const p=new THREE.Vector3(),m=new THREE.Matrix4(),instance=new THREE.Matrix4();
+    group.traverse(o=>{
+      if(!o.isMesh)return;
+      const a=o.geometry.attributes.position;
+      for(let k=0;k<(o.isInstancedMesh?o.count:1);k++){
+        m.multiplyMatrices(inv,o.matrixWorld);
+        if(o.isInstancedMesh){o.getMatrixAt(k,instance);m.multiply(instance);}
+        for(let v=0;v<a.count;v++){
+          p.fromBufferAttribute(a,v).applyMatrix4(m);
+          if(p.x*p.x+p.y*p.y>.63*.63)z=Math.max(z,p.z*sign);
+        }
+      }
+    });
+    check(Number.isFinite(z),'missing joint geometry');
+    return z*sign;
+  }
+  const lip=limit(shellG,1);
+  for(let n=0;n<36;n++){
+    rotor.rotation.z=n*Math.PI/18;
+    rotor.updateWorldMatrix(true,true);
+    const back=limit(rotor,-1);
+    check(back-lip>.06,'nacelle contact at '+n*10+' deg: '+lip+' / '+back);
+  }
+  rotor.rotation.z=originalSpin;rotor.updateWorldMatrix(true,true);
   function same(v,w){return v.distanceTo(w)<1e-5;}
   check(!document.querySelector('#review,[data-review],[data-route=lift],[data-cond=conscious],[data-cond=unconscious],[data-plan=rescue]'),'obsolete controls');
   check(!document.querySelector('#missionStart,#missionHUD,#openIncidents,#rverSeg,[data-route=ground]'),'no public transfer or team entry');

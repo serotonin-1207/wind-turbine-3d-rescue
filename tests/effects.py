@@ -7,6 +7,15 @@ window.requestAnimationFrame=()=>0;
 window.testEffects=function(){
   function check(ok,why){if(!ok)throw Error(why);}
   function click(selector){document.querySelector(selector).click();}
+  function verifyDemo(){
+    const fire=scenario;
+    click('[data-tgl=isolation]');
+    check(incident.demo.fire===fire,'same fire');
+    for(let i=0;i<4;i++)tickElectric(powerScenes[i][2]);
+    check(!isolatedDemo&&!droneWaterOn&&!waterOn,'manual confirmation');
+    click('#incidentPanel [data-do=apply]');
+    check(!incident&&scenario===fire&&isolatedDemo,'return to fire');
+  }
   function frame(){
     lastFrame=performance.now()-32; animate();
     check(!errBox.textContent,errBox.textContent);
@@ -27,7 +36,7 @@ window.testEffects=function(){
       frame();check(!isolatedDemo&&!waterOn&&!droneWaterOn&&jetPanel.hidden,'initial fire state '+name);
       toggleWater(true);toggleDroneWater(true);
       check(!waterOn&&!droneWaterOn,'unverified power '+name);
-      click('[data-tgl=isolation]');
+      verifyDemo();
       check(isolatedDemo&&!waterOn&&!droneWaterOn,'assumption alone must not spray');
       click(name==='base'?'[data-tgl=water]':'[data-tgl=droneWater]');
     }
@@ -69,7 +78,7 @@ window.testEffects=function(){
     if(name!=='none'){
       click('[data-tgl=isolation]');toggleWater(true);toggleDroneWater(true);
       check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'unverified electrical isolation');
-      click('[data-tgl=isolation]');click(air?'[data-tgl=droneWater]':'[data-tgl=water]');check(air?droneWaterOn:waterOn,'equipment selected');
+      verifyDemo();click(air?'[data-tgl=droneWater]':'[data-tgl=water]');check(air?droneWaterOn:waterOn,'equipment selected');
     }
     click('[data-shot=stop]');check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'stop');
   }
@@ -79,7 +88,7 @@ window.testEffects=function(){
   click('#resetScene');frame();
   check(!fireFX.visible&&!fireLight.intensity&&!airJet.root.visible&&!truckJet.root.visible,'reset');
   setScenario('nacelle');
-  click('[data-tgl=isolation]');click('[data-tgl=droneWater]');
+  verifyDemo();click('[data-tgl=droneWater]');
   return 'PASS: flames, electrical interlock, trajectories, nozzle tracking, switch, stop and reset';
 };
 """

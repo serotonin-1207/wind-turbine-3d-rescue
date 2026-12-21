@@ -830,17 +830,18 @@ body:has(#equipmentMenu):has(.menuBtn[aria-expanded=true]) #jetPanel{display:non
 @media(min-width:781px) and (min-height:561px){
  body:not(.walking):not(.move-on):not(.iso) #keyGuide{top:calc(var(--top) + 79px);max-height:calc(100dvh - var(--foot) - var(--top) - 140px)}
 }
-#incidentPanel .electroNav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px}
-#incidentPanel .electroNav button{text-align:center;font-size:13px;padding:5px 1px;min-height:36px}
-#incidentPanel .electroNav [aria-current=step]{background:#ffcb81;color:#241a0e;border-color:#ffcb81}
-#incidentPanel .electroNav .passed:not([aria-current]){border-color:#70d8c7;color:#8ee4d6}
+#incidentPanel .powerFlow{display:flex;justify-content:space-between;font-size:13px;color:#b1c7d5;font-weight:700}
+.powerFlow .current{color:#ffce82}
+.powerFlow .done{color:#85e8d8}
+.powerProgress{height:4px;border-radius:5px;background:#355262;margin:7px 0 16px}
+.powerProgress i{display:block;transform-origin:left;background:#8ce5da;height:100%}
+#incidentPanel .drillActions{display:flex;gap:6px}
+#incidentPanel .drillActions button{flex:auto;text-align:center;font-size:14px}
+@media(max-width:780px),(max-height:560px){.powerProgress{margin:4px 0 6px}}
 #incidentPanel .electroRisk{border-left:3px solid #ffc075;padding:6px 11px;background:#20384a;color:#ffdeb0;margin:10px 0}
-#incidentPanel .electroReply.good{border-color:#47988c;color:#94efdd}
 #incidentPanel .electroRefs{margin-top:14px;font-size:13px;color:#acd2e6}
 #incidentPanel .electroRefs a{display:block;padding:5px 0}
 #incidentPanel .electroRefs summary{cursor:pointer;padding-block:6px}
-#incidentPanel .stack button[aria-pressed=true]{outline:2px solid #ffce82}
-#incidentPanel .stack button[aria-pressed=true].good{outline-color:#8deed6}
 #info .electricLink{padding:8px 12px;background:#ffcd82;border-radius:8px;font-weight:800;color:#172532;margin-top:6px}
 
 body.in-case> :not(#scene,#incidentPanel,#sceneNote,#err,#loading,script,style){display:none!important}
@@ -932,7 +933,7 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
   <div class="group g-plan" aria-label="교육 자료">
     <button class="menuBtn" aria-expanded="false" aria-controls="planSeg">교육 자료 ▾</button>
     <div class="seg" id="planSeg">
-      <button id="electricMenu">화재·파손 시 전기 위험</button>
+      <button id="electricMenu">화재 시 전원 차단 시연</button>
       <button id="casesMenu">실제 사고 사례 4건</button>
       <button data-plan="guide">수업 안내와 한계</button>
       <button data-plan="strategy" aria-label="화재 상황 토의">화재 상황 토의</button>
@@ -977,7 +978,7 @@ body.in-case{--rail:min(384px,42vw);background:#0c2030}
       <button data-tgl="zone"><span class="dot"></span>낙하 경계</button>
       <button data-tgl="disc" title="회전 범위와 나셀 후방 위치 비교"><span class="dot"></span>로터 위험 구역</button>
       <strong>장비 시연</strong>
-      <button data-tgl="isolation" hidden aria-pressed="false"><span class="dot"></span>전원 격리 가정</button>
+      <button data-tgl="isolation" hidden aria-pressed="false"><span class="dot"></span>전원 차단 시연</button>
       <button data-tgl="water"><span class="dot"></span>펌프차 방수</button>
       <button data-tgl="droneWater"><span class="dot"></span>드론 방수</button>
       <button data-tgl="droneRescue"><span class="dot"></span>구조 지원 드론</button>
@@ -1904,7 +1905,15 @@ for(var rd=0;rd<18;rd++){
 /* ---------- turbine ---------- */
 var turbine=new THREE.Group(); scene.add(turbine);
 var TOWER_H=60;
-var HUB_Y=TOWER_H+2.95, UNIT_M=95/HUB_Y, ROTOR_RADIUS=50/UNIT_M;
+// One inclined centreline for the gearbox input, spindle, lock collar and hub.
+var SHAFT_TILT=THREE.MathUtils.degToRad(6), HUB_Z=7.56, shaftPivot=1.55;
+var HUB_Y=TOWER_H+2.95+(HUB_Z-shaftPivot)*Math.tan(SHAFT_TILT);
+var UNIT_M=95/HUB_Y,ROTOR_RADIUS=50/UNIT_M;
+var hubStation=(HUB_Z-shaftPivot)/Math.cos(SHAFT_TILT)+shaftPivot;
+function shaftPoint(x,y,z){
+  return new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(1,0,0),-SHAFT_TILT)
+    .add(new THREE.Vector3(0,HUB_Y-TOWER_H-2.6,HUB_Z));
+}
 var footing=new THREE.Group();turbine.add(footing);
 // foundation + base flange bolts
 cyl(3.4,3.8,1.0,MAT.concrete,0,0.5,0,footing,36);
@@ -2091,8 +2100,11 @@ var nfloor=box(3.3,0.1,10.8,MAT.grate,0,-1.32,-0.4,frameG); nfloor.castShadow=fa
 
 // main shaft + bearing
 var shaftG=new THREE.Group(); nacelle.add(shaftG);
+shaftG.rotation.x=-SHAFT_TILT;
+shaftG.position.copy(new THREE.Vector3(0,.35,shaftPivot)).sub(new THREE.Vector3(0,.35,shaftPivot).applyQuaternion(shaftG.quaternion));
 var inputHub=new THREE.Group();inputHub.position.set(0,.35,0);shaftG.add(inputHub);
-var shaft=cyl(.54,.295,4.4,MAT.steel,0,0,3.8,inputHub,64);shaft.rotation.x=Math.PI/2;
+var shaftEnd=hubStation-1.61;
+var shaft=cyl(.54,.295,shaftEnd-1.6,MAT.steel,0,0,(shaftEnd+1.6)/2,inputHub,64);shaft.rotation.x=Math.PI/2;
 [1.8,2.76,4.34,5.12].forEach(function(z){
   cyl(.579,.579,.105,MAT.darkSteel,0,0,z,inputHub,48).rotation.x=Math.PI/2;
   for(var j=0;j<12;j++){
@@ -2237,12 +2249,16 @@ var NACELLE_SECTIONS=[
   {z:-1.00,hw:2.06,bottom:-1.88,top:2.90},
   {z: 2.20,hw:2.03,bottom:-1.86,top:2.84},
   {z: 4.35,hw:1.94,bottom:-1.78,top:2.62},
-  {z: 5.55,hw:1.70,bottom:-1.52,top:2.12},
-  {z: 6.35,hw:1.24,bottom:-1.08,top:1.42},
-  {z: 6.72,hw:0.68,bottom:-0.58,top:0.72}
+  {z:5.02,hw:1.76,bottom:-1.43,top:2.14},
+  {z:5.38,hw:1.48,bottom:-.87,top:2.02},
+  {z:5.65,hw:1.21,axial:-1.93}
 ];
 function nacellePoint(sec,ang,out){
   var c=Math.cos(ang), s=Math.sin(ang);
+  if(sec.axial!==undefined){
+    var r=sec.hw+(out?.012:0);
+    return shaftPoint(c*r,s*r,sec.axial);
+  }
   var cy=(sec.top+sec.bottom)/2, hh=(sec.top-sec.bottom)/2;
   var px=sec.hw*Math.sign(c)*Math.pow(Math.abs(c),0.72);
   var py=cy+hh*Math.sign(s)*Math.pow(Math.abs(s),s>0?0.78:0.52);
@@ -2269,14 +2285,20 @@ function nacellePoint(sec,ang,out){
   pos.push(0,0.28,NACELLE_SECTIONS[0].z-0.03); uv.push(0.5,0);
   for(var i2=0;i2<NP;i2++)idx.push(rearC,i2+1,i2);
   var last=(NACELLE_SECTIONS.length-1)*(NP+1);
-  var noseC=pos.length/3;
-  pos.push(0,0.08,NACELLE_SECTIONS[NACELLE_SECTIONS.length-1].z+0.03); uv.push(0.5,4);
-  for(var i3=0;i3<NP;i3++)idx.push(noseC,last+i3,last+i3+1);
+  // Open bore rather than a solid end cap cutting through the shaft.
+  var rim=pos.length/3;
+  for(var j=0;j<=NP;j++){
+    var a=j/NP*Math.PI*2;
+    var pt=shaftPoint(.64*Math.cos(a),.64*Math.sin(a),-1.93);
+    pos.push(pt.x,pt.y,pt.z);uv.push(j/NP*3,4.75);
+    if(j<NP)idx.push(last+j,last+j+1,rim+j,rim+j,last+j+1,rim+j+1);
+  }
   var geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   geo.setIndex(idx); geo.computeVertexNormals();
-  mesh(geo,MAT.shell,0,0,0,shellG);
+  var fairing=mesh(geo,MAT.shell,0,0,0,shellG);
+  fairing.name='Fixed fairing';fairing.userData.keepSeparate=true;
   /* circumferential panel joints and two longitudinal seams */
   var seamMat=M(0x9aa5a8,0.55,0.25);
   [1,3,5].forEach(function(si){
@@ -2316,8 +2338,8 @@ box(1.5,0.07,8.4,MAT.grate,0,2.94,-0.9,shellG);
   for(var i=0;i<11;i++)box(1.15,.062,.091,MAT.cabinetD,sd*.747,-.34+i*.117,-6.37,shellG).rotation.x=.37;
   box(1.29,.075,.105,MAT.shell,sd*.747,.99,-6.37,shellG);
 });
-var skirt=mesh(new THREE.RoundedBoxGeometry(3.86,0.42,11.9,3,0.09),
-  surfMat(0xd3dbdd,0.52,0.12,SURF.paintedMetal),0,-1.98,-0.35,shellG);
+var skirt=mesh(new THREE.RoundedBoxGeometry(3.86,0.42,10.95,3,0.09),
+  surfMat(0xd3dbdd,0.52,0.12,SURF.paintedMetal),0,-1.98,-.82,shellG);
 tag(shellG,'nacelle');
 // The floor crane hatch and roof access are separate.
 var floorHatch=new THREE.Group();floorHatch.position.set(0,-2.22,-3.62);nacelle.add(floorHatch);
@@ -2399,23 +2421,66 @@ adopt(shellG,cyl(0.05,0.07,0.5,MAT.darkSteel,-.87,3.12,-4.56,nacelle,8));
   box(2.75,.12,1.18,rim,0,2.86,-5.24,shellG);
 
 })();
-var rotor=new THREE.Group(); rotor.position.set(0,HUB_Y,6.1); turbine.add(rotor);
-rotor.rotation.order='XYZ';
-rotor.rotation.x=-THREE.MathUtils.degToRad(6);
+var rotor=new THREE.Group(); rotor.position.set(0,HUB_Y,HUB_Z); turbine.add(rotor);
+rotor.rotation.order='XYZ';rotor.rotation.x=-SHAFT_TILT;
 var hubG=new THREE.Group(); rotor.add(hubG);
+// Round end of the stationary shell shares the shaft axis. Never parent it to the rotor.
+var fixedNose=new THREE.Group();shellG.add(fixedNose);
+fixedNose.position.copy(shaftPoint(0,0,0));fixedNose.rotation.x=-SHAFT_TILT;
+function machinedRing(parent,mat,inner,outer,start,end,name){
+  var fil=Math.min(.017,(end-start)*.23,(outer-inner)*.19);
+  var profile=[[inner,start],[outer-fil,start],[outer,start+fil],[outer,end-fil],[outer-fil,end],[inner,end],[inner,start]];
+  var geo=new THREE.LatheGeometry(profile.map(function(v){return new THREE.Vector2(v[0],v[1]);}),96);
+  geo.rotateX(Math.PI/2);
+  var band=mesh(geo,mat,0,0,0,parent);
+  band.name=name;band.userData.keepSeparate=true;
+  return band;
+}
+machinedRing(fixedNose,MAT.shell,.64,1.21,-1.93,-1.772,'Stationary collar');
+machinedRing(fixedNose,MAT.cabinetD,.64,1.154,-1.772,-1.69,'Stationary lip');
+machinedRing(fixedNose,MAT.steel,.64,1.12,-1.69,-1.66,'Stationary edge');
+cyl(.544,.544,.6,MAT.darkSteel,0,0,-1.31,hubG,64).rotation.x=Math.PI/2;
+machinedRing(hubG,MAT.darkSteel,.544,1.131,-1.565,-1.46,'Hub flange');
+machinedRing(hubG,MAT.steel,1.131,1.235,-1.554,-1.493,'Rotating rim');
 /* spinner as a lathed profile: blunt nose, full mid-body, tucked tail */
 var spinnerProfile=[[1.24,-1.55],[1.46,-1.02],[1.56,-0.25],[1.54,0.62],[1.38,1.45],
   [1.08,2.18],[0.72,2.72],[0.34,3.08],[0.02,3.25]].map(function(p){return new THREE.Vector2(p[0],p[1]);});
-var spinnerGeo=new THREE.LatheGeometry(new THREE.SplineCurve(spinnerProfile).getPoints(40),96);
+var fairCurve=new THREE.SplineCurve(spinnerProfile).getPoints(80);
+var spinnerGeo=new THREE.LatheGeometry(fairCurve,144);
 spinnerGeo.rotateX(Math.PI/2);
 var spinner=mesh(spinnerGeo,MAT.shell,0,0,0,hubG);
 spinner.name='spinnerShell';spinner.userData.keepSeparate=true;
-cyl(1.25,1.25,0.8,MAT.darkSteel,0,0,-0.75,hubG,36).rotation.x=Math.PI/2;
-// Three hydraulic pitch actuators on the rotating hub.
+cyl(1.18,1.18,.62,MAT.darkSteel,0,0,-1.15,hubG,64).rotation.x=Math.PI/2;
+// Blend each socket into the spinner surface. Its seat is normal to the 2° cone.
+var coneAngle=THREE.MathUtils.degToRad(2),bladeSeat=1.55;
+function socketSkirt(parent){
+  var v=[],f=[],count=96;
+  for(var i=0;i<=count;i++){
+    var a=i/count*2*Math.PI,c=Math.cos(a),s=Math.sin(a);
+    var z=s*1.058,j=1;
+    while(j<fairCurve.length-1&&fairCurve[j].y<z)j++;
+    var p=fairCurve[j-1],q=fairCurve[j];
+    var r=p.x+(q.x-p.x)*(z-p.y)/(q.y-p.y);
+    var y=Math.sqrt(r*r-1.058*1.058*c*c)-.012;
+    for(var k=0;k<5;k++){
+      var t=k/4,rad=1.058-.052*t*t;
+      v.push(c*rad,THREE.MathUtils.lerp(y,bladeSeat+.077*Math.cos(coneAngle)-s*rad*Math.sin(coneAngle),t),
+        THREE.MathUtils.lerp(z,s*rad*Math.cos(coneAngle)+.077*Math.sin(coneAngle),t));
+      var ix=i*5+k;
+      if(i<count&&k<4)f.push(ix,ix+1,ix+5,ix+1,ix+6,ix+5);
+    }
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(f);geo.computeVertexNormals();
+  mesh(geo,MAT.shell,0,0,0,parent);
+  var seat=new THREE.Group();seat.position.y=bladeSeat;seat.rotation.x=coneAngle;parent.add(seat);
+  cyl(1.006,1.006,.064,MAT.shell,0,.109,0,seat,96);
+  cyl(.978,.978,.032,MAT.darkSteel,0,.157,0,seat,96);
+}
 for(var pm=0;pm<3;pm++){
   var pitch=new THREE.Group();
   pitch.rotation.z=pm/3*Math.PI*2+0.5;
-  hubG.add(pitch);
+  hubG.add(pitch);socketSkirt(pitch);
   cyl(0.145,0.145,0.78,MAT.genBlue,0.28,0.58,0.56,pitch,20);
   cyl(0.068,0.068,0.47,MAT.steel,0.28,1.17,0.56,pitch,16);
   cyl(0.105,0.105,0.31,MAT.darkSteel,0.28,1.34,0.56,pitch,16).rotation.x=Math.PI/2;
@@ -2432,9 +2497,10 @@ for(var pm=0;pm<3;pm++){
 cyl(0.55,0.55,1.1,MAT.cabinetD,0,0,0.2,hubG,18).rotation.x=Math.PI/2;
 box(.67,.59,.28,MAT.cabinet,0,0,.936,hubG);
 for(var h=-1;h<=1;h++)cyl(.042,.042,.095,MAT.copper,.153*h,0,1.095,hubG,8).rotation.x=Math.PI/2;
-var spinSeam=mesh(new THREE.TorusGeometry(1.55,0.042,8,64),MAT.cabinetD,0,0,.105,hubG);
-var spinHatch=box(.38,.45,.069,MAT.cabinetD,1.39,.54,-.46,hubG);
-spinHatch.rotation.y=Math.PI/2;spinHatch.rotation.x=-.35;
+var seamZ=1.45;
+mesh(new THREE.TorusGeometry(1.379,.012,8,96),MAT.cabinetD,0,0,seamZ,hubG);
+var spinHatch=box(.31,.36,.05,MAT.cabinetD,1.41,.58,-.22,hubG);
+spinHatch.rotation.z=.39;
 for(var hb=0;hb<10;hb++){var hba=hb/10*Math.PI*2;
   cyl(0.05,0.05,0.16,MAT.steel,Math.cos(hba)*1.3,Math.sin(hba)*1.3,-0.32,hubG,8).rotation.x=Math.PI/2;}
 tag(hubG,'hub');
@@ -2484,7 +2550,7 @@ function bladeGeometry(){
       y,THREE.MathUtils.lerp(v*radius,x*st+z*ct,blend));
   }
   var NP=64, pos=[],uv=[],idx=[],colors=[];
-  var levels=[-.22,.03,.08,.14,.19,.23,.28,.315,.37,.48,.65,.85];
+  var levels=[0,.03,.08,.14,.19,.23,.28,.315,.37,.48,.65,.85];
   for(var i=0;i<=88;i++)levels.push(1.05+30.85*i/88);
   levels.push(28.98,29,29.18,29.2,29.66,29.68,31.95);
   levels.sort(function(a,b){return a-b;});
@@ -2528,26 +2594,26 @@ function bladeGeometry(){
 var sampleBladeSkin,BLADE_GEO=bladeGeometry();
 function makeBlade(){
   var g=new THREE.Group();
-  /* root barrel, pitch bearing races, seal and stud circle */
-  cyl(.892,.946,1.07,MAT.shell,0,-.075,0,g,72);
-  cyl(.91,.91,.16,MAT.cabinetD,0,.442,0,g,72);
-  cyl(.899,.91,.053,MAT.steel,0,.552,0,g,72);
-  var pb=mesh(new THREE.TorusGeometry(0.92,0.17,14,48),MAT.darkSteel,0,-0.35,0,g);
-  pb.rotation.x=Math.PI/2;
-  var pb2=mesh(new THREE.TorusGeometry(0.92,0.10,12,48),MAT.steel,0,-0.63,0,g);
-  pb2.rotation.x=Math.PI/2;
-  var seal=mesh(new THREE.TorusGeometry(0.88,0.055,9,44),MAT.black,0,0.02,0,g);
-  seal.rotation.x=Math.PI/2;
-  var boltGeo=new THREE.CylinderGeometry(0.052,0.052,0.24,6);
-  var bolts=new THREE.InstancedMesh(boltGeo,MAT.steel,40);
-  var washerGeo=new THREE.CylinderGeometry(0.085,0.085,0.028,14);
-  var washers=new THREE.InstancedMesh(washerGeo,MAT.darkSteel,40);
+  // Keep the bearing and its bolt circle outboard of the hub surface.
+  var yScale=(ROTOR_RADIUS-bladeSeat)/(32.58*Math.cos(coneAngle));
+  function course(r0,r1,start,end,mat){
+    cyl(r1,r0,(end-start)/yScale,mat,0,(start+end)/2/yScale,0,g,96);
+  }
+  course(.981,.981,.173,.23,MAT.steel);
+  course(.95,.95,.23,.264,MAT.black);
+  course(.994,.994,.264,.315,MAT.cabinetD);
+  course(.853,.867,.315,.6*yScale-.037,MAT.shell);
+  course(.867,.873,.6*yScale-.037,.6*yScale,MAT.steel);
+  var bolts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.036,.036,.045/yScale,6),MAT.steel,40);
+  var washers=new THREE.InstancedMesh(new THREE.CylinderGeometry(.046,.046,.012/yScale,16),MAT.darkSteel,40);
   var dm=new THREE.Object3D();
-  for(var i=0;i<40;i++){var ba=i/40*Math.PI*2;
-    dm.position.set(Math.cos(ba)*0.92,-0.35,Math.sin(ba)*0.92);
-    dm.rotation.set(0,ba,0); dm.updateMatrix(); bolts.setMatrixAt(i,dm.matrix);
-    dm.position.y=-0.49; dm.updateMatrix(); washers.setMatrixAt(i,dm.matrix);}
-  bolts.castShadow=true; washers.castShadow=false; g.add(bolts); g.add(washers);
+  for(var i=0;i<40;i++){
+    var ba=i/40*Math.PI*2;
+    dm.position.set(Math.cos(ba)*.925,.3495/yScale,Math.sin(ba)*.925);
+    dm.rotation.set(0,ba,0);dm.updateMatrix();bolts.setMatrixAt(i,dm.matrix);
+    dm.position.y=.321/yScale;dm.updateMatrix();washers.setMatrixAt(i,dm.matrix);
+  }
+  bolts.castShadow=true;washers.castShadow=false;g.add(bolts);g.add(washers);
   /* airfoil body */
   var skin=mesh(BLADE_GEO,MAT.blade,0,0.6,0,g);
   skin.userData.keepSeparate=true;skin.name='bladeSkin';
@@ -2566,8 +2632,7 @@ var blades=[];
 for(var bidx=0;bidx<3;bidx++){
   var holder=new THREE.Group(); holder.rotation.z=bidx/3*Math.PI*2+0.5; rotor.add(holder);
   var blade=makeBlade();
-  blade.position.y=1.55;
-  blade.rotation.x=THREE.MathUtils.degToRad(2);
+  blade.position.y=bladeSeat;blade.rotation.x=coneAngle;
   blade.scale.y=(ROTOR_RADIUS-blade.position.y)/(32.58*Math.cos(blade.rotation.x));
   holder.add(blade); blades.push(holder);
 }
@@ -4978,11 +5043,12 @@ tag(scoutDrone,'droneRescue');
 var approachG=new THREE.Group(); approachG.visible=false; scene.add(approachG);
 var discCyl=mesh(new THREE.CylinderGeometry(39.7,39.7,8,64,1,true),
   M(0xff3b30,1,0,{transparent:true,opacity:0.10,side:THREE.DoubleSide,depthWrite:false}),
-  0,TOWER_H+2.95,6.1,approachG);
-discCyl.rotation.x=Math.PI/2; discCyl.castShadow=false; discCyl.renderOrder=4;
-[2.1,10.1].forEach(function(z){
+  0,HUB_Y,HUB_Z,approachG);
+discCyl.rotation.x=Math.PI/2-SHAFT_TILT; discCyl.castShadow=false; discCyl.renderOrder=4;
+[-4,4].forEach(function(z){
   var ring=mesh(new THREE.TorusGeometry(39.7,0.16,8,72),
-    M(0xff3b30,0.7,0,{transparent:true,opacity:0.75}),0,TOWER_H+2.95,z,approachG);
+    M(0xff3b30,0.7,0,{transparent:true,opacity:.75}),0,HUB_Y+Math.sin(SHAFT_TILT)*z,HUB_Z+Math.cos(SHAFT_TILT)*z,approachG);
+  ring.rotation.x=-SHAFT_TILT;
   ring.castShadow=false;
 });
 var corridor=mesh(new THREE.CylinderGeometry(5.2,5.2,21,32,1,true),
@@ -5264,7 +5330,7 @@ var clearanceNote='<h3>들것 하강을 제외한 이유</h3>'
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
     desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 대원 체험을 시작하세요.',
-    extra:'<h3 class="act">직접 해 보기</h3><p><b>대원 체험</b>으로 정상 설비의 출입문과 내부 통로를 살펴보세요. <b>교육 자료</b>에서 전기 위험을 판단하는 연습을 하고 실제 사고 사례 4건과 비교해 보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
+    extra:'<h3 class="act">직접 해 보기</h3><p><b>대원 체험</b>으로 정상 설비의 출입문과 내부 통로를 살펴보세요. <b>교육 자료</b>에서 전원 차단 시연을 보고 실제 사고 사례 4건과 비교해 보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
     note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','elevation','nacelleFig','doeWind','oshaWind','gwoArt']},
   nacelle:{k:'외부 구조',name:'나셀 · 기계실',loc:'타워 위 · 허브 높이 95 m 구성',
@@ -5389,6 +5455,7 @@ var SRC={
   arcWind:['OSHA · 풍력설비의 감전과 아크 위험','https://www.osha.gov/green-jobs/wind-energy/electrical'],
   stored:['OSHA 1910.333 · 저장 에너지와 무전압 확인','https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333'],
   stepTouch:['OSHA · 보폭전압과 접촉전압 개념도','https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926SubpartVAppC'],
+  remoteJet:['HD Fire · 원격 방수포 전기 위험 경고','https://www.hdfire.com/wp-content/uploads/2024/07/HD-311-Remote-Controlled-Monitor-VARUN-443.pdf#page=2'],
   fireStream:['NIOSH · 전기 도체 인근 직사 주수 위험 사례','https://stacks.cdc.gov/view/cdc/163688/cdc_163688_DS1.pdf#page=7'],
   shockAid:['OSHA · 감전된 사람과의 접촉 위험','https://www.osha.gov/sites/default/files/2019-04/Basic_Electricity_Materials.pdf#page=11'],
   openings:['G+ · 풍력발전기 발판과 구조 통로 검토 (31쪽)','https://www.gplusoffshorewind.com/__data/assets/pdf_file/0010/633556/Work-at-Height-Guidelines-2nd-Edition-B31jk-web-version.pdf#page=31'],
@@ -5413,7 +5480,7 @@ var PLANS={
   desc:'개인이 제작한 교육 보조자료입니다. 기관의 공식 대응 지침이나 실기 평가에 사용하지 마세요.',
   extra:'<h3>10분 시연 순서</h3><p><b>① 3분 · 구조 찾기</b><br>부품 구성에서 주축을 고르고 다음 버튼으로 기어박스와 발전기까지 살펴봅니다.</p>'
    +'<p><b>② 3분 · 화재 위치 비교</b><br>나셀과 하부 화재를 번갈아 선택합니다. 지상 출입구가 보이지 않을 때 상부 작업자의 위치를 어떻게 확인할지 토의합니다.</p>'
-   +'<p><b>③ 4분 · 전기 위험 판단</b><br>교육 자료에서 화재·파손 시 전기 위험을 선택하세요. 장면마다 무엇에 접근하면 위험한지 짚고, 마지막에 전기 담당자에게 확인할 내용을 말해 보세요.</p>',
+   +'<p><b>③ 4분 · 화재 시 전원 차단</b><br>교육 자료에서 화재 시 전원 차단 시연을 선택하세요. 대원의 무전과 전기 담당자의 분리 조작을 보고 개방 응답과 검전 회신을 비교해 보세요.</p>',
   act:['두 발 사이에도 전압 차이가 생길 수 있을까요?','비상정지 버튼을 누른 뒤에도 전압이 남을 수 있는 이유는 무엇일까요?'],
   note:'실제 운용은 기종별 도면, 운영사 비상대응계획과 소속 기관의 승인된 절차를 확인하세요. 아래 자료는 이해를 돕는 참고 문헌입니다.',src:['v100','doeWind','oshaWind','gwoArt']},
  strategy:{k:'화재 상황 토의',name:'불이 난 위치가 달라지면?',loc:'상단 화재 메뉴 · 나셀과 하부 비교',
@@ -5439,7 +5506,7 @@ var PLANS={
 var labelBox=document.getElementById('labels');
 var LABELS=[
   {part:'blade',text:'블레이드',pos:new THREE.Vector3(),ext:true},
-  {part:'hub',text:'허브·피치',pos:new THREE.Vector3(0,TOWER_H+4.6,7.2),ext:true},
+  {part:'hub',text:'허브·피치',pos:new THREE.Vector3(0,HUB_Y+1.5,HUB_Z+1.1),ext:true},
   {part:'nacelle',text:'나셀',pos:new THREE.Vector3(0,TOWER_H+6.4,-3.4),ext:true},
   {part:'hatch',text:'바닥 해치',floor:true,pos:new THREE.Vector3(0,60.27,-3.62),ext:true},
   {part:'hatch',text:'지붕 해치',pos:new THREE.Vector3(0,TOWER_H+5.66,-3.6),ext:true},
@@ -5494,7 +5561,7 @@ function renderInfo(d,open){
     +'<button id="infoToggle" aria-expanded="'+infoOpen+'">'+(infoOpen?'접기':'설명 보기')+'</button></div>'
     +'<div class="info-body"><div class="loc">'+d.loc+'</div><p>'+d.desc+'</p>';
   if(d.extra&&d!==PARTS.overview&&d!==PLANS.guide)html+='<div class="note">교육용 예시입니다. 수치·경로·장비 설명은 현장 안전 기준이나 운용 승인을 대신하지 않습니다.</div>';
-  if(scenario!=='none'&&d===SCEN[scenario])html+='<button class="electricLink">전기 위험 판단 연습 ›</button><p>가상 방수는 현장 대응에서 전원 격리를 가정한 뒤 '+(scenario==='base'?'펌프차':'드론')+' 방수를 선택하세요. 실제 진입·방수 판단은 현장 지휘와 소속 기관 절차에 따릅니다.</p>';
+  if(scenario!=='none'&&d===SCEN[scenario])html+='<button class="electricLink">전원 차단 시연 보기 ›</button><p>시연이 끝나면 격리를 가정하고 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수를 선택할 수 있습니다. 실제 진입·방수 판단은 현장 지휘와 소속 기관 절차에 따릅니다.</p>';
   if(d.extra)html+=d.extra;
   if(d.haz){html+='<h3 class="haz">위험요인</h3><ul>'+d.haz.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
   if(d.act){html+='<h3 class="act">확인할 사항</h3><ul class="act">'+d.act.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
@@ -6207,6 +6274,7 @@ function setIsolation(on){
   var button=document.querySelector('[data-tgl=isolation]');
   button.hidden=scenario==='none';button.classList.toggle('on',on);
   button.setAttribute('aria-pressed',String(on));
+  button.lastChild.nodeValue=on?'격리 가정 해제':'전원 차단 시연';
   if(!on&&scenario!=='none'){
     toggleWater(false);toggleDroneWater(false);
     showAlert(SCEN[scenario].alert,0);
@@ -6214,7 +6282,7 @@ function setIsolation(on){
 }
 function canSpray(air){
   var reason=(ropeOn||walk.active)?'구조 시연을 먼저 종료하세요.':
-    scenario!=='none'&&!isolatedDemo?'전원 상태 미확인 · 방수 잠금 · 교육 자료에서 전기 위험 확인':
+    scenario!=='none'&&!isolatedDemo?'전원 미확인 · 방수 잠금 · 현장 대응에서 전원 차단 시연 선택':
     scenario==='base'&&air?'하부 화점에는 펌프차를 사용합니다.':
     !air&&(scenario==='nacelle'||scenario==='blade')?'상부 화점에는 드론을 사용합니다.':'';
   if(reason)showAlert(reason,3500);
@@ -6334,8 +6402,8 @@ ui('bottom').addEventListener('click',function(e){
   if(t==='zone'){toggleZone(!zoneOn);if(zoneOn)showAlert('표시된 경계는 가상 범위입니다. 현장 통제 거리로 사용하지 마세요.',3400);}
   if(t==='disc'){toggleDisc(!discOn); if(discOn)selectPart('disc');}
   if(t==='isolation'&&scenario!=='none'){
-    setIsolation(!isolatedDemo);
-    if(isolatedDemo)showAlert('전원 격리 가정 · 장비 시연 전용 · 실제 방수 허가와 무관',0);
+    if(isolatedDemo)setIsolation(false);
+    else startElectric();
   }
   if(t==='water')toggleWater(!waterOn);
   if(t==='sensitivity')changeSensitivity();
@@ -6997,8 +7065,6 @@ function addIsoDetail(clone,part,title,depth){
   }else if(part==='blade'){
     var bg=clone.getObjectByName('bladeSkin')?.parent||clone;
     exposeBladeBeam(bg);
-    for(i=0;i<40;i++){a=i/40*Math.PI*2;
-      hexBolt(bg,Math.cos(a)*0.92,-0.18,Math.sin(a)*0.92,'y',0.9);}
     g=detailGroup(bg,'루트 점검 패널 체결부',0,1.47,.852);
     mesh(new THREE.TorusGeometry(.202,.012,7,36),MAT.darkSteel,0,0,0,g);
     for(i=0;i<7;i++){
@@ -7017,15 +7083,6 @@ function addIsoDetail(clone,part,title,depth){
           back.push(idx[n],idx[n+1],idx[n+2]);
       }
       geom.setIndex(back);cover.geometry=geom;cover.material.side=THREE.DoubleSide;
-    }
-    for(i=0;i<3;i++){a=i/3*Math.PI*2+0.5;
-      var px=-Math.sin(a)*1.28,py=Math.cos(a)*1.28;
-      var ringG=detailGroup(clone,'피치 베어링 링 '+(i+1),px,py,-0.15);
-      ringG.rotation.z=a;
-      var race=mesh(new THREE.TorusGeometry(0.92,0.14,12,44),MAT.darkSteel,0,0,0,ringG);
-      race.rotation.x=Math.PI/2;
-      boltCircle(ringG,0,0.16,0,0.92,24,'y',0.72);
-      tube([[px*0.72,py*0.72,0.35],[px*0.35,py*0.35,0.55],[0,0,0.45]],0.04,MAT.cable,clone);
     }
     g=detailGroup(clone,'슬립링 브러시 블록',0,0,-1.28);
     [0.34,0.48,0.62].forEach(function(r){
@@ -10118,6 +10175,7 @@ function animate(){
       var parkLift=(viewMode==='inside'&&tourIndex===5)||viewMode==='cut';
       liftCage.position.y=scenario!=='none'?7:parkLift?27.7:26+Math.sin(t*0.14)*18;
     }
+    if(incident&&incident.demo)tickElectric(Math.min(rawDt,.25));
     if(ropeOn&&!iso.active){updateRescue(Math.min(rawDt,0.25),t);}
     if(droneWaterOn){
       hoverDrone(t);
@@ -10246,12 +10304,21 @@ function incidentHome(){
     '</div><div class="context">실제 출동 기록과 보도를 토대로 만든 토의 자료입니다. 질문과 선택지, 3D 배치는 교육용으로 각색했습니다. 실제 구조 절차는 현장별 계획을 따르세요.</div>';
   focusRecord();
 }
-function closeRecord(){
+function closeRecord(apply){
   if(!incident)return;
   clearRecord();var old=incident;incident=null;
   board.hidden=note.hidden=true;document.body.classList.remove('in-case');
   fitOverview();renderer.setSize(innerWidth,innerHeight);
   ui('resetScene').click();setLabels(old.labels);
+  if(old.demo){
+    controlSet.field.visible=controlSet.room.visible=false;
+    var assume=apply===true&&old.demo.i===4;
+    if(assume||old.demo.prior!=='none')setScenario(old.demo.fire);
+    if(assume){
+      setIsolation(true);
+      showAlert('모의 격리 · 실제 방수 허가와 무관 · 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수 선택',0);
+    }
+  }
   document.querySelector('[aria-controls="planSeg"]').focus({preventScroll:true});
 }
 function focusRecord(){
@@ -10260,44 +10327,98 @@ function focusRecord(){
 function caseBar(caption){
   return '<header><b>'+caption+'</b><button class="minor" data-do="exit">종료 ×</button></header>';
 }
-var electricalSteps=[
-  {tab:'나셀',caption:'나셀 단면 · 발전기와 제어반',view:'cut',eye:[12.2,68,1],target:[0,63,-1.8],
-   title:'날개가 멈췄다면 전기도 끊겼을까요?',
-   scene:'비상정지 후 로터가 멈췄습니다. 나셀 내부의 발전기 옆에는 전력 변환 장치가 있고, 뒤쪽에는 변압기가 있습니다.',
-   risk:'계통이나 예비 전원에서 전기가 들어올 수 있습니다. 차단 후에도 컨버터 내부 축전기에 전하가 남을 수 있습니다.',
-   ask:'무전으로 “정지 완료”만 들었습니다. 어떻게 판단할까요?',
-   choices:['멈췄으니 전기 위험도 해소됐다','전원 격리 범위와 무전압 확인 결과를 요청한다'],answer:1,
-   why:'정지 신호는 전원을 분리하지 못할 수 있습니다. 설비별 방전 절차와 검전 결과를 전기 담당자에게 확인하세요. 경과 시간만으로 판단하지 않습니다.',
-   src:['powerRule','stored','fireWind']},
-  {tab:'전기실',caption:'하부 전기실 · 배전반과 케이블',view:'xray',eye:[5.9,3.5,4.2],target:[0,1.94,-.25],
-   title:'배전반에서 연기가 나면?',
-   scene:'타워 하부 배전반에서 연기가 나고 케이블 피복이 손상됐다는 신고입니다. 외함 밖에서는 불꽃이 보이지 않습니다.',
-   risk:'손상된 절연부에서 전기 아크가 생기면 직접 만지지 않아도 강한 열과 압력으로 다칠 수 있습니다.',
-   ask:'차단 여부를 모를 때 우선할 일은?',
-   choices:['접근을 통제하고 운영사에 전기 위험 확인을 요청한다','배전반 문을 열어 내부 상태를 확인한다'],answer:0,
-   why:'반을 열거나 스위치를 임의로 조작하지 마세요. 전압이 걸린 도체 근처에서는 직사 물줄기를 통해 감전될 수 있습니다. 임의 방수를 보류하고 지휘부에 알립니다. 방화복만으로 전기 위험이 해소되지 않습니다.',
-   src:['arcWind','fireWind','fireStream','powerRule']},
-  {tab:'파손',caption:'타워 기초 · 손상된 케이블 가정',view:'outside',eye:[4.3,2.8,7.4],target:[0,1.68,1.2],
-   title:'전선을 만지지 않아도 감전될까요?',
-   scene:'출입구 옆 손상된 케이블에서 땅으로 전류가 흐른다고 가정합니다. 금속 출입문 옆에 작업자가 쓰러졌다는 신고입니다.',
-   risk:'보폭전압은 두 발 사이의 전압 차이입니다. 접촉전압은 손이 닿은 금속과 발밑 지면 사이의 전압 차이입니다.',
-   ask:'대원에게 어떤 위험을 알릴까요?',
-   choices:['전선만 피하면 금속 문을 잡아도 된다','주변 지면과 금속 문, 작업자도 감전 경로가 될 수 있다'],answer:1,
-   why:'사람과 차량의 접근을 통제하세요. 전류가 흐를 가능성이 있는 작업자나 금속 부재에 직접 손대지 않습니다. 현장 전기 담당자와 위험 구역을 확인합니다. 화면은 실제 전압 분포나 안전거리를 표시하지 않습니다.',
-   src:['stepTouch','shockAid','arcWind']},
-  {tab:'보고',caption:'현장 전경 · 통제와 정보 공유',view:'outside',eye:[62,36,97],target:[0,34,0],
-   title:'“차단했습니다” 다음에 물을 것은?',
-   scene:'운영사에서 일부 회로를 차단했다고 연락했습니다. 어떤 설비가 여전히 전원에 연결됐는지 불분명합니다.',
-   risk:'차단한 구간과 작업할 구간이 다를 수 있습니다. 원격 재가동이나 다른 전원에서의 역송전 가능성도 확인해야 합니다.',
-   ask:'현장 지휘부에 무엇을 보고할까요?',
-   choices:['확인한 구간과 아직 확인하지 못한 구간을 구분한다','전원 차단 연락을 받았으니 전 구역 접근 가능으로 보고한다'],answer:0,
-   why:'누가 언제 어디까지 확인했는지 공유하세요. 전기 위험을 통제한 뒤에도 연기, 구조 손상, 회전체와 낙하 위험은 따로 평가합니다.',
-   src:['powerRule','stored','fireWind']}
+// Two separate locations. The console is a schematic, never a real switching diagram.
+var controlSet;
+function buildControlSet(){
+  var field=new THREE.Group(),room=new THREE.Group();
+  scene.add(field,room);field.position.set(33,.75,2);room.position.set(48,8,35);
+  var crew=firefighter(0xff792b),tech=maintenanceWorker();
+  field.add(crew);room.add(tech);tech.rotation.y=Math.PI;
+  var ink=M(0x132937,.42,.16),slate=M(0x405d70,.45,.27),pale=M(0xb7cad2,.53,.12);
+  var amber=M(0xff9c24,.48,.09),rubber=M(0x111c21,.75,0);
+  box(6,.8,6,MAT.grate,0,-.4,0,field);
+  [-1.33,1.33].forEach(function(x){
+    box(.43,.065,.43,rubber,x,.033,.62,field);
+    cyl(.051,.174,.59,MAT.orange,x,.36,.62,field);
+    cyl(.086,.105,.084,pale,x,.46,.62,field);
+  });
+  box(2.67,.09,.019,amber,0,.60,.62,field);
+  for(var i=-6;i<7;i++)box(.089,.091,.021,ink,i*.194,.60,.62,field).rotation.z=-.47;
+  walkSign('접근 통제',.83,.218,-.67,.61,.645,0,field,'#a63523');
+  var radio=crew.userData.parts.elbowR;
+  box(.077,.155,.059,ink,0,-.332,.039,radio);
+  cyl(.008,.011,.106,rubber,0,-.456,.049,radio);
+  // Independent operator room, not the burning turbine cabinet.
+  box(12,.12,10,MAT.grate,0,-.06,1,room);
+  box(12,6,.15,ink,0,2.8,-1,room);
+  box(6,6,.14,slate,-2.7,2.8,1,room).rotation.y=Math.PI/2;
+  box(12,.16,.12,slate,0,.08,-.88,room);
+  for(var i=-5;i<6;i++)box(.018,5,.02,slate,i*.79,2,-.91,room);
+  for(var i=-1;i<=1;i++){
+    box(1.55,2.18,.46,slate,1.57*i,1.09,-.67,room);
+    box(1.51,2.08,.06,ink,1.57*i,1.09,-.418,room);
+    box(1.50,.76,.036,slate,1.57*i,.452,-.375,room);
+    for(var n=0;n<6;n++)box(.76,.019,.012,ink,1.57*i,.24+n*.057,-.35,room);
+    box(.034,.18,.037,pale,1.57*i+.643,.68,-.34,room);
+    if(i){
+      for(var j=0;j<4;j++){
+        box(1.21,.215,.056,slate,i*1.57,1.06+j*.262,-.373,room);
+        for(var k=0;k<5;k++)cyl(.023,.023,.04,k===0?amber:pale,i*1.57-.47+k*.112,1.06+j*.262,-.333,room).rotation.x=Math.PI/2;
+      }
+    }
+  }
+  walkSign('WTG 01   /   운영사 제어실',1.38,.185,0,1.962,-.37,0,room);
+  walkSign('원격 차단',.55,.159,-.297,1.01,-.363,0,room,'#325168');
+  box(.239,.169,.03,rubber,.365,1.01,-.357,room);
+  var key=box(.193,.128,.048,amber,.365,1.01,-.321,room);
+  var canvas=document.createElement('canvas');canvas.width=960;canvas.height=420;
+  var tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  mesh(new THREE.PlaneGeometry(1.39,.615),new THREE.MeshBasicMaterial({map:tex}),0,1.504,-.364,room);
+  var last=-1;
+  function draw(mode){
+    if(last===mode)return; last=mode;
+    var c=canvas.getContext('2d'),mint='#77f3d9',gold='#ffc569';
+    c.fillStyle='#061927';c.fillRect(0,0,960,420);
+    c.lineWidth=11;c.lineCap='round';c.textBaseline='middle';c.textAlign='center';
+    function text(str,x,y,size,color){c.fillStyle=color;c.font='bold '+size+'px sans-serif';c.fillText(str,x,y);}
+    function path(x,y,x2,y2,color){c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
+    text(['전원 상태 미확인','개방 응답 · 검전 대기','재투입 방지 보고','지정 구간 검전 회신'][mode],480,66,62,mode===3?mint:gold);
+    ['계통','예비'].forEach(function(src,i){
+      var y=186+i*89,cut=mode>i;
+      text(src,115,y,45,'#daeaf6');path(197,y,348,y,gold);
+      path(348,y,468,y-(cut?58:0),cut?mint:gold);path(480,y,677,y,'#9daebc');
+    });
+    path(677,186,677,275,'#9daebc');path(677,230,746,230,'#9daebc');
+    text('01호기',838,230,44,'#e5efff');
+    text(['방수 보류','예비전원 별도 확인','잔류전하 처리 · 검전 대기','확인 범위 밖 접근 통제'][mode],480,366,48,mode===3?mint:gold);
+    tex.needsUpdate=true;
+  }
+  return {field:field,room:room,crew:crew,tech:tech,key:key,draw:draw};
+}
+var powerScenes=[
+  ['화점','회전이 멎어도 전압이 남을 수 있습니다',5,
+   '지휘대가 화점과 파손 전선을 멀리서 살핍니다. 전원 상태가 확인될 때까지 충전된 설비로 보고 접근과 방수를 보류합니다.',
+   '발전기 정지와 전기적 격리는 다릅니다. 계통에서 전기가 들어오거나 예비 전원과 축전기에 에너지가 남을 수 있습니다.'],
+  ['통제','대원이 통제선에서 무전합니다',7,
+   '“운영사, 01호기 화재입니다. 전원 분리와 재투입 방지를 요청합니다. 확인 구간과 미확인 구간을 회신해 주세요.”',
+   '대원은 배전반을 열지 않습니다. 아크의 열·압력, 손상된 케이블 주변의 보폭전압과 금속부의 접촉전압을 경계합니다.'],
+  ['차단','전기 담당자가 계통을 분리합니다',8,
+   '조작 권한이 있는 전기 담당자가 별도 제어실에서 설비 번호와 전원 계통을 대조하고, 연계 차단기에 개방 명령을 보냅니다.',
+   '원격 조작 설비가 있는 경우의 예입니다. 차단기의 개방 응답만으로 무전압을 입증할 수 없습니다. 응답이 없으면 통제를 유지합니다.'],
+  ['검전','현장 확인 결과를 기다립니다',9,
+   '전기 담당자가 예비 전원과 역송전 경로까지 분리하고 재투입을 막습니다. 잔류전하를 처리한 뒤 안전하게 접근 가능한 지정 지점에서 검전합니다.',
+   '현장 전기팀의 잠금·표지, 자동 재투입 차단 및 검전 절차를 회신으로 요약했습니다. 검전할 수 없는 곳은 계속 충전 상태로 봅니다.'],
+  ['보고','무인 방수도 별도로 판단합니다',0,
+   '“전기팀 보고. 01호기 지정 구간에서만 무전압 확인. 그 밖의 구간은 접근 통제 유지.” 확인자·시각·검전 지점·결과를 기록합니다.',
+   '원격 방수포와 드론은 대원의 노출을 줄입니다. 하지만 직사 물줄기가 전류 경로가 될 수 있고 주변 지면·금속부도 위험합니다. 계류선·급수 호스도 확인 대상입니다. 이 드론의 활선 방수 적합성은 검증되지 않았습니다.']
 ];
 function startElectric(){
-  if(!openBoard())return;
-  incident.answers=[];
-  electricStep(0);
+  var prior=scenario;
+  if(incident||!openBoard())return;
+  if(!controlSet)controlSet=buildControlSet();
+  incident.demo={prior:prior,fire:prior==='none'?'base':prior,paused:false};
+  scenario=incident.demo.fire;placeFire(scenario);
+  powerStep(0);
 }
 function electricalSources(keys){
   return '<details class="electroRefs"><summary>근거 자료 보기</summary>'+keys.map(function(key){
@@ -10317,47 +10438,65 @@ function contactIllustration(){
     <g fill="#ffda9d" font-size="13" font-weight="bold" text-anchor="middle"><text x="82" y="135">보폭전압 · 발과 발</text><text x="246" y="135">접촉전압 · 손과 발</text></g>
   </svg>`;
 }
-function electricStep(i){
-  incident.page=i;
-  var s=electricalSteps[i];
-  setView(s.view);watchIncident(s.eye,s.target);
-  note.textContent='교육 가정 · '+s.caption;
-  var nav=electricalSteps.map(function(p,n){
-    return '<button data-step="'+n+'" class="'+(incident.answers[n]?'passed':'')+'"'+(n===i?' aria-current="step"':'')+'>'+(n+1)+' '+p.tab+'</button>';
-  }).join('');
-  board.innerHTML=caseBar('화재·파손 시 전기 위험')+'<nav class="electroNav" aria-label="전기 위험 학습 순서">'+nav+'</nav>'+
-    '<h2>'+s.title+'</h2><p>'+s.scene+'</p><div class="electroRisk">'+s.risk+'</div>'+(i===2?contactIllustration():'')+'<h3>'+s.ask+'</h3><div class="stack">'+
-    s.choices.map(function(c,n){return '<button aria-pressed="false" data-pick="'+n+'">'+c+'</button>';}).join('')+
-    '</div><div hidden class="feedback electroReply" role="status"></div><footer hidden><button class="primary" data-do="next"></button></footer>'+electricalSources(s.src);
-  if(incident.answers[i])electricAnswer(s.answer,false);
-  focusRecord();
+function powerStep(i){
+  var d=incident.demo,s=powerScenes[i],a=controlSet;
+  d.i=i;d.sec=0;
+  a.room.visible=i===2||i===3;a.field.visible=i===1;
+  var eye,aim,f=Math.max(1,1.12/camera.aspect);
+  if(a.room.visible||a.field.visible){
+    var pos=(i===1?a.field:a.room).position;
+    aim=pos.clone().add(new THREE.Vector3(i===1?0:.03,i===1?.91:i===2?1.13:1.46,i===1?0:i===2?.06:-.26));
+    eye=aim.clone().add((i===1?new THREE.Vector3(1.3,.53,2.8):i===2?new THREE.Vector3(-1.31,.34,2.42):new THREE.Vector3(-.84,.14,1.49)).multiplyScalar(f));
+  }else{
+    aim=fireFX.position.clone();aim.y+=.98;
+    eye=aim.clone().add((scenario==='base'?new THREE.Vector3(11,2.5,6):scenario==='blade'?new THREE.Vector3(9,4,14):new THREE.Vector3(12,4,-9)).multiplyScalar(f));
+  }
+  watchIncident(eye.toArray(),aim.toArray());
+  var name={base:'하부 전기실',blade:'블레이드',nacelle:'나셀'}[d.fire];
+  note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  위치 예시','운영사 전기 담당자 · 별도 제어실','현장 전기팀 → 제어실  /  모의 회신',name+' 화재  /  방수 보류'][i];
+  board.innerHTML=caseBar('전원 차단 행동 시연')+
+    '<div class="powerFlow">'+powerScenes.map(function(row,n){return '<span class="'+(n===i?'current':n<i?'done':'')+'">'+(n+1)+' '+row[0]+'</span>';}).join('')+'</div>'+
+    '<div class="powerProgress"><i></i></div><h2>'+s[1]+'</h2>'+
+    '<b id="switchStatus" role="status"></b><p>'+s[3]+'</p>'+
+    (i<4?'<div class="drillActions"><button data-do="rewind">장면 다시 보기</button><button class="primary" data-do="pause">'+(d.paused?'계속 재생':'일시 정지')+'</button></div>':
+    '<div class="drillActions"><button data-do="rewind">처음부터</button><button class="primary" data-do="apply">격리 가정 후 화재로 복귀</button></div>')+
+    '<div class="electroRisk">'+s[4]+'</div>'+
+    (i===1?contactIllustration():i===4?'<p>모의 격리를 적용해도 물은 자동으로 나오지 않습니다. 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수를 따로 선택하세요.</p>':'')+
+    '<div class="context">교육용 예시입니다. 실제 현장에서는 기종별 비상계획과 현장 지휘, 소속 기관 절차에 따라 낙하·화재·전기 위험과 장비 사용 조건을 함께 확인하세요.</div>'+
+    electricalSources(['fireWind','powerRule','stored','arcWind','stepTouch','fireStream','remoteJet']);
+  d.meter=board.querySelector('.powerProgress i');d.status=ui('switchStatus');
+  posePower();focusRecord();
 }
-function electricAnswer(n,scroll){
-  var i=incident.page,s=electricalSteps[i],right=n===s.answer;
-  incident.answers[i]=right;
-  board.querySelector('[aria-current=step]').classList.toggle('passed',right);
-  var fb=board.querySelector('.electroReply'),foot=board.querySelector('footer');
-  board.querySelectorAll('[data-pick]').forEach(function(el){
-    el.setAttribute('aria-pressed',String(+el.dataset.pick===n));el.classList.toggle('good',right&&+el.dataset.pick===n);
-  });
-  fb.hidden=false;fb.classList.toggle('good',right);
-  fb.textContent=(right?'맞습니다. ':'다시 판단해 보세요. ')+s.why;
-  foot.hidden=!right;
-  var next=(i+1)%electricalSteps.length;
-  while(next!==i&&incident.answers[next])next=(next+1)%electricalSteps.length;
-  foot.firstChild.textContent=next===i?'현장 보고 예시 보기 ›':'다음 · '+electricalSteps[next].tab+' ›';
-  foot.firstChild.dataset.next=next;
-  if(scroll)(right?foot:fb).scrollIntoView({block:'nearest'});
+function posePower(){
+  var d=incident.demo,t=d.sec,i=d.i,a=controlSet,span=powerScenes[i][2];
+  d.meter.style.transform='scaleX('+((i+(span?t/span:1))/5)+')';
+  var msg='화점 관찰 · 방수 대기';
+  if(i===1||i===2||i===3){
+    var ff=i===1,g=ff?a.crew:a.tech,parts=g.userData.parts,end=ff?2.5:3;
+    var u=i===3?1:smooth(.15,end,t),move=4*u*(1-u);
+    g.position.set(ff?.17:.53,0,(ff?.06:.205)-(ff?1.21:-.94)*(1-u));
+    demoStride(g,u*(ff?1.21:.94),move,0);
+    var hand=ff?smooth(2.3,3.17,t)-smooth(6.1,6.88,t):i===2?smooth(3.85,4.76,t)-smooth(5.3,6.17,t):0;
+    var arm=parts.armR,elbow=parts.elbowR;
+    arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,ff?-.51:-1.05,hand);
+    elbow.rotation.x=THREE.MathUtils.lerp(elbow.rotation.x,ff?-2.27:-.748,hand);
+    arm.rotation.z*=1-hand;
+    g.userData.head.rotation.y=ff?-.27*hand:.42*u;
+    if(ff)msg=t<2.4?'통제선 바깥에서 정지':'무전 · 운영사에 격리 요청';
+    else{
+      var mode=i===2?(t<4.95?0:1):(t<5.3?2:3);
+      a.draw(mode);a.key.position.z=-.321-.018*(smooth(4.73,4.97,t)-smooth(5.15,5.4,t))*(i===2?1:0);
+      msg=['01호기 확인 · 계통 연결 상태 확인 중','계통 개방 응답 · 아직 검전 전','모의 회신 · 예비 전원 분리 및 재투입 방지','모의 회신 · 지정 구간만 무전압 확인'][mode];
+    }
+  }else if(i===4)msg='격리 보고 ≠ 진입·방수 허가';
+  if(d.status.textContent!==msg)d.status.textContent=msg;
 }
-function electricSummary(){
-  note.textContent='교육용 예시 · 실제 통제 거리 표시 없음';
-  setView('outside');watchIncident([62,36,97],[0,34,0]);
-  board.innerHTML=caseBar('전기 위험 판단 · 4개 장면 완료')+
-    '<h2>현장 보고 연습</h2><div class="electroRisk">“로터 정지는 확인했습니다. 하부 배전반과 출입구 주변의 무전압은 확인되지 않았습니다. 접근을 통제하고 전기 담당자의 확인을 요청했습니다.”</div>'+
-    '<h3>운영사 전기 담당자에게 물을 세 가지</h3><p>① 계통과 예비 전원은 어디까지 분리했고, 전압이 남은 구간은 어디입니까?</p><p>② 원격·자동 재투입 방지 조치와 잔류전하 처리는 완료됐습니까?</p><p>③ 누가 언제 어느 지점에서 검전했으며, 접근을 제한할 구간은 어디입니까?</p>'+
-    '<div class="context">전기 조작과 검전은 권한이 있는 전기 담당자의 업무입니다. 현장 지휘와 소속 기관 절차, 기종별 비상대응계획을 따르세요. 전기 상태만으로 진입이나 방수를 결정할 수 없습니다.</div>'+
-    '<footer><button data-do="again">다시 연습</button><button class="primary" data-do="exit">전경으로</button></footer>'+electricalSources(['powerRule','fireWind','arcWind','stored','stepTouch','shockAid','fireStream']);
-  focusRecord();
+function tickElectric(dt){
+  var d=incident.demo;
+  if(d.paused||d.i===4||document.hidden)return;
+  d.sec+=dt;
+  if(d.sec>=powerScenes[d.i][2])powerStep(d.i+1);
+  else posePower();
 }
 function recordView(kind){
   var f=incident.file;
@@ -10417,10 +10556,13 @@ board.onclick=function(e){
   var btn=e.target.closest('button');if(!incident||!btn)return;
   var d=btn.dataset,k=d.do;
   if(k==='exit')return closeRecord();
-  if(d.step!==undefined)return electricStep(+d.step);
-  if(d.pick!==undefined)return electricAnswer(+d.pick,true);
-  if(k==='next')return +d.next===incident.page?electricSummary():electricStep(+d.next);
-  if(k==='again')return startElectric();
+  if(incident.demo){
+    var demo=incident.demo;
+    if(k==='rewind'){demo.paused=false;powerStep(demo.i===4?0:demo.i);}
+    if(k==='pause'){demo.paused=!demo.paused;btn.textContent=demo.paused?'계속 재생':'일시 정지';}
+    if(k==='apply'&&demo.i===4)closeRecord(true);
+    return;
+  }
   if(k==='list')return incidentHome();
   if(d.open!==undefined)return recordStep(+d.open,0);
   if(d.answer!==undefined){
@@ -10446,6 +10588,12 @@ if(['internal','external','clearance','rigging','lift','boarding'].includes(init
   startElectric();
 }else if(initialEquipment==='cases'||initialRecord>=0){
   incidentHome();if(initialRecord>=0)recordStep(initialRecord,0);
+}else if(initialEquipment==='joint'){
+  var gapView=Math.max(1,1.26/camera.aspect);
+  manualCamera();setLabels(false);
+  camera.position.set(6.55*gapView,HUB_Y+.54*gapView,HUB_Z-1.24-.84*gapView);
+  controls.target.set(0,HUB_Y,HUB_Z-1.24);controls.update();
+  renderInfo(PARTS.hub,false);
 }else if(initialEquipment==='rotor') {
   var fit=Math.max(1,1.10/camera.aspect);
   manualCamera();flyTo([20*fit,63+6.2*fit,1+20*fit],[0,63,1]);

@@ -28,17 +28,23 @@ window.checkCases=function(){
  act('exit');
  test(!incident&&!ropeOn&&truck.visible&&ambulance.visible&&kitLine.visible&&dropKit.visible,'close');
  ui('electricMenu').click();
- for(let i of [0,1,2,3]){
-   test(incident.page===i && !waterOn && !droneWaterOn && !ropeOn,'power '+i);
-   const ok=electricalSteps[i].answer;
-   hit('[data-pick="'+(1-ok)+'"]');
-   test(board.querySelector('footer').hidden,'no skipping');
-   hit('[data-pick="'+ok+'"]');
-   test(!board.querySelector('footer').hidden,'feedback');
-   act('next');
+ test(!board.querySelector('[data-pick]')&&scenario==='base','demo instead of quiz');
+ act('pause');tickElectric(3);test(incident.demo.sec===0,'pause');act('pause');
+ for(let i=0;i<4;i++){
+   test(incident.demo.i===i&&!isolatedDemo&&!waterOn&&!droneWaterOn,'locked until end');
+   test(!board.querySelector('[data-do=apply]'),'no skipping');
+   test(controlSet.field.visible===(i===1)&&controlSet.room.visible===(i>=2),'set '+i);
+   tickElectric(powerScenes[i][2]);
  }
- test(board.innerText.includes('현장 보고 연습'),'briefing');
- act('again');test(!incident.answers.length,'restart');act('exit');
+ test(board.innerText.includes('무인 방수'),'report');
+ act('rewind');test(incident.demo.i===0,'restart');act('exit');
+ test(!incident&&scenario==='none'&&!controlSet.room.visible&&!controlSet.field.visible,'close');
+ setScenario('blade');infoEl.querySelector('.electricLink').click();
+ tickElectric(5);tickElectric(7);tickElectric(5);
+ test(controlSet.key.position.z<-.33,'operator reaches control');
+ act('exit');
+ test(!incident&&scenario==='blade'&&!isolatedDemo&&!controlSet.room.visible,'abort');
+ setScenario('none');
  startGroundTransfer();
  ui('routePanel').querySelector('[data-cond=smoke]').click();
  test(rescuePaused&&rescueRoute==='ground'&&ui('playStage').disabled,'smoke hold');
