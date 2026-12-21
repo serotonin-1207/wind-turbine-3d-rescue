@@ -9,7 +9,12 @@
 
 장비 동작을 바로 보려면 [5단계 굴착](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=5), [22단계 하부 타워](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=22), [26단계 나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=26), [31단계 로터](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=31)를 선택합니다. 3D 화면의 재생 막대를 움직이면 해당 단계에서 원하는 순간을 볼 수 있습니다. 동작 줄이기 환경에서는 단계 다시 보기를 누르면 움직입니다.
 
-[ACCIONA의 엘 코르티호 영상](https://www.youtube.com/watch?v=fI6BMVw_B-Y&t=12s)에서 굴착면과 적치 위치, 격자 붐과 보조 지지대를 살펴보고 [The Big Head Films 시공 영상](https://www.youtube.com/watch?v=rI7GRfhcQbk&t=318s)의 도르래와 인양구를 참고했습니다. 엘 코르티호는 날개를 개별 설치하며 이 모형의 로터 조립 예시는 아래 Mammoet 사례를 참고했습니다. 굴착은 장비의 세 차례 동작에 맞춰 나머지 토공을 압축합니다. 로프는 기하학적으로 연결한 선입니다. 지반 안정성, 정격 하중과 장력, 풍속이나 줄걸이의 적합성을 검증하는 도구로 쓸 수 없습니다.
+[ACCIONA의 엘 코르티호 영상](https://www.youtube.com/watch?v=fI6BMVw_B-Y&t=12s)에서 굴착면과 적치 위치, 격자 붐과 보조 지지대를 살펴보고 [The Big Head Films 시공 영상](https://www.youtube.com/watch?v=rI7GRfhcQbk&t=318s)의 도르래와 인양구를 참고했습니다. 엘 코르티호는 날개를 개별 설치하며 이 모형의 로터 조립 예시는 아래 Mammoet 사례를 참고했습니다. 5단계에서는 버킷이 지나간 곳만 굴착합니다. 이후 반복 굴착과 잔토 반출을 생략하고 6단계에서 굴착이 끝난 현장을 보여 줍니다.
+
+- **버킷 추적**을 누르면 날 끝과 버킷 바닥을 따라갑니다. 한 번의 작업을 480개 구간으로 나눠 지표면 높이를 갱신하고, 깎인 부피로 버킷과 낙하 중인 흙, 쌓인 흙의 양을 계산합니다. 지반 붕괴와 팽창은 생략했습니다.
+- **인양부 추적**을 누르면 훅과 부재를 가까이 볼 수 있습니다. 22·24·25·26·31·32단계에서 재생 막대를 중간에 놓고 **가정 질량**을 바꿔 같은 시점의 장력과 흔들림을 비교하세요. 질량을 바꾸면 일시정지됩니다.
+- [cannon-es 0.20.0](https://github.com/pmndrs/cannon-es)로 1/90초마다 매달린 질점에 중력과 이동 관성, 횡풍, 유도력, 와이어의 탄성·감쇠력을 적용합니다. 훅별 하중은 각 와이어 묶음의 합력입니다. 부재 회전과 장비 경로, 주·보조 훅의 하중 분배는 미리 정했습니다. 시간과 치수, 질량과 강성은 설명용 가정값입니다. 실제 인양 계획이나 안전 판정에 사용할 수 없습니다.
+- [Poly Haven](https://polyhaven.com/license) CC0 자료인 [흙](https://polyhaven.com/a/brown_mud_rocks_01), [작업로](https://polyhaven.com/a/rocky_trail), [초지](https://polyhaven.com/a/aerial_grass_rock), [하늘](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)을 HTML에 포함했습니다. 재생 중 외부 리소스를 내려받지 않습니다.
 
 상단 **건설 과정**에서 육상 풍력의 중력식 기초와 로터 지상 조립 예시를 35단계로 살펴봅니다. 단계 목록, 이전·다음, 진행 막대, 단계 다시 보기, 연속 재생, 일시정지, 0.5/1/2배속과 시점 복원을 지원합니다. 20단계에서 **기초 단면**을 누르면 되메운 땅 아래 철근과 매입물을 볼 수 있습니다. 35단계까지 진행한 뒤에도 단면을 열 수 있습니다. 훈련장 복귀 또는 Esc로 닫습니다.
 

@@ -13,12 +13,33 @@ inject("return {open,frame,fit,get active()", """window.getBuild=(n,t,expr)=>{
  pose();world.updateMatrixWorld(true);return eval(expr)
 };return {open,frame,fit,get active()""")
 inject("return top.y-hitch.y-1.12", """if(top.y-hitch.y<1.12)throw Error('hook above boom '+[i,time]);
- if(Math.hypot(top.x-hitch.x,top.z-hitch.z)>.001)throw Error('hoist misalignment');
+ const shift=drift||new V();
+ const flex=Math.hypot(top.x-hitch.x+shift.x,top.z-hitch.z+shift.z);
+ if(flex>.075||(!force&&flex>1e-5))throw Error('hoist misalignment');
+ window.maxFlex=Math.max(window.maxFlex||0,flex);
+ for(const cable of cables){
+   const actual=at(0,1,0).applyQuaternion(cable.quaternion).multiplyScalar(cable.scale.y);
+   const expected=hitch.clone().add(at(0,1.12,0)).sub(top);
+   if(actual.distanceTo(expected)>.0001)throw Error('wire not attached '+[i,time,actual.distanceTo(expected),actual.toArray(),expected.toArray()]);
+ }
  window.minClear=Math.min(window.minClear||999,top.y-hitch.y-1.12);
  return top.y-hitch.y-1.12""")
-inject("const out=lip.getWorldPosition(new V());","""const out=lip.getWorldPosition(new V());
- window.digCheck={load,y:out.y,turn:house.rotation.y,pile:mound.scale.y};
- """)
+inject("const m3=v=>", """const out=lip.getWorldPosition(new V());
+ window.digCheck={held,y:out.y,turn:house.rotation.y,pile:pileVol,total:totals[goal],flying};
+ if(Math.abs(held+pileVol+flying-totals[goal])>1e-7)throw Error('volume mismatch');
+ window.profileCheck=()=>{
+   let count=0,volume=0,sig=0;
+   for(let j=0;j<points.count;j++){
+     const x=points.getX(j),z=points.getZ(j),y=points.getY(j);
+     if(!y)continue;
+     if(y>0||x< -8.8||x> -3||Math.abs(z)>2.16)throw Error('remote terrain changed');
+     count++;sig+=j*y;
+     volume-=y*Math.hypot(x,z)*tau/sectors*8.997/rings
+   }
+   if(Math.abs(volume-totals[goal])>1e-5)throw Error('excavated volume');
+   return [count,sig]
+ };
+ const m3=v=>""")
 with sync_playwright() as w:
     b=w.chromium.launch(channel="chrome",args=["--enable-unsafe-swiftshader"])
     q=b.new_page(viewport={"width":1050,"height":680},device_scale_factor=.54)
@@ -34,8 +55,9 @@ with sync_playwright() as w:
      let minTip=Infinity,ground=[],release=[];
      check(pose(4,0,"(()=>{const ray=new THREE.Raycaster(at(-6,10,0),at(0,-1,0));return ray.intersectObjects(cover,true).length===0})()"),'road across excavation');
      check(pose(20,1,"carriers.userData.axles.every(o=>Math.abs(o.position.y-.54)<.0001)"),'floating wheels');
-     for(let j=0;j<=120;j++){
-       for(const n of [20,21,23,24,25,30,31])pose(n,j/120);
+     for(const n of [20,21,23,24,25,30,31])for(let j=0;j<=120;j++){
+       pose(n,j/120);
+       if(n!==30)continue;
        minTip=Math.min(minTip,pose(30,j/120,'wheel.position.y+at(0,-ROTOR_RADIUS,ROTOR_RADIUS*Math.tan(coneAngle)).applyAxisAngle(at(1,0,0),wheel.rotation.x).y'));
      }
      for(const n of [21,23,24,25]){
@@ -43,12 +65,50 @@ with sync_playwright() as w:
      }
      for(let j=0;j<3;j++){
        pose(4,(j+.16)/3);ground.push(digCheck.y);
-       pose(4,(j+.53)/3);check(digCheck.load>.98&&digCheck.y>2,'load');
-       pose(4,(j+.8)/3);release.push(digCheck.pile);check(digCheck.load<.001&&digCheck.turn>1.55,'dump');
+       pose(4,(j+.53)/3);check(digCheck.held>.35&&digCheck.y>2,'load');
+       pose(4,(j+.8)/3);check(digCheck.held<.001&&digCheck.turn>1.55&&digCheck.flying>0,'dump');
+       pose(4,(j+.91)/3);release.push(digCheck.pile);check(digCheck.flying===0,'landing');
      }
      check(release[2]>release[1]&&release[1]>release[0]&&ground[0]<0&&ground[2]<ground[1],'soil cycle');
      check(minTip>3.9&&pose(31,1,'wheel.position.distanceTo(at(0,HUB_Y,HUB_Z))')<1e-6,'rotor');
-     return {minTip,minClear,ground,release}
+     pose(4,0);check(profileCheck()[0]===0,'clean reset');
+     pose(4,.007);check(profileCheck()[0]===0,'before contact');
+     pose(4,.12);const pass=profileCheck();
+     check(pass[0]>100,'no soil cut');
+     pose(4,.315);check(profileCheck()[1]===pass[1],'cut during swing');
+     pose(4,1);const final=profileCheck();
+     check(final[0]>pass[0]&&final[0]<8000,'local cut');
+     pose(4,.12);check(profileCheck()[1]===pass[1],'rewind');
+     pose(4,1);check(profileCheck()[1]===final[1],'repeat');
+     let response=[],peakSway=0;
+     for(const n of [21,23,24,25,30,31]){
+       let prev=0;
+       for(const load of [60,100,140]){
+         document.querySelector('#loadMass').value=load;
+         const state=pose(n,.28,'[sample.tension,sample.extension,sample.drift.length(),sample.kg]');
+         check(state[0]>prev&&state[1]>0&&state[2]>0,'load response '+n);
+         prev=state[0];
+         if(n===25)response.push(state);
+         const peak=pose(n,.43,`suspended(i).reduce((mx,frame)=>{
+           if(!(frame.tension>=0&&frame.tension<1.25*9.81*frame.kg))throw Error('rope force '+i);
+           return Math.max(mx,Math.hypot(frame.drift.x,frame.drift.z)*UNIT_M)
+         },0)`);
+         peakSway=Math.max(peakSway,peak);
+         if(n!==30)check(pose(n,1,'sample.drift.length()<1e-6&&sample.tension===0'),'unload '+n);
+       }
+     }
+     check(peakSway<2,'uncontrolled sway');
+     check(response[0][2]!==response[2][2]&&response[0][1]<response[2][1],'deflection');
+     check(maxFlex>0,'no load reaction');
+     return {minTip,minClear,maxFlex,ground,release,pass,final,response,peakSway}
     }"""))
+    q.locator('#bList').select_option('25')
+    q.locator('#bMotion').fill('280')
+    q.locator('#bFocus').click()
+    q.locator('#loadMass').fill('80')
+    assert q.locator('#loadReadout').inner_text()=='62.4 t'
+    assert q.locator('#bList').input_value()=='25'
+    q.locator('#bFit').click()
+    assert q.locator('#bFocus').get_attribute('aria-pressed')=='false'
     assert not errors,errors
     b.close()
