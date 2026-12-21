@@ -791,6 +791,9 @@ body.iso #info.collapsed .info-head{position:static}
 #jetPanel{position:fixed;left:50%;bottom:calc(var(--foot) + 12px);transform:translateX(-50%);z-index:12;
   padding:8px 9px 9px;text-align:center;background:#0e2436f5;border:1px solid #73ddda8c;border-radius:14px;
   box-shadow:0 6px 22px #00101a38;white-space:nowrap;font-size:13px;color:#9af3e7;font-weight:700}
+#jetPanel.preview{border-color:#f6b558;color:#ffda98}
+#jetPanel.preview span{display:block;white-space:normal;word-break:keep-all}
+body.ui-hidden:has(#jetPanel.preview:not([hidden])) #alert.show{display:block!important;top:12px}
 #jetPanel div{display:flex;gap:5px;margin-top:7px}
 #jetPanel button{padding:7px 11px;background:#294557;color:white;font:inherit;min-height:34px;border:0;border-radius:7px}
 #jetPanel button:hover{background:#366571}
@@ -1267,8 +1270,8 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
       <button data-tgl="disc" title="회전 범위와 나셀 후방 위치 비교"><span class="dot"></span>로터 위험 구역</button>
       <strong>장비 시연</strong>
       <button data-tgl="isolation" hidden aria-pressed="false"><span class="dot"></span>전원 차단 시연</button>
-      <button data-tgl="water"><span class="dot"></span>펌프차 방수</button>
-      <button data-tgl="droneWater"><span class="dot"></span>드론 방수</button>
+      <button data-tgl="water"><span class="dot"></span>펌프차 모의 방수</button>
+      <button data-tgl="droneWater"><span class="dot"></span>드론 모의 방수</button>
       <button data-tgl="droneRescue"><span class="dot"></span>구조 지원 드론</button>
     </div>
   </div>
@@ -5505,19 +5508,19 @@ var PARTS={
 };
 var SCEN={
   none:{alert:'',view:null,cam:null,part:'overview'},
-  nacelle:{alert:'나셀 화재 · 전원 미확인 · 방수 잠금',view:'xray',cam:'nacelleFire',part:'nacelle',
+  nacelle:{alert:'나셀 화재 · 전원 미확인 · 감전 위험',view:'xray',cam:'nacelleFire',part:'nacelle',
     k:'시나리오 1',name:'나셀 화재 대응',loc:'발화 추정: 기어박스·발전기·제어반',
     desc:'내부에서 시작된 불이 나셀 측면으로 번진 상황입니다. 제어반과 변압기의 전원 상태가 확인되지 않았습니다. 지상에서는 직접 진화가 어려우므로, 작업자 구조와 낙하물·비산 통제가 핵심입니다.',
     haz:['오일·복합재 연소로 화세 급확대, 커버 낙하','내부 진입은 고열·연기로 사실상 불가한 경우가 많음','타는 파편이 경계구역 밖까지 비산 가능'],
     act:['발화 설비 위쪽과 아래쪽에 있는 작업자의 위치를 구분해 보세요.','화재가 내부 통로를 막으면 어떤 경로가 영향을 받는지 살펴보세요.'],
     note:'화면 속 경계선은 거리 기준이 아닙니다. 정지된 로터만 보고 내부 진입이나 드론 접근 가능 여부를 판단할 수 없습니다.',src:['oshaWind']},
-  base:{alert:'하부 전기실 화재 · 전원 미확인 · 방수 잠금',view:'xray',cam:'base',part:'baseElec',
+  base:{alert:'하부 전기실 화재 · 전원 미확인 · 감전 위험',view:'xray',cam:'base',part:'baseElec',
     k:'시나리오 2',name:'하부 전기실 화재 대응',loc:'발화 가정 · 배전반과 케이블 단자',
     desc:'배전반에서 외벽으로 번진 화재입니다. 타워가 멈춰 있어도 인입선과 단자에 전압이 남을 수 있습니다. 출입구나 배전반을 열어 확인하려 하지 마세요.',
     haz:['감전과 아크에 의한 화상·폭압','케이블 피복이 타면서 연기가 상부로 이동할 위험'],
     act:['설비의 정지와 전기 에너지 격리가 어떻게 다른지 토의하세요.','출입구가 연기로 막히면 상부 인원의 대피에 어떤 영향이 있는지 확인하세요.'],
     note:'전원 격리 가정은 화면 속 장비 시연에만 적용됩니다.',src:['arcWind','powerRule']},
-  blade:{alert:'블레이드 화재 · 전원 미확인 · 방수 잠금',view:'outside',cam:'bladeFire',part:'blade',
+  blade:{alert:'블레이드 화재 · 전원 미확인 · 감전 위험',view:'outside',cam:'bladeFire',part:'blade',
     k:'시나리오 3',name:'블레이드 화재 대응',loc:'발화 추정: 낙뢰·피치 전기 계통',
     desc:'정지한 날개 중간에 화점이 있습니다. 파손된 전선과 떨어진 금속 부재가 닿아 있는지 떨어진 곳에서 살펴보세요. 바람에 따라 연기와 파편이 이동할 수 있는 방향을 살펴보세요.',
     haz:['연소 파편 장거리 비산 — 산림·시설 화재로 확대 가능','블레이드 구조 손상 시 낙하 위험','허브·나셀로 연소 확대 가능'],
@@ -5649,7 +5652,7 @@ function renderInfo(d,open){
       '<small>지면 점선은 낙하 위험, 붉은 원은 로터 위험, 파란 원은 나셀 뒤쪽을 나타냅니다. 실제 안전거리는 현장에서 판단합니다.</small></div><div class="info-body">'+localButton);
   }
   if(d.extra&&d!==PARTS.overview&&d!==PLANS.guide)html+='<div class="note">교육용 예시입니다. 수치·경로·장비 설명은 현장 안전 기준이나 운용 승인을 대신하지 않습니다.</div>';
-  if(scenario!=='none'&&d===SCEN[scenario])html+='<button class="electricLink">전원 차단 시연 보기 ›</button><p>시연이 끝나면 격리를 가정하고 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수를 선택할 수 있습니다. 실제 진입·방수 판단은 현장 지휘와 소속 기관 절차에 따릅니다.</p>';
+  if(scenario!=='none'&&d===SCEN[scenario])html+='<button class="electricLink">전원 차단 시연 보기 ›</button><p>현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 모의 방수를 바로 재생할 수 있습니다. 전원 차단 시연은 별도입니다. 전원 미확인 시 감전과 아크 위험이 있습니다. 실제 진입·방수 판단은 현장 지휘와 소속 기관 절차에 따릅니다.</p>';
   if(d.extra)html+=d.extra;
   if(d.haz){html+='<h3 class="haz">위험요인</h3><ul>'+d.haz.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
   if(d.act){html+='<h3 class="act">확인할 사항</h3><ul class="act">'+d.act.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
@@ -6396,7 +6399,7 @@ function setIsolation(on){
 }
 function canSpray(air){
   var reason=(ropeOn||walk.active)?'구조 시연을 먼저 종료하세요.':
-    scenario!=='none'&&!isolatedDemo?'전원 미확인 · 방수 잠금 · 현장 대응에서 전원 차단 시연 선택':
+    incident?'사례 학습과 전원 차단 시연을 먼저 종료하세요.':
     scenario==='base'&&air?'하부 화점에는 펌프차를 사용합니다.':
     !air&&(scenario==='nacelle'||scenario==='blade')?'상부 화점에는 드론을 사용합니다.':'';
   if(reason)showAlert(reason,3500);
@@ -6435,9 +6438,12 @@ function displayJet(){
   var air=droneWaterOn;
   jetPanel.hidden=!(air||waterOn);
   if(jetPanel.hidden)return;
-  jetPanel.querySelector('span').textContent=scenario==='base'?'펌프차 → 하부 화점 · 전원 격리 가정':
-    scenario==='none'?(air?'계류 드론 → 나셀 외피 · 장비 시연':'펌프차 방수 예시 · 실제 사거리와 다릅니다'):
-    '계류 드론 → '+(scenario==='blade'?'블레이드':'나셀')+' · 전원 격리 가정';
+  const preview=scenario!=='none'&&!isolatedDemo;
+  jetPanel.classList.toggle('preview',preview);
+  const equipment=air?'드론':'펌프차';
+  jetPanel.querySelector('span').textContent=scenario==='none'?
+    (air?'계류 드론 → 나셀 외피 · 장비 시연':'펌프차 방수 예시 · 실제 사거리와 다릅니다'):
+    equipment+' 모의 방수 · '+(preview?'전원 미확인 · 실제 방수 허가 아님':'전원 격리 가정');
   jetPanel.querySelector('[data-shot=impact]').textContent=scenario!=='none'?'화점 확대':air?'외피 접촉':'낙수 지점';
   jetPanel.querySelector('[data-shot=compare]').hidden=!air||scenario==='none';
   jetView('arc');
@@ -7556,6 +7562,9 @@ function proximity(radius){
     Math.max(0,Math.abs(z+.38)-6.1));
   return Math.min(radius,1.65+shell);
 }
+function cameraFloor(){
+  return iso.active?.5:buildMode.eyeFloor(camera.position);
+}
 function updateKeyboardMove(dt){
   var f=((moveKeys.w||padKeys.w||moveKeys.arrowup)?1:0)-((moveKeys.s||padKeys.s||moveKeys.arrowdown)?1:0)-joyVec.y;
   var r=((moveKeys.d||padKeys.d||moveKeys.arrowright)?1:0)-((moveKeys.a||padKeys.a||moveKeys.arrowleft)?1:0)+joyVec.x;
@@ -7571,7 +7580,7 @@ function updateKeyboardMove(dt){
   var dist=camera.position.distanceTo(controls.target);
   var near=proximity(dist),stickMove=joyVec.x||joyVec.y||joyLift;
   var speed=stickMove?clamp(dist*.34,1.15,17):clamp(dist*.85,14,46);
-  var height=Math.max(0,camera.position.y-.5);
+  var height=Math.max(0,camera.position.y-cameraFloor());
   speed=Math.min(speed,stickMove?1.8+.52*height+.022*height*height:2.4+.55*height+.035*height*height);
   var precision=1-smooth(5,22,near);
   speed=Math.min(speed,Math.max(.10,near*(.34+.51*(1-precision))));
@@ -7589,10 +7598,6 @@ function updateKeyboardMove(dt){
   move.multiplyScalar(speed*seconds);
   camera.position.add(move);
   controls.target.add(move);
-  if(camera.position.y<0.5){
-    var lift=0.5-camera.position.y;
-    camera.position.y+=lift; controls.target.y+=lift;
-  }
   // Bound the eye, never the focus point: turning a long view vector
   // upward or sideways must not move the camera across the site.
   var flatR=Math.hypot(camera.position.x,camera.position.z);
@@ -7606,6 +7611,7 @@ function updateKeyboardMove(dt){
     var dy=camera.position.y-190;
     camera.position.y-=dy; controls.target.y-=dy;
   }
+  buildMode.guardView();
 }
 /* null follows the device default until a manual selection or scene reset. */
 var mobilePad=matchMedia('(pointer:coarse),(max-width:780px)'), padChoice=null;
@@ -7820,7 +7826,7 @@ function queueMouseTurn(delta){
   var inPlace=combinedLook||(!iso.active&&radius>near*2.6);
   if(mouseTurn.inPlace!==inPlace)resetMouseTurn();
   mouseTurn.inPlace=inPlace;
-  var h=Math.max(0,camera.position.y-.5);
+  var h=Math.max(0,camera.position.y-cameraFloor());
   var gain=inPlace?.0028:(.0031+.0013*clamp(h/26,0,1))*Math.min(1,(12+4*h)/radius);
   gain=Math.min(gain,.00112+.00328*smooth(1.5,9,near));
   mouseTurn.x=addTurn(mouseTurn.x,delta[0]*gain);
@@ -8019,8 +8025,8 @@ function panTouch(dx,dy){
   var distance=camera.position.distanceTo(controls.target);
   var scale=2*Math.tan(camera.fov*Math.PI/360)*Math.min(distance,proximity(distance)*1.55)/innerHeight;
   var delta=new THREE.Vector3(-dx,dy,0).applyQuaternion(camera.quaternion).multiplyScalar(scale*.74);
-  delta.y=Math.max(.5-camera.position.y,delta.y);
   camera.position.add(delta);controls.target.add(delta);
+  buildMode.guardView();
   camera.updateMatrixWorld();
 }
 function rotateTouch(dx,dy){
@@ -8041,7 +8047,7 @@ function orbitView(yaw,pitch){
   polar.theta+=yaw;
   polar.phi=clamp(polar.phi+pitch,controls.minPolarAngle,controls.maxPolarAngle);
   camera.position.copy(controls.target).add(offset.setFromSpherical(polar));
-  camera.position.y=Math.max(.5,camera.position.y);
+  camera.position.y=Math.max(cameraFloor(),camera.position.y);
   camera.lookAt(controls.target);camera.updateMatrixWorld();
 }
 function zoomTouch(factor){
@@ -8058,7 +8064,7 @@ function zoomTouch(factor){
   if(viewTouches.size){cap=Math.min(cap,Math.max(3,2.5*camera.position.y));amount=clamp(amount,-cap*.16,cap*.16);}
   delta.setLength(clamp(radius+amount,controls.minDistance,controls.maxDistance));
   camera.position.copy(controls.target).add(delta);
-  camera.position.y=Math.max(.5,camera.position.y);
+  camera.position.y=Math.max(cameraFloor(),camera.position.y);
   camera.lookAt(controls.target);camera.updateMatrixWorld();
 }
 function touchView(e){
@@ -9842,7 +9848,7 @@ function stepWheelZoom(dt){
   // near the ground, relaxing the cap progressively up to the overview.
   var offset=camera.position.clone().sub(controls.target),radius=offset.length();
   if(!radius){cancelWheelZoom();return;}
-  var h=Math.max(0,camera.position.y-.5);
+  var h=Math.max(0,camera.position.y-cameraFloor());
   var near=proximity(radius);
   var rate=.029+.022*clamp(h/25,0,1)*clamp(near/30,0,1);
   var limit=Math.min(.12+.08*h+.015*h*h,near*.065)*Math.abs(step);
@@ -9850,7 +9856,7 @@ function stepWheelZoom(dt){
   var next=clamp(radius+travel,controls.minDistance,controls.maxDistance);
   camera.position.addScaledVector(offset,(next-radius)/radius);
   // Don't let the general floor correction lift the focus along with the eye.
-  camera.position.y=Math.max(.5,camera.position.y);
+  camera.position.y=Math.max(cameraFloor(),camera.position.y);
 }
 renderer.domElement.addEventListener('wheel',queueWheelZoom,{capture:true,passive:false});
 window.addEventListener('pointerdown',function(){cancelWheelZoom();resetMouseTurn();},true);
@@ -10395,7 +10401,7 @@ function animate(){
     else updateKeyboardMove(dt);
     if(!walk.active)controls.update();
     if(incident&&incident.demo)revealControlRoom();
-    if(camera.position.y<0.5){var gy=0.5-camera.position.y;camera.position.y+=gy;controls.target.y+=gy;} // never sink under the ground, keep pitch
+    buildMode.guardView();
     rulerG.visible=labelsOn&&!iso.active&&!ropeOn&&viewMode==='outside'&&camera.position.distanceTo(controls.target)>80;
     syncHazards();
     buildMode.tickLeaves(rawDt,false);
@@ -10784,7 +10790,7 @@ function powerStep(i){
     '<p>'+body+'</p>'+
     (i>=5?'<button class="powerAlt" data-do="branch">'+(d.unavailable?'검전 가능 사례 보기':'검전 불가 사례 보기')+'</button>':'')+
     '<div class="electroRisk">'+s[4]+'</div>'+
-    (i===1?contactIllustration():last&&!blocked?'<p>장비 동작만 보려면 화점까지 격리됐다고 별도로 가정하고 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 방수를 선택하세요.</p><button class="primary" data-do="apply">화점 격리 가정 후 장비 시연</button>':'')+
+    (i===1?contactIllustration():last&&!blocked?'<p>격리 상태로 비교하려면 아래에서 화점 격리를 가정한 뒤 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 모의 방수를 선택하세요.</p><button class="primary" data-do="apply">화점 격리 가정 후 장비 시연</button>':'')+
     '<div class="context">교육용 모형입니다. 재생 시간은 실제 소요 시간과 다릅니다. 현장에서는 기종별 비상계획, 현장 지휘와 소속 기관 절차를 따르세요.</div>'+
     electricalSources(['fireWind','powerRule','windLock','stored','arcWind','stepTouch','fireStream','remoteJet']);
   d.meter=board.querySelector('.powerProgress i');d.clock=board.querySelector('.powerClock span');d.status=ui('switchStatus');
@@ -10828,7 +10834,7 @@ function posePower(){
         reported?(d.unavailable?'검전 불가 · 통제 유지':'지점 A만 무전압 확인 · 그 밖은 미확인'):
         discharged?'잔류전하 처리 보고 · 검전 회신 대기':'저장 에너지 확인 · 잔류전하 처리 중';
     }
-  }else if(i===powerEnd)msg=d.unavailable?'검전 불가 · 방수 잠금 유지':'검전 회신은 방수 허가가 아닙니다';
+  }else if(i===powerEnd)msg=d.unavailable?'검전 불가 · 통제 유지':'검전 회신은 방수 허가가 아닙니다';
   if(d.status.textContent!==msg)d.status.textContent=msg;
 }
 function tickElectric(dt){
@@ -11613,7 +11619,7 @@ function woodland(land,training){
    }
    renderer.shadowMap.needsUpdate=true
  }
- return {shade:shade.tex,update,wood,rows}
+ return {shade:shade.tex,update,wood,rows,elevation}
 }
 function yardBoundary(x,z){
  const road=Math.max(Math.abs(laneOffset(x,z))-7.2,Math.abs(z-58)-99);
@@ -11642,6 +11648,36 @@ function yardFloor(land,mat){
  floor.castShadow=false;floor.name='Training meadow'
 }
 let trainingTrees,buildingTrees;
+// Sample the same indexed triangles as the visible woodland, including hills.
+// The flat work pad and excavated centre have separate geometry.
+let heapFloor=null;
+function eyeFloor(p,building=false){
+ const trees=building?buildingTrees:trainingTrees;
+ const y=trees.elevation(p.x,p.z);
+ let floor=Math.max(.5,(y??0)+.5);
+ const r=Math.hypot(p.x,p.z);
+ if(r<9.6)floor=Math.max(floor,.5+.35*(1-THREE.MathUtils.smoothstep(r,9.4,9.6)));
+ if(building&&i===4&&heapFloor)floor=Math.max(floor,heapFloor(p.x,p.z));
+ return floor
+}
+function guardView(building=false){
+ const eye=building?cam:camera,focus=building?nav.target:controls.target;
+ if(!building&&iso.active)return;
+ const p=eye.position;
+ // A long right-drag may otherwise cross the outer edge of the finite mesh.
+ const radius=Math.hypot(p.x,p.z),limit=building?558:610;
+ if(radius>limit){
+   const dx=p.x*(limit/radius-1),dz=p.z*(limit/radius-1);
+   p.x+=dx;p.z+=dz;focus.x+=dx;focus.z+=dz;
+ }
+ const lift=eyeFloor(p,building)-p.y;
+ if(lift<=0)return;
+ p.y+=lift;
+ // Follow the ground while panning, but keep the focus of a construction close-up.
+ if(!building)focus.y+=lift;
+ else eye.lookAt(focus);
+ eye.updateMatrixWorld();
+}
 function tickLeaves(dt,building){
  if(!document.hidden&&windStrength.value>0&&!(building&&paused)){
    foliageClock.value+=Math.min(dt,.12)*(.58+.42*windLoad.value);
@@ -12096,6 +12132,12 @@ function earthworks(site){
    pp.setY(j,Math.max(0,(1-r)*(.67+.045*sin(24*x+8*z)*cos(16*z))+.024*sin(39*z)*cos(62*x)*sin(pi*r)));
  }
  heap.computeVertexNormals();
+ heapFloor=(x,z)=>{
+   const r=mound.scale.x;
+   if(!pile.visible||!r)return 0;
+   const d=Math.hypot(x-pile.position.x,z-pile.position.z);
+   return .56+Math.max(0,.72*(r-d));
+ };
  const fall=[],landed=group(pile);
  for(let j=0;j<84;j++){
    const size=.045+.085*(j%7)/6;
@@ -12826,7 +12868,7 @@ function frame(dt){
      if(time>=1&&running){if(i===34){running=false;paused=true;buttons()}else setStep(i+1,false)}
    }
  }
- pose();trackFocus();nav.update();
+ pose();trackFocus();nav.update();guardView(true);
  const symbol=time>=1?'↺':paused?'▶':'Ⅱ';
  if(freeze.textContent!==symbol){
    freeze.textContent=symbol;freeze.setAttribute('aria-label',time>=1?'현재 작업 다시 보기':paused?'현재 작업 계속 보기':'현재 작업 일시정지')
@@ -12870,7 +12912,7 @@ ui('bRepeat').onclick=()=>{running=false;paused=false;elapsedStep=0;commissionSp
 ui('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;ui('bSpeed').textContent=speed+'×'};
 seek.oninput=()=>setStep(+seek.value);list.onchange=()=>setStep(+list.value);
 ui('bSources').ontoggle=()=>{if(ui('bSources').open){paused=true;running=false;buttons();ui('bText').scrollTop=ui('bSources').offsetTop-ui('bText').offsetTop}};
-return {open,frame,fit,get active(){return dialog.open},get frozen(){return paused||ui('windPanel').open},tickLeaves};
+return {open,frame,fit,get active(){return dialog.open},get frozen(){return paused||ui('windPanel').open},tickLeaves,eyeFloor,guardView};
 })();
 var initialEquipment=new URLSearchParams(location.search).get('view');
 var initialRecord=RECORDS.findIndex(function(f){return f.id===initialEquipment;});

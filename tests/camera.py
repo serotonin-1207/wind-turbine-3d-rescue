@@ -5,9 +5,9 @@ from playwright.sync_api import sync_playwright
 CHECKS = """
 document.getElementById('loading').remove();
 window.inputTest={
-  mount(h=2,r=8){
+  mount(h=2,r=8,z=r){
     manualCamera();stopOrbitInertia();
-    camera.position.set(0,h,r);controls.target.set(0,h,0);controls.update();camera.updateMatrixWorld();
+    camera.position.set(0,h,z);controls.target.set(0,h,z-r);controls.update();camera.updateMatrixWorld();
   },
   step(n=1,hz=60){
     for(let i=0;i<n;i++){
@@ -51,7 +51,9 @@ with sync_playwright() as playwright:
     mouse, keys = page.mouse, page.keyboard
 
     def travel(height, radius, key="d", hz=60):
-        run(f"inputTest.mount({height},{radius})")
+        # Use the level apron to isolate acceleration from changing hill elevations.
+        # The high-altitude test needs clearance from the nacelle as well.
+        run(f"inputTest.mount({height},{radius},{17 if height<50 else radius})")
         keys.down(key)
         end = run(f"inputTest.step({hz},{hz})")
         keys.up(key)
@@ -98,7 +100,7 @@ with sync_playwright() as playwright:
     print("PASS: double-click preserves camera and target, quality toggle restores resolution")
 
     speeds = [travel(y, 120) for y in (.5, 2, 10, 20, 50)]
-    assert 2 < speeds[0] < speeds[1] < 4 < speeds[2] < speeds[3] < speeds[4]
+    assert 2 < speeds[0] < speeds[1] < 4 < speeds[2] < speeds[3] < speeds[4],speeds
     assert abs(speeds[4] - 46) < 1e-6
     assert abs(travel(2, 120, "ArrowRight", 30) - speeds[1]) < 1e-6
     keys.down("Shift")

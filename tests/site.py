@@ -83,7 +83,9 @@ window.siteCheck=function(){
    expect(scenario===fire&&!walk.active&&!rotorOn&&!pNac.visible&&!p1.visible&&!p2.visible,'scene reset or worker');
    toggleDroneRescue(true);expect(!kitLine.visible&&!dropKit.visible,'kit on fire');
    toggleWater(true);toggleDroneWater(true);
-   expect(!isolatedDemo&&!waterOn&&!droneWaterOn,'water before verification');
+   expect(!isolatedDemo&&waterOn===(fire==='base')&&droneWaterOn===(fire!=='base'),'direct preview');
+   expect(!scoutG.visible&&jetPanel.classList.contains('preview'),'preview must stop scout');
+   toggleWater(false);toggleDroneWater(false);
    setIsolation(true);if(fire==='base')toggleWater(true);else toggleDroneWater(true);
    expect(!scoutG.visible&&(waterOn||droneWaterOn),'simultaneous aircraft');
    setIsolation(false);expect(!waterOn&&!droneWaterOn,'failed to stop');

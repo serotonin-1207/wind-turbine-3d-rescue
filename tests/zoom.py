@@ -55,7 +55,8 @@ window.checkZoom=function(){
   mount([0,.501,10],[0,-4,0]);wheel(-120);run();
   check(camera.position.y>=.5-1e-7&&controls.target.y===-4,'ground displaced focus');
   for(const [start,d] of [[.35,-100],[360,100]]){
-    mount([0,2,start],[0,2,0]);wheel(d);run();
+    // Set up above the hills, so the test only measures the orbit limit.
+    mount([0,110,start],[0,110,0]);wheel(d);run();
     check(Math.abs(camera.position.z-start)<1e-6,'orbit bounds');
   }
   beginWalk();wheel(-100);run();

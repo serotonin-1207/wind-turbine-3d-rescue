@@ -34,8 +34,15 @@ window.testEffects=function(){
     if(name==='none')toggleWater(true);
     else{
       frame();check(!isolatedDemo&&!waterOn&&!droneWaterOn&&jetPanel.hidden,'initial fire state '+name);
-      toggleWater(true);toggleDroneWater(true);
-      check(!waterOn&&!droneWaterOn,'unverified power '+name);
+      const previewAir=name!=='base';
+      click(previewAir?'[data-tgl=droneWater]':'[data-tgl=water]');
+      elapsed+=4;frame();
+      const previewJet=previewAir?airJet:truckJet;
+      check(!isolatedDemo&&previewJet.root.visible&&previewJet.u.front.value>=1,'direct preview '+name);
+      check(fireFX.visible&&plume.sizeFX.value<originalFlame&&previewJet.u.landing.value.distanceTo(fireFX.position)<1e-5,'preview impact');
+      check(!jetPanel.hidden&&jetPanel.textContent.includes('전원 미확인')&&!jetPanel.textContent.includes('격리 가정'),'preview status');
+      check(alertEl.textContent.includes('감전 위험'),'missing warning');
+      click('[data-shot=stop]');check(!waterOn&&!droneWaterOn&&!isolatedDemo,'stop preview');
       verifyDemo();
       check(isolatedDemo&&!waterOn&&!droneWaterOn,'assumption alone must not spray');
       click(name==='base'?'[data-tgl=water]':'[data-tgl=droneWater]');
@@ -76,8 +83,9 @@ window.testEffects=function(){
       if(!b.hidden){b.click();check(camTween&&camTween.toP.length()>0,'shot '+k);}
     }
     if(name!=='none'){
-      click('[data-tgl=isolation]');toggleWater(true);toggleDroneWater(true);
-      check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'unverified electrical isolation');
+      check(jetPanel.textContent.includes('격리 가정')&&!jetPanel.classList.contains('preview'),'isolated caption');
+      click('[data-tgl=isolation]');
+      check(!isolatedDemo&&!waterOn&&!droneWaterOn&&jetPanel.hidden,'reset electrical assumption');
       verifyDemo();click(air?'[data-tgl=droneWater]':'[data-tgl=water]');check(air?droneWaterOn:waterOn,'equipment selected');
     }
     click('[data-shot=stop]');check(!waterOn&&!droneWaterOn&&jetPanel.hidden,'stop');
@@ -88,8 +96,8 @@ window.testEffects=function(){
   click('#resetScene');frame();
   check(!fireFX.visible&&!fireLight.intensity&&!airJet.root.visible&&!truckJet.root.visible,'reset');
   setScenario('nacelle');
-  verifyDemo();click('[data-tgl=droneWater]');
-  return 'PASS: flames, electrical interlock, trajectories, nozzle tracking, switch, stop and reset';
+  click('[data-tgl=droneWater]');
+  return 'PASS: direct preview, electrical state, trajectories, nozzle tracking, switch, stop and reset';
 };
 """
 
