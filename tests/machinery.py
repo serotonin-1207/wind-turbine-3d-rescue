@@ -67,6 +67,36 @@ with sync_playwright() as w:
      const pose=(n,t,expr)=>window.getBuild(n,t,expr);
      let minTip=Infinity,ground=[],release=[];
      check(pose(4,0,"(()=>{const ray=new THREE.Raycaster(at(-6,10,0),at(0,-1,0));return ray.intersectObjects(cover,true).length===0})()"),'road across excavation');
+     check(pose(4,.2,`(()=>{
+       const geo=world.getObjectByName("Graded terrain").geometry;
+       const roots=world.getObjectByName("Mixed woodland").geometry.attributes.position;
+       const p=geo.attributes.position;
+       let high=0,low=0;
+       for(let j=0;j<p.count;j++){
+         const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
+         if(!isFinite(y)||Math.hypot(x,z)<9)return false;
+         if(vergeDistance(x,z)<=0&&Math.abs(y)>.002)return false;
+         high=Math.max(high,y);low=Math.min(low,y)
+       }
+       for(let j=0;j<roots.count;j+=4){
+         const x=(roots.getX(j)+roots.getX(j+1))*.5,z=(roots.getZ(j)+roots.getZ(j+1))*.5;
+         if(vergeDistance(x,z)<1.19||roots.getY(j)>groundLevel(x,z)+.001)return false
+       }
+       return high>15&&low<-.3&&roots.count>1000
+     })()`),'grade, pit and forest footprint');
+     for(const n of [4,21,30]){
+       check(pose(n,.25,`(()=>{
+         let count=0;
+         world.traverseVisible(o=>{
+           if(!o.isInstancedMesh||!o.boundingBox||o.boundingBox.min.y>.001)return;
+           const box=o.boundingBox.clone().applyMatrix4(o.matrixWorld);
+           const center=box.getCenter(new V());
+           if(Math.abs(box.min.y-.06)>.001||groundLevel(center.x,center.z)!==0)throw Error('unsupported track '+box.min.y);
+           count++;
+         });
+         return count>0
+       })()`),'grounded track '+n)
+     }
      check(pose(20,1,"carriers.userData.axles.every(o=>Math.abs(o.position.y-.54)<.0001)"),'floating wheels');
      for(const n of [20,21,23,24,25,30,31])for(let j=0;j<=120;j++){
        pose(n,j/120);

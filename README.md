@@ -18,7 +18,8 @@
 - **버킷 추적**을 누르면 날 끝과 버킷 바닥을 따라갑니다. 한 번의 작업을 480개 구간으로 나눠 지표면 높이를 갱신하고, 깎인 부피로 버킷과 낙하 중인 흙, 쌓인 흙의 양을 계산합니다. 지반 붕괴와 팽창은 생략했습니다.
 - **인양부 추적**을 누르면 훅과 부재를 가까이 볼 수 있습니다. 22·24·25·26·31·32단계에서 재생 막대를 중간에 놓고 **가정 질량**을 바꿔 같은 시점의 장력과 흔들림을 비교하세요. 질량을 바꾸면 일시정지됩니다.
 - [cannon-es 0.20.0](https://github.com/pmndrs/cannon-es)로 1/90초마다 매달린 질점에 중력과 이동 관성, 횡풍, 유도력, 와이어의 탄성·감쇠력을 적용합니다. 훅별 하중은 각 와이어 묶음의 합력입니다. 부재 회전과 장비 경로, 주·보조 훅의 하중 분배는 미리 정했습니다. 시간과 치수, 질량과 강성은 설명용 가정값입니다. 실제 인양 계획이나 안전 판정에 사용할 수 없습니다.
-- [Poly Haven](https://polyhaven.com/license) CC0 자료인 [흙](https://polyhaven.com/a/brown_mud_rocks_01), [작업로](https://polyhaven.com/a/rocky_trail), [초지](https://polyhaven.com/a/aerial_grass_rock), [하늘](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)을 HTML에 포함했습니다. 재생 중 외부 리소스를 내려받지 않습니다.
+- 건설 현장의 궤도, 금속 도장, 유리에는 부위마다 다른 오염과 반사를 적용했습니다. 장비 아래는 평평하게 유지하고 외곽에는 기복과 혼합림을 배치했습니다. 선회 자국과 숲의 그늘은 미리 계산한 표현입니다. 나무는 잎과 가지를 그린 이미지를 여러 각도로 교차 배치한 모형이고, 지형은 특정 발전소의 실측 지형이 아닙니다.
+- [Poly Haven CC0](https://polyhaven.com/license) 자료인 [흙](https://polyhaven.com/a/brown_mud_rocks_01), [작업로](https://polyhaven.com/a/rocky_trail), [자갈과 요철](https://polyhaven.com/a/gravel_road), [항공 촬영 토양](https://polyhaven.com/a/dirt_aerial_02), [초지](https://polyhaven.com/a/rocky_terrain_02), [야외 파노라마](https://polyhaven.com/a/kloofendal_48d_partly_cloudy)를 HTML에 포함했습니다. 재생 중 외부 리소스를 내려받지 않습니다.
 
 상단 **건설 과정**에서 육상 풍력의 중력식 기초와 로터 지상 조립 예시를 35단계로 살펴봅니다. 단계 목록, 이전·다음, 진행 막대, 단계 다시 보기, 연속 재생, 일시정지, 0.5/1/2배속과 시점 복원을 지원합니다. 20단계에서 **기초 단면**을 누르면 되메운 땅 아래 철근과 매입물을 볼 수 있습니다. 35단계까지 진행한 뒤에도 단면을 열 수 있습니다. 훈련장 복귀 또는 Esc로 닫습니다.
 
