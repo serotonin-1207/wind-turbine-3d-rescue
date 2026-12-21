@@ -69,7 +69,9 @@ with sync_playwright() as w:
      check(pose(4,0,"(()=>{const ray=new THREE.Raycaster(at(-6,10,0),at(0,-1,0));return ray.intersectObjects(cover,true).length===0})()"),'road across excavation');
      check(pose(4,.2,`(()=>{
        const geo=world.getObjectByName("Graded terrain").geometry;
-       const roots=world.getObjectByName("Mixed woodland").geometry.attributes.position;
+       const forest=world.getObjectByName('Mixed woodland');
+       buildingTrees.update(cam);
+       const height=terrainSampler(geo);
        const p=geo.attributes.position;
        let high=0,low=0;
        for(let j=0;j<p.count;j++){
@@ -78,11 +80,20 @@ with sync_playwright() as w:
          if(vergeDistance(x,z)<=0&&Math.abs(y)>.002)return false;
          high=Math.max(high,y);low=Math.min(low,y)
        }
-       for(let j=0;j<roots.count;j+=4){
-         const x=(roots.getX(j)+roots.getX(j+1))*.5,z=(roots.getZ(j)+roots.getZ(j+1))*.5;
-         if(vergeDistance(x,z)<1.19||roots.getY(j)>groundLevel(x,z)+.001)return false
+       let total=0;
+       const pose=new THREE.Matrix4();
+       for(const batch of forest.children){
+         if(!batch.isInstancedMesh||!batch.geometry.attributes.flex||!batch.customDepthMaterial)return false;
+         for(let j=0;j<batch.count;j++){
+           batch.getMatrixAt(j,pose);
+           const [x,y,z]=pose.elements.slice(12,15);
+           const level=height(x,z);
+           if(vergeDistance(x,z)<1.19||level===null||y>level+.002||level-y>.29)return false;
+           total++
+         }
        }
-       return high>15&&low<-.3&&roots.count>1000
+       return high>15&&low<-.3&&total>100&&buildingTrees.rows.length>1000&&
+              buildingTrees.rows.every(r=>vergeDistance(r.x,r.z)>1.19&&r.y<=height(r.x,r.z)+.001)
      })()`),'grade, pit and forest footprint');
      for(const n of [4,21,30]){
        check(pose(n,.25,`(()=>{
