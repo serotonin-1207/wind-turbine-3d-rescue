@@ -5,6 +5,23 @@ from playwright.sync_api import sync_playwright
 CHECKS = """
 window.siteCheck=function(){
  const expect=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const overlay=(z,d)=>{
+   syncHazards();
+   expect(zoneOn===z&&discOn===d&&zoneG.visible===z&&approachG.visible===d,'hazard visibility');
+   for(const [key,val] of [['zone',z],['disc',d]]){
+      expect(document.querySelector('[data-tgl='+key+']').getAttribute('aria-pressed')===String(val),'toggle '+key);
+   }
+ };
+ overlay(true,true);
+ document.querySelector('[data-tgl=zone]').click();overlay(false,true);
+ document.querySelector('[data-tgl=disc]').click();overlay(false,false);
+ setScenario('base');overlay(false,false);setScenario('none');
+ toggleDroneRescue(true);toggleDroneRescue(false);overlay(false,false);
+ ui('resetScene').click();overlay(true,true);
+ infoEl.querySelector('.localBrief .localOpen').click();
+ expect(ygGuide.open&&ygGuide.querySelectorAll('a[href^="tel:"]').length===5&&!ygGuide.querySelector('a[href="tel:119"]'),'guide');
+ ui('ygDrill').click();syncHazards();expect(incident.demo&&!zoneG.visible&&!approachG.visible,'briefing to demo');
+ closeRecord();overlay(true,true);
  const V=THREE.Vector3;
  const ray=new THREE.Raycaster(),point=new V();
  const hits=(mesh,x,y,z)=>{
@@ -60,7 +77,7 @@ window.siteCheck=function(){
    expect(scoutAim.distanceTo(thermalCone.localToWorld(new V(0,-5.5,0)))<1e-5,'thermal axis');
  }
  toggleDroneRescue(false);
- expect(!discOn&&!selection.root&&!scoutG.visible,'scout exit');
+ expect(discOn&&!selection.root&&!scoutG.visible,'scout exit');
  for(const fire of ['base','blade','nacelle']){
    setScenario(fire);setView('xray');goCam('van');goCam('pump');goCam('inside');beginWalk();
    expect(scenario===fire&&!walk.active&&!rotorOn&&!pNac.visible&&!p1.visible&&!p2.visible,'scene reset or worker');
@@ -82,7 +99,7 @@ window.siteCheck=function(){
  expect(Math.abs(debris.min.y-valleyHeight(-9,19))<1e-4&&!reportMark.visible,'debris contact or stale marker');
  clearRecord();
  expect(!incident.debris&&blades[0].visible,'blade restoration');
- return 'PASS: five deck openings, access road, rotors, 65 tether poses, fire interlocks, gate, incident height and debris';
+ return 'PASS: hazard defaults, guide, five deck openings, access road, rotors, 65 tether poses, fire interlocks, gate, incident height and debris';
 };
 """
 with sync_playwright() as pw:
