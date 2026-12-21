@@ -40,14 +40,27 @@ inject("const m3=v=>", """const out=lip.getWorldPosition(new V());
    return [count,sig]
  };
  const m3=v=>""")
+inject("const m3=v=>", """for(const [a,b] of linkage){
+   if(Math.abs(a.scale.y-.68)>1e-6||Math.abs(b.scale.y-.84)>1e-6)throw Error('bucket linkage deformed')
+ }
+ if(lever.position.y<.37)throw Error('link entered stick');
+ window.minLever=Math.min(window.minLever||5,lever.position.y);
+ const m3=v=>""")
+inject("link(collar,mid.clone()", """if(Math.abs(sleeve.scale.y-barrelLength)>.0001||piston.scale.y<.1||piston.scale.y>barrelLength)throw Error('cylinder stroke');
+ link(collar,mid.clone()""")
+inject("row.castShadow=row.receiveShadow=true;parent.add(row)", """row.computeBoundingBox();
+ if(row.boundingBox.min.y<-.001)throw Error('track clipping '+row.boundingBox.min.y);
+ if(row.boundingBox.min.y<.001)window.grounded=(window.grounded||0)+1;
+ row.castShadow=row.receiveShadow=true;parent.add(row)""")
 with sync_playwright() as w:
     b=w.chromium.launch(channel="chrome",args=["--enable-unsafe-swiftshader"])
     q=b.new_page(viewport={"width":1050,"height":680},device_scale_factor=.54)
     errors=[]
-    q.on('pageerror',lambda err:errors.append(str(err)))
+    q.on('pageerror',lambda err:(print(err,flush=True),errors.append(str(err))))
+    q.on('console',lambda event:errors.append(event.text[:170]) if event.type=='error' else None)
     q.route('**/index.html*',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8'))
     q.goto('https://localhost/index.html?view=construction&step=5',timeout=95000)
-    q.locator('#loading').wait_for(state='detached')
+    q.locator('#loading').wait_for(state='detached',timeout=80000)
     assert q.locator('#bList').input_value()=='4'
     print(q.evaluate("""()=>{
      const check=(ok,s)=>{if(!ok)throw Error(s)};
@@ -99,9 +112,20 @@ with sync_playwright() as w:
      }
      check(peakSway<2,'uncontrolled sway');
      check(response[0][2]!==response[2][2]&&response[0][1]<response[2][1],'deflection');
+     check(grounded>=4,'missing shoe assemblies');
+     for(let j=0;j<=180;j++)pose(4,j/180);
      check(maxFlex>0,'no load reaction');
-     return {minTip,minClear,maxFlex,ground,release,pass,final,response,peakSway}
+     return {grounded,minLever,minTip,minClear,maxFlex,ground,release,pass,final,response,peakSway}
     }"""))
+    for step in (4,21,25,30):
+        q.locator('#bList').select_option(str(step))
+        q.locator('#bMotion').fill('419')
+        q.locator('#bMachine').click()
+        assert q.locator('#bMachine').get_attribute('aria-pressed')=='true'
+        assert q.locator('#bMotion').input_value()=='419'
+        q.locator('#bFocus').click()
+        assert q.locator('#bMachine').get_attribute('aria-pressed')=='false'
+        assert q.locator('#bFocus').get_attribute('aria-pressed')=='true'
     q.locator('#bList').select_option('25')
     q.locator('#bMotion').fill('280')
     q.locator('#bFocus').click()

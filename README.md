@@ -7,6 +7,10 @@
 
 ## [풍력발전기 건설 과정](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction)
 
+[굴착기 본체](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=5&camera=machine)와 [크레인 본체](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=22&camera=machine)를 가까이 볼 수 있습니다. 화면 위쪽에서 **전체 보기**로 돌아가거나 작업 부위를 추적하세요.
+
+[Volvo EC480E 사진과 측면도](https://www.volvoce.com/-/media/volvoce/global/products/excavators/crawler-excavators/brochures/brochure_ec480e_stagev_en_21_20057532_b.pdf?v=unRhPw#page=19)와 [Liebherr LR 11000 풍력 현장 사진](https://www.liebherr.com/shared/media/products/images/wind-special/windenergy-crawler-cranes/windenergy-crawler-cranes-downloads/windenergy-crawler-cranes-download-liebherr-spitzentechnik-krane-f%C3%BCr-die-windkraft.pdf#page=24)을 참고해 두 장비를 Bob으로 모델링했습니다. 차체·붐·운전석·버킷과 궤도판을 구분해 만들고, 격자 붐과 궤도는 부품을 반복 배치합니다. 버킷 연결대와 유압 피스톤, 드럼과 와이어는 작업 자세를 따라 움직입니다. 장비의 일부 치수와 보조 크레인의 구성은 이 훈련 장면에 맞춘 예시입니다.
+
 장비 동작을 바로 보려면 [5단계 굴착](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=5), [22단계 하부 타워](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=22), [26단계 나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=26), [31단계 로터](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=31)를 선택합니다. 3D 화면의 재생 막대를 움직이면 해당 단계에서 원하는 순간을 볼 수 있습니다. 동작 줄이기 환경에서는 단계 다시 보기를 누르면 움직입니다.
 
 [ACCIONA의 엘 코르티호 영상](https://www.youtube.com/watch?v=fI6BMVw_B-Y&t=12s)에서 굴착면과 적치 위치, 격자 붐과 보조 지지대를 살펴보고 [The Big Head Films 시공 영상](https://www.youtube.com/watch?v=rI7GRfhcQbk&t=318s)의 도르래와 인양구를 참고했습니다. 엘 코르티호는 날개를 개별 설치하며 이 모형의 로터 조립 예시는 아래 Mammoet 사례를 참고했습니다. 5단계에서는 버킷이 지나간 곳만 굴착합니다. 이후 반복 굴착과 잔토 반출을 생략하고 6단계에서 굴착이 끝난 현장을 보여 줍니다.
