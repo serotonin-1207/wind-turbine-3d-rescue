@@ -32,6 +32,8 @@ with sync_playwright() as w:
      const check=(ok,s)=>{if(!ok)throw Error(s)};
      const pose=(n,t,expr)=>window.getBuild(n,t,expr);
      let minTip=Infinity,ground=[],release=[];
+     check(pose(4,0,"(()=>{const ray=new THREE.Raycaster(at(-6,10,0),at(0,-1,0));return ray.intersectObjects(cover,true).length===0})()"),'road across excavation');
+     check(pose(20,1,"carriers.userData.axles.every(o=>Math.abs(o.position.y-.54)<.0001)"),'floating wheels');
      for(let j=0;j<=120;j++){
        for(const n of [20,21,23,24,25,30,31])pose(n,j/120);
        minTip=Math.min(minTip,pose(30,j/120,'wheel.position.y+at(0,-ROTOR_RADIUS,ROTOR_RADIUS*Math.tan(coneAngle)).applyAxisAngle(at(1,0,0),wheel.rotation.x).y'));
