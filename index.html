@@ -1041,6 +1041,35 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
  #build .bRow+.bRow{margin-top:4px}
 }
 @media(max-width:365px),(max-height:400px){#build .bRow span{display:none}#buildBadge{display:none}#build .bRow+.bRow button{padding:3px 6px}#build .bHead{font-size:13px}}
+#windChip,#windPanel{color:#effbff;background:#0c2334f5;border:1px solid #8cc9cd78;box-shadow:0 3px 12px #061a3133}
+#windChip{position:fixed;z-index:12;top:calc(var(--top) + 12px);left:176px;border-radius:24px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:40px;padding:5px 13px 5px 6px}
+#airCompass{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#16465a;color:#98fff0;font:700 21px/1 Arial}
+#windChip.manual #airCompass{color:#ffda90;background:#4d4433}
+#windPanel{border-radius:17px;padding:18px;width:min(355px,94vw);max-height:92dvh;overflow:auto;margin:auto;word-break:keep-all;font-size:14px;line-height:1.55}
+#windPanel::backdrop{background:#03142361}
+#windPanel header,#windButtons,#windSet label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#windPanel header{font-size:18px}
+#windPanel button,#windPanel select{border-radius:9px;padding:8px 12px;font-size:14px;font-weight:bold;background:#254658;color:white;min-height:40px}
+#windButtons button{flex:1}
+#windPanel button[aria-pressed=true]{background:#89e2d5;color:#102534}
+#windSet label{margin:12px 0 0}#windSet input{width:100%;accent-color:#8ce6d9;height:32px}
+#windPanel p{margin:10px 0 14px}#windReading{color:#9ef3df;font-size:21px;font-weight:800;margin-top:10px}
+#windPanel small{display:block;color:#cad7e1}#windPanel a{color:#96e8dc;display:inline-block;margin-top:10px}
+body:is(.ui-hidden,.iso,.walking,.route-open,.picker-open,.rescue-on,.in-case) #windChip,body:has(#tour:not([hidden])) #windChip{display:none}
+body:has(#alert.show) #windChip{left:14px;top:calc(var(--top) + 92px)}
+body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
+@media(max-width:1000px),(pointer:coarse){
+ #windChip{left:auto;right:9px;top:calc(var(--top) + 10px);font-size:12px;gap:6px}
+ body:has(#alert.show) #windChip{top:calc(var(--top) + 75px);right:9px;left:auto}
+ body:has(#info:not(.collapsed)) #windChip{display:none}
+}
+@media(max-height:520px){#windChip,body:has(#alert.show) #windChip{top:auto;bottom:calc(var(--foot) + 7px);left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}}
+@media(pointer:coarse){
+ body.move-on:not(.walking) #joy{width:98px;height:98px}
+ body.move-on #liftBtns button{min-height:43px}
+ #joyWrap,#scene canvas,#buildOrbit{touch-action:none;overscroll-behavior:contain}
+ body.move-on:not(.walking) #joyWrap{gap:6px}
+}
 
 </style>
 </head>
@@ -1066,6 +1095,7 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
      <small id="physNote"></small>
     </section>
     <p id="bDesc"></p>
+    <button id="buildWind" style="color:#94e8db;background:#143649;border-radius:9px;padding:8px 11px;font-size:13px"></button>
     <div class="buildVideos"><strong>실제 시공 영상과 비교</strong>
      <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=fI6BMVw_B-Y&amp;t=12s">0:12　굴착과 흙 쌓기 ↗</a>
      <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=fI6BMVw_B-Y&amp;t=65s">1:05　크레인과 타워 인양 ↗</a>
@@ -1101,6 +1131,20 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
 <div id="loading" role="status">3D 훈련장을 준비하고 있습니다…</div>
 <div id="vignette"></div>
 <div id="labels"></div>
+<button id="windChip" aria-haspopup="dialog" aria-controls="windPanel"><span id="airCompass" aria-hidden="true">↑</span><span id="windText">영광군 관측 조회 중</span><span aria-hidden="true">⌄</span></button>
+<dialog id="windPanel" aria-labelledby="windTitle">
+  <header><strong id="windTitle">영광군 바람</strong><button id="windClose" aria-label="닫기">✕</button></header>
+  <div id="windReading"></div><p id="windStatus"></p>
+  <div id="windButtons"><button id="windAuto">기상청 관측</button><button id="windManual">연습용 바람</button></div>
+  <section id="windSet" hidden>
+    <label>불어오는 방향<select id="windFrom" aria-label="풍향"></select></label>
+    <label>풍속 <output id="windSpeedText"></output></label>
+    <input id="windSpeed" aria-label="풍속" type="range" min="0" max="30" step=".5" value="6">
+  </section>
+  <p>화살표는 북쪽을 위로 놓은 지도에서 바람이 가는 방향입니다. 정상 외부 보기에서는 나셀이 바람을 향하고, 화재 시 로터는 멈춥니다.</p>
+  <small>지점 관측을 적용한 교육용 표현입니다. 실제 현장·허브 높이의 바람이나 연기 확산을 예측하지 않습니다.</small>
+  <a href="https://www.weather.go.kr/w/weather/land/city-obs.do" target="_blank" rel="noopener">기상청 날씨누리 · 영광군 252 ↗</a>
+</dialog>
 <div id="alert" role="status"></div>
 <dialog id="ygGuide" aria-labelledby="ygTitle">
   <header><div><small>영광군 · 육상 풍력 교육용 요약</small><h2 id="ygTitle">풍력발전기 사고 초기 대응</h2></div><button id="ygClose" autofocus>닫기</button></header>
@@ -1271,7 +1315,7 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
     <fieldset><legend>터치 감도</legend>
       <button data-gain="0">미세</button><button data-gain="1">낮음</button><button data-gain="2">보통</button>
     </fieldset>
-    <p id="gestureTip">두 손가락을 비틀어 회전하고, 벌리거나 오므려 화면 크기를 조절하세요.</p>
+  <p id="gestureTip">왼쪽 패드로 이동하고 오른손으로 시선을 돌리세요. 두 손가락을 벌리면 확대, 비틀면 회전, 함께 밀면 화면이 이동합니다.</p>
     <button id="trailToggle">바닥 경로 표시</button>
   </section>
 </div>
@@ -2472,7 +2516,7 @@ adopt(shellG,cyl(0.05,0.07,0.5,MAT.darkSteel,-.87,3.12,-4.56,nacelle,8));
 
 })();
 var rotor=new THREE.Group(); rotor.position.set(0,HUB_Y,HUB_Z); turbine.add(rotor);
-rotor.rotation.order='XYZ';rotor.rotation.x=-SHAFT_TILT;
+rotor.rotation.order='YXZ';rotor.rotation.x=-SHAFT_TILT;
 var hubG=new THREE.Group(); rotor.add(hubG);
 // Round end of the stationary shell shares the shaft axis. Never parent it to the rotor.
 var fixedNose=new THREE.Group();shellG.add(fixedNose);
@@ -4911,7 +4955,7 @@ sprayDroneG.add(supplyBay);
 var axisYFX=new THREE.Vector3(0,1,0);
 function stationDrone(target){
   var wing=scenario==='blade';
-  station.copy(target).add(wing?new THREE.Vector3(12,4,15):new THREE.Vector3(14,4,-10));
+  station.copy(target).add((wing?new THREE.Vector3(12,4,15):new THREE.Vector3(14,4,-10)).applyAxisAngle(axisYFX,nacelle.rotation.y));
   sprayDrone.rotation.set(0,Math.atan2(target.x-station.x,target.z-station.z),0);
   sprayDrone.position.copy(station);
   supplyBay.position.set(wing?-33:0,.085,wing?65:0);
@@ -5058,14 +5102,109 @@ function fxPuffs(root,count,order,uniforms,vertex,fragment,add){
 }
 var fireFX=new THREE.Object3D();fireFX.visible=false;scene.add(fireFX);
 var fireLight=new THREE.PointLight(0xff7324,0,22,1.55);scene.add(fireLight);
-var plume={sizeFX:{value:1},driftFX:{value:1}};
+// Bearings are meteorological FROM, clockwise from north. East +X, north -Z.
+var windFlow={value:new THREE.Vector3(0,0,-1)},windLoad={value:1};
+var weather=(function(){
+  const names='북 북북동 북동 동북동 동 동남동 남동 남남동 남 남남서 남서 서남서 서 서북서 북서 북북서'.split(' ');
+  const url='https://raw.githubusercontent.com/serotonin-1207/wind-turbine-3d-rescue/weather-data/yeonggwang.json';
+  const panel=ui('windPanel'),chip=ui('windChip'),from=ui('windFrom'),slider=ui('windSpeed');
+  const cacheKey='kma252-v1',radians=Math.PI/180;
+  const onlineSite=/^https?:$/.test(location.protocol)&&!['localhost','127.0.0.1'].includes(location.hostname);
+  let last=null,manual=false,pending=false,failed=false,requested=0;
+  let goal=180,desired=5,bearing=180,velocity=5,initial=true;
+  function valid(d){
+    return d&&d.station===252&&Number.isFinite(d.speedMs)&&d.speedMs>=0&&d.speedMs<=100&&
+      (d.direction===null?d.speedMs<.5:Number.isFinite(d.direction)&&d.direction>=0&&d.direction<360&&d.direction%22.5===0)&&
+      Number.isFinite(Date.parse(d.observedAt))&&Date.parse(d.observedAt)<=Date.now()+300000;
+  }
+  function display(){
+    const age=last?Date.now()-Date.parse(last.observedAt):Infinity;
+    const real=!manual&&age<3*3600000;
+    const test=manual||!real;
+    desired=real?(last.direction===null?0:last.speedMs):manual?+slider.value:5;
+    if(desired>0)goal=real?last.direction:manual?+from.value:180;
+    const k=goal/22.5,arrow=desired?names[k]+'풍 → '+names[(k+8)%16]:'정온';
+    const prefix=manual?'연습':real?(failed||age>5400000?'이전 관측':'영광군'):'예시';
+    const reading=real?last.speedMs:desired;
+    const text=(desired?names[k]+'풍 ':'정온 ')+reading.toFixed(1)+' m/s';
+    const stamp=last?new Date(Date.parse(last.observedAt)+32400000).toISOString().slice(5,16).replace('T',' ')+' KST':'';
+    chip.classList.toggle('manual',test);
+    ui('windText').textContent=prefix+' · '+text;
+    ui('windReading').textContent=arrow+'　'+reading.toFixed(1)+' m/s';
+    ui('airCompass').textContent=desired?'↑':'·';
+    ui('airCompass').style.transform='rotate('+(goal+180)+'deg)';
+    let note=manual?'직접 설정한 바람으로 연습 중입니다.':real?'영광군 관측 '+stamp+(failed?' · 갱신 실패':''):
+      pending?'관측 조회 중 · 예시 바람 적용':last?'마지막 관측 '+stamp+' · 3시간 경과로 예시 바람 적용':
+      (failed?'관측 연결 실패':'오프라인용 기본값')+' · 예시 바람 적용';
+    chip.title=note+' · 바람 설정';
+    ui('buildWind').textContent='바람 설정　'+prefix+' · '+text+'　›';
+    ui('windStatus').textContent=note;
+    ui('windSet').hidden=!manual;
+    ui('windSpeedText').textContent=(+slider.value).toFixed(1)+' m/s';
+    ui('windAuto').setAttribute('aria-pressed',String(!manual));
+    ui('windManual').setAttribute('aria-pressed',String(manual));
+    ui('windAuto').textContent=pending?'조회 중…':manual?'관측 복귀':'관측 새로고침';
+    ui('windAuto').disabled=pending&&!manual;
+  }
+  async function refresh(){
+    if(pending)return;
+    requested=Date.now();pending=true;display();
+    const control=new AbortController(),timer=setTimeout(()=>control.abort(),20000);
+    try{
+      const res=await fetch(url,{signal:control.signal,credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer'});
+      if(!res.ok)throw Error('observation unavailable');
+      const d=await res.json();
+      if(!valid(d)||(last&&Date.parse(d.observedAt)<Date.parse(last.observedAt)))throw Error('invalid wind');
+      last=d;failed=false;
+      try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(e){}
+    }catch(e){failed=true;console.warn("영광군 관측 갱신 실패",e.message)}
+    finally{clearTimeout(timer);pending=false;display()}
+  }
+  names.forEach((name,k)=>from.add(new Option(name+'풍 · '+(k*22.5)+'°',String(k*22.5))));
+  from.value='180';
+  chip.onclick=ui('buildWind').onclick=()=>{display();panel.showModal()};
+  ui('windClose').onclick=()=>panel.close();
+  panel.onkeydown=e=>e.stopPropagation();
+  panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};
+  ui('windAuto').onclick=()=>{manual=false;display();refresh()};
+  ui('windManual').onclick=()=>{manual=true;display()};
+  from.onchange=slider.oninput=display;
+  try{const d=JSON.parse(localStorage.getItem(cacheKey));if(valid(d))last=d}catch(e){}
+  display();
+  if(onlineSite)requestAnimationFrame(()=>setTimeout(refresh,0));
+  function poll(){
+    if(document.hidden)return;
+    display();
+    if(!manual&&(onlineSite||requested)&&Date.now()-requested>=(failed?120000:600000))refresh();
+  }
+  setInterval(poll,60000);document.addEventListener('visibilitychange',poll);
+  window.addEventListener('online',()=>{if(!manual&&(onlineSite||requested))refresh()});
+  function tick(dt){
+    const alpha=initial||reduced?1:1-Math.exp(-Math.min(.12,dt)*1.6);
+    initial=false;
+    const turn=(goal-bearing+540)%360-180;
+    bearing=(bearing+turn*alpha+360)%360;
+    velocity+=(desired-velocity)*alpha;
+    if(Math.abs(velocity-desired)<.005)velocity=desired;
+    const a=bearing*radians;
+    windFlow.value.set(-Math.sin(a),0,Math.cos(a));
+    windLoad.value=Math.min(2.6,Math.pow(velocity/5,.78));
+    windG.rotation.y=Math.atan2(-windFlow.value.z,windFlow.value.x);
+  }
+  // Illustrative response only; there is no plant telemetry.
+  return {tick,get speed(){return velocity},get yaw(){return Math.PI-bearing*radians},
+    get omega(){return velocity>=25||desired>=25?0:Math.min(1.32,velocity*.11)}};
+})();
+
+var plume={sizeFX:{value:1},driftFX:{value:1},airDir:windFlow,airLoad:windLoad};
 var plumeVS=`
-uniform float sizeFX,driftFX;
+uniform float sizeFX,driftFX,airLoad;
+uniform vec3 airDir;
 void main(){
   r=seed;q=uv*2.-1.;
   float a=r.y*6.283185, w=sin(tm*1.6+a);
   vec3 side=vec3(cos(a),0.,sin(a));
-  vec3 wind=vec3(.878,0.,-.479)*driftFX;
+  vec3 wind=airDir*(driftFX*airLoad);
   vec3 p; vec2 span;
 `;
 var faceCam=`
@@ -5129,7 +5268,7 @@ function placeFire(name){
     rotor.rotation.z=.2;FIRE_POS.blade.copy(wingIgnition());
   }
   originalFlame=plume.sizeFX.value=name==='base'?.79:name==='blade'?.88:1.14;
-  plume.driftFX.value=name==='base'?.08:1;
+  plume.driftFX.value=name==='base'?.62:1;
   fireFX.position.copy(FIRE_POS[name]);fireLight.position.copy(fireFX.position);fireLight.position.y+=.82;
 }
 
@@ -6113,7 +6252,11 @@ function goCam(name){
   if(name==='base'&&scenario==='base')c={p:[9.3,6.8,12.3],t:[0,4.22,0]};
   if(name==='bladeFire'){
     var f=FIRE_POS.blade;
-    c={p:[f.x+11,f.y+5,f.z+23],t:[f.x+1,f.y+2.7,f.z]};
+    var offset=new THREE.Vector3(11,5,23).applyAxisAngle(axisYFX,nacelle.rotation.y);
+    c={p:f.clone().add(offset).toArray(),t:[f.x,f.y+2.7,f.z]};
+  }else if(name==='nacelleFire'||name==='droneRescue'){
+    var rotate=v=>new THREE.Vector3().fromArray(v).applyAxisAngle(axisYFX,nacelle.rotation.y).toArray();
+    c={p:rotate(c.p),t:rotate(c.t)};
   }
   var scale=(name==='nacelleFire'||name==='bladeFire')?Math.max(1,1.08/camera.aspect):name==='nacelle'?Math.max(1,1.24/camera.aspect):1;
   flyTo(c.p.map(function(v,j){return c.t[j]+(v-c.t[j])*scale;}),c.t);
@@ -6284,6 +6427,7 @@ function jetView(which){
   }else{
     center=[14,2.65,1.4];offset=[2.1,6.2,20];fit=1.4;
   }
+  if(air&&which!=='compare')offset=new THREE.Vector3().fromArray(offset).applyAxisAngle(axisYFX,nacelle.rotation.y).toArray();
   var scale=Math.max(innerHeight<500?1.46:1,(innerWidth<700?.8:1)*fit/camera.aspect);
   flyTo(center.map(function(v,i){return v+offset[i]*scale;}),center);
 }
@@ -7407,8 +7551,9 @@ var flightStart=0,flightDir=new THREE.Vector3();
 function proximity(radius){
   if(iso.active)return radius;
   var p=camera.position;
-  var shell=Math.hypot(Math.max(0,Math.abs(p.x)-2.1),Math.max(0,Math.abs(p.y-62.75)-2.5),
-    Math.max(0,Math.abs(p.z+.38)-6.1));
+  var cos=Math.cos(nacelle.rotation.y),sin=Math.sin(nacelle.rotation.y),x=p.x*cos-p.z*sin,z=p.x*sin+p.z*cos;
+  var shell=Math.hypot(Math.max(0,Math.abs(x)-2.1),Math.max(0,Math.abs(p.y-62.75)-2.5),
+    Math.max(0,Math.abs(z+.38)-6.1));
   return Math.min(radius,1.65+shell);
 }
 function updateKeyboardMove(dt){
@@ -7425,9 +7570,9 @@ function updateKeyboardMove(dt){
   var right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
   var dist=camera.position.distanceTo(controls.target);
   var near=proximity(dist),stickMove=joyVec.x||joyVec.y||joyLift;
-  var speed=stickMove?clamp(dist*.40,1.35,18):clamp(dist*.85,14,46);
+  var speed=stickMove?clamp(dist*.34,1.15,17):clamp(dist*.85,14,46);
   var height=Math.max(0,camera.position.y-.5);
-  if(!stickMove)speed=Math.min(speed,2.4+.55*height+.035*height*height);
+  speed=Math.min(speed,stickMove?1.8+.52*height+.022*height*height:2.4+.55*height+.035*height*height);
   var precision=1-smooth(5,22,near);
   speed=Math.min(speed,Math.max(.10,near*(.34+.51*(1-precision))));
   if(moveKeys.shift||padKeys.shift)speed*=2.6-precision*.8;
@@ -7440,7 +7585,7 @@ function updateKeyboardMove(dt){
   var t=flightStart,ramp=.19;
   flightStart+=dt;
   function area(x){return x>=ramp?x-ramp/2:x*x/(2*ramp);}
-  var seconds=THREE.MathUtils.lerp(dt,dt*.18+.82*(area(flightStart)-area(t)),precision);
+  var seconds=THREE.MathUtils.lerp(dt,dt*.18+.82*(area(flightStart)-area(t)),stickMove?1:precision);
   move.multiplyScalar(speed*seconds);
   camera.position.add(move);
   controls.target.add(move);
@@ -7479,7 +7624,7 @@ setMovePad(null);
 /* One finger owns the stick until release, irrespective of camera touches. */
 var thumb=null,stick=ui('joy'),knob=ui('joyKnob'),liftPointer=null;
 function releaseThumb(){
-  thumb=null;joyVec.x=joyVec.y=0;
+  thumb=null;joyVec.x=joyVec.y=0;flightStart=0;
   stick.classList.remove('held');knob.style.transform='';
   ui('joyWrap').style.transform='';
 }
@@ -7488,10 +7633,10 @@ function dragThumb(e){
   var radius=thumb.radius,scale=Math.min(1,radius/Math.max(1,len));
   knob.style.transform='translate(-50%,-50%) translate('+dx*scale+'px,'+dy*scale+'px)';
   // Ignore resting finger jitter and allow slow corrections near the centre.
-  var strength=Math.pow(clamp((len-6)/(radius-6),0,1),1.48)/Math.max(1,len);
+  var strength=Math.pow(clamp((len-7)/(radius-7),0,1),1.58)/Math.max(1,len);
   joyVec.x=dx*strength;joyVec.y=dy*strength;
-  if(walk.active&&Math.abs(joyVec.y)<.045)joyVec.y=0;
-  if(walk.active&&Math.abs(joyVec.x)<.045)joyVec.x=0;
+  if(Math.abs(joyVec.y)<.015+Math.abs(joyVec.x)*.105)joyVec.y=0;
+  if(Math.abs(joyVec.x)<.015+Math.abs(joyVec.y)*.105)joyVec.x=0;
 }
 function startThumb(e,floating){
   if(thumb||e.button!==0)return;
@@ -7502,7 +7647,8 @@ function startThumb(e,floating){
     ui('joyWrap').style.transform='translate('+(e.clientX-x)+'px,'+(e.clientY-y)+'px)';
     x=e.clientX;y=e.clientY;
   }
-  thumb={id:e.pointerId,x:x,y:y,radius:box.width*.35};
+  if(!floating&&e.pointerType==='touch'){x=e.clientX;y=e.clientY;}
+  thumb={id:e.pointerId,x:x,y:y,radius:box.width*.41};
   stick.classList.add('held');stick.setPointerCapture(e.pointerId);
   dragThumb(e);e.preventDefault();
 }
@@ -7750,7 +7896,7 @@ function clearViewPointers(){
 }
 var ray=new THREE.Raycaster(), downPos=null, downTime=0;
 var viewTouches=new Map();
-var touchGains=[.00115,.00185,.0028],touchGainIndex=1;
+var touchGains=[.00096,.00165,.00265],touchGainIndex=1;
 var walkPace=1,trailOn=true,assistWalk=true;
 var prefsKey='wt.walk.v1';
 try{
@@ -7810,11 +7956,11 @@ var touchPair=null;
 function pairSample(){
   var pair=viewTouches.values(),a=pair.next().value,b=pair.next().value;
   var dx=b.x-a.x,dy=b.y-a.y;
-  return {span:Math.hypot(dx,dy),angle:Math.atan2(dy,dx)};
+  return {span:Math.hypot(dx,dy),angle:Math.atan2(dy,dx),x:(a.x+b.x)/2,y:(a.y+b.y)/2};
 }
 function startPair(){
   var s=pairSample();
-  touchPair={last:s,dirty:false,angle:0,logScale:0,turning:false,zooming:false};
+  touchPair={last:s,origin:s,dirty:false,angle:0,logScale:0,turning:false,zooming:false,panning:false};
 }
 function applyPair(){
   var g=touchPair;
@@ -7832,23 +7978,54 @@ function applyPair(){
   g.angle+=angle;
   g.logScale+=Math.log(last.span/now.span);
   var turn=0,scale=0;
-  if(g.turning||abs(g.angle)>.045){
-    turn=g.angle-(g.turning?0:Math.sign(g.angle)*.045);
+  if(!g.turning&&!g.zooming&&!walk.active&&!iso.active&&!thumb){
+    if(!g.panning&&Math.hypot(now.x-g.origin.x,now.y-g.origin.y)>9&&abs(g.angle)<.055&&abs(g.logScale)<.045)g.panning=true;
+    if(g.panning&&abs(g.angle)<.14&&abs(g.logScale)<.13){
+      panTouch(clamp(now.x-last.x,-42,42),clamp(now.y-last.y,-42,42));return;
+    }
+    if(g.panning){startPair();return;}
+  }
+  var deadTurn=g.zooming?.11:.063;
+  if(g.turning||abs(g.angle)>deadTurn){
+    turn=g.angle-(g.turning?0:Math.sign(g.angle)*deadTurn);
     g.angle=0;g.turning=true;
   }
   if(g.zooming||abs(g.logScale)>.024){
     scale=g.logScale-(g.zooming?0:Math.sign(g.logScale)*.024);
     g.logScale=0;g.zooming=true;
   }
-  if(turn)orbitView(clamp(turn,-.55,.55)*[.54,.8,1][touchGainIndex],0);
-  if(scale)zoomTouch(Math.exp(clamp(scale,-.52,.52)*.78));
+  if(turn)turnTouch(clamp(turn,-.28,.28)*[.42,.66,.91][touchGainIndex],0);
+  if(scale)zoomTouch(Math.exp(clamp(scale,-.25,.25)*[.48,.66,.82][touchGainIndex]));
 }
 function setLensZoom(value){
   if(camera.zoom!==value){camera.zoom=value;camera.updateProjectionMatrix();}
 }
+function turnTouch(yaw,pitch){
+  var radius=camera.position.distanceTo(controls.target),near=proximity(radius);
+  if(walk.active||iso.active){orbitView(yaw,pitch);return;}
+  // A remote orbit pivot sweeps the eye through machinery. Look from here instead.
+  if(thumb||joyLift||radius>near*2.4||radius>Math.max(14,camera.position.y*5)){
+    var direction=controls.target.clone().sub(camera.position);
+    var polar=new THREE.Spherical().setFromVector3(direction);
+    polar.theta+=yaw;polar.phi=clamp(polar.phi-pitch,Math.PI-controls.maxPolarAngle,Math.PI-controls.minPolarAngle);
+    controls.target.copy(camera.position).add(direction.setFromSpherical(polar));
+    camera.lookAt(controls.target);camera.updateMatrixWorld();
+  }else{
+    var gain=(.54+.46*smooth(1.5,12,near))*Math.min(1,(12+4*camera.position.y)/radius);
+    orbitView(yaw*gain,pitch*gain);
+  }
+}
+function panTouch(dx,dy){
+  var distance=camera.position.distanceTo(controls.target);
+  var scale=2*Math.tan(camera.fov*Math.PI/360)*Math.min(distance,proximity(distance)*1.55)/innerHeight;
+  var delta=new THREE.Vector3(-dx,dy,0).applyQuaternion(camera.quaternion).multiplyScalar(scale*.74);
+  delta.y=Math.max(.5-camera.position.y,delta.y);
+  camera.position.add(delta);controls.target.add(delta);
+  camera.updateMatrixWorld();
+}
 function rotateTouch(dx,dy){
   var gain=touchGains[touchGainIndex];
-  orbitView(-dx*gain,-dy*gain*.86);
+  turnTouch(-dx*gain,-dy*gain*.78);
 }
 function orbitView(yaw,pitch){
   if(walk.active){
@@ -7876,7 +8053,10 @@ function zoomTouch(factor){
     return;
   }
   var delta=camera.position.clone().sub(controls.target);
-  delta.setLength(clamp(delta.length()*factor,controls.minDistance,controls.maxDistance));
+  var radius=delta.length(),cap=proximity(radius);
+  var amount=radius*(factor-1);
+  if(viewTouches.size){cap=Math.min(cap,Math.max(3,2.5*camera.position.y));amount=clamp(amount,-cap*.16,cap*.16);}
+  delta.setLength(clamp(radius+amount,controls.minDistance,controls.maxDistance));
   camera.position.copy(controls.target).add(delta);
   camera.position.y=Math.max(.5,camera.position.y);
   camera.lookAt(controls.target);camera.updateMatrixWorld();
@@ -7932,7 +8112,7 @@ function touchView(e){
   }
   pt.x=x;pt.y=y;
   // Limit isolated bad touch samples without queuing any movement after release.
-  var limit=Math.min(1,78/Math.max(1,Math.hypot(dx,dy)));
+  var limit=Math.min(1,48/Math.max(1,Math.hypot(dx,dy)));
   rotateTouch(dx*limit,dy*limit);
 }
 ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(function(type){
@@ -9705,7 +9885,7 @@ document.addEventListener('visibilitychange',cancelWheelZoom);
 var lastFrame=performance.now(), elapsed=0, frameNo=0;
 var projV=new THREE.Vector3();
 var hudRects=[];
-var hudBlocks=document.querySelectorAll('#info,#jetPanel,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#equipmentMenu,#camSeg,#planSeg');
+var hudBlocks=document.querySelectorAll('#windChip,#info,#jetPanel,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#equipmentMenu,#camSeg,#planSeg');
 function refreshHudRects(){
   hudRects.length=0;
   hudBlocks.forEach(function(el){
@@ -9715,6 +9895,7 @@ function refreshHudRects(){
   });
 }
 function placeLabel(L){
+  if(L.need==='droneRescue'){L.pos.copy(scoutDrone.position);L.pos.y+=2;}
   if(L.need==='droneWater'){L.pos.copy(sprayDrone.position);L.pos.y+=1.8;}
   if((waterOn||droneWaterOn)&&!L.need&&L.part!=='truck'){L.el.style.display='none';return;}
   if(L.part==='hatch'&&!!L.floor!==(viewMode==='outside'&&camera.position.y<60.4)){L.el.style.display='none';return;}
@@ -9727,7 +9908,9 @@ function placeLabel(L){
      (viewMode!=='outside'&&L.part==='nacelle')){
     L.el.style.display='none';return;
   }
-  projV.copy(L.pos).project(camera);
+  projV.copy(L.pos);
+  if(L.part&&L.part!=='blade'&&!L.need&&L.pos.y>=60)projV.applyAxisAngle(axisYFX,nacelle.rotation.y);
+  projV.project(camera);
   var sx=(projV.x+1)*innerWidth/2,sy=(1-projV.y)*innerHeight/2;
   var dx=0,dy=0;
   if(viewMode==='inside'&&L.branch){
@@ -10139,10 +10322,33 @@ function drawTraining(activeScene=scene,activeCam=camera,detail=ultra){
   try{renderer.render(activeScene,activeCam);}finally{renderer.setRenderTarget(null);}
   renderer.render(pass.post,pass.camera);
 }
+// The drum, tilted shaft and swept-area overlay yaw together around the tower axis.
+const referenceFire=FIRE_POS.nacelle.clone();
+function orientHead(angle){
+  nacelle.rotation.y=approachG.rotation.y=angle;
+  rotor.rotation.y=angle;
+  rotor.position.set(Math.sin(angle)*HUB_Z,HUB_Y,Math.cos(angle)*HUB_Z);
+  FIRE_POS.nacelle.copy(referenceFire).applyAxisAngle(axisYFX,angle);
+  scoutAim.set(0,65.62,-3.6).applyAxisAngle(axisYFX,angle);
+  scoutDrone.position.set(7.5,TOWER_H+11,-20).applyAxisAngle(axisYFX,angle);
+  scoutDrone.rotation.y=angle-.35;
+}
+function followWind(dt){
+  if(walk.active||incident||ropeOn){if(nacelle.rotation.y)orientHead(0);return;}
+  if(scenario!=='none'||!rotorOn||iso.active)return;
+  const old=nacelle.rotation.y;
+  const exhibition=viewMode==='cut'||viewMode==='inside'||document.querySelector('[data-cam=hatch].on');
+  if(exhibition){if(old)orientHead(0);return;}
+  if(weather.speed<.1||weather.speed>=25||initialEquipment==='joint'||initialEquipment==='shaft'||initialEquipment==='roof')return;
+  const error=weather.yaw-old,limit=Math.min(.12,dt)*.37;
+  const delta=clamp(Math.atan2(Math.sin(error),Math.cos(error)),-limit,limit);
+  if(Math.abs(delta)>.000001)orientHead(old+delta);
+}
 function animate(){
   requestAnimationFrame(animate);
   var now=performance.now(),rawDt=(now-lastFrame)/1000; lastFrame=now; var dt=Math.min(rawDt,0.05); elapsed+=dt; var t=elapsed; frameNo++;
   try{
+    if(!buildMode.active||!buildMode.frozen)weather.tick(rawDt);
     if(buildMode&&buildMode.active){
       buildMode.frame(rawDt);
       if(frameNo===1)ui('loading').remove();
@@ -10156,7 +10362,8 @@ function animate(){
       controls.target.lerpVectors(camTween.fromT,camTween.toT,k);
       if(camTween.t>=1)camTween=null;
     }
-    if(rotorOn&&scenario==='none')rotor.rotation.z-=dt*0.55;
+    followWind(rawDt);
+    if(rotorOn&&scenario==='none')rotor.rotation.z-=dt*weather.omega;
 
 
     rotatingGears.forEach(function(g){g.wheel.rotation.z=rotor.rotation.z*g.ratio+g.phase;});
@@ -10274,6 +10481,7 @@ function watchIncident(eye,target){
   controls.update();
 }
 function clearRecord(){
+  orientHead(0);
   if(ropeOn)toggleRope(false);
   if(incident.debris){scene.remove(incident.debris);incident.debris=null;}
   blades[0].visible=true;reportMark.visible=false;
@@ -10316,6 +10524,7 @@ function closeRecord(apply){
   if(old.demo){
     controlSet.field.visible=controlSet.room.visible=false;
     var assume=apply===true&&old.demo.i===powerEnd&&!old.demo.unavailable;
+    orientHead(old.demo.heading||0);
     if(assume||old.demo.prior!=='none')setScenario(old.demo.fire);
     if(assume){
       setIsolation(true);
@@ -10497,10 +10706,10 @@ var powerScenes=[
 var powerEnd=powerScenes.length-1;
 var powerSeconds=powerScenes.reduce(function(sum,s){return sum+s[2];},0);
 function startElectric(){
-  var prior=scenario;
+  var prior=scenario,heading=nacelle.rotation.y;
   if(incident||!openBoard())return;
   if(!controlSet)controlSet=buildControlSet();
-  incident.demo={prior:prior,fire:prior==='none'?'base':prior,paused:false};
+  incident.demo={prior:prior,heading:heading,fire:prior==='none'?'base':prior,paused:false};
   scenario=incident.demo.fire;placeFire(scenario);
   powerStep(0);
 }
@@ -10784,7 +10993,7 @@ const steps=[
 const dialog=ui('build'),stage=ui('siteStage'),list=ui('bList'),play=ui('bPlay'),seek=ui('bSeek');
 const world=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.04,700);
 const nav=new THREE.OrbitControls(cam,ui('buildOrbit'));
-nav.enablePan=false;nav.enableDamping=true;nav.dampingFactor=.14;nav.rotateSpeed=.54;nav.zoomSpeed=.62;
+nav.enablePan=false;nav.enableDamping=true;nav.dampingFactor=coarsePointer?.24:.14;nav.rotateSpeed=coarsePointer?.24:.54;nav.zoomSpeed=coarsePointer?.44:.62;
 nav.maxPolarAngle=Math.PI*.499;nav.minPolarAngle=.04;nav.minDistance=2;nav.maxDistance=510;
 const V=THREE.Vector3,pi=Math.PI,tau=2*pi,Y=new V(0,1,0);
 const groups=[],acts=[],slices=[],lifts=[],cover=[];
@@ -11078,21 +11287,22 @@ function setLeafMotion(on){
 setLeafMotion(!reduced);
 leafToggle.onclick=()=>setLeafMotion(!windStrength.value);
 const windShader=`
-  uniform float groveTime,groveWind;
+  uniform float groveTime,groveWind,airLoad;
+  uniform vec3 airDir;
   attribute vec3 flex;
   vec3 gust(vec3 p){
     vec3 root=instanceMatrix[3].xyz;
-    float wave=dot(root.xz,vec2(.878,-.479));
+    float wave=dot(root.xz,airDir.xz);
     float f=groveTime-wave*.118;
     float gustStrength=.58+.25*sin(f*1.18)+.17*sin(f*2.13+root.z*.11);
     float t=groveTime*1.79+root.x*.37+root.z*.13;
     float bend=max(p.y,0.);
     float limb=flex.x*(.52*sin(t*1.54+flex.y)+.46*sin(2.31*t+flex.y*1.86));
     float leaf=flex.z*sin(6.6*t+flex.y*24.+p.x*87.+p.z*46.);
-    float power=groveWind*gustStrength;
+    float power=groveWind*airLoad*gustStrength;
     float reach=power*(.028*bend*(1.+.61*sin(t))+.016*limb+.0038*leaf);
     // Displace in global wind direction even on randomly rotated instances.
-    vec3 direction=vec3(.878,0.,-.479);
+    vec3 direction=airDir;
     vec3 localDir=vec3(dot(normalize(instanceMatrix[0].xyz),direction),0.,dot(normalize(instanceMatrix[2].xyz),direction));
     return p+localDir*reach+vec3(0.,power*(limb*.013+leaf*.0045),0.);
   }
@@ -11112,13 +11322,14 @@ const leafVolume=makeLeafVolume();
 function branchMotion(shader){
  shader.uniforms.groveTime=foliageClock;
  shader.uniforms.groveWind=windStrength;
+  shader.uniforms.airLoad=windLoad;shader.uniforms.airDir=windFlow;
  shader.uniforms.foliage={value:leafVolume};
  shader.vertexShader=windShader+'varying vec4 crownP;attribute float coverLeaf;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    vec3 transformed=gust(position);
    crownP=vec4(position,coverLeaf);
    #ifdef USE_COLOR
      float turn=dot(normalize(instanceMatrix[0].xyz),vec3(-.76,0.,.65));
-     vColor.rgb*=clamp(1.+turn*position.x*.63+groveWind*flex.z*.17*sin(groveTime*7.3+position.x*46.+flex.y*3.),.53,1.47);
+     vColor.rgb*=clamp(1.+turn*position.x*.63+groveWind*min(airLoad,1.6)*flex.z*.17*sin(groveTime*7.3+position.x*46.+flex.y*3.),.53,1.47);
    #endif
  `);
  shader.fragmentShader='varying vec4 crownP;uniform highp sampler3D foliage;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
@@ -11433,7 +11644,7 @@ function yardFloor(land,mat){
 let trainingTrees,buildingTrees;
 function tickLeaves(dt,building){
  if(!document.hidden&&windStrength.value>0&&!(building&&paused)){
-   foliageClock.value+=Math.min(dt,.12);
+   foliageClock.value+=Math.min(dt,.12)*(.58+.42*windLoad.value);
    if(building&&frameNo%(coarsePointer?6:3)===0)renderer.shadowMap.needsUpdate=true
  }
  (building?buildingTrees:trainingTrees).update(building?cam:camera)
@@ -12283,9 +12494,12 @@ function liftSequence(time,probe=false){
  const tilt=i<30?0:i>30?1:inRange(.09,.83);
  const rise=i<31?0:i>31?1:inRange(.045,.53),land=i<31?0:i>31?1:inRange(.55,.904);
  wheel.rotation.x=-pi/2+(pi/2-SHAFT_TILT)*tilt;
- wheel.rotation.z=pi-.5-(i===34?elapsedStep*.52:0);
+ wheel.rotation.z=pi-.5-(i===34?commissionSpin:0);
+ const heading=i===34?commissionYaw:0;
+ lifts[lifts.length-1].g.rotation.y=wheel.rotation.y=heading;
  const arm=at(0,-ROTOR_RADIUS,ROTOR_RADIUS*Math.tan(coneAngle)).applyAxisAngle(at(1,0,0),wheel.rotation.x);
  wheel.position.set(0,THREE.MathUtils.lerp(4+Math.max(0,-arm.y),HUB_Y,rise),35+(HUB_Z-35)*land);
+ if(heading)wheel.position.applyAxisAngle(Y,heading);
  if(i>=30){
   pick=wheel.position.clone().add(at(0,1.07,0));span=.92;clearance=2.17;
   if(i===30){
@@ -12482,7 +12696,7 @@ function makeSite(){
  // Rotor is assembled on a cradle. Its downward blade points away from the tower.
  const jigHub=mark(26,29);
  cyl(1.55,2.1,1.46,steel,0,.78,35,jigHub);cyl(.61,.61,1.0,gold,0,1.98,35,jigHub);
- wheel=mark(26);wheel.rotation.order='XYZ';wheel.rotation.z=pi-.5;
+ wheel=mark(26);wheel.rotation.order='YXZ';wheel.rotation.z=pi-.5;
  wheel.add(copy(hubG));
  blades.forEach((b,k)=>{
    const blade=copy(b);const end=group(wheel);end.rotation.z=b.rotation.z;end.add(blade);blade.rotation.z=0;
@@ -12516,7 +12730,7 @@ function pose(){
  concrete.scale.y=i===15?Math.max(.001,p):1;cone.scale.y=i===16?Math.max(.001,p):1;
  link(flow,at(3,5,1),at(3,i===15?-2.1+p*1.16:-.98+p*1.43,1),.111);
  if(i>=20){solveRig();liftSequence(time)}
- const note=phaseNote||steps[i][3];if(!slice&&ui('buildLabel').textContent!==note)ui('buildLabel').textContent=note;
+ const note=i===34&&!weather.omega?'로터 정지 · 바람 설정 확인':phaseNote||steps[i][3];if(!slice&&ui('buildLabel').textContent!==note)ui('buildLabel').textContent=note;
 }
 function fit(){
  const w=stage.clientWidth,h=stage.clientHeight;
@@ -12558,10 +12772,12 @@ function buttons(){
  ui('bSlice').textContent=slice?'공정 보기':'기초 단면';
  ui('buildLabel').textContent=slice?'기초 단면 · 앞쪽 일부를 걷어낸 모습':steps[i][3];
 }
+let commissionSpin=0,commissionYaw=0;
 function setStep(n,manual=true){
  i=clamp(n,0,steps.length-1);if(manual)running=false;paused=false;
  if(i<1||i===4||i>=20)slice=false;
  time=reduced&&!running?1:0;elapsedStep=0;
+ commissionSpin=commissionYaw=0;
  seek.value=i;list.value=i;
  ui('bSources').open=false;ui('bText').scrollTop=0;
  ui('bMeta').textContent=String(i+1).padStart(2,'0')+' / '+steps.length+'　'+phases[steps[i][0]];
@@ -12596,9 +12812,16 @@ function close(){
  fitOverview();renderer.setSize(innerWidth,innerHeight);ui('buildTab').focus({preventScroll:true});
 }
 function frame(dt){
+ if(ui('windPanel').open)return;
  if(!document.hidden){
    if(running||(!paused&&time<1)){
-     elapsedStep+=Math.min(dt,.32)*speed;time=Math.min(1,elapsedStep/duration());
+     const delta=Math.min(dt,.32)*speed;
+     if(i===34){
+       const diff=weather.yaw-commissionYaw;
+       if(weather.speed>.1&&weather.speed<25)commissionYaw+=clamp(Math.atan2(Math.sin(diff),Math.cos(diff)),-delta*.76,delta*.76);
+       commissionSpin+=delta*weather.omega;
+     }
+     elapsedStep+=delta;time=Math.min(1,elapsedStep/duration());
      if(time>=1&&!running&&i===34)buttons();
      if(time>=1&&running){if(i===34){running=false;paused=true;buttons()}else setStep(i+1,false)}
    }
@@ -12620,10 +12843,11 @@ let paused=false;
 const motion=ui('bMotion'),freeze=ui('bFreeze');
 motion.oninput=()=>{
  running=false;paused=true;time=+motion.value/1000;elapsedStep=time*duration();
+ if(i===34){commissionSpin=elapsedStep*weather.omega;commissionYaw=weather.speed>.1&&weather.speed<25?clamp(weather.yaw,-elapsedStep*.76,elapsedStep*.76):0;}
  buttons();pose();renderer.shadowMap.needsUpdate=true;
 };
 freeze.onclick=()=>{
- if(time>=1){time=0;elapsedStep=0;paused=false;running=false}
+ if(time>=1){commissionSpin=commissionYaw=0;time=0;elapsedStep=0;paused=false;running=false}
  else if(running){running=false;paused=true}
  else paused=!paused;
  buttons()
@@ -12642,11 +12866,11 @@ dialog.addEventListener('keydown',e=>{
 ui('bSlice').onclick=()=>{resetDetail(false);slice=!slice;if(slice&&running){paused=true;running=false}buttons();fit()};
 ui('bFit').onclick=()=>{resetDetail(false);fit()};ui('bPlay').onclick=toggle;
 ui('bPrev').onclick=()=>setStep(i-1);ui('bNext').onclick=()=>setStep(i+1);
-ui('bRepeat').onclick=()=>{running=false;paused=false;elapsedStep=0;time=0;buttons();fit()};
+ui('bRepeat').onclick=()=>{running=false;paused=false;elapsedStep=0;commissionSpin=commissionYaw=0;time=0;buttons();fit()};
 ui('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;ui('bSpeed').textContent=speed+'×'};
 seek.oninput=()=>setStep(+seek.value);list.onchange=()=>setStep(+list.value);
 ui('bSources').ontoggle=()=>{if(ui('bSources').open){paused=true;running=false;buttons();ui('bText').scrollTop=ui('bSources').offsetTop-ui('bText').offsetTop}};
-return {open,frame,fit,get active(){return dialog.open},tickLeaves};
+return {open,frame,fit,get active(){return dialog.open},get frozen(){return paused||ui('windPanel').open},tickLeaves};
 })();
 var initialEquipment=new URLSearchParams(location.search).get('view');
 var initialRecord=RECORDS.findIndex(function(f){return f.id===initialEquipment;});
