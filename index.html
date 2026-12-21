@@ -6199,7 +6199,7 @@ function flyTo(pos,target){
 var CAMS={
   all:{p:[66,34,104],t:[0,35,0],view:'outside'},
   nacelle:{p:[14.6,TOWER_H+7.1,2.4],t:[0,TOWER_H+2.8,-0.4],view:'cut'},
-  nacelleFire:{p:[20,TOWER_H+9,8],t:[1,TOWER_H+5.6,-1],view:'xray'},
+  nacelleFire:{p:[34,TOWER_H+15,13],t:[1,TOWER_H+12,-1],view:'xray'},
   tower:{p:[10.8,31.2,3.4],t:[0,28.6,0],view:'cut'},
   base:{p:[7.2,4.5,9.5],t:[0,3.1,0],view:'xray'},
   underside:{p:[3.8,54,-8.8],t:[0,60.25,-3.62],view:'outside'},
@@ -6252,13 +6252,13 @@ function goCam(name){
   if(name==='base'&&scenario==='base')c={p:[9.3,6.8,12.3],t:[0,4.22,0]};
   if(name==='bladeFire'){
     var f=FIRE_POS.blade;
-    var offset=new THREE.Vector3(11,5,23).applyAxisAngle(axisYFX,nacelle.rotation.y);
-    c={p:f.clone().add(offset).toArray(),t:[f.x,f.y+2.7,f.z]};
+    var offset=new THREE.Vector3(17,13,33).applyAxisAngle(axisYFX,nacelle.rotation.y);
+    c={p:f.clone().add(offset).toArray(),t:[f.x,f.y+9,f.z]};
   }else if(name==='nacelleFire'||name==='droneRescue'){
     var rotate=v=>new THREE.Vector3().fromArray(v).applyAxisAngle(axisYFX,nacelle.rotation.y).toArray();
     c={p:rotate(c.p),t:rotate(c.t)};
   }
-  var scale=(name==='nacelleFire'||name==='bladeFire')?Math.max(1,1.08/camera.aspect):name==='nacelle'?Math.max(1,1.24/camera.aspect):1;
+  var scale=(name==='nacelleFire'||name==='bladeFire')?Math.max(1,.82/camera.aspect):name==='nacelle'?Math.max(1,1.24/camera.aspect):1;
   flyTo(c.p.map(function(v,j){return c.t[j]+(v-c.t[j])*scale;}),c.t);
   document.querySelectorAll('#camSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.cam===name);});
 }
