@@ -1,0 +1,32 @@
+name: Yeonggwang wind
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '8,38 * * * *'
+permissions:
+  contents: write
+concurrency: yeonggwang-wind
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Read KMA observation
+        run: python3 tools/yeonggwang.py > "$RUNNER_TEMP/yeonggwang.json"
+      - name: Publish only new observations
+        run: |
+          if git ls-remote --exit-code --heads origin weather-data; then
+            git fetch --depth=1 origin weather-data
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan weather-data
+          fi
+          cp "$RUNNER_TEMP/yeonggwang.json" .
+          cat yeonggwang.json
+          git add yeonggwang.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update KMA 252 wind observation"
+          git push origin HEAD:refs/heads/weather-data
