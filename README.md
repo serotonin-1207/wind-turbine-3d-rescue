@@ -7,6 +7,10 @@
 
 ## [풍력발전기 건설 과정](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction)
 
+장비 동작을 바로 보려면 [5단계 굴착](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=5), [22단계 하부 타워](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=22), [26단계 나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=26), [31단계 로터](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=31)를 선택합니다. 3D 화면의 재생 막대를 움직이면 해당 단계에서 원하는 순간을 볼 수 있습니다. 동작 줄이기 환경에서는 단계 다시 보기를 누르면 움직입니다.
+
+[ACCIONA의 엘 코르티호 영상](https://www.youtube.com/watch?v=fI6BMVw_B-Y&t=12s)에서 굴착면과 적치 위치, 격자 붐과 보조 지지대를 살펴보고 [The Big Head Films 시공 영상](https://www.youtube.com/watch?v=rI7GRfhcQbk&t=318s)의 도르래와 인양구를 참고했습니다. 엘 코르티호는 날개를 개별 설치하며 이 모형의 로터 조립 예시는 아래 Mammoet 사례를 참고했습니다. 굴착은 장비의 세 차례 동작에 맞춰 나머지 토공을 압축합니다. 로프는 기하학적으로 연결한 선입니다. 지반 안정성, 정격 하중과 장력, 풍속이나 줄걸이의 적합성을 검증하는 도구로 쓸 수 없습니다.
+
 상단 **건설 과정**에서 육상 풍력의 중력식 기초와 로터 지상 조립 예시를 35단계로 살펴봅니다. 단계 목록, 이전·다음, 진행 막대, 단계 다시 보기, 연속 재생, 일시정지, 0.5/1/2배속과 시점 복원을 지원합니다. 20단계에서 **기초 단면**을 누르면 되메운 땅 아래 철근과 매입물을 볼 수 있습니다. 35단계까지 진행한 뒤에도 단면을 열 수 있습니다. 훈련장 복귀 또는 Esc로 닫습니다.
 
 | 단계 | 관찰 내용 |
