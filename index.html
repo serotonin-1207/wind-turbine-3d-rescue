@@ -1208,7 +1208,6 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
     <div class="seg" id="viewSeg">
       <button data-view="outside" class="on blue">외부</button>
       <button data-view="xray" class="blue">투시</button>
-      <button data-view="cut" class="blue">단면</button>
     </div>
   </div>
   <div class="group g-scen" aria-label="화재 시나리오">
@@ -2199,7 +2198,8 @@ var shaftG=new THREE.Group(); nacelle.add(shaftG);
 shaftG.rotation.x=-SHAFT_TILT;
 shaftG.position.copy(new THREE.Vector3(0,.35,shaftPivot)).sub(new THREE.Vector3(0,.35,shaftPivot).applyQuaternion(shaftG.quaternion));
 var inputHub=new THREE.Group();inputHub.position.set(0,.35,0);shaftG.add(inputHub);
-var shaftEnd=hubStation-1.61;
+// One shared mounting face, measured on the tilted shaft from the rotor centre.
+var couplingZ=-1.61, shaftEnd=hubStation+couplingZ;
 var shaft=cyl(.54,.295,shaftEnd-1.6,MAT.steel,0,0,(shaftEnd+1.6)/2,inputHub,64);shaft.rotation.x=Math.PI/2;
 [1.8,2.76,4.34,5.12].forEach(function(z){
   cyl(.579,.579,.105,MAT.darkSteel,0,0,z,inputHub,48).rotation.x=Math.PI/2;
@@ -2535,9 +2535,26 @@ function machinedRing(parent,mat,inner,outer,start,end,name){
 machinedRing(fixedNose,MAT.shell,.64,1.21,-1.93,-1.772,'Stationary collar');
 machinedRing(fixedNose,MAT.cabinetD,.64,1.154,-1.772,-1.69,'Stationary lip');
 machinedRing(fixedNose,MAT.steel,.64,1.12,-1.69,-1.66,'Stationary edge');
-cyl(.544,.544,.6,MAT.darkSteel,0,0,-1.31,hubG,64).rotation.x=Math.PI/2;
-machinedRing(hubG,MAT.darkSteel,.544,1.131,-1.565,-1.46,'Hub flange');
+// The stationary nose clears the rotating shaft. The shaft shoulder, flange
+// and cast spider rotate as a unit; no cut plane may sever their load path.
+function axialBody(parent,back,front,r0,r1,mat,name){
+  const body=cyl(r1,r0,front-back,mat,0,0,(back+front)/2,parent,80);
+  body.rotation.x=Math.PI/2;body.name=name;body.userData.keepSeparate=true;
+  return body;
+}
+const hubShoulder=axialBody(hubG,couplingZ,-1.46,.54,.54,MAT.steel,'Shaft shoulder');
+machinedRing(hubG,MAT.darkSteel,.54,1.131,-1.565,-1.46,'Hub flange');
 machinedRing(hubG,MAT.steel,1.131,1.235,-1.554,-1.493,'Rotating rim');
+axialBody(hubG,-1.46,-1.245,1.115,1.115,MAT.castIron,'Hub backplate');
+axialBody(hubG,-1.245,-.35,.94,.62,MAT.castIron,'Hub casting');
+machinedRing(hubG,MAT.steel,.951,1.108,-1.245,-1.205,'Stud seats');
+// Washers and hex nuts seated on the forward face of the mounting ring.
+for(let j=0;j<24;j++){
+  const a=j*Math.PI/12,x=1.03*Math.cos(a),y=1.03*Math.sin(a);
+  cyl(.067,.067,.014,MAT.darkSteel,x,y,-1.198,hubG,18).rotation.x=Math.PI/2;
+  const nut=cyl(.053,.053,.058,MAT.steel,x,y,-1.162,hubG,6);
+  nut.rotation.set(Math.PI/2,a,0);
+}
 /* spinner as a lathed profile: blunt nose, full mid-body, tucked tail */
 var spinnerProfile=[[1.24,-1.55],[1.46,-1.02],[1.56,-0.25],[1.54,0.62],[1.38,1.45],
   [1.08,2.18],[0.72,2.72],[0.34,3.08],[0.02,3.25]].map(function(p){return new THREE.Vector2(p[0],p[1]);});
@@ -2546,7 +2563,6 @@ var spinnerGeo=new THREE.LatheGeometry(fairCurve,144);
 spinnerGeo.rotateX(Math.PI/2);
 var spinner=mesh(spinnerGeo,MAT.shell,0,0,0,hubG);
 spinner.name='spinnerShell';spinner.userData.keepSeparate=true;
-cyl(1.18,1.18,.62,MAT.darkSteel,0,0,-1.15,hubG,64).rotation.x=Math.PI/2;
 // Blend each socket into the spinner surface. Its seat is normal to the 2° cone.
 var coneAngle=THREE.MathUtils.degToRad(2),bladeSeat=1.55;
 function socketSkirt(parent){
@@ -2570,6 +2586,11 @@ function socketSkirt(parent){
   geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(f);geo.computeVertexNormals();
   mesh(geo,MAT.shell,0,0,0,parent);
   var seat=new THREE.Group();seat.position.y=bladeSeat;seat.rotation.x=coneAngle;parent.add(seat);
+  // Cast arm seats each pitch bearing on the central boss, independent of the fairing.
+  const arm=cyl(.57,.42,1.03,MAT.castIron,0,.87,-.255,parent,48);
+  arm.rotation.x=.135;
+  cyl(.79,.60,.31,MAT.castIron,0,-.123,0,seat,64);
+  cyl(.903,.79,.045,MAT.darkSteel,0,.0545,0,seat,72);
   cyl(1.006,1.006,.064,MAT.shell,0,.109,0,seat,96);
   cyl(.978,.978,.032,MAT.darkSteel,0,.157,0,seat,96);
 }
@@ -2580,6 +2601,13 @@ for(var pm=0;pm<3;pm++){
   cyl(0.145,0.145,0.78,MAT.genBlue,0.28,0.58,0.56,pitch,20);
   cyl(0.068,0.068,0.47,MAT.steel,0.28,1.17,0.56,pitch,16);
   cyl(0.105,0.105,0.31,MAT.darkSteel,0.28,1.34,0.56,pitch,16).rotation.x=Math.PI/2;
+  // Clevis cheeks connect the rod eye to the pitch bearing. The two saddle
+  // straps tie the accumulator down to the central support.
+  for(const side of [-1,1]){
+    box(.15,.22,.052,MAT.steel,.28,1.41,.56+side*.143,pitch);
+    box(.103,.046,.18,MAT.darkSteel,-.267,.65+side*.195,.475,pitch);
+  }
+  box(.19,.64,.116,MAT.castIron,-.267,.66,.37,pitch);
   // Hub-side hydraulic energy storage, feed union and return hose.
   cyl(.116,.116,.552,MAT.genBlue,-.267,.65,.638,pitch,18);
   [-1,1].forEach(function(s){
@@ -2591,14 +2619,13 @@ for(var pm=0;pm<3;pm++){
   tube([[0.3,0.42,0.56],[0.58,0.37,0.52],[0.45,0.05,0.7],[0,0,0.74]],0.028,MAT.cable,pitch);
 }
 cyl(0.55,0.55,1.1,MAT.cabinetD,0,0,0.2,hubG,18).rotation.x=Math.PI/2;
+axialBody(hubG,.75,.796,.458,.458,MAT.darkSteel,'Controller mount');
 box(.67,.59,.28,MAT.cabinet,0,0,.936,hubG);
 for(var h=-1;h<=1;h++)cyl(.042,.042,.095,MAT.copper,.153*h,0,1.095,hubG,8).rotation.x=Math.PI/2;
+// The nose seam belongs to the removable spinner, not the casting.
 var seamZ=1.45;
-mesh(new THREE.TorusGeometry(1.379,.012,8,96),MAT.cabinetD,0,0,seamZ,hubG);
-var spinHatch=box(.31,.36,.05,MAT.cabinetD,1.41,.58,-.22,hubG);
-spinHatch.rotation.z=.39;
-for(var hb=0;hb<10;hb++){var hba=hb/10*Math.PI*2;
-  cyl(0.05,0.05,0.16,MAT.steel,Math.cos(hba)*1.3,Math.sin(hba)*1.3,-0.32,hubG,8).rotation.x=Math.PI/2;}
+const spinnerSeam=mesh(new THREE.TorusGeometry(1.379,.012,8,96),MAT.cabinetD,0,0,seamZ,hubG);
+spinnerSeam.userData.keepSeparate=true;
 tag(hubG,'hub');
 // blade shape: tapered, swept tip
 function airfoilHalf(x){ /* NACA 00xx half-thickness */
@@ -4588,8 +4615,6 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   box(0.34,0.5,0.34,MAT.black,0.42,1.25,1.2,craneG);
   tube([[0.42,1.5,1.2],[0.2,1.62,1.2]],0.025,MAT.darkSteel,craneG);
   /* Hydraulic pitch system and hub flange. */
-  nameplate(hubG,'피치 시스템',0,-1.28,1.15,0,0.8);
-  boltRing(hubG,0,0,-1.18,1.08,20,'z');
   /* blades: root access panel + bolts, drain, surface stripe */
   blades.forEach(function(holder){
     var bg=holder.children[0];
@@ -5409,7 +5434,7 @@ var clearanceNote='<h3>들것 하강을 제외한 이유</h3>'
   +'<p>숫자는 모형 안의 상대 치수입니다. 실제 설비에서 기울인 들것이 통과할 수 있는지는 문과 발판, 회전 공간, 장비 사양과 현장 구조계획을 따로 확인해야 합니다.</p>';
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
-    desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. <b>투시</b>는 화면을 돌리면 보는 쪽이 열리고, <b>단면</b>은 절단 방향이 고정됩니다. 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 대원 체험을 시작하세요.',
+    desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>이나 <b>타워</b>를 선택하면 <b>투시</b>로 열립니다. 화면을 돌리면 바라보는 쪽 외피가 열립니다. <b>외부</b>를 누르면 같은 위치에서 외관을 볼 수 있습니다. 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 대원 체험을 시작하세요.',
     extra:'<h3 class="act">직접 해 보기</h3><p><b>대원 체험</b>으로 정상 설비의 출입문과 내부 통로를 살펴보세요. <b>교육 자료</b>에서 전원 차단 시연을 보고 실제 사고 사례 4건과 비교해 보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
     note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','elevation','nacelleFig','doeWind','oshaWind','gwoArt']},
@@ -5461,7 +5486,7 @@ var PARTS={
   feeders:{k:'타워 내부',name:'4심 고압 케이블과 여유 루프',loc:'나셀 하부 → 요 링 → 타워 배전반',
     desc:'나셀이 바람을 따라 회전할 때 케이블이 움직일 여유를 둡니다. 상단의 굽은 선과 타워 뒤쪽으로 이어지는 고압 케이블을 확인하세요. 이 기종은 외피 하나 안에 심선 네 개가 들어 있습니다. 경로와 단말 표현은 예시입니다.',src:['v100']},
   tower:{k:'외부 구조',name:'타워 (Tower)',loc:'허브 높이 95 m · 상부로 갈수록 좁아지는 강재 원통',
-    desc:'3~4개 구간으로 조립된 강재 원통입니다. 내부에는 사다리, 서비스 리프트, 고전압 케이블, 층별 플랫폼이 들어 있습니다. 단면 보기로 내부를 확인하세요.',
+    desc:'3~4개 구간으로 조립된 강재 원통입니다. 내부에는 사다리, 서비스 리프트, 고전압 케이블, 층별 플랫폼이 들어 있습니다. 투시로 전환한 뒤 화면을 돌려 내부를 확인하세요.',
     haz:['굴뚝 효과 — 하부 화재 연기가 상부까지 급상승','내부 케이블 화재 시 타워 전체가 연기 통로가 됨'],
     act:['출입문에서 나셀까지 연기가 이동할 수 있는 통로를 짚어 보세요.','화재 시에는 정상 설비 견학 경로를 진입 경로로 사용하지 마세요.'],src:['windFire','oshaWind']},
   ladder:{k:'타워 내부',name:'사다리 · 서비스 리프트',loc:'타워 내부 벽면 · 전 구간',
@@ -5568,7 +5593,7 @@ var PLANS={
   act:['두 발 사이에도 전압 차이가 생길 수 있을까요?','비상정지 버튼을 누른 뒤에도 전압이 남을 수 있는 이유는 무엇일까요?'],
   note:'실제 운용은 기종별 도면, 운영사 비상대응계획과 소속 기관의 승인된 절차를 확인하세요. 아래 자료는 이해를 돕는 참고 문헌입니다.',src:['v100','doeWind','oshaWind','gwoArt']},
  strategy:{k:'화재 상황 토의',name:'불이 난 위치가 달라지면?',loc:'상단 화재 메뉴 · 나셀과 하부 비교',
-  desc:'먼저 단면에서 작업자의 위치와 출입구를 찾아보세요. 화재 위치를 바꾸면 어느 구간이 가려지는지 비교합니다.',
+  desc:'먼저 투시 화면에서 작업자의 위치와 출입구를 찾아보세요. 화재 위치를 바꾸면 어느 구간이 가려지는지 비교합니다.',
   extra:'<h3>토의할 질문</h3><p>나셀에서 불이 난 경우와 하부 전기실에서 불이 난 경우, 작업자와 지상 출입구 사이에 어떤 장애물이 있나요?</p><p>화면에서 모르는 정보도 적어 보세요. 예를 들면 실제 인원, 전원 격리 상태, 풍향과 내부 연기 상황입니다.</p>',
   note:'연기와 불꽃은 위치 표시용입니다. 온도, 독성, 연기 확산 시간이나 대피 가능 시간을 계산하지 않습니다.',src:['oshaWind','gwoArt']},
  approach:{k:'회전 위험',name:'멈춘 화면에서 알 수 없는 것',loc:'화면 설정 → 로터 회전 · 현장 대응 → 로터 위험 구역',
@@ -5838,7 +5863,9 @@ interiorLights[3].position.set(0,16,0);
 interiorLights[4].position.set(0,4.2,0);
 interiorLights.forEach(function(l){l.visible=false;scene.add(l);});
 liftCage.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
-function setView(mode){
+let towerExhibit=false;
+function setView(mode,showLift=false){
+  towerExhibit=showLift;
   restoreSection();
   viewMode=mode;
   if(mode!=='inside')closeTour();
@@ -5943,8 +5970,7 @@ function sectionMaterial(m,plane=clipPlane){
   return c;
 }
 function applySection(mode){
-  var inside=mode==='inside',cut=mode==='cut';
-  const through=mode==='xray', expose=inside||cut||through;
+  const inside=mode==='inside', through=mode==='xray', expose=inside||through;
   if(through)updateSlices();
   internals.visible=expose;
   fixedRing.traverse(function(o){
@@ -5983,8 +6009,10 @@ function applySection(mode){
     const plane=!through?clipPlane:(group===towerShell||group===doorG)?towerSlice:group===hubG?hubSlice:driveSlice;
     group.traverse(function(o){
       if(!o.isMesh||o.userData.noIso||o.userData.selectionOutline)return;
-      var slicing=expose&&(group===towerShell||group===gearG||group===genG||group===sideG||
-        (group===frameG&&(inside||through))||(!inside&&(group===shellG||group===doorG||group===hubG)));
+      // Only the aerodynamic cover is opened. Keep the hub, blade seats,
+      // actuator and fasteners together even when a blade faces the camera.
+      if(group===hubG && o!==spinner && o!==spinnerSeam)return;
+      const slicing=through||(inside&&group!==shellG&&group!==doorG&&group!==hubG);
       if(inside&&tourIndex===7&&(group===gearG||group===genG||group===sideG||group===frameG)){
         o.userData.fullMaterial=o.material;
         o.material=xrayHousing(o.material);
@@ -6012,9 +6040,9 @@ function flyTo(pos,target){
 }
 var CAMS={
   all:{p:[66,34,104],t:[0,35,0],view:'outside'},
-  nacelle:{p:[14.6,TOWER_H+7.1,2.4],t:[0,TOWER_H+2.8,-0.4],view:'cut'},
+  nacelle:{p:[14.6,TOWER_H+7.1,2.4],t:[0,TOWER_H+2.8,-0.4],view:'xray'},
   nacelleFire:{p:[34,TOWER_H+15,13],t:[1,TOWER_H+12,-1],view:'xray'},
-  tower:{p:[10.8,31.2,3.4],t:[0,28.6,0],view:'cut'},
+  tower:{p:[10.8,31.2,3.4],t:[0,28.6,0],view:'xray'},
   base:{p:[7.2,4.5,9.5],t:[0,3.1,0],view:'xray'},
   underside:{p:[3.8,54,-8.8],t:[0,60.25,-3.62],view:'outside'},
   hatch:{p:[12,TOWER_H+13,-16],t:[0,TOWER_H+4.6,-3.6],view:'outside'},
@@ -6058,7 +6086,7 @@ function goCam(name){
     button.dataset.location=below?'floor':'roof';
     if(below)c=CAMS.underside;
   }
-  if(c.view && !(viewMode==='xray'&&c.view==='cut'))setView(c.view);
+  if(c.view)setView(c.view,name==='tower');
   if(!ropeOn&&scenario==='none'&&!iso.active){
     var topic={all:'overview',hatch:'hatch',base:'baseElec',tower:'tower',nacelle:'nacelle'}[name];
     if(topic&&PARTS[topic])renderInfo(PARTS[topic],false);
@@ -6068,7 +6096,7 @@ function goCam(name){
     var f=FIRE_POS.blade;
     var offset=new THREE.Vector3(17,13,33).applyAxisAngle(axisYFX,nacelle.rotation.y);
     c={p:f.clone().add(offset).toArray(),t:[f.x,f.y+9,f.z]};
-  }else if(name==='nacelleFire'||name==='droneRescue'){
+  }else if(name==='nacelle'||name==='nacelleFire'||name==='droneRescue'){
     var rotate=v=>new THREE.Vector3().fromArray(v).applyAxisAngle(axisYFX,nacelle.rotation.y).toArray();
     c={p:rotate(c.p),t:rotate(c.t)};
   }
@@ -6333,8 +6361,7 @@ document.getElementById('planSeg').addEventListener('click',function(e){
 document.getElementById('viewSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b)return;
   if(viewMode==='inside'){clearSelection();goCam('nacelle');}
-  else if(b.dataset.view==='cut'&&!iso.active&&!ropeOn&&scenario==='none'&&camera.position.distanceTo(controls.target)>65)goCam('nacelle');
-  setView(b.dataset.view);
+  if(viewMode!==b.dataset.view)setView(b.dataset.view);
 });
 document.getElementById('scenSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(b)setScenario(b.dataset.scen);
@@ -9719,7 +9746,12 @@ function placeLabel(L){
   if(L.part==='hatch'&&!!L.floor!==(viewMode==='outside'&&camera.position.y<60.4)){L.el.style.display='none';return;}
   if(L.part==='cooling'&&(!radG.visible||camera.position.distanceTo(controls.target)>29)){L.el.style.display='none';return;}
   if(L.part==='feeders'&&camera.position.distanceTo(controls.target)>29){L.el.style.display='none';return;}
-  if(L.part==='blade')blades[0].children[0].localToWorld(L.pos.set(.28,22,.14));
+  if(L.part==='blade'){
+    // The distant blade marker can project through the hub onto the shaft.
+    if(viewMode==='xray'&&camera.position.distanceToSquared(shaftCenter)<40*40&&
+       controls.target.distanceToSquared(shaftCenter)<12*12){L.el.style.display='none';return;}
+    blades[0].children[0].localToWorld(L.pos.set(.28,22,.14));
+  }
   if((L.branch&&viewMode!=='inside')||
      (viewMode==='inside'&&L.part!==tourStops[tourIndex][5])||
      (ropeOn&&followRescue&&!L.need)||
@@ -10168,7 +10200,7 @@ function followWind(dt){
   if(walk.active||incident||ropeOn){if(nacelle.rotation.y)orientHead(0);return;}
   if(scenario!=='none'||!rotorOn||iso.active)return;
   const old=nacelle.rotation.y;
-  const exhibition=viewMode==='cut'||viewMode==='inside'||document.querySelector('[data-cam=hatch].on');
+  const exhibition=viewMode==='inside'||document.querySelector('[data-cam=hatch].on');
   if(exhibition){if(old)orientHead(0);return;}
   // Hold the existing yaw in close inspection without stopping shaft rotation.
   if(viewMode==='xray'&&(camTween?camTween.toP:camera.position).distanceToSquared(shaftCenter)<40*40)return;
@@ -10203,9 +10235,9 @@ function animate(){
 
     beaconMat.emissiveIntensity=(Math.sin(t*3.2)>0.55)?3.2:0.15;
     truckBeaconMat.emissiveIntensity=(Math.sin(t*7)>0)?3.2:0.25; truckBlueMat.emissiveIntensity=(Math.sin(t*7)>0)?0.25:3.2;
-    // Empty service lift stays at the lower stop. The section view is a static exhibit.
+    // Only the tower preset and the lift tour stop display the mid-tower exhibit.
     if(!ropeOn&&!walk.active){
-      var parkLift=(viewMode==='inside'&&tourIndex===5)||viewMode==='cut';
+      const parkLift=(viewMode==='inside'&&tourIndex===5)||towerExhibit;
       liftCage.position.y=parkLift&&scenario==='none'?27.7:lower+1.01;
     }
     if(incident&&incident.demo)tickElectric(Math.min(rawDt,.25));
@@ -10677,16 +10709,16 @@ function recordView(kind){
   clearRecord();
   if(kind==='door'){watchIncident([4.3,2.8,7.4],[0,1.8,1.2]);return;}
   if(kind==='suspended'){
-    if(f.id==='hanover'){reportMark.visible=true;setView('cut');watchIncident([11,10,6],[0,reportMark.position.y,0]);}
+    if(f.id==='hanover'){reportMark.visible=true;setView('xray');watchIncident([11,10,6],[0,reportMark.position.y,0]);}
     else watchIncident([26,60,-26],[0,62,0]);
     return;
   }
-  if(kind==='machine'){setView('cut');watchIncident([16,67,4],[0,63,0]);}
+  if(kind==='machine'){setView('xray');watchIncident([16,67,4],[0,63,0]);}
   if(kind==='opening')watchIncident([4.1,54.7,-9],[0,60.2,-3.6]);
-  if(kind==='tower'){setView('cut');watchIncident([11,10,6],[0,8.4,0]);}
+  if(kind==='tower'){setView('xray');watchIncident([11,10,6],[0,8.4,0]);}
   if(f.route)return;
   truck.visible=ambulance.visible=false;
-  if(kind==='inspect'){setView('cut');watchIncident([13,66,-6],[0,63,-1]);return;}
+  if(kind==='inspect'){setView('xray');watchIncident([13,66,-6],[0,63,-1]);return;}
   if(kind==='survey'){
     hatchLid.rotation.x=-1.59;
     kitLine.visible=dropKit.visible=false;
@@ -10710,7 +10742,7 @@ function recordView(kind){
     watchIncident(kind==='spread'?[-20,19,42]:[-16,33,49],[-24,1.6,22]);
   }else watchIncident([22,72,-19],[0,66,-1]);
 }
-var sceneCaptions={machine:'나셀 단면',opening:'나셀 하부 · 닫힌 바닥 해치',tower:'타워 하부 단면',suspended:'사고 위치 비교 · 구조 동작 생략',door:'타워 출입구',fire:'상부 화재',debris:'지상 낙하물 · 위치 가정',spread:'주변으로 번진 불 · 위치 가정',smoke:'나셀 연기',survey:'다음 날 · 드론 관측',inspect:'내부 확인'};
+var sceneCaptions={machine:'나셀 투시',opening:'나셀 하부 · 닫힌 바닥 해치',tower:'타워 하부 투시',suspended:'사고 위치 비교 · 구조 동작 생략',door:'타워 출입구',fire:'상부 화재',debris:'지상 낙하물 · 위치 가정',spread:'주변으로 번진 불 · 위치 가정',smoke:'나셀 연기',survey:'다음 날 · 드론 관측',inspect:'내부 확인'};
 function recordStep(id,n){
   incident.index=id;incident.file=RECORDS[id];incident.n=n;
   var f=incident.file,q=f.tasks[n];
@@ -12755,10 +12787,12 @@ if(['internal','external','clearance','rigging','lift','boarding'].includes(init
   startElectric();
 }else if(initialEquipment==='cases'||initialRecord>=0){
   incidentHome();if(initialRecord>=0)recordStep(initialRecord,0);
-}else if(initialEquipment==='joint'){
+}else if(initialEquipment==='joint'||initialEquipment==='coupling'){
   var gapView=Math.max(1,1.26/camera.aspect);
   manualCamera();setLabels(false);
+  if(initialEquipment==='coupling'){setView('xray');setRotor(false);rotor.rotation.z=Math.PI/2-.5;}
   camera.position.set(6.55*gapView,HUB_Y+.54*gapView,HUB_Z-1.24-.84*gapView);
+  if(initialEquipment==='coupling')camera.position.set(6.3*gapView,HUB_Y+1.77*gapView,HUB_Z-1.24-2.36*gapView);
   controls.target.set(0,HUB_Y,HUB_Z-1.24);controls.update();
   renderInfo(PARTS.hub,false);
 }else if(initialEquipment==='rotor') {
@@ -12766,7 +12800,7 @@ if(['internal','external','clearance','rigging','lift','boarding'].includes(init
   manualCamera();flyTo([20*fit,63+6.2*fit,1+20*fit],[0,63,1]);
   renderInfo(PARTS.nacelle,false);
 }else if(initialEquipment==='xray'){
-  goCam('nacelle');setView('xray');
+  goCam('nacelle');
 }else if(initialEquipment==='shaft'){
   manualCamera();setView('xray');
   var eyeDistance=4.6*Math.max(1,1.28/camera.aspect);
