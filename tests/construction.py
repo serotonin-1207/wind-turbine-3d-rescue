@@ -20,7 +20,7 @@ with sync_playwright() as w:
  assert q.locator('#bTasks li').count()==3
  assert q.locator('#bTasks .current').count()==1
  assert q.locator('#bProof div').inner_text()
- q.locator('#bSpeed').click()
+ assert q.locator('#bSpeed').inner_text()=='2×'
  q.wait_for_function('bList.value==="2"')
  q.locator('#bPlay').click()
  q.wait_for_timeout(3000)
@@ -31,6 +31,9 @@ with sync_playwright() as w:
  print('35 stages in sequence, pause and resume OK',flush=True)
  q.locator('#bPlay').click()
  assert q.locator('#bList').input_value()=='0'
+ for label in ['0.5×','1×','2×']:
+    q.locator('#bSpeed').click()
+    assert q.locator('#bSpeed').inner_text()==label
  q.locator('#bList').select_option('19')
  q.locator('#bSlice').click()
  assert q.locator('#bSlice').get_attribute('aria-pressed')=='true'

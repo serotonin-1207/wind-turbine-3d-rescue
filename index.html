@@ -1144,7 +1144,7 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
    <div id="bFooter">
     <input id="bSeek" type="range" aria-label="단계 이동" min="0" value="0">
     <div class="bRow"><button id="bPrev">← 이전</button><button id="bPlay">일시정지</button><button id="bNext">다음 →</button></div>
-    <div class="bRow"><button id="bRepeat">↺ 단계 다시 보기</button><button id="bSpeed">1×</button><button id="buildWind" aria-label="바람 설정" aria-haspopup="dialog"></button></div>
+    <div class="bRow"><button id="bRepeat">↺ 단계 다시 보기</button><button id="bSpeed">2×</button><button id="buildWind" aria-label="바람 설정" aria-haspopup="dialog"></button></div>
    </div>
   </section>
  </div>
@@ -10930,7 +10930,7 @@ nav.enablePan=false;nav.enableDamping=true;nav.dampingFactor=coarsePointer?.24:.
 nav.maxPolarAngle=Math.PI*.499;nav.minPolarAngle=.04;nav.minDistance=2;nav.maxDistance=510;
 const V=THREE.Vector3,pi=Math.PI,tau=2*pi,Y=new V(0,1,0);
 const groups=[],slices=[],lifts=[],cover=[];
-let ready=false,i=0,time=0,speed=1,running=false,slice=false,elapsedStep=0,oldShadows,cos=Math.cos,sin=Math.sin;
+let ready=false,i=0,time=0,speed=2,running=false,slice=false,elapsedStep=0,oldShadows,cos=Math.cos,sin=Math.sin;
 let buildShaft,wheel,carriers,mainRig,tailRig,car,protect,wire,flow,drill,concrete,cone;
 function group(parent){const g=new THREE.Group();parent.add(g);return g}
 function mark(n,to=34){const g=group(world);groups.push([g,n,to]);return g}
