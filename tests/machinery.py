@@ -125,6 +125,27 @@ with sync_playwright() as w:
      }
      check(release[2]>release[1]&&release[1]>release[0]&&ground[0]<0&&ground[2]<ground[1],'soil cycle');
      check(minTip>3.9&&pose(31,1,'wheel.position.distanceTo(at(0,HUB_Y,HUB_Z))')<1e-6,'rotor');
+     // Test the assembly timeline, including direct seeks that skip the end of a lift.
+     const bars='groups.find(([g,n])=>n===8)[0].children.filter(c=>c.visible).length';
+     check(pose(8,.12,bars)<pose(8,.55,bars)&&pose(8,.55,bars)<pose(8,1,bars),'rebar sequence');
+     const anchorY='groups.find(([g,n])=>n===9)[0].position.y';
+     check(pose(9,.17,anchorY)>2.4&&pose(10,0,anchorY)===0,'anchor reset');
+     for(const k of [15,16]){
+       for(const f of [.05,.29,.49,.73,.94]){
+         const checkReach=pose(k,f,`(()=>{
+            const pump=groups.find(([g,n])=>n===15&&g.children.includes(flow))[0];
+            return pump.children.slice(9,11).every(m=>Math.abs(m.scale.y-10)<1e-6);
+         })()`);
+         check(checkReach,'pump boom length');
+       }
+     }
+     for(const k of [26,27,28,29]){
+       for(let t=0;t<=20;t++)pose(k,t/20);
+       pose(k,.18);
+       check(pose(31,1,'wheel.children.slice(1).every(g=>g.children[0].position.length()<1e-6)'),'blade seating');
+     }
+     const path='wire.children[0].geometry.drawRange.count';
+     check(pose(32,.2,path)<pose(32,.61,path)&&pose(32,.61,path)<pose(32,.98,path),'cable feed');
      pose(4,0);check(profileCheck()[0]===0,'clean reset');
      pose(4,.007);check(profileCheck()[0]===0,'before contact');
      pose(4,.12);const pass=profileCheck();

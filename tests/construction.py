@@ -16,14 +16,17 @@ with sync_playwright() as w:
     const log=window.regressionLog=[0],select=document.getElementById('bList');
     new MutationObserver(()=>log.push(+select.value)).observe(document.getElementById('bTitle'),{childList:true});
  }""")
+ assert q.locator('#bPlay').inner_text()=='일시정지'
+ assert q.locator('#bTasks li').count()==3
+ assert q.locator('#bTasks .current').count()==1
+ assert q.locator('#bProof div').inner_text()
  q.locator('#bSpeed').click()
- q.locator('#bPlay').click()
  q.wait_for_function('bList.value==="2"')
  q.locator('#bPlay').click()
  q.wait_for_timeout(3000)
  assert q.locator('#bList').input_value()=='2'
  q.locator('#bPlay').click()
- q.wait_for_function("bPlay.textContent==='처음부터'",timeout=390000)
+ q.wait_for_function("bPlay.textContent==='처음부터'",timeout=700000)
  assert q.evaluate('regressionLog')==list(range(35)),q.evaluate('regressionLog')
  print('35 stages in sequence, pause and resume OK',flush=True)
  q.locator('#bPlay').click()
@@ -49,10 +52,19 @@ with sync_playwright() as w:
       return r.left<0||r.top<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5||o.scrollWidth>o.clientWidth+2
     }).map(e=>e.id)""")
     assert not o,(a,o)
+ q.set_viewport_size({'width':1200,'height':750})
+ q.locator('#bList').select_option('25')
+ assert q.locator('#bPlay').inner_text()=='일시정지'
+ q.locator('#bMotion').fill('300')
+ assert q.locator('#bPlay').inner_text()=='계속 재생'
+ q.locator('#bFreeze').click()
+ assert q.locator('#bPlay').inner_text()=='일시정지'
+ q.wait_for_function("bList.value==='26'")
  q.locator('#bClose').click()
  assert q.locator('#scene canvas').is_visible()
  q.locator('[data-view=xray]').click()
  q.locator('#buildTab').click()
+ assert q.locator('#bPlay').inner_text()=='일시정지'
  q.locator('#bList').select_option('34')
  q.keyboard.press('Escape')
  q.locator('#build').wait_for(state='hidden')

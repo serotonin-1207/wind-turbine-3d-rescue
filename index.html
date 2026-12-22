@@ -1011,6 +1011,21 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
 .buildVideos small{color:#c5d8e3;font-size:12px;line-height:1.5}
 #bSources{font-size:13px;color:#b4cfdf;line-height:1.65;margin:14px 0}
 #bSources summary{cursor:pointer;color:#ffda99}#bSources a{color:#9de8f8;display:block;padding-block:4px}
+#bTasks{padding:0;list-style:none;counter-reset:item;display:grid;gap:4px;margin:11px 0}
+#bTasks li{counter-increment:item;display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;color:#b6cbdb;font-size:14px;border:1px solid transparent}
+#bTasks li:before{content:counter(item,decimal-leading-zero);color:#a2b9c8;font:600 12px monospace}
+#bTasks li.current{color:#eefffd;background:#174b52;border-color:#438a87;font-weight:700}
+#bTasks li.current:before{color:#86f1dc}
+#bProof{padding:9px 12px;border-left:3px solid #f4bf70;background:#071b2880;font-size:14px;line-height:1.52;color:#dfe9ee}
+#bProof strong{display:block;color:#ffda9e;margin-bottom:3px;font-size:12px}
+#build #buildWind{color:#94e8db;background:#143649}
+#bWindInfo{font-size:12px;color:#94e8db;line-height:1.5}
+#bUpcoming{font-size:13px;color:#8fe3df;margin:11px 0;line-height:1.5}
+#buildLabel{max-width:94%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px),(max-height:600px){
+ #bTasks{margin:4px 0;gap:1px}#bTasks li{font-size:13px;padding:3px 6px}
+ #bProof{font-size:13px}#bText #bTasks li:not(.current){display:none}
+}
 #bSeek{width:100%;margin:0 0 8px;accent-color:#85ebd9;cursor:pointer}
 #build #bPlay{flex:1;background:#8bebdc;color:#092b33;font-weight:900}
 #build .bRow+.bRow{margin-top:9px}
@@ -1092,13 +1107,15 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
    <div id="bText" tabindex="0">
     <div id="bMeta"></div>
     <h2 id="bTitle" aria-live="polite"></h2>
+    <ol id="bTasks" aria-label="현재 단계의 작업 순서"><li></li><li></li><li></li></ol>
     <section id="simPanel" hidden aria-label="교육용 물리 모형">
      <div id="livePhysics"><span></span><b></b><span></span><b></b><span></span><b></b></div>
      <label id="massControl">가정 질량 <input type="range" id="loadMass" min="60" max="140" step="10" value="100"><output id="loadReadout" for="loadMass"></output></label>
      <small id="physNote"></small>
     </section>
-    <p id="bDesc"></p>
-    <button id="buildWind" style="color:#94e8db;background:#143649;border-radius:9px;padding:8px 11px;font-size:13px"></button>
+    <p id="bDesc"></p><p id="bWindInfo"></p>
+    <div id="bProof"><strong>검사·인계 포인트</strong><div></div></div>
+    <div id="bUpcoming"></div>
     <div class="buildVideos"><strong>실제 시공 영상과 비교</strong>
      <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=fI6BMVw_B-Y&amp;t=12s">0:12　굴착과 흙 쌓기 ↗</a>
      <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=fI6BMVw_B-Y&amp;t=65s">1:05　크레인과 타워 인양 ↗</a>
@@ -1117,6 +1134,7 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
      <a href="https://polyhaven.com/a/rocky_terrain_02" target="_blank" rel="noopener">Poly Haven · 바위와 초지</a>
      <a href="https://polyhaven.com/a/gravel_road" target="_blank" rel="noopener">Poly Haven · 자갈길과 표면 요철</a>
      <a href="https://polyhaven.com/a/dirt_aerial_02" target="_blank" rel="noopener">Poly Haven · 토양과 작업장 흔적</a>
+     <a target="_blank" rel="noopener" href="https://www.energy.gov/cmei/systems/windexchange/large-community-wind-handbook">미국 에너지부 · 육상 풍력 개발과 시공</a>
      <a target="_blank" rel="noopener" href="https://www.pleanala.ie/publicaccess/EIAR-NIS/322743/Volume%20II%20-%20EIAR%20Main%20Text/2.%20EIAR%20Chapter%202%20-%20Project%20Description.pdf#page=12">Gortloughra 풍력 사업 · 중력식 기초 순서</a>
      <a target="_blank" rel="noopener" href="https://www.energy.gov/documents/eis-0438-deis-vol1-2012pdf-2#page=120">미국 에너지부 · 타워 조립 및 설치 §2.3.12</a>
      <a target="_blank" rel="noopener" href="https://www.mammoet.com/cases/first-wind-turbine-installations-in-australia-using-tower-cranes/">Mammoet · 로터 동시 인양 사례</a>
@@ -1125,8 +1143,8 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
    </div>
    <div id="bFooter">
     <input id="bSeek" type="range" aria-label="단계 이동" min="0" value="0">
-    <div class="bRow"><button id="bPrev">← 이전</button><button id="bPlay">연속 재생</button><button id="bNext">다음 →</button></div>
-    <div class="bRow"><button id="bRepeat">↺ 단계 다시 보기</button><button id="bSpeed">1×</button><span>드래그 회전 · 휠/핀치 확대</span></div>
+    <div class="bRow"><button id="bPrev">← 이전</button><button id="bPlay">일시정지</button><button id="bNext">다음 →</button></div>
+    <div class="bRow"><button id="bRepeat">↺ 단계 다시 보기</button><button id="bSpeed">1×</button><button id="buildWind" aria-label="바람 설정" aria-haspopup="dialog"></button></div>
    </div>
   </section>
  </div>
@@ -5164,7 +5182,7 @@ var weather=(function(){
       pending?'관측 조회 중 · 예시 바람 적용':last?'마지막 관측 '+stamp+' · 3시간 경과로 예시 바람 적용':
       (failed?'관측 연결 실패':'오프라인용 기본값')+' · 예시 바람 적용';
     chip.title=note+' · 바람 설정';
-    ui('buildWind').textContent='바람 설정　'+prefix+' · '+text+'　›';
+    ui('buildWind').textContent='바람 설정';ui('buildWind').title=prefix+' · '+text;ui('bWindInfo').textContent=prefix+' · '+text;
     ui('windStatus').textContent=note;
     ui('windSet').hidden=!manual;
     ui('windSpeedText').textContent=(+slider.value).toFixed(1)+' m/s';
@@ -10856,15 +10874,64 @@ const steps=[
 [6,'검사와 보호 기능 시험','전기·접지 검사와 기계 체결 기록을 확인합니다. 제동, 날개 각도 조절, 비상정지와 보호 기능을 시험하고 계통 연계 승인을 확인합니다.','정지 상태의 완성 설비'],
 [6,'시운전과 인계','승인된 조건에서 시험 운전하고 진동·온도·출력과 보호 기능을 확인합니다. 검사 기록과 비상연락망을 넘기고 작업장을 복구합니다.','회전하는 로터와 복구 지면']
 ];
+// The three cues describe the operation, not a sign-off by the model.
+const cues=[["풍황탑 계측기 설치","높이별 풍향·풍속 관측","입지와 계통 접속 검토","대표성 있는 관측 기간과 환경·인허가 검토 결과"],
+["시추 장비 위치 확인","시추봉 회전과 시료 회수","지층과 지하수 기록","기초 형식과 지반 보강 여부를 정한 조사 보고서"],
+["기준점 설정","중심과 기준축 표시","굴착 외곽 측설","중심 위치와 표고를 재확인한 측량 기록"],
+["운반로 확보","회전 공간과 조립장 조성","장비 작업면 정리","운송 경로의 간섭과 크레인 지지면 검토 결과"],
+["표토 분리·집토","반복 굴착과 상차","잔토 반출·바닥 정리","계획 굴착 깊이와 실제 노출 지층의 일치 여부"],
+["바닥 지층 확인","외곽 배수로 연결","집수부에서 배수","고인 물과 약한 지반의 처리 결과"],
+["쇄석 반입","층별 포설","다짐과 레벨 확인","바닥 높이와 다짐 품질 기록"],
+["바탕면 준비","버림콘크리트 타설","표면 정리와 중심 확인","철근을 놓을 바탕면의 높이와 평탄성"],
+["피복 받침 배치","방사형 철근 배치","둘레 철근 결속","철근 간격과 바닥 피복 확보 여부"],
+["정착판과 고정틀 연결","기준축에 맞춰 내리기","중심과 높이 확인","앵커 볼트의 간격·돌출 길이와 상부 틀 수평"],
+["인입 경로 확인","곡관과 고정대 설치","관 끝 봉함","관 내부 막힘과 철근·앵커 간섭 여부"],
+["접지 고리 배치","외부 접지망 인출","타워 접지선 연결","매립 전 도체 연결 상태와 검사 기록"],
+["수직 간격재 설치","경사 철근 연결","상부 철근 결속","상·하부 철근 사이 간격과 상면 피복"],
+["외곽 패널 조립","버팀대 설치","중앙 거푸집 조립","패널 이음부와 지지 상태"],
+["중심선 대조","볼트 원과 높이 대조","매입물 최종 확인","타설 전 검사 결과와 매립부 사진 기록"],
+["반입 검사·시편 채취","펌프 공급과 다짐","기초판 채우기","반입 기록과 타설 연속성, 다짐 누락 여부"],
+["경사부 채우기","중앙 받침부 타설","상면 마감","앵커와 관로 위치, 받침부 마감 표고"],
+["보양 덮개 설치","온도와 수분 관리","양생 기록 확인","경과 시간만으로 강도를 판정하지 않습니다"],
+["시험 결과 대조","고정틀과 거푸집 해체","노출면과 치수 확인","결함 보수와 탈형 승인 기록"],
+["매입물 보호 확인","층별 되메우기","다짐과 지표 복구","관로 인출부와 접지망 손상 여부"],
+["받침대에 실은 타워 반입","운반차 정렬","인양구와 작업면 확인","부재 손상, 장비 배치, 기상과 인양 계획 확인"],
+["두 훅으로 구간 세우기","기초 중심 이동","앵커 정렬과 임시 고정","레벨 조정과 임시 고정 상태"],
+["밑판 아래 그라우트 충전","양생과 강도 확인","앵커 긴장과 기록","강도 확인 후 최종 긴장 결과와 수직도"],
+["중간 구간 들어 올리기","플랜지 정렬","볼트 체결·인양구 회수","접합면 밀착과 체결 기록"],
+["상부 구간 인양","상단부 정렬","내부 통로 연결 확인","사다리·발판과 배선 경로의 연속성"],
+["나셀 들어 올리기","요 베어링 중심 정렬","체결 확인과 훅 회수","타워 상단 접합부와 연결 설비 상태"],
+["조립대 위치 확인","허브 내려놓기","세 연결면 점검","지지 상태와 날개 연결면의 청결"],
+["첫 날개 지지","뿌리 위치 정렬","허브 쪽으로 밀착","첫 번째 피치 베어링과 체결부 상태"],
+["두 번째 날개 지지","뿌리 위치 정렬","두 번째 연결면 밀착","지상 받침과 블레이드 외피의 손상 여부"],
+["마지막 날개 지지","세 번째 연결면 밀착","로터 조립 상태 대조","세 결합부의 체결 기록과 인양 전 확인"],
+["두 크레인 하중 인수","하단 날개를 받치며 세우기","보조 훅 분리","날개 끝 지상 여유와 훅 사이 하중 이동"],
+["로터 수직 인양","허브와 주축 정렬","결합 확인과 훅 회수","주축 플랜지 체결과 내부 접속 기록"],
+["집전반 인입","지중 관로와 타워 배선","나셀 연결부 확인","회로 식별과 전력·통신 케이블 시험 기록"],
+["기계 체결 기록 대조","전기·접지 시험","제동과 보호 기능 확인","미결 사항 처리와 계통 연계 승인 확인"],
+["시험 운전","운전 상태 관찰","현장 복구와 인계","시운전 기록, 준공 도면과 비상 대응 연락망"]];
+function cueIndex(){
+ const edge=cueTimes[i]||[.31,.69];
+ return time<edge[0]?0:time<edge[1]?1:2;
+}
+const cueTimes={9:[.14,.76],15:[.12,.62],16:[.46,.81],20:[.5,.76],21:[.51,.77],
+ 23:[.56,.76],24:[.56,.76],25:[.56,.76],30:[.09,.83],31:[.53,.904]};
+function updateCue(){
+ const n=cueIndex();
+ for(let j=0;j<3;j++){
+  const el=ui('bTasks').children[j];
+  if(el.classList.contains('current')!==(n===j))el.classList.toggle('current',n===j);
+ }
+}
 const dialog=ui('build'),stage=ui('siteStage'),list=ui('bList'),play=ui('bPlay'),seek=ui('bSeek');
 const world=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.04,700);
 const nav=new THREE.OrbitControls(cam,ui('buildOrbit'));
 nav.enablePan=false;nav.enableDamping=true;nav.dampingFactor=coarsePointer?.24:.14;nav.rotateSpeed=coarsePointer?.24:.54;nav.zoomSpeed=coarsePointer?.44:.62;
 nav.maxPolarAngle=Math.PI*.499;nav.minPolarAngle=.04;nav.minDistance=2;nav.maxDistance=510;
 const V=THREE.Vector3,pi=Math.PI,tau=2*pi,Y=new V(0,1,0);
-const groups=[],acts=[],slices=[],lifts=[],cover=[];
+const groups=[],slices=[],lifts=[],cover=[];
 let ready=false,i=0,time=0,speed=1,running=false,slice=false,elapsedStep=0,oldShadows,cos=Math.cos,sin=Math.sin;
-let wheel,carriers,mainRig,tailRig,car,protect,wire,flow,drill,concrete,cone;
+let buildShaft,wheel,carriers,mainRig,tailRig,car,protect,wire,flow,drill,concrete,cone;
 function group(parent){const g=new THREE.Group();parent.add(g);return g}
 function mark(n,to=34){const g=group(world);groups.push([g,n,to]);return g}
 function at(x,y,z){return new V(x,y,z)}
@@ -10881,7 +10948,10 @@ function clean(m){
 }
 function copy(src){
  // Avoid copying interactive selection state, circular metadata and transient section planes.
- const g=src.isMesh?new THREE.Mesh(src.geometry,clean(src.userData.fullMaterial||src.material)):new THREE.Group();
+ const g=src.isInstancedMesh?new THREE.InstancedMesh(src.geometry,clean(src.material),src.count):
+   src.isMesh?new THREE.Mesh(src.geometry,clean(src.userData.fullMaterial||src.material)):new THREE.Group();
+ if(src.isInstancedMesh){g.instanceMatrix.copy(src.instanceMatrix);if(src.instanceColor)g.instanceColor=src.instanceColor.clone()}
+ g.name=src.name;
  if(g.isMesh){g.castShadow=g.receiveShadow=true}g.position.copy(src.position);g.quaternion.copy(src.quaternion);g.scale.copy(src.scale);
  src.children.forEach(c=>{if(!c.userData.selectionOutline&&!c.isSprite)g.add(copy(c))});return g
 }
@@ -10919,7 +10989,6 @@ function band(g,r,R,lo,hi,m,top=R){
  }
  slices.push([front,walls])
 }
-function drop(g,dy){acts.push([g,g.position.y,dy])}
 // Construction machinery and materials, in the same local coordinates as the turbine.
 const paint=color(0xeaa322,.22),edge=color(0x2b333a,.4),chrome=color(0xb9c9cc,.54),pane=color(0x28475a,.32),signalRed=color(0xb32e20),ivory=color(0xf1ebd6),black=color(0x151b22);
 pane.roughness=.14;chrome.roughness=.26;
@@ -12363,6 +12432,7 @@ function liftSequence(time,probe=false){
  let pick=at(-7,9,7),span=1.65,clearance=1.3,detach=0;
  for(const l of lifts){
    const g=l.g;g.position.set(0,l.lo,0);g.rotation.x=0;
+   if(l.eyes)l.eyes.visible=i===l.n&&time<.95;
    if(i!==l.n)continue;
    const vertical=inRange(.07,.56),slew=inRange(.56,.76),lower=inRange(.76,.9);
    if(i===21){
@@ -12372,7 +12442,7 @@ function liftSequence(time,probe=false){
      phaseNote=time<.07?'양쪽 끝 인양':time<.51?'보조 훅으로 하단 지지':time<.77?'기초 중심 맞추기':time<.9?'앵커에 안착':'인양구 분리';
    }else{
      g.position.x=-6.7*(1-slew);
-     g.position.y=THREE.MathUtils.lerp(i===25?2.1:.43,l.lo+3,vertical)-3*lower;
+     g.position.y=THREE.MathUtils.lerp(i===25?2.69:.43,l.lo+3,vertical)-3*lower;
      phaseNote=time<.07?'인양구 연결':time<.56?'수직 인양':time<.76?'접합부 정렬':time<.9?'저속 안착':'연결 확인 후 훅 회수';
    }
    g.updateWorldMatrix(true,false);
@@ -12394,7 +12464,7 @@ function liftSequence(time,probe=false){
  const tilt=i<30?0:i>30?1:inRange(.09,.83);
  const rise=i<31?0:i>31?1:inRange(.045,.53),land=i<31?0:i>31?1:inRange(.55,.904);
  wheel.rotation.x=-pi/2+(pi/2-SHAFT_TILT)*tilt;
- wheel.rotation.z=pi-.5-(i===34?commissionSpin:0);
+ buildShaft.rotation.z=wheel.rotation.z=pi-.5-(i===34?commissionSpin:0);
  const heading=i===34?commissionYaw:0;
  lifts[lifts.length-1].g.rotation.y=wheel.rotation.y=heading;
  const arm=at(0,-ROTOR_RADIUS,ROTOR_RADIUS*Math.tan(coneAngle)).applyAxisAngle(at(1,0,0),wheel.rotation.x);
@@ -12425,10 +12495,11 @@ function liftSequence(time,probe=false){
    focusPoint.copy(pick).add(sample.drift);
  }
  if(other)other.draw(sample?sample.drift.clone().multiplyScalar(other.attached):new V());
- if(i>=20&&i<=31)mainRig(pick.clone().add(at(-span,0,0)),pick.clone().add(at(span,0,0)),clearance,detach,sample?.drift);
+ if(i>=20&&i<=31&&(i<26||i>=30))mainRig(pick.clone().add(at(-span,0,0)),pick.clone().add(at(span,0,0)),clearance,detach,sample?.drift);
 
 }
 
+let animateWork;
 function makeSite(){
  world.background=new THREE.Color(0xd7dfeb);world.fog=new THREE.Fog(0xa9bfd4,71,408);
  const land=mark(0);finishGround(land);
@@ -12484,14 +12555,14 @@ function makeSite(){
    [3.6,6.8].forEach(r=>{const v=radial(a,r,-2.187);box(.17,.185,.17,crete,v.x,v.y,v.z,rebar)})
  });
  for(let r=.6;r<7.55;r+=.47)ring(rebar,r,-1.966,.04,steel);
- const cage=mark(9);drop(cage,2.5);
+ const cage=mark(9);
  band(cage,2.07,2.54,-1.88,-1.76,steel);
  repeat(40,a=>{
    const v=radial(a,2.37,0);
    cyl(.046,.046,2.54,gold,v.x,-.60,v.z,cage,10);
    cyl(.089,.089,.084,steel,v.x,-1.91,v.z,cage,6);
  });
- const jig=mark(9,17);band(jig,2.08,2.55,.42,.52,blue);drop(jig,2.5);
+ const jig=mark(9,17);band(jig,2.08,2.55,.42,.52,blue);
  const duct=mark(10);
  for(let j=-1;j<=1;j++){
   tube([[j*.42,.7,0],[j*.42,-.38,0],[j*.42,-1.1,-.65],[j*.42,-1.23,-3],[j*.42,-1.23,-9]],.135,orange,duct);
@@ -12523,8 +12594,8 @@ function makeSite(){
  const pump=mark(15,16);
  box(3,1.2,6,orange,-12,.96,0,pump);box(2.8,.87,1.65,blue,-12,2.33,2.2,pump);box(2.87,.16,1.73,white,-12,2.8,2.2,pump);box(2.7,1.6,2,white,-12,1.57,2,pump);
  for(const x of [-13.2,-10.8])for(const z of [-2,2])cyl(.61,.61,.45,tire,x,.68,z,pump).rotation.z=pi/2;
- cyl(.9,.9,1.33,steel,-12,1.96,0,pump);bar(pump,at(-12,1,0),at(-9,8,0),.22,orange);
- bar(pump,at(-9,8,0),at(3,5,1),.17,orange);
+ cyl(.9,.9,1.33,steel,-12,1.96,0,pump);const boomA=bar(pump,at(-12,1,0),at(-9,8,0),.22,orange);
+ const boomB=bar(pump,at(-9,8,0),at(3,5,1),.17,orange);
  flow=bar(pump,at(3,5,1),at(3,-1,1),.109,tire);
  protect=mark(17,17);band(protect,3.2,7.65,-1.09,-.025,blue,3.26);band(protect,2.59,3.26,.35,.378,blue);
  const fill=mark(19);
@@ -12535,22 +12606,24 @@ function makeSite(){
  }
  band(fill,3.25,9,-.07,0,grass);
  const f=mark(22);
- band(mark(22),2.04,2.55,.345,.38,white);
+ const grout=mark(22);band(grout,2.04,2.55,.345,.38,white);
  const nuts=f;repeat(40,a=>{const v=radial(a,2.37,.528);cyl(.09,.09,.16,steel,v.x,v.y,v.z,nuts,6)});
  function section(n,lo,hi){
   const g=mark(n),h=hi-lo;
   const m=white.clone();
   mesh(new THREE.CylinderGeometry(shellRadius(hi),shellRadius(lo),h,72,1,true),m,0,h/2,0,g);
-  [0,h].forEach(y=>ring(g,shellRadius(lo+y)-.065,y,.069,steel));
+  [0,h].forEach(y=>ring(g,shellRadius(lo+y)-.065,y+(y?-.069:.069),.069,steel));
   for(const x of [-.26,.26])bar(g,at(x,0,-1.24),at(x,h,-1.24),.033,steel);
   for(let j=1;j<5;j++)ring(g,shellRadius(lo+h*j/5),h*j/5,.012,ivory);
   const joins=group(g);
   for(const y of [0,h]){
     const r=shellRadius(lo+y);
-    ring(joins,r-.11,y,.115,steel);
+    // Keep mating flanges on their own side of the joint.
+    const inward=y? -1:1;
+    ring(joins,r-.11,y+inward*.108,.108,steel);
     for(let j=0;j<48;j++){
       const p=radial(tau*j/48,r-.105,y);
-      cyl(.05,.05,.03,chrome,p.x,y+(y?.111:-.111),p.z,joins,6)
+      cyl(.05,.05,.03,chrome,p.x,y+inward*.231,p.z,joins,6)
     }
   }
   mergeStaticMeshes(joins,false);
@@ -12561,14 +12634,42 @@ function makeSite(){
  section(21,.45,20);section(23,20,40);section(24,40,61.2);
  const pod=mark(25);pod.position.y=62.6;
  for(const l of lifts){
+   l.eyes=group(l.g);
    for(const ang of [-1,1]){
     const r=ang*(shellRadius(l.lo+l.h)-.055);
-    block(l.g,r,l.h,0,.18,.19,.25,paint)
+    block(l.eyes,r,l.h,0,.18,.19,.25,paint)
    }
  }
+ // Temporary support frames under the waiting tower courses and the nacelle.
+ for(const l of lifts.slice(1)){
+   const pads=mark(l.n,l.n),r=shellRadius(l.lo)-.11;
+   repeat(8,a=>{
+     const v=radial(a,r,0);
+     block(pads,v.x-6.7,.215,v.z,.48,.43,.46,steel).rotation.y=a;
+   });
+ }
+ const chocks=mark(25,25);
+ for(const z of [-3.45,2.54]){
+   block(chocks,-6.7,.242,z,4,.484,.59,steel);
+   block(chocks,-6.7,.492,z,3.81,.016,.58,sand)
+ }
  const hood=copy(shellG);hood.position.set(0,0,0);pod.add(hood);
+ const yoke=group(pod);
+ for(const side of [-1,1]){
+   const x=1.37*side;
+   block(yoke,x,2.93,0,.198,.22,6.9,paint);
+   for(const z of [-3.25,3.25]){
+     block(yoke,x,2.702,z,.23,.42,.29,steel);
+     pin(yoke,x,3.04,z,.069,.29,chrome)
+   }
+   block(yoke,x,3.13,0,.21,.19,.32,paint);
+ }
+ mergeStaticMeshes(yoke,false);
+ // The drive shaft stays in the nacelle when the rotor is on the ground.
+ const drive=copy(shaftG);pod.add(drive);
+ buildShaft=drive.children[shaftG.children.indexOf(inputHub)];
  cyl(1.55,1.55,.56,steel,0,-1.39,0,pod);
- lifts.push({n:25,g:pod,lo:62.6,h:2.93});
+ lifts.push({n:25,g:pod,lo:62.6,h:3.21});
  const cradle=group(lifts[0].g);
  block(cradle,-2.34,0,0,.24,.25,1.64,paint);
  for(const z of [-.75,.75])strut(cradle,[-2.34,0,z],[-2.13,.22,z],.095,steel);
@@ -12595,42 +12696,381 @@ function makeSite(){
  ring(carriers,2.3,0,.09,steel);ring(carriers,2.03,19.55,.09,steel);
  // Rotor is assembled on a cradle. Its downward blade points away from the tower.
  const jigHub=mark(26,29);
- cyl(1.55,2.1,1.46,steel,0,.78,35,jigHub);cyl(.61,.61,1.0,gold,0,1.98,35,jigHub);
+ cyl(1.55,2.1,1.46,steel,0,.78,35,jigHub);cyl(.53,.61,.88,gold,0,1.95,35,jigHub);
  wheel=mark(26);wheel.rotation.order='YXZ';wheel.rotation.z=pi-.5;
  wheel.add(copy(hubG));
+ const bladesInJig=[];
  blades.forEach((b,k)=>{
    const blade=copy(b);const end=group(wheel);end.rotation.z=b.rotation.z;end.add(blade);blade.rotation.z=0;
    const v=at(0,22,0).applyAxisAngle(at(0,0,1),b.rotation.z+pi-.5).applyAxisAngle(at(1,0,0),-pi/2);
-   const stand=mark(27+k,29);box(2.8,4.32,2.8,steel,v.x,2.16,35+v.z,stand);box(3,.31,3,gold,v.x,4.475,35+v.z,stand);
+   const stand=mark(27+k,29);
+  const ys=(ROTOR_RADIUS-bladeSeat)/(32.58*cos(coneAngle));
+  let bottom=Infinity;
+  for(let h=0;h<64;h++){
+    const q=sampleBladeSkin((22-bladeSeat)/ys-.6,h*tau/64);
+    bottom=Math.min(bottom,4+(22-bladeSeat)*sin(coneAngle)+q.z*cos(coneAngle));
+  }
+  const foot=pivot(stand,v.x,.06,35+v.z);
+  for(const x of [-.92,.92])for(const z of [-.87,.87]){
+    strut(foot,[x*1.33,0,z*1.33],[x,bottom-.21,z],.095,steel);
+    strut(foot,[x*1.33,0,z*1.33],[-x,bottom-.21,z],.051,steel)
+  }
+  block(foot,0,bottom-.16,0,2.89,.2,2.08,gold);
    groups.push([end,27+k,34]);
-   acts.push([blade,0,3.5,27+k]);
+   bladesInJig.push(blade);
  });
  mainRig=crawler(20,31,-17,-11,false);tailRig=crawler(30,30,14,62,true);assist=crawler(20,21,-17,-28,true);
  const circuit=mark(32);
  box(4.5,3.7,4,steel,-5,1.85,-9,circuit);box(3.9,3.21,.15,blue,-5,1.82,-6.97,circuit);
- for(let x=-6;x<=-4;x++)box(.11,2.9,.15,white,x,1.8,-6.84,circuit);
- wire=mark(32,33);
+ for(let x=-6.5;x<=-3.5;x++)box(.055,3.2,.065,edge,x,1.82,-6.88,circuit);
+ for(let j=0;j<3;j++){
+   const x=-6+j;
+   block(circuit,x,2.94,-6.858,.62,.35,.07,edge);
+   block(circuit,x,2.33,-6.858,.7,.39,.091,steel);
+   for(let k=0;k<5;k++)block(circuit,x,.54+.107*k,-6.855,.64,.045,.08,edge);
+   sidePlate(circuit,x,2.33,-6.806,.651,.198,1,['MECH','ELEC','TRIP'][j])
+ }
+ wire=mark(32,32);
  const signal=new THREE.MeshBasicMaterial({color:0xff8c27,depthTest:false,depthWrite:false,transparent:true});
- tube([[-5,2,-9],[-5,-1,-8],[0,-1.23,-5],[0,-1.1,-.65],[0,2,0],[0,33,0],[0,62,0],[0,62,-3]],.19,signal,wire);
+ const ductPath=new THREE.CurvePath();
+ const routeNodes=[[-5,2,-9],[-5,-1.23,-9],[0,-1.23,-9],[0,-1.23,-1],[0,-.96,-.32],[0,-.4,0],[0,61.5,0],[0,62,-.55],[0,62,-3]];
+ for(let k=1;k<routeNodes.length;k++)ductPath.add(new THREE.LineCurve3(at(...routeNodes[k-1]),at(...routeNodes[k])));
+ mesh(new THREE.TubeGeometry(ductPath,144,.136,8),signal,0,0,0,wire);
  wire.traverse(o=>o.renderOrder=20);
- const test=mark(33,34);box(.5,.5,.18,mint,-5,2,-6.73,test);
+ const test=mark(33,34);block(test,-5,1.74,-6.848,.42,.21,.093,mint);
+ // Survey, temporary works and equipment. Poses use normalized stage time so
+ // reversing a timeline never depends on what was previously played.
+ const instruments=[];
+ mast.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.3).forEach(o=>{
+   const g=pivot(mast,o.position.x,o.position.y+.2,o.position.z); instruments.push(g);
+   cyl(.044,.044,.38,steel,0,0,0,g);
+   repeat(3,a=>{const p=radial(a,.48,.128);bar(g,at(0,.128,0),p,.022,edge);
+     mesh(new THREE.SphereGeometry(.119,10,7),ivory,p.x,p.y,p.z,g)})
+ });
+ const bore=drill.children[3];
+ for(const side of [-1,1]){
+  block(drill,-1.2,.34,side*1.44,3.25,.57,.42,edge);
+  for(let j=0;j<14;j++)block(drill,-2.67+j*.226,.37,side*1.45,.152,.64,.45,tire);
+  strut(drill,[-2.4,.7,side*.94],[-.45,5.65,side*.12],.079,steel);
+ }
+ const auger=group(drill);
+ for(let j=0;j<13;j++)cyl(.21,.118,.24,steel,0,-.7+j*.255,0,auger,18);
+ block(drill,2,.13,1.6,2.87,.26,1.2,sand);
+ const cores=[];
+ for(let j=0;j<4;j++){
+   const c=cyl(.125,.125,2.55,[soil,base,rock,chalk][j],2,.39,1.15+j*.29,drill);
+   c.rotation.z=pi/2;cores.push(c)
+ }
+ function station(g,x,z,y){
+   const root=pivot(g,x,y,z);
+   repeat(3,a=>bar(root,radial(a,.7,0),at(0,1.58,0),.046,gold));
+   const head=pivot(root,0,1.58,0);
+   cyl(.21,.21,.13,edge,0,0,0,head);
+   block(head,0,.26,0,.42,.39,.36,paint);
+   pin(head,0,.27,0,.133,.64,edge);pin(head,0,.27,.325,.102,.02,blue);
+   return head
+ }
+ const surveyHead=station(survey,-6,4,0);
+ const sight=bar(survey,Y,Y,.017,red);
+ const checkHead=station(check,9.5,2,0);
+ const checkBeam=bar(check,Y,Y,.021,red);
+ const padRoller=mark(3,3);
+ // Tandem roller with articulated frame, glazed cab and drum end caps.
+ const drums=[];
+ for(const end of [-1,1]){
+  const drum=cyl(.67,.67,2.01,steel,0,.67,1.51*end,padRoller,48);
+  drum.rotation.z=pi/2;drums.push(drum);
+  for(const side of [-1,1]){
+    block(padRoller,1.075*side,.78,1.03*end,.14,.31,1.82,paint);
+    cyl(.23,.23,.21,black,1.08*side,.67,1.51*end,padRoller).rotation.z=pi/2;
+    block(padRoller,.79*side,1.95,.67*end,.083,1.76,.093,steel)
+  }
+ }
+ block(padRoller,0,1.18,0,2.02,.65,2.08,paint);
+ block(padRoller,0,2.19,0,1.56,1.39,1.32,pane);
+ block(padRoller,0,2.94,0,1.94,.14,1.76,paint);
+ footShadow(padRoller,3,5);
+ const sump=mark(5,5);
+ cyl(.28,.28,.72,paint,0,-2.23,-8.46,sump);
+ tube([[0,-2,-8.46],[0,-.5,-8.68],[0,.38,-9.18],[1,.22,-10.5],[2,.25,-11]],.079,black,sump);
+ block(sump,2.6,.34,-11,1.2,.55,1.4,steel);
+ const water=cyl(8.68,8.68,.087,new THREE.MeshStandardMaterial({color:0x5490b8,transparent:true,opacity:.64}),0,-2.51,0,sump,72);
+ // Reveal successive courses at their installed elevation, not as levitating slabs.
+ function rise(g,baseHeight,f){
+  g.scale.y=Math.max(.0001,f);g.position.y=baseHeight*(1-g.scale.y);
+ }
+ function assemble(g,t,offset=0,count=g.children.length-offset){
+  const j=Math.floor(clamp(t,0,1)*count);
+  for(let k=0;k<count;k++)g.children[offset+k].visible=k<j;
+ }
+ const conduits=duct.children.slice();
+ for(let n=-1;n<=1;n++)for(const z of [-6,-3,-1.1]){
+   block(duct,n*.42,-1.42,z,.32,.1,.23,steel);
+   for(const d of [-1,1])block(duct,n*.42+d*.147,-1.24,z,.034,.39,.064,steel);
+ }
+ // Instruments and levelling fixtures come off once the base has been checked.
+ const cageStools=mark(9);
+ repeat(8,a=>{
+  const p=radial(a,2.21,-2.08);
+  block(cageStools,p.x,p.y,p.z,.14,.4,.14,steel);
+ });
+ const temporary=mark(9,9);
+ // A compact telescopic crane on four jack pads supports the steel cage.
+ const mobileCrane=pivot(temporary,-13,.06,0);
+ block(mobileCrane,0,.94,0,3.02,.63,7.2,paint);
+ block(mobileCrane,0,1.69,2.64,2.81,1.29,1.63,paint);
+ block(mobileCrane,0,2.32,2.64,2.82,.78,1.66,pane);
+ block(mobileCrane,0,2.76,2.64,2.89,.13,1.73,paint);
+ for(const s of [-1,1]){
+   for(const z of [-2.6,-1.4,1.66,2.8]){
+     cyl(.59,.59,.47,black,s*1.39,.59,z,mobileCrane,32).rotation.z=pi/2;
+     cyl(.27,.27,.5,chrome,s*1.39,.59,z,mobileCrane,24).rotation.z=pi/2;
+   }
+   for(const z of [-2.05,1.12]){
+     block(mobileCrane,2*s,.964,z,2,.24,.23,steel);
+     cyl(.11,.11,.92,chrome,2.87*s,.575,z,mobileCrane);
+     block(mobileCrane,2.87*s,.075,z,.78,.15,.78,edge)
+   }
+ }
+ cyl(1.2,1.2,.63,steel,0,1.53,0,mobileCrane);
+ block(mobileCrane,-1.12,2.1,0,1.25,1.01,2.18,paint);
+ block(mobileCrane,.29,2.38,-1.14,1.29,1.44,.91,pane);
+ const heel=at(-13,2.11,0),nose=at(0,14.6,0);
+ for(let j=0;j<4;j++)bar(temporary,heel.clone().lerp(nose,j*.25),heel.clone().lerp(nose,(j+1)*.25),.39-.069*j,j===0?paint:steel);
+ pin(temporary,0,14.6,0,.3,.52,paint);
+ strut(temporary,[-11.7,1.47,0],[-9.67,5.31,0],.123,chrome);
+ const cageLines=Array.from({length:4},()=>bar(temporary,Y,Y,.036,steel));
+ const liftingEye=mesh(new THREE.TorusGeometry(.24,.054,8,32),edge,0,4.4,0,temporary);
+ const wireEnd=bar(temporary,Y,Y,.044,steel);
+ const inspection=mark(18,18);
+ const inspectHead=station(inspection,9.5,2,0);
+ const gauge=bar(inspection,Y,Y,.023,mint);
+ // The pump has two linked boom sections and a hanging delivery hose.
+ const elbowPin=mesh(new THREE.SphereGeometry(.267,14,12),paint,0,0,0,pump);
+ const hoseA=bar(pump,Y,Y,.068,steel),hoseB=bar(pump,Y,Y,.068,steel);
+ for(const x of [-13.23,-10.77]){
+   for(const z of [-2.12,-.85,1.94])cyl(.29,.29,.57,chrome,x,.68,z,pump,24).rotation.z=pi/2;
+   cyl(.61,.61,.474,tire,x,.68,-.85,pump,32).rotation.z=pi/2
+ }
+ block(pump,-12,1.52,3.03,2.8,.46,.12,edge);
+ for(const x of [-12.98,-11.02])block(pump,x,1.36,3.12,.43,.21,.055,ivory);
+ block(pump,-12,1.72,-3.024,2,.84,.57,paint);
+ const delivery=bar(pump,Y,Y,.077,crete);
+ const slurry=group(pump);
+ for(let j=0;j<11;j++){
+   const a=tau*j/11;
+   mesh(new THREE.DodecahedronGeometry(.089,0),crete,.25*cos(a),.04,.25*sin(a),slurry)
+ }
+ for(const x of [-14.6,-9.4])for(const z of [-2.5,2.5]){
+   block(pump,x,.133,z,.68,.144,.62,steel);cyl(.11,.11,.86,chrome,x,.624,z,pump);
+   block(pump,(x-12)/2,.991,z,2.83,.25,.26,paint);
+ }
+ const mixer=mark(15,16);
+ mixer.position.set(-12,.06,-8.07);
+ block(mixer,0,1,0,2.58,.52,8,steel);
+ for(const side of [-1,1])for(const z of [-2.91,.8,2.46]){
+   cyl(.55,.55,.43,black,side*1.21,.55,z,mixer,24).rotation.z=pi/2;
+   cyl(.281,.281,.45,chrome,side*1.22,.55,z,mixer).rotation.z=pi/2;
+ }
+ block(mixer,0,1.68,-3.12,2.67,1.62,1.98,ivory);block(mixer,0,2.71,-3.12,2.68,.9,1.96,pane);
+ block(mixer,0,3.23,-3.12,2.72,.16,2.08,ivory);
+ const drumTilt=pivot(mixer,0,2.47,.61);drumTilt.rotation.x=-.153;
+ const drum=group(drumTilt);
+ const shell=new THREE.LatheGeometry([[0,-2.45],[.77,-2.44],[1.3,-1.4],[1.37,.38],[.61,2.58],[.48,2.6]].map(p=>new THREE.Vector2(...p)),40);
+ shell.rotateX(pi/2);mesh(shell,white,0,0,0,drum);
+ for(const z of [-1.09,-.51,.07])pin(drum,0,0,z,1.37,.26,orange);
+ block(drum,.2,1.362,-.52,.25,.041,1.19,steel);
+ block(mixer,0,1.7,3.24,1.42,1.25,.53,orange);
+ strut(mixer,[0,2.73,3.32],[0,1.48,5.26],.196,steel);
+ const testForms=mark(15,18);
+ for(let n=0;n<4;n++){
+   cyl(.16,.16,.36,crete,-9.8,.24,3.7+n*.43,testForms,20);
+   cyl(.18,.18,.31,edge,-9.8,.22,3.7+n*.43,testForms,20)
+ }
+ const logger=mark(17,17);
+ block(logger,3.99,.7,1,.55,.48,.27,steel);block(logger,3.99,.74,1.14,.42,.24,.025,mint);
+ bar(logger,at(3.99,-.42,1),at(3.99,.55,1),.054,edge);
+ const installed=fill.children.slice();
+ const levelNuts=mark(20);
+ repeat(40,a=>{
+   const v=radial(a,2.37,.3625);cyl(.084,.084,.035,steel,v.x,v.y,v.z,levelNuts,6)
+ });
+
+ const anchorGauge=mark(22,22);
+ cyl(.144,.144,.36,paint,0,.24,0,anchorGauge,24);
+ cyl(.129,.129,.142,chrome,0,.488,0,anchorGauge,24);
+ pin(anchorGauge,0,.423,.136,.075,.043,ivory);
+ // The ground-assembled rotor is lifted from its jig, not from a second copy.
+ const electric=mark(32,32);
+ const cableDrum=pivot(electric,-1.46,1.05,-9.58);
+ for(const x of [-.69,.69])cyl(1,1,.134,sand,x,0,0,cableDrum,32).rotation.z=pi/2;
+ cyl(.797,.797,1.32,edge,0,0,0,cableDrum,48).rotation.z=pi/2;
+ for(let j=0;j<13;j++)cyl(.832,.832,.066,black,j*.094-.57,0,0,cableDrum,48).rotation.z=pi/2;
+ for(const x of [-2.15,-.77])for(const z of [-10.09,-9.07])block(electric,x,.139,z,.35,.27,.24,paint);
+ const lamps=[];
+ for(let j=0;j<3;j++){
+   const o=pin(circuit,-6+j,2.94,-6.804,.118,.102,mint);
+   lamps.push(o);block(circuit,-5.68+j,1.69,-6.82,.04,.38,.087,edge)
+ }
+ const route=wire.children[0].geometry;
+ const count=route.index.count;
+ const routeTip=mesh(new THREE.SphereGeometry(.29,16,10),new THREE.MeshBasicMaterial({color:0xffe5ad,depthTest:false,depthWrite:false}),0,0,0,wire);
+ routeTip.renderOrder=21;
+ animateWork=t=>{
+   const range=(a,b)=>smooth((t-a)/(b-a));
+   cradle.visible=i===21&&t<.6;
+   yoke.visible=i===25&&t<.95;
+   const progress=(step,begin=.03,end=.88)=>i>step?1:i<step?0:range(begin,end);
+   for(const head of instruments)head.rotation.y=16*t;
+   if(i===1){
+     const down=range(.04,.54)-range(.63,.95);
+     car.position.y=5-3.8*down;
+     bore.scale.y=(car.position.y+.7+2.15*down)/7;
+     bore.position.y=car.position.y+.28-3.5*bore.scale.y;
+     auger.position.y=2.2-3.6*down;auger.rotation.y=t*49;
+     cores.forEach((c,j)=>c.visible=t>.58+j*.091)
+   }
+   if(i===2||i===3){
+     sight.visible=i===2;
+     const target=radial(tau*Math.min(15,Math.floor(16*t))/16,9,.72);
+     const start=at(-6,1.85,4);surveyHead.rotation.y=Math.atan2(target.x+6,target.z-4);
+     link(sight,start,target,.018);
+     assemble(survey,i===2?Math.max(.04,range(0,.83)):1,1,32);
+     drums.forEach(d=>d.rotation.x=36*range(.04,.96)/.67);
+     padRoller.position.set(-18,.061,-16+36*range(.04,.96));
+   }
+   water.visible=!slice&&t<.89;water.position.y=-2.44-.29*range(.12,.89);
+   rise(gravel,-2.7,progress(6));rise(blinding,-2.43,progress(7));
+   for(let j=0;j<32;j++){
+     rebar.children[j*3].visible=progress(8,.22,.65)*32>j;
+     for(let k=1;k<=2;k++)rebar.children[j*3+k].visible=progress(8,0,.22)*32>j;
+   }
+   assemble(rebar,progress(8,.62,.94),96);
+   cage.position.y=jig.position.y=0;
+   if(i===9){
+     const h=2.5*(1-range(.14,.76));
+     jig.position.y=cage.position.y=h;
+     liftingEye.position.y=h+3.15+range(.84,1)*4;
+     cageLines.forEach((l,j)=>link(l,radial(j*pi/2,2.37,h+.51+range(.84,1)*4),liftingEye.position,.037));
+     link(wireEnd,liftingEye.position,nose,.044)
+   }
+   conduits.forEach((o,k)=>o.visible=progress(10,.03,.92)>(k%2?.7:.04)+Math.floor(k/2)*.11);
+   assemble(duct,progress(10,.44,.75),6);
+   assemble(earth,progress(11));
+   for(let j=0;j<32;j++){
+     for(let k=0;k<5;k++)top.children[j*5+k].visible=(k<2?progress(12,.32,.67):progress(12,.01,.32))*32>j;
+   }
+   assemble(top,progress(12,.65,.95),160);
+   for(let j=0;j<48;j++){
+     forms.children[j*2].visible=progress(13,0,.54)*48>j;
+     forms.children[j*2+1].visible=progress(13,.32,.78)*48>j;
+   }
+   // Respect the sectional visibility of the last three meshes of the central form.
+   const rim=forms.children.slice(-3);
+   rim[0].visible=i!==13||t>=.76;
+   if(!rim[0].visible)rim.forEach(o=>o.visible=false);
+   if(i===14||i===18){
+     const v=radial(tau*range(.03,.94),2.37,.668);
+     const beam=i===14?checkBeam:gauge;
+     const head=i===14?checkHead:inspectHead;
+     const start=at(9.5,1.85,2);
+     head.rotation.y=Math.atan2(v.x-start.x,v.z-start.z);
+     link(beam,start,v,.018)
+   }
+   if(i===15||i===16){
+     const a=range(.12,.9)*tau*(i===15?1.25:1),r=i===15?5.5:6-3.27*range(0,.52);
+     const v=radial(a,r,5.5),root=at(-12,2.58,0);
+     const elbow=new V();
+     // A symmetric two-link boom with the joint normal to the shoulder-to-tip vector.
+     const mid=root.clone().lerp(v,.5),d=v.clone().sub(root).normalize();
+     const perp=Y.clone().addScaledVector(d,-d.y).normalize();
+     elbow.copy(mid).addScaledVector(perp,Math.sqrt(100-root.distanceToSquared(v)/4));
+     link(boomA,root,elbow,.201);link(boomB,elbow,v,.163);
+     elbowPin.position.copy(elbow);
+     const side=d.clone().cross(Y).normalize().multiplyScalar(.215);
+     const joint=elbow.clone().add(side);
+     link(hoseA,root.clone().add(side),joint,.068);link(hoseB,joint,v,.068);
+     const p=i===15?range(.12,.91):range(.01,.94);
+     if(i===15)concrete.scale.y=Math.max(.001,p);
+     else cone.scale.y=Math.max(.001,p);
+     const y=i===15?-2.28+p*1.16:-1.12+p*(r>3.25?(7.62-r)*1.05/4.37:1.465);
+     const surface=at(v.x,y,v.z);
+     const tip=surface.clone().add(at(0,.42,0));
+     link(flow,v,tip,.099);link(delivery,tip,surface,.072);
+     slurry.position.copy(surface);slurry.rotation.y=t*33;slurry.scale.setScalar(.94+.1*sin(52*t));
+     slurry.visible=delivery.visible=p>0&&p<1&&!slice;
+     drum.rotation.z=t*9;
+   }
+   protect.visible=i===17&&t>.13;
+   if(i===18){
+      forms.visible=t<.52;jig.visible=t<.35;protect.visible=t<.07
+   }
+   installed.forEach((o,k)=>{if(k%3===0)o.visible=true});
+   if(i===19){
+    const layers=Math.floor(range(.02,.93)*installed.length/3);
+    installed.forEach((o,j)=>{if(j>=layers*3)o.visible=false})
+   }
+   grout.visible=i>=22;
+   if(i===22){
+     grout.visible=t>.08;
+     const n=Math.floor(range(.62,.94)*40);
+     // The highlighted stations show progress, not a specified tightening pattern.
+     anchorGauge.position.copy(radial(tau*(Math.min(n,39)*17%40)/40,2.37,.548));
+     anchorGauge.visible=t>.6&&t<.95;
+     nuts.children.forEach((o,k)=>o.material=(k*33%40)<n?chrome:steel)
+   }else if(i>22)nuts.children.forEach(o=>o.material=chrome);
+   // Scrubbing past a blade operation must also restore the seated transforms.
+   for(const blade of bladesInJig)blade.position.set(0,0,0);
+   if(i>=26&&i<=29){
+     const unhook=range(.88,1)*3;
+     let a,b;
+     if(i===26){
+       wheel.position.y+=3.9*(1-range(.05,.76));
+       a=wheel.position.clone().add(at(-1.25,.46,0));b=wheel.position.clone().add(at(1.25,.46,0));
+     }else{
+       const blade=bladesInJig[i-27];
+       blade.position.set(0,3.5*(1-range(.4,.84)),2.7*(1-range(.04,.39)));
+       // Place the sling contact on the local upper surface at each lifting station.
+       const pos=y=>{
+         let high=at(0,0,-Infinity);
+         for(let j=0;j<64;j++){
+           const q=sampleBladeSkin(y,tau*j/64);
+           if(q.z>high.z)high=q
+         }
+         const skin=blade.getObjectByName('bladeSkin');
+         return skin.localToWorld(high)
+       };
+       a=pos(6);b=pos(16);
+     }
+     mainRig(a,b,i===26?3.61:2.1,unhook)
+   }
+   if(i>=32){
+     const f=i===32?.216*range(.02,.34)+.746*range(.34,.78)+.038*range(.78,.94):1;
+     route.setDrawRange(0,Math.round(count*f/48)*48);
+     routeTip.position.copy(route.parameters.path.getPointAt(f));
+     routeTip.visible=i===32;
+     cableDrum.rotation.x=-f*14;
+     lamps.forEach((l,j)=>l.material=i===34||i===33&&t>j*.32+.21?mint:black);
+     test.visible=i===34||i===33&&t>.91
+   }
+ };
+
  ready=true;
 }
-function duration(){return i===4?18:[21,30,31].includes(i)?13:[23,24,25].includes(i)?10:5.6}
+function duration(){return i===4?18:[21,30,31].includes(i)?14:[15,16,23,24,25,34].includes(i)?11:8}
 function pose(){
  const p=smooth(time/.74);
  for(const [g,n,last] of groups)g.visible=i>=n&&i<=last;
  if(slice)cover.forEach(g=>g.visible=false);
  sitePhase.value=slice?-1:i>=3&&i<=33?1:0;
  for(const [f,w] of slices){f.visible=!slice;w.visible=slice}
- for(const [g,h,d,n] of acts)g.position.y=h+(1-p)*d*(n===undefined?i===9:i===n);
  phaseNote='';if(i===4)dig(time);
- car.position.y=5-3.8*p;
 
  concrete.scale.y=i===15?Math.max(.001,p):1;cone.scale.y=i===16?Math.max(.001,p):1;
- link(flow,at(3,5,1),at(3,i===15?-2.1+p*1.16:-.98+p*1.43,1),.111);
  if(i>=20){solveRig();liftSequence(time)}
- const note=i===34&&!weather.omega?'로터 정지 · 바람 설정 확인':phaseNote||steps[i][3];if(!slice&&ui('buildLabel').textContent!==note)ui('buildLabel').textContent=note;
+ animateWork(time);
+ updateCue();
+ const note=i===34&&!weather.omega?'로터 정지 · 바람 설정 확인':phaseNote||cues[i][cueIndex()];if(!slice&&ui('buildLabel').textContent!==note)ui('buildLabel').textContent=note;
 }
 function fit(){
  const w=stage.clientWidth,h=stage.clientHeight;
@@ -12639,18 +13079,23 @@ function fit(){
  let t=[0,-.65,0],r=11,a=.61,e=.65;
  if(i===0){r=13;t=[0,8,0];e=.28}
  if(i===1){r=7;t=[0,1,0];e=.28}
- if(i===3){r=51;t=[-3,0,4];e=.82}
+ if(i===3){r=31;t=[-9,0,3];e=.81}
  if(i===2){r=14;e=.89}
  if(i===4){r=6.15;t=[-8.65,1.98,-1.3];e=.324;a=.452}
- if(i===9||i===14){r=5.3;e=.53}
+ if(i===9){r=10.9;e=.47;a=.13;t=[-3,3,0]}
+ if(i===14){r=6.6;e=.56}
+ if(i===15||i===16){r=13.4;e=.55;t=[-3,1.4,-1];a=.24}
+ if(i===18||i===19){r=10.6;e=.64}
  if(i>=20){r=19;t=[-4,8,0];e=.27}
  if(i===20){r=19;t=[-8,5,-4];e=.34;a=1.06}
  if(i===21){r=18.6;t=[-6,12,0];e=.247;a=1.08}
- if(i===22){r=5;t=[0,.72,0];e=.26}
+ if(i===22){r=3.2;t=[0,.72,0];e=.23}
  if(i===23||i===24||i===25){r=i===23?32:47;t=[-4,r*.84,0];e=.13;a=-.33}
- if(i>=26&&i<=29){r=i===26?6:41;t=[0,3,35];e=i===26?.54:1.05;a=.17}
+ if(i>=26&&i<=29){r=i===26?7:28;t=[0,5,35];e=i===26?.38:.83;a=i===27?1.1:i===28?-.25:.33}
  if(i===30||i===31){r=i===30?49:52;t=[-2,i===30?35:45,i===30?30:20];e=.24;a=i===30?1.07:-.64}
- if(i>=32){r=58;t=[0,46,0];a=.62;e=.14}
+ if(i===32){r=50;t=[0,31,0];a=1.04;e=.15}
+ if(i===33){r=4.6;t=[-4.8,1.78,-8.7];a=-.35;e=.27}
+ if(i===34){r=58;t=[0,46,0];a=.62;e=.14}
  if(slice){r=i===9||i===14?5:8.2;t=[0,-.78,0];e=.30;a=.50}
  if(machineView){
    if(i===4){t=[-11.79,2.21,-.14];r=3.49;e=.258;a=.54}
@@ -12665,7 +13110,8 @@ function fit(){
 }
 function buttons(){
  const end=i===steps.length-1;
- play.textContent=running?'일시정지':end&&time===1?'처음부터':'연속 재생';
+ play.textContent=running?'일시정지':end&&time===1?'처음부터':'계속 재생';
+ play.title=running?'자동 진행 일시정지':'다음 단계까지 자동 진행';
  ui('bPrev').disabled=i===0;ui('bNext').disabled=end;
  ui('bSlice').disabled=i<1||i===4;
  ui('bSlice').setAttribute('aria-pressed',String(slice));
@@ -12673,16 +13119,19 @@ function buttons(){
  ui('buildLabel').textContent=slice?'기초 단면 · 앞쪽 일부를 걷어낸 모습':steps[i][3];
 }
 let commissionSpin=0,commissionYaw=0;
-function setStep(n,manual=true){
- i=clamp(n,0,steps.length-1);if(manual)running=false;paused=false;
- if(i<1||i===4||i>=20)slice=false;
- time=reduced&&!running?1:0;elapsedStep=0;
+function setStep(n){
+ i=clamp(n,0,steps.length-1);
+ if(running||i<1||i===4||i>=20)slice=false;
+ time=running?0:1;elapsedStep=time*duration();paused=!running;
  commissionSpin=commissionYaw=0;
  seek.value=i;list.value=i;
  ui('bSources').open=false;ui('bText').scrollTop=0;
  ui('bMeta').textContent=String(i+1).padStart(2,'0')+' / '+steps.length+'　'+phases[steps[i][0]];
  ui('buildBadge').textContent=i===4?'Volvo EC480E · 교육 모형':nominal[i]?'Liebherr LR 11000 · 교육 모형':'육상 풍력 · 중력식 기초';
  ui('bTitle').textContent=steps[i][1];ui('bDesc').textContent=steps[i][2];
+ Array.from(ui('bTasks').children).forEach((e,j)=>e.textContent=cues[i][j]);
+ ui('bProof').lastElementChild.textContent=cues[i][3];
+ ui('bUpcoming').textContent=i+1<steps.length?'다음  ·  '+steps[i+1][1]:'마지막 단계  ·  시운전 기록과 준공 자료 인계';
  resetDetail(false);
  ui('simPanel').hidden=i!==4&&!nominal[i];
  ui('massControl').hidden=i===4;
@@ -12690,8 +13139,11 @@ function setStep(n,manual=true){
  buttons();pose();fit();
 }
 function toggle(){
- if(i===34&&time===1){running=true;slice=false;setStep(0,false);return}
- running=!running;paused=!running;if(running&&time===1){time=0;elapsedStep=0}buttons();
+ if(running){running=false;paused=true;buttons();return}
+ running=true;paused=false;ui('bSources').open=false;
+ if(slice){slice=false;fit()}
+ if(time===1){setStep(i===steps.length-1?0:i);return}
+ buttons();
 }
 function open(){
  if(dialog.open||walk.active||incident||iso.active||ropeOn)return;
@@ -12702,6 +13154,7 @@ function open(){
  stage.prepend(renderer.domElement);dialog.showModal();slice=false;
  const arg=new URLSearchParams(location.search);
  const start=arg.get('view')==='construction'?Number(arg.get('step')):0;
+ running=true;paused=false;
  setStep(Number.isInteger(start)&&start>0&&start<=steps.length?start-1:0);
  if(arg.get('camera')==='machine'&&!ui('bMachine').hidden)ui('bMachine').click();
 }
@@ -12714,7 +13167,7 @@ function close(){
 function frame(dt){
  if(ui('windPanel').open)return;
  if(!document.hidden){
-   if(running||(!paused&&time<1)){
+   if(running){
      const delta=Math.min(dt,.32)*speed;
      if(i===34){
        const diff=weather.yaw-commissionYaw;
@@ -12722,8 +13175,7 @@ function frame(dt){
        commissionSpin+=delta*weather.omega;
      }
      elapsedStep+=delta;time=Math.min(1,elapsedStep/duration());
-     if(time>=1&&!running&&i===34)buttons();
-     if(time>=1&&running){if(i===34){running=false;paused=true;buttons()}else setStep(i+1,false)}
+     if(time>=1){if(i===steps.length-1){running=false;paused=true;buttons()}else setStep(i+1)}
    }
  }
  pose();trackFocus();nav.update();guardView(true);
@@ -12732,7 +13184,7 @@ function frame(dt){
    freeze.textContent=symbol;freeze.setAttribute('aria-label',time>=1?'현재 작업 다시 보기':paused?'현재 작업 계속 보기':'현재 작업 일시정지')
  }
  motion.value=Math.round(time*1000);
- if(!slice&&!paused&&[1,4,9,15,16,20,21,23,24,25,27,28,29,30,31,34].includes(i))renderer.shadowMap.needsUpdate=true;
+ if(!slice&&running)renderer.shadowMap.needsUpdate=true;
  // Measure aerial perspective from the subject, so wide and portrait framing do not bury it in fog.
  const lensDistance=cam.position.distanceTo(nav.target);
  world.fog.near=Math.max(44,lensDistance*.92);
@@ -12746,12 +13198,12 @@ motion.oninput=()=>{
  if(i===34){commissionSpin=elapsedStep*weather.omega;commissionYaw=weather.speed>.1&&weather.speed<25?clamp(weather.yaw,-elapsedStep*.76,elapsedStep*.76):0;}
  buttons();pose();renderer.shadowMap.needsUpdate=true;
 };
-freeze.onclick=()=>{
- if(time>=1){commissionSpin=commissionYaw=0;time=0;elapsedStep=0;paused=false;running=false}
- else if(running){running=false;paused=true}
- else paused=!paused;
- buttons()
-};
+function repeatStage(){
+ running=true;paused=false;elapsedStep=0;commissionSpin=commissionYaw=0;time=0;
+ if(slice){slice=false;fit()}
+ ui('bSources').open=false;buttons();pose()
+}
+freeze.onclick=()=>time>=1?repeatStage():toggle();
 phases.forEach((phase,n)=>{
  const opt=document.createElement('optgroup');opt.label=phase;list.appendChild(opt);
  steps.forEach((s,k)=>{if(s[0]===n)opt.appendChild(new Option((k+1)+'. '+s[1],k))})
@@ -12763,10 +13215,10 @@ dialog.addEventListener('keydown',e=>{
  e.stopPropagation();if(e.target===seek||e.target===list||e.target===massInput||e.target===motion)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setStep(i+(e.key==='ArrowLeft'?-1:1))}
 });
-ui('bSlice').onclick=()=>{resetDetail(false);slice=!slice;if(slice&&running){paused=true;running=false}buttons();fit()};
+ui('bSlice').onclick=()=>{resetDetail(false);slice=!slice;if(slice&&running){paused=true;running=false}buttons();pose();fit()};
 ui('bFit').onclick=()=>{resetDetail(false);fit()};ui('bPlay').onclick=toggle;
 ui('bPrev').onclick=()=>setStep(i-1);ui('bNext').onclick=()=>setStep(i+1);
-ui('bRepeat').onclick=()=>{running=false;paused=false;elapsedStep=0;commissionSpin=commissionYaw=0;time=0;buttons();fit()};
+ui('bRepeat').onclick=repeatStage;
 ui('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;ui('bSpeed').textContent=speed+'×'};
 seek.oninput=()=>setStep(+seek.value);list.onchange=()=>setStep(+list.value);
 ui('bSources').ontoggle=()=>{if(ui('bSources').open){paused=true;running=false;buttons();ui('bText').scrollTop=ui('bSources').offsetTop-ui('bText').offsetTop}};
