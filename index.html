@@ -8332,6 +8332,7 @@ for(var wi=0;wi<12;wi++){
 }
 walkSign('사다리',.65,.18,-.82,2.19,.88,2.55,rooms);
 walkSign('서비스 리프트',.89,.215,.74,2.73,.85,0,rooms);
+var trainingOffset=2.29;
 var railFloor=61.33, yawFloor=60.28, towerTop=57.5, lower=.38;
 // This walk-only cutaway has an open yaw throat and a second, offset stair.
 // The rear crane opening and the roof rescue hatch belong to separate routes.
@@ -8413,7 +8414,7 @@ function linkRungZ(y){return -.36+.096*y/(yawFloor-towerTop-.07);}
       box(.066,.109,9.58,beam,2.342,railFloor+.056,0,upperDeck);
       box(.02,.039,9.58,trim,2.306,railFloor+.071,0,upperDeck);
     }
-    box(6.65,3.25,.066,MAT.cabinet,-.905,railFloor+1.52,d*4.825,upperDeck);
+    if(d<0)box(6.65,3.25,.066,MAT.cabinet,-.905,railFloor+1.52,-4.825,upperDeck);
   });
   box(.82,.024,.554,MAT.yellow,1.33,railFloor+.01,-2.245,upperDeck);
   for(var j=0;j<6;j++)box(.057,.012,.504,beam,1.02+.124*j,railFloor+.026,-2.245,upperDeck).rotation.y=-.12;
@@ -8432,7 +8433,45 @@ function linkRungZ(y){return -.36+.096*y/(yawFloor-towerTop-.07);}
     }
   });
   box(6.65,1.056,.064,MAT.cabinet,-.905,65.016,-4.825,upperDeck);
-  box(6.65,1.056,.064,MAT.cabinet,-.905,65.016,4.825,upperDeck);
+  // The walk-through replaces the exterior shell. Carry its stationary nose
+  // across, with a real shaft opening in the wider training cabin.
+  (function buildWalkNose(){
+    const x=-trainingOffset, z=4.825, c=Math.cos(SHAFT_TILT), s=Math.sin(SHAFT_TILT);
+    const y=HUB_Y+(z-HUB_Z)*s/c, bottom=railFloor-.105;
+    const wall=new THREE.Shape(), bore=new THREE.Path();
+    wall.moveTo(-4.23,bottom);wall.lineTo(2.42,bottom);wall.lineTo(2.42,65.544);
+    wall.lineTo(-4.23,65.544);wall.closePath();
+    bore.absellipse(x,y,.685,.685/c,0,2*Math.PI,true,0);wall.holes.push(bore);
+    mesh(new THREE.ExtrudeGeometry(wall,{depth:.066,bevelEnabled:false,curveSegments:48}),
+      MAT.cabinet,0,0,z-.033,upperDeck);
+    const nose=fixedNose.clone();
+    nose.position.set(x,HUB_Y,HUB_Z);
+    upperDeck.add(nose);
+    // Trim the back of the tilted fairing to the vertical end wall.
+    // Each axial station is either shaft-relative or a depth from the wall.
+    const profile=[[.64,-1.93],[.64,null,-.033],[.685,null,-.033],[.685,null,.033],
+      [1.49,null,.033],[1.49,null,.085],[1.47,null,.107],[1.35,null,.107],
+      [1.32,null,.129],[1.225,-2.02],[1.21,-1.93]];
+    const points=[],faces=[],segments=96;
+    profile.forEach(([r,axial,depth],i)=>{
+      for(let j=0;j<segments;j++){
+        const a=2*Math.PI*j/segments, v=r*Math.sin(a);
+        points.push(r*Math.cos(a),v,axial===null?(z+depth-HUB_Z+s*v)/c:axial);
+        if(!i||i===4)continue; // The wall itself closes the rear mounting face.
+        const k=i*segments+j, l=i*segments+(j+1)%segments;
+        faces.push(k-segments,l-segments,k,k,l-segments,l);
+      }
+    });
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geo.setIndex(faces);geo.computeVertexNormals();
+    mesh(geo,MAT.shell,0,0,0,nose).name='Walk shaft fairing';
+    for(let i=0;i<20;i++){
+      const a=i*Math.PI/10;
+      cyl(.041,.041,.038,MAT.steel,x+1.41*Math.cos(a),y+.107*s/c+1.41*Math.sin(a)/c,
+          z+.126,upperDeck,6).rotation.x=Math.PI/2;
+    }
+  })();
   box(.045,.018,9.4,trim,2.27,railFloor+.012,0,upperDeck);
   box(3.2,1.29,.071,MAT.cabinetD,0,.48,-1.4,throat);
   [-1,1].forEach(function(d){box(.07,1.29,.912,MAT.cabinetD,1.66,yawFloor+.48,.12+d*.995,cabinWalls);});
@@ -8625,7 +8664,8 @@ var machinery=[shaftG,gearG,genG,internals,brakeG,sideG,craneG,frameG,transforme
 var centres=machinery.map(function(g){return g.position.x;});
 function deckConfig(on){
   clipPlane.constant=on?-1.77:.08;
-  machinery.forEach(function(g,i){g.position.x=centres[i]-(on?2.29:0);});
+  machinery.forEach(function(g,i){g.position.x=centres[i]-(on?trainingOffset:0);});
+  alignRotorToShaft();
   restoreSection();internals.visible=false;
   [0,1,2].forEach(function(i){interiorLights[i].visible=false;});
   if(on){interiorLights[0].visible=true;interiorLights[0].intensity=29;}
@@ -10244,10 +10284,17 @@ function drawTraining(activeScene=scene,activeCam=camera,detail=ultra){
 }
 // The drum, tilted shaft and swept-area overlay yaw together around the tower axis.
 const referenceFire=FIRE_POS.nacelle.clone();
+// Both the outside model and the wider walk-through use the actual drive
+// axis. Keep the rotor spin independent of the head yaw and shaft tilt.
+function alignRotorToShaft(){
+  inputHub.localToWorld(rotor.position.set(0,0,hubStation));
+  turbine.worldToLocal(rotor.position);
+  rotor.rotation.y=nacelle.rotation.y;
+  rotor.rotation.x=shaftG.rotation.x;
+}
 function orientHead(angle){
   nacelle.rotation.y=approachG.rotation.y=angle;
-  rotor.rotation.y=angle;
-  rotor.position.set(Math.sin(angle)*HUB_Z,HUB_Y,Math.cos(angle)*HUB_Z);
+  alignRotorToShaft();
   FIRE_POS.nacelle.copy(referenceFire).applyAxisAngle(axisYFX,angle);
   scoutAim.set(0,65.62,-3.6).applyAxisAngle(axisYFX,angle);
   scoutDrone.position.set(7.5,TOWER_H+11,-20).applyAxisAngle(axisYFX,angle);

@@ -170,6 +170,25 @@ window.checkCollisions = function () {
   function run(n) { for(let i=0;i<n;i++) stepWalk(.033); }
   function act(n,key='f') { doWalk(key); run(n); }
   function walkTo(n) { goToDestination(0); run(n); }
+  // The walk-through has a widened aisle and its own stationary nose.
+  // Test the true mating surfaces even when a fairing hides the shaft.
+  function checkHub(stage, indoor) {
+    const atFace=(part,sign,r)=>part.localToWorld(
+      new THREE.Vector3(r,sign*part.geometry.parameters.height/2,0));
+    for(const r of [0,.4]){
+      const gap=atFace(shaft,1,r).distanceTo(atFace(hubShoulder,-1,r));
+      expect(gap<1e-6,stage+' shaft coupling gap '+gap);
+    }
+    if(indoor){
+      const fairing=upperDeck.getObjectByName('Walk shaft fairing');
+      expect(upperDeck.visible && !shellG.visible && fairing,stage+' nose missing');
+      for(const z of [-1.93,-2.62]){
+        const centre=fairing.localToWorld(new THREE.Vector3(0,0,z));
+        const axis=inputHub.localToWorld(new THREE.Vector3(0,0,hubStation+z));
+        expect(centre.distanceTo(axis)<1e-6,stage+' bearing off centre');
+      }
+    }else expect(Math.abs(rotor.position.x)<1e-6,stage+' rotor not restored');
+  }
   function startWalk() {
     beginWalk();
     ui('walkPrefs').hidden=true;
@@ -182,20 +201,26 @@ window.checkCollisions = function () {
   expect(walk.openness===1 && walk.z>=3.79,'door swing clearance');
   act(55);
   expect(walk.mode==='base','door entry');
+  checkHub('door entry',true);
   leaveWalk();
+  checkHub('early exit',false);
   startWalk();
   walkTo(135); act(20); act(55); act(45); act(550);
   expect(walk.mode==='landing','lift exit');
+  checkHub('lift exit',true);
   act(52); act(75); act(40); act(195);
   expect(walk.mode==='deck','nacelle');
+  checkHub('nacelle',true);
   walkTo(210); act(50); act(140); act(40); act(190);
   expect(walk.mode==='roof','roof');
+  checkHub('roof',true);
   act(50); act(115); act(43,'r'); act(144,'r');
   walkTo(195); act(52); act(205); act(49,'r'); act(110,'r');
   act(50,'r'); act(1370); act(75,'b');
   expect(walk.mode==='yard' && !physics.stats.hits,'return from roof');
+  checkHub('return from roof',false);
   leaveWalk();
-  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through folded cot loading, basic lift clearance, speed changes, ground transfer stages, carrying grips and soles, rear gate stop and restart, entrance and roof round trip';
+  return 'PASS: planted feet, continuous knees, joint-driven clothing, sweeps, continuity through folded cot loading, basic lift clearance, speed changes, ground transfer stages, carrying grips and soles, rear gate stop and restart, shaft alignment, entrance and roof round trip';
 };
 """
 
