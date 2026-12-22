@@ -134,7 +134,7 @@ with sync_playwright() as w:
        for(const f of [.05,.29,.49,.73,.94]){
          const checkReach=pose(k,f,`(()=>{
             const pump=groups.find(([g,n])=>n===15&&g.children.includes(flow))[0];
-            return pump.children.slice(9,11).every(m=>Math.abs(m.scale.y-10)<1e-6);
+            return ['펌프 주 붐','펌프 끝 붐'].every(name=>Math.abs(pump.getObjectByName(name).scale.y-10)<1e-6);
          })()`);
          check(checkReach,'pump boom length');
        }
@@ -172,6 +172,46 @@ with sync_playwright() as w:
      }
      check(pose(22,1,'joints[0].verified===40'),'foundation tension');
      check(pose(25,.02,'joints.every(j=>j.verified===(j.n===21?40:48)&&!j.tool.visible)'),'skip to nacelle');
+     const feed='world.getObjectByName("회전 헤드 이송대").position.y';
+     check(pose(1,.07,feed)-pose(1,.55,feed)>2.75,'drill feed');
+     check(Math.abs(pose(1,.04,feed)-pose(1,.94,feed))<1e-6,'drill return');
+     const bore='world.getObjectByName("시추봉과 코어 배럴")';
+     check(pose(1,.4,bore+'.rotation.y')>pose(1,.2,bore+'.rotation.y'),'core shaft rotation');
+     const fasten=`(()=>{
+       const j=assembly.find(a=>a.n===i);
+       const pos=j.base.worldToLocal(j.top.getWorldPosition(new V()));
+       const axis=j.base.worldToLocal(j.top.localToWorld(at(.1,0,0))).sub(pos);
+       return {gap:pos.y,skew:Math.hypot(pos.x,pos.z),roll:axis.distanceTo(at(.1,0,0)),
+         rods:j.rods.count,caps:j.caps.count,done:j.done,marked:j.marks.count,total:j.N,
+         lift:sample?.main||0}
+     })()`;
+     for(const n of [25,27,28,29,31]){
+       const before=pose(n,n===25?.483:n===31?.48:.564,fasten);
+       check(before.caps===0&&before.gap>0,'nuts before alignment '+n);
+       if(n===25){
+         const align=pose(n,.552,fasten);
+         check(align.rods===4&&align.gap>0&&align.lift>0,'opposing alignment bolts');
+       }else check(before.rods===before.total,'missing projecting studs '+n);
+       const aligned=pose(n,n===25?.713:n===31?.546:.632,fasten);
+       check(Math.abs(aligned.gap)<.0001&&aligned.skew<.0001&&aligned.roll<.0001,'face mismatch '+n);
+       if(n===31||n===25){
+         const held=pose(n,n===31?.705:.92,fasten);
+         check(held.lift>0&&held.done>0,'hook before securing '+n);
+         check(pose(n,1,fasten).lift===0,'hook left on '+n);
+       }
+       const end=pose(n,1,fasten);
+       check(end.done===end.total,'partial tightening '+n);
+       check(end.marked===([27,28].includes(n)?0:end.total),'witness marks '+n);
+       check(pose(n,.15,fasten).caps===0,'seek before nut install '+n);
+     }
+     check(pose(29,.805,'assembly.filter(j=>isBlade(j.n)).every(j=>j.done===j.N&&!j.marks.count)'),'three blades first');
+     for(const n of [29,30,31,34]){
+       check(pose(n,1,'assembly.filter(j=>j.n<=i).every(j=>j.marks.count===j.N&&!j.wrench.visible&&j.base.getWorldPosition(new V()).distanceTo(j.top.getWorldPosition(new V()))<.0001)'),'post-assembly '+n);
+     }
+     check(pose(24,1,'assembly.every(j=>!j.caps.count&&!j.marks.count&&!j.wrench.visible)'),'rewind to tower before nacelle');
+     check(pose(25,.608,'focusJoint().n===25'),'yaw detail');
+     check(pose(29,.837,'focusJoint().n===27')&&pose(29,.881,'focusJoint().n===28')&&pose(29,.931,'focusJoint().n===29'),'final blade pass');
+     check(pose(31,.929,'focusJoint().n===31'),'rotor detail');
      // Transport and camera regressions. Evaluate from a seek, not from prior frames.
      const cargo='world.getObjectByName("적재함 토사")';
      check(pose(5,.28,cargo+'.visible')&&!pose(5,.59,cargo+'.visible'),'dumped soil returns');

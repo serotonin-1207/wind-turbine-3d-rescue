@@ -32,7 +32,7 @@
 - 나무는 실제로 그려지는 지형 삼각형에 심고 줄기와 가지, 잎을 입체로 생성합니다. 가까우면 작은 가지와 개별 잎을, 멀면 가지와 입체 잎 묶음을 그립니다. 주광 방향으로 미리 계산한 수관의 그늘에 가까운 나무의 실시간 그림자를 더합니다. 바람은 위치와 시간에 따라 변화하는 시각 효과이며 화재 확산이나 크레인 하중의 계산값을 나타내지 않습니다.
 - [Poly Haven CC0](https://polyhaven.com/license) 자료인 [흙](https://polyhaven.com/a/brown_mud_rocks_01), [작업로](https://polyhaven.com/a/rocky_trail), [자갈과 요철](https://polyhaven.com/a/gravel_road), [항공 촬영 토양](https://polyhaven.com/a/dirt_aerial_02), [초지](https://polyhaven.com/a/rocky_terrain_02), [야외 파노라마](https://polyhaven.com/a/kloofendal_48d_partly_cloudy)를 HTML에 포함했습니다. 재생 중 외부 리소스를 내려받지 않습니다.
 
-[건설 과정 자동 재생](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction)을 열면 조사부터 인계까지 35단계가 한 번 이어집니다. 기본 2배속에서 약 3분 17초이며 마지막 장면에서 멈춥니다. **처음부터**를 누르면 다시 시작합니다. 각 단계의 세 가지 관찰 항목을 순서대로 강조합니다. 검사 항목은 설명용이며 실제 시험 결과를 나타내지 않습니다.
+[건설 과정 자동 재생](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction)을 열면 조사부터 인계까지 35단계가 한 번 이어집니다. 기본 2배속에서 약 4분이며 마지막 장면에서 멈춥니다. **처음부터**를 누르면 다시 시작합니다. 각 단계의 세 가지 관찰 항목을 순서대로 강조합니다. 검사 항목은 설명용이며 실제 시험 결과를 나타내지 않습니다.
 
 - **자동 시점**에서는 전경과 작업 근접 화면이 번갈아 나옵니다. 드래그하거나 확대하면 **수동 시점**으로 바뀌고, 하단 시점 버튼을 누르면 자동 촬영 구도로 복귀합니다. 수동으로 보는 동안에도 시간은 계속 흐르며 다음 단계는 그 단계의 기본 구도로 열립니다. 동작 줄이기 설정을 사용하면 수동으로 시작합니다.
 - [토공용 롤러](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=4)는 [Volvo SD110 계열](https://www.volvoce.com/-/media/volvoce/global/products/compactors/soil-compactors/brochures/brochure_sd110b_en_a8_20047575_a.pdf?v=l3xHPw)의 앞 드럼과 뒤 타이어를, [덤프트럭](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=6)은 [FMX 계열](https://www.volvotrucks.com/en-en/news-stories/press-releases/2020/feb/pr-200227-fmx.html)의 운전실과 6×4 차대를 참고했습니다. 적재함과 운전실 사양, 비율은 교육용으로 조정했습니다.
@@ -48,9 +48,18 @@
 | 5~8 | 버킷 굴착, 덤프트럭 상차·운반·하차, 배수, 쇄석층, 버림콘크리트 |
 | 9~15 | 피복 받침, 하부 철근 결속, 이동식 크레인과 앵커 케이지, 관로·접지, 상부 철근, 거푸집과 측량 |
 | 16~20 | 믹서 진입, 펌프 호스 위치에 따른 타설면 변화, 진동 다짐, 중앙 받침부, 양생과 강도 확인, 탈형, 층별 되메우기 |
-| 21~26 | 격자 붐 끝단 운반과 조립, 붐 세우기, 주·보조 크레인으로 타워 세 구간 세우기, 그라우트·앵커 긴장, 나셀 설치 |
-| 27~32 | 허브 설치, 운반차에서 날개를 들어 지상 조립, 지지대와 인양 빔, 두 크레인으로 로터 세우기, 주축 결합 |
+| 21~26 | 격자 붐 끝단 운반과 조립, 붐 세우기, 주·보조 크레인으로 타워 세 구간 세우기, 그라우트·앵커 긴장, 나셀 요 베어링 위치 조정과 볼트 체결 |
+| 27~32 | 허브 설치, 운반차에서 날개를 들어 지상 조립, 지지대와 인양 빔, 세 날개 초기 고정과 최종 조임, 두 크레인으로 로터 세우기, 주축 결합과 검사 |
 | 33~35 | 케이블과 집전 설비, 검사·보호 기능 시험, 시운전과 인계 |
+
+### 장비와 접합부를 가까이에서 보기
+
+- [2단계 시추기](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=2)에서 궤도와 수평 지지대, 마스트를 따라 내려오는 회전 헤드, 코어 배럴과 유압 호스의 움직임을 확인합니다. 시료함은 별도로 채취한 시료의 예입니다. 장비는 [Geoprobe 7822DT](https://geoprobe.com/drilling-rigs/7822dt-drill-rig), [Liebherr 이동식 크레인](https://www.liebherr.com/en-us/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1040-2-1-4407338), [HTM 904 믹서](https://www.liebherr.com/en-int/p/644576-5379125) 등의 구조를 참고했습니다. 운반 차대는 공용 교육 모형을 사용하고 붐의 관절 수와 작업 반경은 단순화했습니다.
+- [26단계 나셀](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=26)에서 타워 상단과 요 베어링 사이가 닫히기 전에 대향 볼트와 나머지 볼트가 위치를 잡습니다. 이후 안착, 조임, 확인 표시와 인양구 회수 순서로 진행합니다.
+- [28~30단계 날개](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=28)에서 기준선과 돌출 스터드를 피치 베어링 구멍에 맞추고 허브 안쪽에 와셔·너트를 설치합니다. 세 날개의 초기 고정이 모두 끝나야 최종 조임을 보여 줍니다.
+- [32단계 로터](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=32)에서 허브 스터드가 주축 플랜지로 들어갑니다. 인양 하중 유지 중 지정 부위를 먼저 고정하고 인양구 회수 이후 남은 부위까지 조여 검사 표시를 남깁니다.
+
+**자동 시점**에서 같은 3D 부품만 분리해 확대합니다. 주황색은 정렬 기준, 노란 선은 검사 표시의 예입니다. 화면을 드래그하면 현장 전경의 수동 시점으로 돌아갑니다. 작업자와 회전 잠금·해제, 피치 조정, 장력 계측과 검사 승인은 일부 자막과 동작으로 요약했습니다. 모든 연결부는 기종별로 다르며 모형의 개수·비율·시간·표시와 하중 수치는 현장 작업에 사용할 수 없습니다. [GE 3MW 설치 교범](https://studylib.net/doc/26204171/installation-manual-3mw-dfig-xxhz-en-r02) 183~185쪽, 241~244쪽, 278~280쪽 및 [체결 기준](https://studylib.net/doc/26204173/bolt-torque-specification-3mw-xxhz-en) 2.4, 2.6, 2.7.1절을 참고했습니다.
 
 측량기, 앵커 긴장 장치와 전기 시험반은 인물을 빼고 장비를 보여줍니다. 철근 결속, 콘크리트 다짐과 운전석에는 작업 동작을 보여주는 인물을 유지합니다. 같은 작업을 반복하는 구간은 한 지점을 대표로 보여줍니다. 굴착토 이송, 펌프 타설면과 검사 표시를 시각화한 것으로 실제 유동 해석이나 시험 성적을 나타내지 않습니다. 조립된 크레인의 본체와 다른 붐 구간은 미리 배치하며 마지막 구간의 연결을 보여줍니다. 모든 핀과 와이어의 설치, 작업자 이동, 안전 설비와 양중 절차 전체를 재현하지 않습니다.
 
