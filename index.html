@@ -1129,9 +1129,15 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
      <p>단계 안에서 장비를 따라 이동하거나 다른 앵글로 전환합니다. 화면을 드래그하거나 확대하면 수동 시점으로 바뀝니다. 하단의 시점 버튼을 누르면 다시 자동으로 따라갑니다. 작업자와 장비 조립은 대표 동작만 보여줍니다.</p>
      <a href="https://projects.statkraft.ie/globalassets/0/.ie/0.-projects/4.-sid-sites/ballinla-wf-sid/eiar-v2/chapter-03-civil-engineering.pdf#page=20" target="_blank" rel="noopener">Ballinla · 기초 철근과 펌프 타설·다짐</a>
      <a href="https://www-assets.liebherr.com/media/bu-media/lhbu-lwn/pdf/brochures/liebherr-brochure-lr-series-crawler-cranes-solutions-for-lifting-applications-13111393-en.pdf#page=43" target="_blank" rel="noopener">Liebherr · 격자 붐 하역과 조립</a>
-     <p>장비 외형은 Volvo EC480E와 Liebherr LR 11000을 참고해 Bob에서 제작했습니다. 작동 범위와 일부 치수, 보조 크레인은 훈련장에 맞게 바꿨습니다.</p>
+     <p>굴착기와 크레인 외형은 Volvo EC480E와 Liebherr LR 11000을 참고해 Bob에서 제작했습니다. 작동 범위와 일부 치수, 보조 크레인은 훈련장에 맞게 바꿨습니다.</p>
      <a href="https://www.volvoce.com/-/media/volvoce/global/products/excavators/crawler-excavators/brochures/brochure_ec480e_stagev_en_21_20057532_b.pdf?v=unRhPw#page=19" target="_blank" rel="noopener">Volvo EC480E · 장비 사진과 치수도</a>
      <a href="https://www.liebherr.com/shared/media/products/images/wind-special/windenergy-crawler-cranes/windenergy-crawler-cranes-downloads/windenergy-crawler-cranes-download-liebherr-spitzentechnik-krane-f%C3%BCr-die-windkraft.pdf#page=24" target="_blank" rel="noopener">Liebherr LR 11000 · 풍력 현장 사진</a>
+     <p>덤프트럭은 FMX 계열 6×4, 토공용 롤러는 SD110 계열을 참고한 교육 모형입니다. 실제 장비와 차체 비율, 운전실 사양 및 적재함 형상이 다를 수 있습니다.</p>
+     <a href="https://www.volvotrucks.com/en-en/news-stories/press-releases/2020/feb/pr-200227-fmx.html" target="_blank" rel="noopener">Volvo Trucks · FMX 건설용 트럭</a>
+     <a href="https://www.volvoce.com/-/media/volvoce/global/products/compactors/soil-compactors/brochures/brochure_sd110b_en_a8_20047575_a.pdf?v=l3xHPw" target="_blank" rel="noopener">Volvo CE · 단일 드럼 토공용 롤러</a>
+     <p>24·25단계는 GE 3MW 설치 사례를 참고했습니다. 인양을 유지하며 전체 볼트를 1차 체결하고, 해제 조건을 확인해 인양구를 회수한 다음 지정 토크로 최종 체결합니다. 볼트 개수·치수·조임 순서와 노란 확인 표시는 설명용입니다. 실제 인양구 해제 조건과 체결 방법은 해당 기종의 설치 지침을 따릅니다.</p>
+     <a href="https://studylib.net/doc/26204171/installation-manual-3mw-dfig-xxhz-en-r02" target="_blank" rel="noopener">GE 3MW 설치 교범 공개 열람본 · 151~152쪽</a>
+     <a href="https://www.iims.org.uk/wp-content/uploads/2018/04/DNVGL-ST-0054.pdf#page=43" target="_blank" rel="noopener">DNVGL-ST-0054 · 타워 체결 절차와 공구 교정</a>
      <p>버킷 단면과 지면의 접촉량을 계산하고, 크레인은 정해진 이동 경로에 매달린 질량의 진동을 계산합니다. 와이어의 탄성과 감쇠, 중력, 가정한 횡풍을 반영했습니다. 흙의 붕괴, 장비 전도와 부재 회전은 해석하지 않습니다. 재생 시간은 압축했습니다.</p>
      <a href="https://github.com/pmndrs/cannon-es" target="_blank" rel="noopener">cannon-es · 동역학 계산</a>
      <a href="https://polyhaven.com/a/brown_mud_rocks_01" target="_blank" rel="noopener">Poly Haven · CC0 흙과 암석</a>
@@ -10846,7 +10852,7 @@ const steps=[
 [0,'바람과 입지 조사','풍황탑으로 여러 높이의 바람을 관측합니다. 지형과 소음, 환경 영향, 전력망 연결 조건을 검토하고 필요한 인허가를 거칩니다.','풍황탑과 관측기'],
 [0,'지반 조사와 기초 선정','시추한 흙과 암석, 지하수 등을 조사합니다. 이 예시는 지반이 하중을 지지할 수 있어 넓은 판으로 힘을 분산하는 중력식 기초를 택했습니다.','시추기와 지층'],
 [0,'중심과 높이 측량','측량 기준점을 잡고 타워의 중심, 굴착 경계와 기준 높이를 표시합니다. 흰 원이 기초를 놓을 자리입니다.','측량 말뚝'],
-[0,'진입로와 작업장 조성','긴 날개가 통과할 진입로와 회전 공간을 확보합니다. 크레인 작업장과 부재 조립장 바닥을 다지고 지지력을 확인합니다.','회색 진입로와 작업장'],
+[0,'진입로와 작업장 조성','긴 날개가 통과할 진입로와 회전 공간을 확보합니다. 토공용 롤러의 앞 드럼으로 지반을 다집니다. 크레인 작업장과 조립장 바닥의 지지력을 별도로 확인합니다.','회색 진입로와 작업장'],
 [1,'표토 걷기와 굴착','굴착기가 흙을 떠서 상부를 돌린 뒤 덤프트럭 적재함에 쏟습니다. 날 끝과 버킷 바닥이 닿은 자리를 살펴보세요. 세 번의 작업을 보여 줍니다.','굴착면과 바닥'],
 
 [1,'굴착토 반출과 배수','굴착토를 옆 적치장으로 운반해 내립니다. 반복 굴착은 생략하고 바닥이 드러난 모습을 보여 줍니다. 노출된 지층을 설계 조건과 대조합니다. 배수로와 집수 지점으로 물을 모으고 지반이 약하면 보강한 뒤 다시 확인합니다.','청색 배수로와 집수부'],
@@ -10865,10 +10871,10 @@ const steps=[
 [3,'강도 확인과 탈형','시험 결과와 현장 조건을 확인한 뒤 거푸집과 설치용 틀을 해체합니다. 기초의 표면 상태, 치수와 앵커 위치를 다시 확인합니다.','노출된 콘크리트 기초'],
 [3,'되메우기와 다짐','접지망과 관로를 확인한 뒤 기초 주변을 층별로 되메우고 다집니다. 지상에는 타워를 지지하는 중앙 부분만 보입니다.','지하 기초와 복구 지면'],
 [4,'격자 붐 조립과 타워 반입','보조 장비로 운반차에서 마지막 붐 구간을 내려 지상에서 연결합니다. 주 크레인이 붐을 세우고 타워 인양을 준비합니다. 핀 체결과 와이어 설치는 생략했습니다.','운반 받침과 주 크레인'],
-[4,'하부 타워 세우기','크레인과 보조 장치로 하부 구간을 세워 기초 위에 놓습니다. 밑판 구멍과 앵커볼트를 맞춰 수직도와 높이를 조정합니다.','하부 타워와 기초 접합부'],
+[4,'하부 타워 세우기','기초에서 돌출된 앵커볼트에 타워 밑판을 맞춥니다. 수직도와 높이를 조정하고 와셔와 너트로 고정한 뒤 인양구 해제 조건을 확인합니다.','하부 타워와 기초 접합부'],
 [4,'그라우트와 앵커 긴장','타워 밑판 아래 틈을 그라우트로 채워 힘을 고르게 전달합니다. 필요한 강도를 확인한 뒤 설계에 맞춰 앵커를 긴장하고 검사합니다.','밑판 아래 주입층과 너트'],
-[4,'중간 타워 체결','두 번째 구간을 올리고 내부의 원형 연결판인 플랜지를 맞춥니다. 볼트를 체결하고 수직도와 연결 상태를 확인합니다.','두 구간 사이의 플랜지'],
-[4,'상부 타워 체결','마지막 구간을 얹어 연결합니다. 안쪽의 사다리와 작업 발판, 배선 경로가 구간 사이에서 이어지는지 점검합니다.','상부 플랜지'],
+[4,'중간 타워 체결','안착만으로 고정되지 않습니다. 안쪽 연결판(플랜지)을 맞추고 볼트·와셔·너트를 조입니다. 이 예에서는 전 볼트의 1차 체결을 확인한 뒤 인양구를 풉니다.','두 구간 사이의 플랜지'],
+[4,'상부 타워 체결','1차 체결 후 인양구를 풀고 규정 토크로 최종 체결한 뒤 결과를 기록하는 예입니다. 실제 체결 순서와 해제 조건은 기종별 설치 지침을 따릅니다.','상부 플랜지'],
 [4,'나셀 설치','발전기와 구동부가 든 나셀을 들어 올려 타워 꼭대기의 회전 연결부에 맞춥니다. 고정 상태와 내부 연결부를 확인합니다.','타워 상부와 나셀'],
 [5,'허브를 조립대에 놓기','회전 중심인 허브를 지상 받침대에 고정합니다. 이 모형은 블레이드 세 장을 지상에서 조립해 한꺼번에 올리는 방식입니다.','허브와 세 연결부'],
 [5,'첫 번째 블레이드 연결','날개의 뿌리를 허브의 각도 조절 베어링에 맞춥니다. 받침으로 날개를 지지하고 지정된 결합 상태를 확인합니다.','첫 번째 날개 뿌리'],
@@ -10904,8 +10910,8 @@ const cues=[["풍황탑 계측기 설치","높이별 풍향·풍속 관측","입
 ["붐 구간 하역과 지상 조립","주 크레인 붐 세우기","타워 반입과 인양 준비","부재 손상, 장비 배치, 기상과 인양 계획 확인"],
 ["두 훅으로 구간 세우기","기초 중심 이동","앵커 정렬과 임시 고정","레벨 조정과 임시 고정 상태"],
 ["밑판 아래 그라우트 충전","양생과 강도 확인","앵커 긴장과 기록","강도 확인 후 최종 긴장 결과와 수직도"],
-["운반차에서 중간 구간 세우기","수직 인양·플랜지 정렬","볼트 체결·인양구 회수","접합면 밀착과 체결 기록"],
-["운반차에서 상부 구간 세우기","수직 인양·상단부 정렬","내부 통로 연결 확인","사다리·발판과 배선 경로의 연속성"],
+["중간 구간 세우기","내부 플랜지 조립·1차 체결","인양구 회수·최종 체결","접합면 밀착과 체결 기록"],
+["상부 구간 세우기","플랜지 정렬·1차 체결","인양구 회수·최종 검사","체결 기록과 내부 사다리·발판·배선 경로의 연속성"],
 ["나셀 들어 올리기","요 베어링 중심 정렬","체결 확인과 훅 회수","타워 상단 접합부와 연결 설비 상태"],
 ["조립대 위치 확인","허브 내려놓기","세 연결면 점검","지지 상태와 날개 연결면의 청결"],
 ["운반차 진입과 첫 날개 인양","뿌리 위치 정렬","허브 쪽으로 밀착","첫 번째 피치 베어링과 체결부 상태"],
@@ -10920,8 +10926,8 @@ function cueIndex(){
  const edge=cueTimes[i]||[.31,.69];
  return time<edge[0]?0:time<edge[1]?1:2;
 }
-const cueTimes={5:[.27,.69],8:[.22,.65],9:[.14,.76],15:[.12,.62],16:[.46,.81],20:[.41,.69],21:[.51,.77],
- 23:[.44,.76],24:[.44,.76],25:[.56,.76],30:[.09,.83],31:[.53,.904]};
+const cueTimes={5:[.27,.69],8:[.22,.65],9:[.14,.76],15:[.12,.62],16:[.46,.81],20:[.41,.69],21:[.36,.63],
+ 23:[.59,.825],24:[.59,.825],25:[.56,.76],30:[.09,.83],31:[.53,.904]};
 function updateCue(){
  const n=cueIndex();
  for(let j=0;j<3;j++){
@@ -11145,20 +11151,8 @@ function pitCrew(){
  loop.rotation.y=pi/4;
  const tails=[-1,1].map(d=>bar(binding,at(d*.028,-1.921,r),at(0,-1.86,r),.008,steel));
  // A surveyor follows the sight line and checks the handheld field controller.
- const surveyor=mark(2,2),surv=siteTechnician(surveyor,'측량 담당');
- surv.actor.position.set(-5.14,0,4.28);surv.actor.rotation.y=-1.86;
- const review=mark(33,33),tech=siteTechnician(review,'검사 담당');
- tech.actor.position.set(-5.02,0,-6.154);tech.actor.rotation.y=pi;
- const meter=pivot(review,-5.02,.872,-6.49);meter.rotation.x=-.55;
- block(meter,0,0,0,.254,.299,.061,paint);block(meter,0,.056,.033,.197,.123,.021,edge);
- block(meter,0,.059,.05,.164,.081,.019,mint);pin(meter,0,-.067,.045,.048,.02,black);
- const tablet=pivot(surveyor,-5.48,.844,4.18);tablet.rotation.set(-.86,-1.86,0,'YXZ');
- block(tablet,0,0,0,.253,.163,.024,black);block(tablet,0,0,-.015,.224,.13,.008,mint);
- for(let j=0;j<4;j++)block(tablet,-.022,.044-.027*j,-.021,.145,.007,.004,edge);
  // One jack remains seated on the near stud. The other stations are a progress overlay.
  const pumpSet=mark(22,22);pumpSet.rotation.y=pi/2;
- const op=siteTechnician(pumpSet,'앵커 검사');
- op.actor.rotation.y=pi;op.actor.position.set(0,.35,3.016);
  block(pumpSet,.827,.49,2.852,.39,.28,.36,edge);
  block(pumpSet,.827,.66,2.852,.34,.076,.32,paint);
  for(const sign of [-1,1])tube([[.693,.65,2.852+sign*.055],[.54,.443,2.84+sign*.046],[.36,.416,2.55+sign*.065],[.124,.786,2.37+sign*.034]],.018,tire,pumpSet);
@@ -11169,19 +11163,6 @@ function pitCrew(){
  strut(pumpSet,[-.125,.827,2.491],[.125,.827,2.491],.023,black);
  return t=>{
    binding.visible=i>8||i===8&&t>.785;
-   if(i===33){
-     const look=smooth((t-.06)/.25)-smooth((t-.65)/.28);
-     tech.stance(.073,.078,.38-.63*look);
-     tech.p.skull.rotation.y=.41*look*sin(7.21*t);
-     meter.position.y=.832+.087*look;meter.rotation.x=-.66+.35*look;
-     tech.grip('R',meter.localToWorld(at(-.1,-.027,.018)));
-     tech.grip('L',meter.localToWorld(at(.1,-.06,.025)));
-   }
-   if(i===2){
-     const a=sin(t*8);surv.stance(.11,.087+.023*a,.29+.18*a);surv.p.skull.rotation.y=.25*cos(t*8);
-     tablet.position.y=.846+.02*a;
-     for(const k of ['L','R'])surv.grip(k,tablet.localToWorld(at(k==='L'?-.114:.114,-.03,0)))
-   }
    if(i===8){
      bench.visible=t>.762;
      if(!bench.visible)return;
@@ -11193,8 +11174,7 @@ function pitCrew(){
    }
    if(i===22){
      pumpSet.visible=t>.459;
-     op.stance(.921,.55+.05*sin(t*9),.38);needle.rotation.z=1.91-3.36*smooth((t-.57)/.23)+2.69*smooth((t-.89)/.1);
-     for(const k of ['L','R'])op.grip(k,pumpSet.localToWorld(at(k==='L'?.113:-.113,.827,2.491)))
+     needle.rotation.z=1.91-3.36*smooth((t-.57)/.23)+2.69*smooth((t-.89)/.1);
    }
  }
 }
@@ -12034,53 +12014,128 @@ function dustCloud(parent){
 }
 // Truck coordinates: +X toward the rear, Z across the road. The same load
 // follows the body pivot, then leaves the open tailgate on the receiving pad.
+// Cross-sections are drawn in the longitudinal plane. +X points toward the tail.
+function forged(g,pts,z,d,m,b=.012){
+ const s=new THREE.Shape(pts.map(([x,y])=>new THREE.Vector2(x,y)));s.closePath();
+ const geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:3});
+ return mesh(geo,m,0,0,z-d/2,g)
+}
+function coach(g,levels,m){
+ // Horizontal rounded rectangles swept through waist, window and crown sections.
+ const pos=[],idx=[],N=24;
+ for(const [y,l,r,w,b] of levels){
+   const start=pos.length/3;
+   for(let j=0;j<4;j++)for(let k=0;k<6;k++){
+     const a=pi*.5*(j+k/5);
+     pos.push((j===0||j===3?r-b:l+b)+b*cos(a),y,(j<2?w-b:b-w)+b*sin(a));
+     if(start){
+       const p=start+j*6+k,q=start+(j*6+k+1)%N;
+       idx.push(p-N,p,q,q,q-N,p-N)
+     }
+   }
+ }
+ const last=pos.length/3-N;
+ for(let j=1;j<N-1;j++)idx.push(0,j,j+1,last,last+j+1,last+j);
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+ return mesh(geo,m,0,0,0,g)
+}
+function siteWheel(g,x,z,r,width,heavy){
+ const s=Math.sign(z),w=pivot(g,x,r,z),u=width/2;
+ const rubber=color(0x282825),alloy=heavy?paint:chrome;
+ const profile=[[.5,-.85],[.61,-1],[.8,-1],[.91,-.86],[.948,-.64],[.948,.64],[.91,.86],[.8,1],[.63,1],[.56,.95],[.52,.86],[.5,.76]];
+ mesh(new THREE.LatheGeometry(profile.map(([a,b])=>new THREE.Vector2(r*a,u*b)),40),rubber,0,0,0,w).rotation.x=pi/2;
+ const n=heavy?22:38;
+ repeat(n,a=>{
+   const h=pivot(w,0,0,0);h.rotation.z=-a;
+   for(const j of [-1,1]){
+     const p=block(h,0,r*.966,j*u*.44,r*(heavy?.167:.117),.068*r,u*.94,black);p.rotation.y=j*(heavy?.53:.16)
+   }
+ });
+ pin(w,0,0,0,.55*r,width*.84,edge);
+ pin(w,0,0,.85*u*s,.513*r,.07,alloy);
+ for(const [radius,d,minor,m] of [[.553,.93,.032,alloy],[.61,.975,.016,black],[.76,1,.008,black],[.26,.98,.028,edge]])
+   mesh(new THREE.TorusGeometry(radius*r,minor*r,6,40),m,0,0,u*s*d,w);
+ pin(w,0,0,s*u,.221*r,.128,heavy?edge:steel);
+ repeat(10,a=>{
+   pin(w,.405*r*sin(a),.405*r*cos(a),s*(.85*u+.036),.064*r,.011,edge);
+   pin(w,.278*r*sin(a),.278*r*cos(a),s*(.85*u+.046),.031*r,.05,chrome)
+ });
+ mergeStaticMeshes(w,false);return w
+}
 function tipper(parent){
  const truck=group(parent),frame=group(truck),wheels=[];
  truck.name='굴착토 운반';truck.position.set(-12.35,.06,-6.39);
- const enamel=color(0xc77024,.28),cab=color(0xe9e3d6,.13),rubber=color(0x24292d);
- block(frame,-.83,.799,0,6.64,.32,1.53,edge);
- block(frame,-3.43,1.51,0,1.89,.93,2.36,cab);
- block(frame,-3.392,2.365,0,1.827,.894,2.287,pane);
- block(frame,-3.36,2.849,0,1.997,.136,2.402,cab);
- block(frame,-4.419,1.54,0,.103,.736,1.79,black);
- for(let n=0;n<5;n++)block(frame,-4.483,1.248+n*.124,0,.047,.045,1.73,chrome);
- block(frame,-4.447,.905,0,.218,.296,2.42,steel);
- for(const side of [-1,1]){
-   for(const x of [-4.25,-2.879,-2.53])block(frame,x,2.36,1.15*side,.082,.97,.083,cab);
-   block(frame,-4.302,2.384,1.081*side,.141,.91,.11,cab);
-   block(frame,-4.58,.92,.91*side,.04,.162,.433,ivory);
-   block(frame,-3.31,1.77,1.19*side,1.943,.078,.026,enamel);
-   block(frame,-3.012,1.615,1.193*side,.251,.054,.038,black);
-   strut(frame,[-4,2.71,1.16*side],[-4.069,2.48,1.38*side],.032,black);
-   block(frame,-4.082,2.324,1.373*side,.171,.389,.107,black);
-   block(frame,-1.93,.679,.948*side,.91,.56,.51,chrome);
-   for(const x of [-2.22,-1.7])block(frame,x,.682,.952*side,.05,.583,.523,edge);
-   for(const x of [-3.42,-.37,.93]){
-     const wheel=pivot(truck,x,.561,side*1.001);wheels.push(wheel);
-     pin(wheel,0,0,0,.532,.436,rubber);pin(wheel,0,0,.21*side,.303,.057,chrome);
-     pin(wheel,0,0,.24*side,.132,.069,edge);
-     repeat(26,a=>block(wheel,.544*sin(a),.544*cos(a),0,.093,.034,.441,black).rotation.z=-a);
-     repeat(8,a=>pin(wheel,.212*sin(a),.212*cos(a),.241*side,.026,.041,edge));
-     mergeStaticMeshes(wheel,false)
-   }
-   block(frame,1.81,.876,side*.843,.083,.148,.41,signalRed);
-   block(frame,1.574,.632,side*1.018,.089,.69,.483,black);
-   block(frame,-.93,.44,side*1.13,.861,.093,.091,chrome)
+ const enamel=color(0xae471a,.28),cab=color(0xe5ebeb,.23),trim=color(0xf47e26,.26),glass=color(0x193341,.38);
+ glass.roughness=.21;glass.emissive.setHex(0x10202a);cab.roughness=.35;
+ for(const s of [-1,1])block(frame,-1.14,.79,s*.51,6.17,.31,.145,edge);
+ for(const x of [-3.42,-.37,.93])pin(frame,x,.561,0,.132,2.07,edge);
+ coach(frame,[[1.13,-4.41,-2.49,1.12,.18],[1.22,-4.5,-2.45,1.19,.18],[1.86,-4.5,-2.45,1.19,.18],[1.97,-4.46,-2.47,1.185,.18]],cab);
+ coach(frame,[[1.94,-4.471,-2.48,1.181,.18],[2.81,-4.267,-2.5,1.14,.19]],glass);
+ coach(frame,[[2.785,-4.28,-2.47,1.163,.17],[2.918,-4.22,-2.51,1.157,.17],[3.003,-4.02,-2.58,1.055,.24]],cab);
+ coach(frame,[[.56,-4.51,-4.02,1.12,.13],[.67,-4.61,-4.04,1.204,.13],[1.05,-4.598,-4.034,1.207,.13],[1.19,-4.51,-4,1.13,.12]],edge);
+ block(frame,-4.544,1.46,0,.09,.845,1.63,black);
+ for(let j=0;j<9;j++)block(frame,-4.597,1.093+.084*j,0,.023,.026,1.446+.008*j,j%3?edge:steel);
+ for(let j=-8;j<=8;j++)block(frame,-4.591,1.44,j*.088,.022,.739,.013,steel);
+ block(frame,-4.609,1.801,0,.046,.046,1.615,chrome);
+ strut(frame,[-4.632,1.526,-.42],[-4.632,1.87,.42],.019,chrome);
+ cyl(.114,.114,.054,chrome,-4.644,1.7,0,frame,32).rotation.z=pi/2;
+ block(frame,-4.626,.802,0,.05,.228,1.157,black);block(frame,-4.66,.792,0,.031,.155,.46,paint);
+ block(frame,-4.316,2.775,0,.206,.11,2.189,black).rotation.z=-.22;
+ for(let j=-2;j<=2;j++)block(frame,-4.25,2.92,j*.402,.071,.049,.146,ivory);
+ for(const s of [-1,1]){
+   const z=1.177*s;
+   forged(frame,[[-2.974,1.914],[-2.9,2.788],[-2.5,2.79],[-2.48,1.924]],z*.98,.068,cab);
+   strut(frame,[-4.372,1.955,z*.954],[-4.185,2.804,z*.94],.069,cab);
+   strut(frame,[-4.015,1.902,z],[-3.87,2.817,z*.974],.028,black);
+   strut(frame,[-4.515,1.941,s*.21],[-4.474,2.055,s*.785],.021,black);
+   strut(frame,[-4.464,2.05,s*.186],[-4.464,2.06,s*.898],.019,black);
+   for(const y of [2.63,2.184])strut(frame,[-4.049,y,z],[-4.183,y-.03,s*1.407],.031,edge);
+   for(const y of [2.451,2.142]){pin(frame,-4.16,y,1.39*s,.107,.092,black);block(frame,-4.18,y,1.39*s,.144,y>2.4?.375:.17,.169,black)}
+   block(frame,-3.47,1.528,s*1.197,1.828,.046,.017,trim);
+   block(frame,-2.934,1.575,s*1.203,.016,.687,.015,steel);
+   block(frame,-3.093,1.828,s*1.214,.214,.046,.038,black);
+   sidePlate(frame,-3.791,1.703,s*1.208,.535,.128,s,'6x4');
+   block(frame,-4.592,1.091,.979*s,.068,.443,.35,black);
+   for(const y of [.99,1.119,1.213])block(frame,-4.635,y,.979*s,.038,.063,.254,y>1.2?orange:ivory);
+   block(frame,-4.636,1.09,1.126*s,.041,.335,.025,ivory);
+   block(frame,-4.616,.708,.782*s,.053,.073,.183,signalRed);
+   for(const y of [.51,.777,1.032])block(frame,-4.225,y,1.073*s,.393,.062,.319,chrome);
+   mesh(new THREE.TorusGeometry(.629,.076,8,34,pi),edge,-3.42,.561,1.179*s,frame);
+   cyl(.296,.296,.927,chrome,-1.952,.719,.959*s,frame,40).rotation.z=pi/2;
+   for(const x of [-2.259,-1.694])cyl(.306,.306,.062,edge,x,.719,.959*s,frame,40).rotation.z=pi/2;
+   for(let j=0;j<2;j++)block(frame,-1.768,.482+.257*j,s*1.251,1.354,.07,.062,steel);
+   for(const x of [-3.42,-.37,.93])wheels.push(siteWheel(truck,x,s*(x===-3.42?1.01:.9),.561,x===-3.42?.392:.608,false));
+   block(frame,1.55,.639,s*.901,.062,.753,.627,black);
+   block(frame,1.859,.75,s*.86,.183,.245,.628,black);
+   for(let j=0;j<3;j++)block(frame,1.96,.746,(.662+j*.199)*s,.039,.159,.162,[ivory,signalRed,orange][j]);
+   block(frame,1.746,.452,s*.713,.096,.402,.091,edge)
  }
- cyl(.091,.088,.178,orange,-3.12,3.014,.7,frame);
+ block(frame,1.866,.37,0,.143,.144,2.29,chrome);
+ cyl(.08,.088,1.99,steel,-2.353,1.956,-.91,frame);cyl(.12,.12,1.006,chrome,-2.353,1.85,-.91,frame);
+ cyl(.096,.096,.055,edge,-3.12,3.02,.7,frame);cyl(.069,.083,.134,orange,-3.12,3.108,.7,frame);
  mergeStaticMeshes(frame,false);footShadow(truck,9,3.3);
  const body=pivot(truck,1.76,1.185,0),tub=group(body);
- block(tub,-1.994,-.097,0,4.12,.194,2.48,enamel);
- block(tub,-4.012,.714,0,.107,1.59,2.54,enamel);
- for(const side of [-1,1]){
-   block(tub,-2,.513,1.211*side,4,.989,.104,enamel);
-   for(let j=0;j<=7;j++)block(tub,-.04-.557*j,.52,side*1.283,.089,1.051,.103,paint);
-   for(const y of [.024,1.024])block(tub,-2,y,1.253*side,4.142,.11,.193,paint);
-   for(let j=0;j<8;j++)block(tub,-.25-j*.5,.133,side*1.318,.461,.102,.028,j%2?ivory:signalRed)
+ block(tub,-1.994,-.031,0,4.03,.062,2.32,enamel);
+ forged(tub,[[-4.015,0],[-3.96,1.311],[-3.881,1.27],[-3.922,0]],0,2.422,trim);
+ block(tub,-4.163,1.322,0,.571,.077,2.481,trim);
+ for(const s of [-1,1]){
+   forged(tub,[[-4,0],[-.098,0],[-.047,.136],[.027,1.055],[-3.96,1.055]],1.189*s,.075,enamel);
+   block(tub,-2,.125,1.142*s,3.929,.247,.121,trim).rotation.x=s*.42;
+   for(let j=0;j<6;j++){
+     const x=-.22-.721*j;
+     forged(tub,[[x-.183,.029],[x-.039,.987],[x+.061,.987],[x-.045,.029]],1.248*s,.085,trim)
+   }
+   for(const y of [.055,1.035])block(tub,-2,y,1.244*s,4.046,.102,.181,trim);
+   for(let j=0;j<10;j++)block(tub,-.217-j*.393,.06,1.341*s,.363,.057,.012,j%2?ivory:signalRed);
+   pin(tub,0,1.033,1.249*s,.097,.217,steel);
+   pin(tub,0,1.033,1.366*s,.054,.042,chrome)
  }
  mergeStaticMeshes(tub,false);
- const gate=pivot(body,0,1.033,0);block(gate,0,-.508,0,.084,1.032,2.42,enamel);
- for(let j=-2;j<=2;j++)block(gate,.054,-.532,j*.486,.071,.843,.091,paint);
+ const gate=pivot(body,0,1.033,0);block(gate,0,-.508,0,.084,1.032,2.327,enamel);
+ for(let j=-2;j<=2;j++)block(gate,.062,-.523,j*.521,.083,.902,.078,trim);
+ for(const y of [0,-.959])block(gate,.067,y,0,.12,.126,2.371,trim);
+ for(let j=-4;j<=4;j++)block(gate,.133,-.951,j*.249,.011,.077,.232,j%2?signalRed:ivory);
+ mergeStaticMeshes(gate,false);
  const struts=[-1,1].map(s=>[s,bar(truck,Y,Y,.1,edge),bar(truck,Y,Y,.054,chrome)]);
  const load=pivot(body,-1.76,.005,0);load.name='적재함 토사';
  const abroad=pivot(parent,-20.55,.06,-6.39);
@@ -12666,10 +12721,130 @@ function lineLength(mid,head,x,z,len){
  const top=3.25+len*cos(angle);
  return Math.max(.2,(top-mid.y-head-4.08)*UNIT_M)
 }
+// Keep load and camera in sync. The hook stays attached through the initial pass.
+// This example separates the release criterion from the later final torque check.
+const towerStep=n=>n===21||n===23||n===24;
+function rigTime(n,t){
+ if(!towerStep(n))return t;
+ if(t<.63)return .9*t/.63;
+ return .9+.1*clamp((t-.825)/.085,0,1)
+}
+const joints=[],workLamp=new THREE.PointLight(0xfff6e8,0,3);
+world.add(workLamp);
+function flange(parent,y,base,R,down){
+ const inner=base?2.04:R-.316,outer=base?2.54:R,thick=base?.07:.084;
+ const plate=new THREE.Shape();
+ function circle(path,x,z,r,n,dir){
+   for(let k=0;k<n;k++){
+     const a=dir*tau*k/n;
+     path[k?'lineTo':'moveTo'](x+r*cos(a),-z+r*sin(a))
+   }
+   path.closePath()
+ }
+ circle(plate,0,0,outer,144,1);
+ function bore(x,z,r){
+   const h=new THREE.Path();circle(h,x,z,r,r>1?144:20,-1);plate.holes.push(h)
+ }
+ bore(0,0,inner);
+ repeat(base?40:48,a=>{const p=radial(a,base?2.37:R-.156,0);bore(p.x,p.z,base?.054:.041)});
+ const geom=new THREE.ExtrudeGeometry(plate,{depth:thick,bevelEnabled:false,curveSegments:16});
+ geom.rotateX(-pi/2);
+ ring(parent,outer-.009,y+(down?-.018:.018),.016,steel);
+ mesh(geom,steel,0,y-(down?thick:0),0,parent);
+ ring(parent,inner-.004,y+(down?-.007:.007),.006,chrome);
+ ring(parent,inner-.004,y+(down?-1:1)*(thick-.008),.007,edge)
+}
+function makeJoint(n,y){
+ const base=n===21,count=base?40:48,r=base?2.37:shellRadius(y)-.156;
+ const root=mark(n),top=base?0:.084,shaft=base?.046:.035;
+ root.position.y=y;root.name=base?'하부 앵커 고정':'내부 플랜지 체결 '+n;
+ function batch(geom,mat){
+   const o=new THREE.InstancedMesh(geom,mat,count);root.add(o);
+   o.frustumCulled=false;o.castShadow=o.receiveShadow=true;return o
+ }
+ const rod=base?null:batch(new THREE.CylinderGeometry(shaft,shaft,.316,16),chrome);
+ const head=base?null:batch(new THREE.CylinderGeometry(.066,.066,.057,6),chrome);
+ function annulus(inner,outer,h,k){
+   return new THREE.LatheGeometry([[inner,0],[outer-.004,0],[outer,.004],[outer,h-.004],[outer-.004,h],[inner,h],[inner,0]].map(p=>new THREE.Vector2(...p)),k)
+ }
+ const washer=annulus(shaft+.002,base?.097:.076,.016,24);
+ const bottom=base?null:batch(washer,chrome),upper=batch(washer,chrome);
+ const nut=batch(annulus((shaft+.001)/.865,base?.084:.065,base?.119:.068,6),color(0x98a8b6,.41));
+ const flag=batch(new THREE.BoxGeometry(.012,.004,.033),gold);
+ const tool=group(root);
+ // Cutaway tool detail for one representative fixing, without a floating operator.
+ mesh(annulus(.069,.094,.12,32),edge,0,0,0,tool);
+ cyl(.083,.087,.039,chrome,0,.129,0,tool,24);
+ cyl(.091,.092,.113,paint,0,.198,0,tool,16);
+ block(tool,0,.206,-.104,.155,.105,.226,paint);
+ pin(tool,0,.206,-.25,.057,.105,black);pin(tool,0,.206,-.297,.044,.059,chrome);
+ for(const s of [-1,1]){
+   pin(tool,s*.036,.21,-.347,.022,.075,gold);
+   tube([[s*.036,.21,-.383],[s*.049,.224,-.452],[s*.098,.252,-.558],[s*.194,.134,-.746],[s*.237,-.18,-.948],[s*.253,-.57,-1.18]],.014,tire,tool)
+ }
+ for(const x of [-.049,.049])for(const z of [-.153,.015])cyl(.013,.013,.014,chrome,x,.266,z,tool,6);
+ mergeStaticMeshes(tool,false);
+ const obj=new THREE.Object3D();
+ function place(o,j,x,h,z,rot=0){
+   obj.position.set(x,h,z);obj.rotation.y=rot;obj.updateMatrix();o.setMatrixAt(j,obj.matrix)
+ }
+ const parts=[rod,head,bottom,upper,nut,flag].filter(Boolean);
+ const state={n,root,r,y,tool,parts,secured:0,verified:0,update(t){
+   const final=base?(i>22?1:i===22?clamp((time-.62)/.32,0,1):0):clamp((t-.91)/.082,0,1);
+   if(state.lastT===t&&state.lastFinal===final)return;
+   state.lastT=t;state.lastFinal=final;
+   for(const b of parts)b.count=0;
+   state.secured=state.verified=0;
+   // The animation groups opposite stations. It is not a bolting schedule.
+   for(let k=0;k<count;k++){
+     const j=(k%2)*(count/2)+(Math.floor(k/2)*(base?7:11))%(count/2),a=tau*j/count;
+     const x=r*sin(a),z=r*cos(a),delay=k/count;
+     const enter=t-.634-.033*delay,seat=t-(base?.64:.69)-.041*delay;
+     const turn=smooth((t-.747-.041*delay)/.026),finish=smooth((final-.626*delay-.078)/.27);
+     if(!base&&enter>=0){
+       const off=.374*(1-smooth(enter/.047));
+       place(rod,rod.count++,x,.058-off,z);place(head,head.count++,x,-.1285-off,z);
+       place(bottom,bottom.count++,x,-.1-off,z)
+     }
+     if(seat<0)continue;
+     place(upper,upper.count++,x,top+.264*(1-smooth(seat/.026)),z);
+     if(seat<.021)continue;
+     const spin=smooth((seat-.021)/.025);
+     place(nut,nut.count++,x,top+.016+.247*(1-spin)+.006*(1-turn),z,tau*(spin*1.47+turn*.38+finish*.073));
+     if(turn>=1)state.secured++;
+     if(finish>=1){
+       state.verified++;
+       place(flag,flag.count++,x,top+(base?.137:.086),z-.053)
+     }
+   }
+   for(const b of parts)b.instanceMatrix.needsUpdate=true;
+   tool.visible=!base&&t>=.913&&t<.982;
+   if(tool.visible){
+     const rise=1-smooth((t-.913)/.018)+smooth((t-.963)/.019);
+     tool.position.set(0,top+.016+rise*.28,r);tool.rotation.y=-.44+.73*smooth((t-.936)/.025)
+   }
+ }};
+ joints.push(state)
+}
+function updateJoints(){
+ workLamp.intensity=0;
+ for(const j of joints){
+   if(i<j.n)continue;
+   j.update(i===j.n?time:1);
+   if(i!==j.n||time<.592)continue;
+   const base=i===21;
+   if(!base&&!slice){workLamp.position.set(.21,j.y+.56,j.r-.56);workLamp.intensity=1.03}
+   phaseNote=time<.63?(base?'밑판 구멍과 앵커 정렬':'두 플랜지의 구멍 정렬'):
+    time<.69?(base?'와셔와 너트 끼우기':'아래에서 볼트 삽입'):
+    time<.745?'와셔와 너트 조립':time<.818?'인양 유지 · 1차 체결 '+j.secured+' / '+(base?40:48):
+    time<.85?'인양구 해제 조건 확인':time<.91?'하중 이관 · 인양구 회수':
+    base?'하부 고정 · 그라우트 준비':time<.987?'규정 토크로 최종 체결':'체결 결과 확인 · 기록'
+ }
+}
 function solveRig(){
  sample=null;
  if(!nominal[i])return;
- const track=suspended(i),idx=time*(track.length-1),j=Math.floor(idx),f=idx-j;
+ const track=suspended(i),idx=rigTime(i,time)*(track.length-1),j=Math.floor(idx),f=idx-j;
  const a=track[j],b=track[Math.min(j+1,track.length-1)];
  sample={...a,drift:a.drift.clone().lerp(b.drift,f)};
  const kn=x=>(x/1000).toFixed(0)+' kN';
@@ -12960,30 +13135,22 @@ function makeSite(){
    const r=7.62-j*4.37/24;band(fill,r,9,-1.12+j*1.05/24,-1.12+(j+1)*1.05/24,soil)
  }
  band(fill,3.25,9,-.07,0,grass);
- const f=mark(22);
  const grout=mark(22);band(grout,2.04,2.55,.345,.38,white);
- const nuts=f;repeat(40,a=>{const v=radial(a,2.37,.528);cyl(.09,.09,.16,steel,v.x,v.y,v.z,nuts,6)});
  function section(n,lo,hi){
   const g=mark(n),h=hi-lo;
   const m=white.clone();
-  mesh(new THREE.CylinderGeometry(shellRadius(hi),shellRadius(lo),h,72,1,true),m,0,h/2,0,g);
-  [0,h].forEach(y=>ring(g,shellRadius(lo+y)-.065,y+(y?-.069:.069),.069,steel));
+  if(n===21){
+    // Leave room behind the projecting studs, washers and tensioning socket.
+    const curve=[[2.20,0],[2.20,.41],[2.285,.65],[shellRadius(hi),h]].map(v=>new THREE.Vector2(...v));
+    mesh(new THREE.LatheGeometry(curve,96),m,0,0,0,g)
+  }else mesh(new THREE.CylinderGeometry(shellRadius(hi),shellRadius(lo),h,96,1,true),m,0,h/2,0,g);
   for(const x of [-.26,.26])bar(g,at(x,0,-1.24),at(x,h,-1.24),.033,steel);
   for(let j=1;j<5;j++)ring(g,shellRadius(lo+h*j/5),h*j/5,.012,ivory);
-  const joins=group(g);
-  for(const y of [0,h]){
-    const r=shellRadius(lo+y);
-    // Keep mating flanges on their own side of the joint.
-    const inward=y? -1:1;
-    ring(joins,r-.11,y+inward*.108,.108,steel);
-    for(let j=0;j<48;j++){
-      const p=radial(tau*j/48,r-.105,y);
-      cyl(.05,.05,.03,chrome,p.x,y+inward*.231,p.z,joins,6)
-    }
-  }
-  mergeStaticMeshes(joins,false);
+  flange(g,0,n===21,shellRadius(lo),n===21);
+  flange(g,h,false,shellRadius(hi),true);
+  makeJoint(n,lo);
   for(let y=.2;y<h;y+=.28)bar(g,at(-.26,y,-1.24),at(.26,y,-1.24),.023,steel);
-  if(n===21){band(g,2.04,2.54,-.07,0,steel);const door=copy(doorG);door.position.y-=lo;g.add(door)}
+  if(n===21){const door=copy(doorG);door.position.y=.439;door.position.z=2.267;g.add(door)}
   g.position.y=lo;lifts.push({n,g,lo,h});
  }
  section(21,.45,20);section(23,20,40);section(24,40,61.2);
@@ -13153,34 +13320,69 @@ function makeSite(){
  const checkHead=station(check,9.5,2,0);
  const checkBeam=bar(check,Y,Y,.021,red);
  const padRoller=mark(3,3);
- // Tandem roller with articulated frame, glazed cab and drum end caps.
  const drums=[];
- for(const end of [-1,1]){
-  const drum=cyl(.67,.67,2.01,steel,0,.67,1.51*end,padRoller,48);
-  drum.rotation.z=pi/2;drums.push(drum);
-  for(const side of [-1,1]){
-    block(padRoller,1.075*side,.78,1.03*end,.14,.31,1.82,paint);
-    cyl(.23,.23,.21,black,1.08*side,.67,1.51*end,padRoller).rotation.z=pi/2;
-    block(padRoller,.79*side,1.95,.67*end,.083,1.76,.093,steel)
-  }
- }
- block(padRoller,0,1.18,0,2.02,.65,2.08,paint);
- block(padRoller,0,2.19,0,1.56,1.39,1.32,pane);
- block(padRoller,0,2.94,0,1.94,.14,1.76,paint);
- for(const side of [-1,1]){
-   block(padRoller,side*1.011,1.17,0,.037,.397,.805,edge);
-   for(let j=0;j<6;j++)block(padRoller,side*1.04,1.18,-.32+j*.123,.041,.286,.052,black);
-   for(const z of [-1.51,1.51]){
-     pin(padRoller,side*1.17,.68,z,.163,.093,steel).rotation.y=pi/2;
-     block(padRoller,side*.82,1.54,z,.254,.139,.161,ivory);
-     block(padRoller,0,1.436,z,2.15,.104,.55,paint);
-     block(padRoller,side*.62,2.948,Math.sign(z)*.887,.234,.145,.071,ivory)
+ {
+ const road=pivot(padRoller,0,0,0),chassis=group(road);
+ road.rotation.y=pi/2;road.name='토공용 진동롤러';
+ const coat=color(0xf2a516,.236),glazing=color(0x284957,.501),wear=color(0xa29480,.51);
+ glazing.roughness=.245;glazing.emissive.setHex(0x12242e);wear.roughness=.48;
+ const drum=pivot(road,-1.696,.778,0);drums.push(drum);drum.name='다짐 드럼';
+ pin(drum,0,0,0,.778,2.076,wear).geometry=new THREE.CylinderGeometry(.778,.778,2.076,80);
+ for(const s of [-1,1]){
+   for(const [r,z,d,m] of [[.76,1.038,.029,steel],[.685,1.053,.021,edge],[.491,1.069,.019,coat],[.381,1.084,.031,black],[.29,1.113,.068,steel]]){
+     const cap=pin(drum,0,0,z*s,r,d,m);cap.geometry=new THREE.CylinderGeometry(r,r,d,56)
    }
-   strut(padRoller,[side*.64,2.721,.603],[side*1.16,2.69,.764],.03,edge);
-   block(padRoller,side*1.152,2.573,.769,.173,.27,.075,black)
+   mesh(new THREE.TorusGeometry(.745,.028,8,64),wear,0,0,1.04*s,drum);
+   repeat(12,a=>pin(drum,.427*sin(a),.427*cos(a),s*1.091,.022,.039,chrome));
+   for(let j=0;j<5;j++)mesh(new THREE.TorusGeometry(.775,.003,4,64),steel,0,0,s*(.96-.029*j),drum)
  }
- cyl(.083,.092,.142,orange,.63,3.081,-.54,padRoller);
- footShadow(padRoller,3,5);
+ mergeStaticMeshes(drum,false);
+ // Pin joint, steering cylinders and the hood of the separate rear module.
+ cyl(.165,.165,.796,edge,-.41,.924,0,chassis);cyl(.114,.114,.831,chrome,-.41,.921,0,chassis);
+ block(chassis,-.687,1.121,0,.548,.286,2.292,coat);
+ forged(chassis,[[-.364,.652],[1.902,.584],[2.801,.757],[2.808,1.243],[1.686,1.453],[.003,1.387]],0,1.363,edge,.052);
+ forged(chassis,[[1.11,1.422],[1.158,1.962],[1.43,2.008],[2.653,1.689],[2.754,1.565],[2.794,1.257],[2.394,1.129],[2.17,1.388]],0,1.726,coat,.067);
+ forged(chassis,[[2.33,.719],[2.824,.662],[2.914,1.061],[2.899,1.287],[2.381,1.327]],0,1.887,edge,.049);
+ for(let j=0;j<6;j++)block(chassis,2.883-j*.019,1.293+j*.064,0,.059,.038,1.511,black);
+ for(const s of [-1,1]){
+   drums.push(siteWheel(road,1.622,.897*s,.685,.64,true));
+   forged(chassis,[[-2.586,.748],[-2.482,1.019],[-1.83,1.03],[-1.177,1.232],[-.648,1.246],[-.573,1.03],[-.59,.804],[-1.28,.688],[-1.937,.533]],1.201*s,.11,coat,.029);
+   pin(chassis,-1.696,.778,s*1.203,.227,.32,edge);pin(chassis,-1.696,.778,s*1.382,.143,.043,steel);
+   repeat(8,a=>pin(chassis,-1.696+.171*cos(a),.778+.171*sin(a),s*1.374,.024,.039,chrome));
+   tube([[-1.751,.812,1.405*s],[-1.606,1.078,1.382*s],[-1.139,1.279,1.264*s],[-.645,1.304,1.116*s],[-.471,1.161,.584*s],[.012,1.004,.436*s]],.029,tire,chassis);
+   for(let j=0;j<3;j++)pin(chassis,-2.419+j*.144,.872,s*1.287,.03,.035,chrome);
+   strut(chassis,[-.665,.832,.908*s],[-.226,.811,.598*s],.068,chrome);
+   strut(chassis,[-.394,.819,.711*s],[.276,.811,.414*s],.096,edge);
+   for(let j=0;j<3;j++){
+     block(chassis,.217,.406+j*.291,s*.97,.534,.045,.342,steel);
+     block(chassis,.217,.419+j*.291,s*1.14,.519,.039,.043,chrome)
+   }
+   for(const x of [-.047,.481])strut(chassis,[x,.389,s*1.087],[x,1.318,s*1.087],.033,edge);
+   tube([[-.16,1.27,s*1.063],[-.18,1.96,s*1.051],[-.156,2.052,s*.974],[-.082,2.045,s*.824]],.024,coat,chassis);
+   forged(chassis,[[1.257,1.52],[1.254,1.925],[2.504,1.641],[2.533,1.482]],s*.94,.019,edge);
+   for(let j=0;j<12;j++)block(chassis,1.34+.097*j,1.723-.011*j,s*.966,.036,.333-.021*j,.029,black).rotation.z=-.154;
+   for(const x of [-.232,1.084]){
+     strut(chassis,[x+.042,1.438,.787*s],[x+(x<0?-.13:.012),2.94,s*.829],.049,edge);
+     block(chassis,x,2.899,s*.688,.371,.137,.178,black);block(chassis,x-.195,2.893,s*.688,.034,.083,.142,ivory)
+   }
+   strut(chassis,[.676,1.411,.8*s],[.696,2.929,s*.839],.032,black);
+   strut(chassis,[-.266,2.74,.814*s],[-.458,2.669,s*1.139],.029,edge);
+   block(chassis,-.461,2.567,s*1.141,.078,.27,.171,black);
+   block(chassis,.546,2.058,s*.858,.173,.051,.028,chrome);
+   block(chassis,2.967,.997,s*.739,.055,.123,.263,signalRed);
+   sidePlate(chassis,-.969,1.029,1.299*s,.496,.155,s,'SD 110');
+   sidePlate(chassis,.397,1.359,1.123*s,.731,.171,s,'VOLVO')
+ }
+ block(chassis,-2.586,.876,0,.121,.229,2.325,coat);
+ block(chassis,-2.535,.698,0,.078,.168,2.123,edge);
+ coach(chassis,[[1.21,-.294,1.217,1.063,.069],[1.493,-.301,1.214,1.103,.072]],edge);
+ coach(chassis,[[1.49,-.215,1.114,.784,.088],[2.871,-.39,1.134,.834,.071]],glazing);
+ coach(chassis,[[2.873,-.459,1.24,.948,.082],[2.974,-.481,1.232,.941,.071],[3.031,-.351,1.154,.873,.11]],edge);
+ strut(chassis,[-.291,1.719,.549],[-.385,2.651,-.312],.016,black);
+ cyl(.071,.073,1.124,steel,1.386,2.312,.664,chassis);cyl(.105,.109,.487,black,1.386,2.214,.664,chassis);
+ cyl(.08,.104,.163,orange,.842,3.127,-.569,chassis);
+ mergeStaticMeshes(chassis,false);footShadow(padRoller,3.23,6.76);
+ }
  const sump=mark(5,5);
  cyl(.28,.28,.72,paint,0,-2.23,-8.46,sump);
  tube([[0,-2,-8.46],[0,-.5,-8.68],[0,.38,-9.18],[1,.22,-10.5],[2,.25,-11]],.079,black,sump);
@@ -13330,7 +13532,7 @@ function makeSite(){
      const start=at(-6,1.85,4);surveyHead.rotation.y=Math.atan2(target.x+6,target.z-4);
      link(sight,start,target,.018);
      assemble(survey,i===2?Math.max(.04,range(0,.83)):1,1,32);
-     drums.forEach(d=>d.rotation.x=36*range(.04,.96)/.67);
+     drums.forEach(d=>d.rotation.z=36*range(.04,.96)/d.position.y);
      padRoller.position.set(-18,.061,-16+36*range(.04,.96));
    }
    if(i===5){
@@ -13426,12 +13628,9 @@ function makeSite(){
    grout.visible=i>=22;
    if(i===22){
      grout.visible=t>.08;
-     const n=Math.floor(range(.62,.94)*40);
-     // The highlighted stations show progress, not a specified tightening pattern.
      anchorGauge.position.set(2.37,.579,0);
      anchorGauge.visible=t>.459;
-     nuts.children.forEach((o,k)=>o.material=(k*33%40)<n?chrome:steel)
-   }else if(i>22)nuts.children.forEach(o=>o.material=chrome);
+   }
    // Scrubbing past a blade operation must also restore the seated transforms.
    for(const blade of bladesInJig)blade.position.set(0,0,0);
    if(i>=26&&i<=29){
@@ -13478,7 +13677,7 @@ function makeSite(){
 
  ready=true;
 }
-function duration(){return i===20?20:[5,8,27,28,29].includes(i)?12:i===4?18:[21,23,24,30,31].includes(i)?14:[15,16,25,34].includes(i)?11:8}
+function duration(){return i===20?20:[5,8,27,28,29].includes(i)?12:i===4?18:towerStep(i)?24:[30,31].includes(i)?14:[15,16,25,34].includes(i)?11:8}
 function pose(){
  const p=smooth(time/.74);
  for(const [g,n,last] of groups)g.visible=i>=n&&i<=last&&!(i===22&&g.name==='타워 보조 크레인');
@@ -13488,7 +13687,8 @@ function pose(){
  phaseNote='';if(i===4)dig(time);
 
  concrete.scale.y=i===15?Math.max(.001,p):1;cone.scale.y=i===16?Math.max(.001,p):1;
- if(i>=20){solveRig();liftSequence(time)}
+ if(i>=20){solveRig();liftSequence(rigTime(i,time))}
+ updateJoints();
  animateWork(time);
  updateCue();
  const note=i===34&&!weather.omega?'로터 정지 · 바람 설정 확인':phaseNote||cues[i][cueIndex()];if(!slice&&ui('buildLabel').textContent!==note)ui('buildLabel').textContent=note;
@@ -13506,7 +13706,7 @@ setFilm(film);
 nav.addEventListener('start',()=>{if(film)setFilm(false);if(detail)resetDetail(false)});
 function shot(force=false){
  if(!film||slice||detail||machineView)return false;
- const t=time,k=smooth(t),p=(a,b)=>smooth((t-a)/(b-a)),lerp=THREE.MathUtils.lerp;
+ const t=rigTime(i,time),k=smooth(t),p=(a,b)=>smooth((t-a)/(b-a)),lerp=THREE.MathUtils.lerp;
  let target,r,a,e;
  const frame=(x,y,z,size,az,el)=>{target=at(x,y,z);r=size;a=az;e=el};
  const glide=(from,to,u=k)=>frame(...from.map((v,j)=>lerp(v,to[j],u)));
@@ -13515,9 +13715,9 @@ function shot(force=false){
   case 1:glide([0,2,0,5.56,.66,.32],[1,.65,1.08,2.78,1.24,.4]);break;
   case 2:
     if(t<.54)glide([0,0,0,12,.54,.95],[-2,0,1,10,.28,.85],p(0,.54));
-    else glide([-5.6,.94,4.1,1.49,.28,.288],[-5.57,.9,4,1.23,-.21,.273],p(.54,1));
+    else glide([-6,1.31,4,1.76,.55,.288],[-6,1.426,4,1.2,-.31,.273],p(.54,1));
     break;
-  case 3:frame(-17.5,1,-16+36*p(.04,.96),9.4-3.6*k,.94-.58*k,.44-.22*k);break;
+  case 3:frame(-18,1.41,-16+36*p(.04,.96),3.61-.86*k,.746+1.29*k,.371-.193*k);break;
   case 4:{
     const pass=Math.floor(t*3),b=focusPoint;
     if(!pass)frame(-10.7,1.69,-2.63,8.47,.87+.29*p(0,.334),.454);
@@ -13526,7 +13726,8 @@ function shot(force=false){
     break
   }
   case 5:
-    if(t<.69)frame(hauler.truck.position.x+1.25,1.49,-6.39,6.51-1.23*p(.15,.42),.28+.44*p(.2,.69),.32);
+    if(t<.27)frame(hauler.truck.position.x-1.42,1.484,-6.39,(cam.aspect<1?3.65:2.98)+.53*k,-.961+.59*p(.01,.27),.23);
+    else if(t<.69)frame(hauler.truck.position.x+.02,1.873,-6.39,(cam.aspect<1?4.16:3.57)-.22*p(.15,.42),.51+.41*p(.27,.69),.37);
     else glide([1,0,-1,11,2.49,.75],[1,-1.38,-6.76,5.14,2.82,.94],p(.69,1));
     break;
   case 6:case 7:glide([0,-1,0,11.8,1,.66],[0,-1.5,0,9.78,.56,.89]);break;
@@ -13579,6 +13780,17 @@ function shot(force=false){
   case 34:frame(0,46,0,58,.759-1.04*k,.28-.174*k);break;
   default:return false
  }
+ nav.minDistance=2;
+ if(towerStep(i)&&time>=.592&&(time<.838||time>=.91)){
+    const j=joints.find(v=>v.n===i),u=smooth((time-.592)/.246);
+    nav.minDistance=.42;
+    const small=stage.clientHeight<400?1.14:1;
+    if(i===21)frame(2.37,.546,0,.56-.087*u,2.19-.56*u,.479);
+    else {
+      // Look from inside the shell, not through its outer skin.
+      frame(0,j.y+(time>=.91?.162:.063),j.r,(time>=.91?.281:.323-.052*u)/small,pi-.412+.521*u,time>=.91?.526:.283);
+    }
+ }
  const distance=r*(stage.clientHeight<400?3.79:3.22)/Math.min(1,cam.aspect*1.09);
  nav.target.copy(target);
  cam.position.copy(target).addScaledVector(at(sin(a)*cos(e),sin(e),cos(a)*cos(e)),distance);
@@ -13590,6 +13802,7 @@ lens.onclick=()=>{
  if(film){resetDetail(false);slice=false;buttons();pose();fit()}
 };
 function fit(){
+ nav.minDistance=2;
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!w||!h)return;
  renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
@@ -13645,7 +13858,7 @@ function setStep(n){
  seek.value=i;list.value=i;
  ui('bSources').open=false;ui('bText').scrollTop=0;
  ui('bMeta').textContent=String(i+1).padStart(2,'0')+' / '+steps.length+'　'+phases[steps[i][0]];
- ui('buildBadge').textContent=i===4?'Volvo EC480E · 교육 모형':nominal[i]?'Liebherr LR 11000 · 교육 모형':'육상 풍력 · 중력식 기초';
+ ui('buildBadge').textContent=i===4?'Volvo EC480E · 교육 모형':i===3?'토공용 롤러 · 앞 드럼 다짐':i===5?'6×4 덤프트럭 · 교육 모형':nominal[i]?'Liebherr LR 11000 · 교육 모형':'육상 풍력 · 중력식 기초';
  ui('bTitle').textContent=steps[i][1];ui('bDesc').textContent=steps[i][2];
  Array.from(ui('bTasks').children).forEach((e,j)=>e.textContent=cues[i][j]);
  ui('bProof').lastElementChild.textContent=cues[i][3];

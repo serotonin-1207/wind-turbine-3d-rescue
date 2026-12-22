@@ -32,9 +32,11 @@
 - 나무는 실제로 그려지는 지형 삼각형에 심고 줄기와 가지, 잎을 입체로 생성합니다. 가까우면 작은 가지와 개별 잎을, 멀면 가지와 입체 잎 묶음을 그립니다. 주광 방향으로 미리 계산한 수관의 그늘에 가까운 나무의 실시간 그림자를 더합니다. 바람은 위치와 시간에 따라 변화하는 시각 효과이며 화재 확산이나 크레인 하중의 계산값을 나타내지 않습니다.
 - [Poly Haven CC0](https://polyhaven.com/license) 자료인 [흙](https://polyhaven.com/a/brown_mud_rocks_01), [작업로](https://polyhaven.com/a/rocky_trail), [자갈과 요철](https://polyhaven.com/a/gravel_road), [항공 촬영 토양](https://polyhaven.com/a/dirt_aerial_02), [초지](https://polyhaven.com/a/rocky_terrain_02), [야외 파노라마](https://polyhaven.com/a/kloofendal_48d_partly_cloudy)를 HTML에 포함했습니다. 재생 중 외부 리소스를 내려받지 않습니다.
 
-[건설 과정 자동 재생](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction)을 열면 조사부터 인계까지 35단계가 한 번 이어집니다. 기본 2배속에서 약 3분 2초이며 마지막 장면에서 멈춥니다. **처음부터**를 누르면 다시 시작합니다. 각 단계의 세 가지 관찰 항목을 순서대로 강조합니다. 검사 항목은 설명용이며 실제 시험 결과를 나타내지 않습니다.
+[건설 과정 자동 재생](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction)을 열면 조사부터 인계까지 35단계가 한 번 이어집니다. 기본 2배속에서 약 3분 17초이며 마지막 장면에서 멈춥니다. **처음부터**를 누르면 다시 시작합니다. 각 단계의 세 가지 관찰 항목을 순서대로 강조합니다. 검사 항목은 설명용이며 실제 시험 결과를 나타내지 않습니다.
 
 - **자동 시점**에서는 전경과 작업 근접 화면이 번갈아 나옵니다. 드래그하거나 확대하면 **수동 시점**으로 바뀌고, 하단 시점 버튼을 누르면 자동 촬영 구도로 복귀합니다. 수동으로 보는 동안에도 시간은 계속 흐르며 다음 단계는 그 단계의 기본 구도로 열립니다. 동작 줄이기 설정을 사용하면 수동으로 시작합니다.
+- [토공용 롤러](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=4)는 [Volvo SD110 계열](https://www.volvoce.com/-/media/volvoce/global/products/compactors/soil-compactors/brochures/brochure_sd110b_en_a8_20047575_a.pdf?v=l3xHPw)의 앞 드럼과 뒤 타이어를, [덤프트럭](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=6)은 [FMX 계열](https://www.volvotrucks.com/en-en/news-stories/press-releases/2020/feb/pr-200227-fmx.html)의 운전실과 6×4 차대를 참고했습니다. 적재함과 운전실 사양, 비율은 교육용으로 조정했습니다.
+- [22단계 기초 고정](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=22)은 설치된 앵커에 맞춘 후 고정하고 23단계에서 그라우트 강도 확인과 긴장을 설명합니다. [24·25단계 강재 타워 접합](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=24)은 [GE 3MW 설치 교범 151~152쪽](https://studylib.net/doc/26204171/installation-manual-3mw-dfig-xxhz-en-r02)의 인양구 해제 전 1차 체결과 해제 후 최종 토크 작업을 구분했습니다. 수량, 조임 순서와 노란 확인 표시는 예시이며 실제 작업 기준은 [DNVGL-ST-0054 43쪽](https://www.iims.org.uk/wp-content/uploads/2018/04/DNVGL-ST-0054.pdf#page=43)과 해당 기종의 승인된 설치 지침을 확인해야 합니다.
 - [굴착과 운반](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=5), [콘크리트 펌프](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=16), [붐 조립과 타워 반입](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=21), [날개 운반](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=28)부터 볼 수 있습니다.
 - 재생 중에 목록·이전·다음·단계 막대로 이동하면 선택한 단계부터 자동으로 진행합니다. **일시정지** 상태에서 단계를 고르면 그 작업을 마친 모습에서 멈춥니다.
 - 화면 안쪽 막대로 움직임을 앞뒤로 살펴보세요. **계속 재생**은 정지 지점에서 자동 진행을 재개합니다. **다시 보기**는 해당 단계부터 다시 재생합니다. 재생 속도는 2×, 0.5×, 1× 순으로 바뀝니다.
@@ -50,7 +52,7 @@
 | 27~32 | 허브 설치, 운반차에서 날개를 들어 지상 조립, 지지대와 인양 빔, 두 크레인으로 로터 세우기, 주축 결합 |
 | 33~35 | 케이블과 집전 설비, 검사·보호 기능 시험, 시운전과 인계 |
 
-측량·철근 결속·다짐·앵커 긴장·검사 장면에 작업복, 안전모와 관절이 있는 인물 모델을 사용합니다. 같은 작업을 반복하는 구간은 한 지점을 대표로 보여줍니다. 굴착토 이송, 펌프 타설면과 검사 표시를 시각화한 것으로 실제 유동 해석이나 시험 성적을 나타내지 않습니다. 조립된 크레인의 본체와 다른 붐 구간은 미리 배치하며 마지막 구간의 연결을 보여줍니다. 모든 핀과 와이어의 설치, 작업자 이동, 안전 설비와 양중 절차 전체를 재현하지 않습니다.
+측량기, 앵커 긴장 장치와 전기 시험반은 인물을 빼고 장비를 보여줍니다. 철근 결속, 콘크리트 다짐과 운전석에는 작업 동작을 보여주는 인물을 유지합니다. 같은 작업을 반복하는 구간은 한 지점을 대표로 보여줍니다. 굴착토 이송, 펌프 타설면과 검사 표시를 시각화한 것으로 실제 유동 해석이나 시험 성적을 나타내지 않습니다. 조립된 크레인의 본체와 다른 붐 구간은 미리 배치하며 마지막 구간의 연결을 보여줍니다. 모든 핀과 와이어의 설치, 작업자 이동, 안전 설비와 양중 절차 전체를 재현하지 않습니다.
 
 공개 자료를 결합한 개념 모형입니다. 영광군 특정 단지의 설계도나 시공 지침으로 사용할 수 없습니다. 장비의 배치, 양중, 검사·접속 동작과 실제 작업 시간을 단순화했습니다. 지반과 기종에 따라 기초 형식과 조립 순서도 달라집니다.
 

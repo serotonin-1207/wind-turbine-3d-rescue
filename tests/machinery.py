@@ -155,6 +155,23 @@ with sync_playwright() as w:
      check(final[0]>pass[0]&&final[0]<8000,'local cut');
      pose(4,.12);check(profileCheck()[1]===pass[1],'rewind');
      pose(4,1);check(profileCheck()[1]===final[1],'repeat');
+     const roller='world.getObjectByName("다짐 드럼")';
+     const angle=pose(3,.04,roller+'.rotation.z');
+     check(Math.abs(pose(3,.96,roller+'.rotation.z')-angle-36/.778)<1e-6,'front drum slip');
+     for(const n of [21,23,24]){
+       const joint='joints.find(j=>j.n===i)';
+       const count=n===21?40:48;
+       check(pose(n,.58,joint+'.parts.every(o=>o.count===0)'),'bolts before landing');
+       check(pose(n,.63,'Math.abs(lifts.find(q=>q.n===i).g.position.y-'+joint+'.y)<.0001'),'joint gap');
+       check(pose(n,.73,'sample.main>0&&'+joint+'.secured===0'),'crane released before nuts');
+       check(pose(n,.82,'sample.main>0&&'+joint+'.secured')===count,'initial pass incomplete');
+       check(pose(n,.903,'sample.main===0&&'+joint+'.verified===0'),'final pass before hook release');
+       if(n!==21)check(pose(n,.94,joint+'.tool.visible'),'missing socket');
+       check(pose(n,1,joint+'.verified')===(n===21?0:48),'witness marks');
+       check(pose(n,.48,joint+'.parts.every(o=>o.count===0)'),'rewind bolts');
+     }
+     check(pose(22,1,'joints[0].verified===40'),'foundation tension');
+     check(pose(25,.02,'joints.every(j=>j.verified===(j.n===21?40:48)&&!j.tool.visible)'),'skip to nacelle');
      // Transport and camera regressions. Evaluate from a seek, not from prior frames.
      const cargo='world.getObjectByName("적재함 토사")';
      check(pose(5,.28,cargo+'.visible')&&!pose(5,.59,cargo+'.visible'),'dumped soil returns');
