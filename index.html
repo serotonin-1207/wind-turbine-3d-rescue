@@ -1805,7 +1805,6 @@ var MAT={
   white:surfMat(0xeef1ef,0.48,0.05,SURF.paintedMetal)
 };
 var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),0.08);
-var shellMats=[MAT.shell,MAT.shellIn];
 
 function mesh(geo,mat,x,y,z,parent){
   var m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0);
@@ -4869,8 +4868,8 @@ function upgradeSceneMaterials(root){
     if(r<0.30||(r<2.6&&wp.y>TOWER_H&&Math.abs(wp.x)<2.2&&wp.z>-6.4&&wp.z<5.4))o.castShadow=false;
   });
   /* shell materials may have been cloned by the pass: rebind the view modes */
-  shellMats[0]=MAT.shell=upgradeMaterial(MAT.shell);
-  shellMats[1]=MAT.shellIn=upgradeMaterial(MAT.shellIn);
+MAT.shell=upgradeMaterial(MAT.shell);
+MAT.shellIn=upgradeMaterial(MAT.shellIn);
   MAT.blade=upgradeMaterial(MAT.blade);
 }
 // Upgrade once after the drone meshes have also been assembled.
@@ -5410,7 +5409,7 @@ var clearanceNote='<h3>들것 하강을 제외한 이유</h3>'
   +'<p>숫자는 모형 안의 상대 치수입니다. 실제 설비에서 기울인 들것이 통과할 수 있는지는 문과 발판, 회전 공간, 장비 사양과 현장 구조계획을 따로 확인해야 합니다.</p>';
 var PARTS={
   overview:{k:'훈련 안내',name:'화재 위치와 구조 경로 살펴보기',loc:'Vestas V100-1.8 MW 참고 · 허브 95 m · 로터 지름 100 m',
-    desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. 투시와 단면에서 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 대원 체험을 시작하세요.',
+    desc:'<b>교육용 모형 · 소속 기관의 공식 지침이 아닙니다.</b><br>하단의 <b>내부 탐방</b>을 선택하면 주축부터 하부 전기실과 냉각 회로까지 여덟 곳을 순서대로 볼 수 있습니다. <b>나셀</b>과 <b>타워</b>는 외피를 잘라 전체 배치를 보여 줍니다. <b>투시</b>는 화면을 돌리면 보는 쪽이 열리고, <b>단면</b>은 절단 방향이 고정됩니다. 로터를 켜면 증속기와 발전기 회전자가 같이 움직입니다. 부품을 누르면 역할과 위험요인이 표시됩니다. 화재 위치를 바꿔 비교한 뒤 정상으로 돌아와 대원 체험을 시작하세요.',
     extra:'<h3 class="act">직접 해 보기</h3><p><b>대원 체험</b>으로 정상 설비의 출입문과 내부 통로를 살펴보세요. <b>교육 자료</b>에서 전원 차단 시연을 보고 실제 사고 사례 4건과 비교해 보세요.</p><p>한 손가락으로 화면을 밀어 둘러보세요. 두 손가락을 비틀면 좌우로 회전하고, 벌리면 확대되고 오므리면 축소됩니다. 회전과 확대를 동시에 할 수도 있습니다. PC에서는 W·A·S·D로 이동하고 Q·E로 높이를 바꿉니다. 왼쪽 조작키를 누르고 있어도 이동합니다. 상단의 부품 구성에서 부품을 크게 볼 수 있습니다. 부품 이름은 하단 화면 설정에서 끌 수 있습니다.</p>',
     note:'공개 사양서의 95 m 구성과 작동 원리를 바탕으로 재구성했습니다. 내부 공간·배관과 인원은 식별하기 쉽게 확대했습니다. 화면의 정지는 에너지 격리를 뜻하지 않습니다. 현장에서는 기종별 비상대응계획과 담당 기관의 절차를 따르세요.',
     src:['v100','elevation','nacelleFig','doeWind','oshaWind','gwoArt']},
@@ -5822,11 +5821,7 @@ function updateSelectionTag(){
   }
   selectionTagEl.classList.add('show');
 }
-/* 투시 (x-ray): nacelle + tower shells and blades go translucent so the
-   machinery inside shows through; 단면 (cut) is a separate clipping mode.
-   Interior lamps switch on in both so the inside is actually readable,
-   and shell meshes render after the opaque interior. Interior parts stay
-   clickable in x-ray because pickPartAt skips the shell parts there. */
+// Both inspection modes use opaque surfaces and the same interior lighting.
 var undersideLight=new THREE.PointLight(0xe2efff,23,7,1.8);
 undersideLight.position.set(0,56.7,-3.9);scene.add(undersideLight);
 var interiorLights=[
@@ -5842,225 +5837,19 @@ interiorLights[2].position.set(0,31,0);
 interiorLights[3].position.set(0,16,0);
 interiorLights[4].position.set(0,4.2,0);
 interiorLights.forEach(function(l){l.visible=false;scene.add(l);});
-/* X-ray legibility pass. Faint shell fill alone washes out at 전경 distance,
-   so x-ray also: (1) swaps interior materials for self-lit clones,
-   (2) fades every opaque fitting riding on the nacelle/hub shell,
-   (3) draws cyan wire outlines where the shell was, and
-   (4) adds bold proxies for the thin ladder / lift / drivetrain parts. */
-var interiorRoots=[interior,internals,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,yawG];
-var glowCache={}, fadeCache={};
-function glowMat(mat){
-  if(Array.isArray(mat))return mat.map(glowMat);
-  if(!mat||!mat.isMeshStandardMaterial)return mat;
-  if(glowCache[mat.uuid])return glowCache[mat.uuid];
-  var c=mat.clone();
-  var lum=0.2126*c.color.r+0.7152*c.color.g+0.0722*c.color.b;
-  c.emissive.copy(c.color).lerp(new THREE.Color(0xffffff),lum<0.08?0.45:0.14);
-  c.emissiveIntensity=lum>0.75?0.22:0.38;
-  c.needsUpdate=true;
-  glowCache[mat.uuid]=c;
-  return c;
-}
-function applyInteriorGlow(on){
-  interiorRoots.forEach(function(root){
-    root.traverse(function(o){
-      if(!o.isMesh||o.userData.noIso||o.userData.selectionOutline)return;
-      if(on){
-        if(!o.userData.glowOrig)o.userData.glowOrig=o.material;
-        o.material=glowMat(o.userData.glowOrig);
-      }else if(o.userData.glowOrig){
-        o.material=o.userData.glowOrig;
-      }
-    });
-  });
-}
-function fadeMat(mat){
-  if(Array.isArray(mat))return mat.map(fadeMat);
-  if(!mat||!mat.isMeshStandardMaterial)return mat;
-  if(fadeCache[mat.uuid])return fadeCache[mat.uuid];
-  var c=mat.clone();
-  c.transparent=true;
-  c.opacity=Math.min(mat.opacity==null?1:mat.opacity,0.14);
-  c.depthWrite=false;
-  c.needsUpdate=true;
-  fadeCache[mat.uuid]=c;
-  return c;
-}
-function applyShellFade(on){
-  [shellG,doorG].forEach(function(root){
-    root.traverse(function(o){
-      if(!o.isMesh||o.userData.selectionOutline)return;
-      var m=Array.isArray(o.material)?o.material[0]:(o.userData.fadeOrig||o.material);
-      if(shellMats.indexOf(m)>=0)return;
-      if(m&&m.emissive&&m.emissive.getHex()!==0&&m.emissiveIntensity>0.22)return;
-      if(on){
-        if(!o.userData.fadeOrig)o.userData.fadeOrig=o.material;
-        o.material=fadeMat(o.userData.fadeOrig);
-        o.renderOrder=6;
-      }else if(o.userData.fadeOrig){
-        o.material=o.userData.fadeOrig;
-        o.renderOrder=0;
-      }
-    });
-  });
-}
-var xrayProxies=[];
-function addProxy(obj,parent){
-  obj.userData.noIso=true;
-  obj.userData.keepSeparate=true;
-  obj.castShadow=false; obj.receiveShadow=false;
-  obj.visible=false;
-  obj.renderOrder=5;
-  parent.add(obj);
-  xrayProxies.push(obj);
-  return obj;
-}
-function proxyBox(w,h,d,color,opacity,x,y,z,parent){
-  return addProxy(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
-    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity,depthWrite:false})),
-    parent).position.set(x,y,z);
-}
-function proxyEdges(geo,color,x,y,z,parent,rx){
-  var l=new THREE.LineSegments(new THREE.EdgesGeometry(geo),
-    new THREE.LineBasicMaterial({color:color,transparent:true,opacity:0.95,depthWrite:false}));
-  if(rx)l.rotation.x=rx;
-  addProxy(l,parent).position.set(x,y,z);
-  return l;
-}
-(function buildXrayProxies(){
-  /* shell wire outlines: tower rings + verticals, nacelle section rings */
-  var pts=[], i, j, y, r;
-  function seg(a,b){pts.push(a.x,a.y,a.z,b.x,b.y,b.z);}
-  function towerR(yy){return 2.3-((yy-1.2)/TOWER_H)*0.85+0.03;}
-  [1.2,11,21,31,41,51,61.2].forEach(function(yy){
-    r=towerR(yy);
-    for(i=0;i<48;i++){
-      var a1=i/48*Math.PI*2, a2=(i+1)/48*Math.PI*2;
-      seg(new THREE.Vector3(Math.cos(a1)*r,yy,Math.sin(a1)*r),
-          new THREE.Vector3(Math.cos(a2)*r,yy,Math.sin(a2)*r));
-    }
-  });
-  for(j=0;j<12;j++){
-    var a=j/12*Math.PI*2;
-    for(i=0;i<6;i++){
-      var y1=1.2+i*10, y2=y1+10;
-      seg(new THREE.Vector3(Math.cos(a)*towerR(y1),y1,Math.sin(a)*towerR(y1)),
-          new THREE.Vector3(Math.cos(a)*towerR(y2),y2,Math.sin(a)*towerR(y2)));
-    }
-  }
-  var tg=new THREE.BufferGeometry();
-  tg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  addProxy(new THREE.LineSegments(tg,new THREE.LineBasicMaterial({
-    color:0x6fc7e8,transparent:true,opacity:0.42,depthWrite:false})),turbine);
-  pts=[];
-  NACELLE_SECTIONS.forEach(function(sec){
-    for(i=0;i<36;i++){
-      seg(nacellePoint(sec,i/36*Math.PI*2,true),
-          nacellePoint(sec,(i+1)/36*Math.PI*2,true));
-    }
-  });
-  for(j=0;j<12;j++){
-    var ang=j/12*Math.PI*2;
-    for(i=0;i<NACELLE_SECTIONS.length-1;i++){
-      seg(nacellePoint(NACELLE_SECTIONS[i],ang,true),
-          nacellePoint(NACELLE_SECTIONS[i+1],ang,true));
-    }
-  }
-  var ng=new THREE.BufferGeometry();
-  ng.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  addProxy(new THREE.LineSegments(ng,new THREE.LineBasicMaterial({
-    color:0x6fc7e8,transparent:true,opacity:0.5,depthWrite:false})),nacelle);
-  /* ladder: striped ribbon + bold rails, readable from across the site */
-  var lc=document.createElement('canvas'); lc.width=96; lc.height=256;
-  var lx=lc.getContext('2d');
-  lx.fillStyle='rgba(255,194,28,0.16)'; lx.fillRect(0,0,96,256);
-  lx.fillStyle='#ffc21c';
-  lx.fillRect(4,0,11,256); lx.fillRect(81,0,11,256);
-  for(i=0;i<8;i++)lx.fillRect(4,i*32+4,88,8);
-  var ladderTex=new THREE.CanvasTexture(lc);
-  ladderTex.wrapT=THREE.RepeatWrapping; ladderTex.repeat.set(1,18);
-  ladderTex.colorSpace=THREE.SRGBColorSpace;
-  var ribbon=new THREE.Mesh(new THREE.PlaneGeometry(0.92,57),
-    new THREE.MeshBasicMaterial({map:ladderTex,transparent:true,opacity:0.96,
-      side:THREE.DoubleSide,depthWrite:false}));
-  addProxy(ribbon,ladderG).position.set(0,30,-0.04);
-  proxyBox(0.15,57,0.15,0xffc21c,0.95,-0.32,30,0.05,ladderG);
-  proxyBox(0.15,57,0.15,0xffc21c,0.95,0.32,30,0.05,ladderG);
-  /* service lift: cyan guide rails + orange cage frame that rides the cage */
-  [-1,1].forEach(function(d){proxyBox(.073,59.6,.073,0x35c4e8,.92,.95+d*.45,30,-.84,liftG);});
-  liftCage.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
-  proxyEdges(new THREE.BoxGeometry(.98,2.205,.98),0xff8a2a,0,0,0,liftCage);
-  proxyBox(.98,2.205,.98,0xff8a2a,0.16,0,0,0,liftCage);
-  /* platforms */
-  towerLandings.forEach(function(py){
-    var pr=2.3-(py/TOWER_H)*0.85-0.04;
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(pr,.032,6,64),
-      new THREE.MeshBasicMaterial({color:0x35c4e8,transparent:true,opacity:0.9,depthWrite:false}));
-    ring.rotation.x=Math.PI/2;
-    addProxy(ring,interior).position.set(0,py,0);
-  });
-  /* drivetrain outlines: shaft, gearbox, brake, generator */
-  proxyEdges(new THREE.CylinderGeometry(0.52,0.52,4.7,12),0xffc21c,0,0.35,2.9,shaftG,Math.PI/2);
-  proxyEdges(new THREE.CylinderGeometry(1.34,1.34,2.0,14),0xff8a2a,0,0,0,gearG,Math.PI/2);
-  proxyEdges(new THREE.BoxGeometry(2.02,2.02,1.62),0x2ee6c8,0,0,-1.55,gearG);
-  proxyEdges(new THREE.CylinderGeometry(0.94,0.94,0.22,18),0xff5040,0,0,0.25,brakeG,Math.PI/2);
-  proxyEdges(new THREE.CylinderGeometry(1.16,1.16,2.85,14),0x4db8ff,0,0,0,genG,Math.PI/2);
-})();
-var shellOrig=shellMats.map(function(m){
-  return {color:m.color.clone(),side:m.side,
-    emissive:m.emissive?m.emissive.clone():new THREE.Color(0x000000),
-    emissiveIntensity:m.emissiveIntensity||0};
-});
-var bladeOrig={color:MAT.blade.color.clone(),side:MAT.blade.side};
+liftCage.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
 function setView(mode){
   restoreSection();
   viewMode=mode;
   if(mode!=='inside')closeTour();
   document.querySelectorAll('#viewSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.view===mode);});
-  var xray=(mode==='xray');
-  shellMats.forEach(function(m,i){
-    m.clippingPlanes=null;
-    m.transparent=xray;
-    m.opacity=xray?0.03:1;
-    m.depthWrite=!xray;
-    m.side=mode==='cut'?THREE.DoubleSide:xray?THREE.FrontSide:shellOrig[i].side;
-    if(xray){
-      m.color.copy(shellOrig[i].color).lerp(new THREE.Color(0x9fd4e8),0.65);
-      if(m.emissive){m.emissive.setHex(0x0e2a38);m.emissiveIntensity=0.35;}
-    }else{
-      m.color.copy(shellOrig[i].color);
-      if(m.emissive){m.emissive.copy(shellOrig[i].emissive);m.emissiveIntensity=shellOrig[i].emissiveIntensity;}
-    }
-    m.needsUpdate=true;
-  });
-  MAT.blade.transparent=xray; MAT.blade.opacity=xray?.53:1;
-  MAT.blade.depthWrite=!xray;
-  MAT.blade.side=xray?THREE.DoubleSide:bladeOrig.side;
-  MAT.blade.color.copy(bladeOrig.color);
-  if(xray)MAT.blade.color.lerp(new THREE.Color(0x9fd4e8),0.45);
-  MAT.blade.needsUpdate=true;
-  [shellG,towerShell,hubG].forEach(function(root){
-    root.traverse(function(o){
-      if(o.isMesh&&shellMats.indexOf(o.material)>=0)o.renderOrder=xray?6:0;
-    });
-  });
-  blades.forEach(function(holder){
-    holder.traverse(function(o){
-      if(o.isMesh&&o.material===MAT.blade)o.renderOrder=xray?6:0;
-    });
-  });
-  /* x-ray: the tower shell is hidden outright (wire rings remain), so the
-     ladder/lift/platforms/cables inside are never washed out by the skin */
-  towerShell.visible=(mode!=='xray');
+  towerShell.visible=true;
   var internalsVisible=mode!=='outside';
   [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].forEach(function(g){g.visible=internalsVisible;});
   interiorLights.forEach(function(l,i){
     l.visible=internalsVisible;
-    l.intensity=(xray?1:.58)*[62,56,56,56,42][i];
+    l.intensity=.58*[62,56,56,56,42][i];
   });
-  applyInteriorGlow(xray);
-  applyShellFade(xray);
-  xrayProxies.forEach(function(p){p.visible=xray&&!ropeOn&&!isDescendant(p,interior);});
   if(!internalsVisible&&selection.root&&
      [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].some(function(g){return isDescendant(selection.root,g);}))
     clearSelection();
@@ -6124,23 +5913,44 @@ function xrayHousing(m){
   c.transparent=true;c.depthWrite=false;c.opacity=Math.min(.065,m.opacity);
   housingCache.set(m,c);return c;
 }
-function sectionMaterial(m){
-  if(sliceCache.has(m))return sliceCache.get(m);
-  var c=m.clone();
-  c.clippingPlanes=[clipPlane];c.side=THREE.DoubleSide;c.clipShadows=true;
-  sliceCache.set(m,c);
+// X-ray opens towards the eye. Keep each slice centred on its own axis
+// so the tower, hub and rotating machinery stay readable as the head yaws.
+const towerSlice=new THREE.Plane(), driveSlice=new THREE.Plane(), hubSlice=new THREE.Plane();
+const shaftCenter=new THREE.Vector3(0,nacelle.position.y+gearG.position.y,0);
+function faceSlice(plane,x,y,z,center){
+  if(x*x+y*y+z*z<1e-8)return;
+  plane.normal.set(-x,-y,-z).normalize();
+  plane.constant=.08-(center?plane.normal.dot(center):0);
+}
+function updateSlices(){
+  const eye=camera.position, yaw=nacelle.rotation.y;
+  faceSlice(towerSlice,eye.x,0,eye.z);
+  // Project onto the shaft cross-section. This preserves the full length
+  // of the drive train, even when looking at it obliquely.
+  const x=Math.cos(yaw), z=-Math.sin(yaw), side=eye.x*x+eye.z*z;
+  faceSlice(driveSlice,x*side,eye.y-shaftCenter.y,z*side,shaftCenter);
+  const h=rotor.position;
+  faceSlice(hubSlice,eye.x-h.x,eye.y-h.y,eye.z-h.z,h);
+}
+function sectionMaterial(m,plane=clipPlane){
+  if(Array.isArray(m))return m.map(x=>sectionMaterial(x,plane));
+  if(!sliceCache.has(plane))sliceCache.set(plane,new Map());
+  const cache=sliceCache.get(plane);
+  if(cache.has(m))return cache.get(m);
+  const c=m.clone();
+  c.clippingPlanes=[plane];c.side=THREE.DoubleSide;c.clipShadows=true;
+  cache.set(m,c);
   return c;
 }
 function applySection(mode){
   var inside=mode==='inside',cut=mode==='cut';
-  var expose=inside||cut;
-  // In X-ray, keep the entire rotating train opaque inside translucent casings.
-  var through=mode==='xray';
-  internals.visible=expose||through;
+  const through=mode==='xray', expose=inside||cut||through;
+  if(through)updateSlices();
+  internals.visible=expose;
   fixedRing.traverse(function(o){
     if(!o.isMesh)return;
     if(!o.closedRingMaterial)o.closedRingMaterial=o.material;
-    o.material=expose?sectionMaterial(o.closedRingMaterial):o.closedRingMaterial;
+    o.material=expose?sectionMaterial(o.closedRingMaterial,through?driveSlice:clipPlane):o.closedRingMaterial;
   });
   shellG.visible=!inside;
   doorG.visible=!inside;
@@ -6170,16 +5980,17 @@ function applySection(mode){
   }
 
   [shellG,towerShell,doorG,hubG,gearG,genG,sideG,frameG].forEach(function(group){
+    const plane=!through?clipPlane:(group===towerShell||group===doorG)?towerSlice:group===hubG?hubSlice:driveSlice;
     group.traverse(function(o){
       if(!o.isMesh||o.userData.noIso||o.userData.selectionOutline)return;
       var slicing=expose&&(group===towerShell||group===gearG||group===genG||group===sideG||
-        (group===frameG&&inside)||(!inside&&(group===shellG||group===doorG||group===hubG)));
-      if((through||(inside&&tourIndex===7))&&(group===gearG||group===genG||group===sideG||group===frameG)){
+        (group===frameG&&(inside||through))||(!inside&&(group===shellG||group===doorG||group===hubG)));
+      if(inside&&tourIndex===7&&(group===gearG||group===genG||group===sideG||group===frameG)){
         o.userData.fullMaterial=o.material;
         o.material=xrayHousing(o.material);
       }else if(slicing){
         if(!o.userData.fullMaterial)o.userData.fullMaterial=o.material;
-        o.material=sectionMaterial(o.userData.fullMaterial);
+        o.material=sectionMaterial(o.userData.fullMaterial,plane);
       }else if(o.userData.fullMaterial){
         o.material=o.userData.fullMaterial;
         delete o.userData.fullMaterial;
@@ -6247,7 +6058,7 @@ function goCam(name){
     button.dataset.location=below?'floor':'roof';
     if(below)c=CAMS.underside;
   }
-  if(c.view)setView(c.view);
+  if(c.view && !(viewMode==='xray'&&c.view==='cut'))setView(c.view);
   if(!ropeOn&&scenario==='none'&&!iso.active){
     var topic={all:'overview',hatch:'hatch',base:'baseElec',tower:'tower',nacelle:'nacelle'}[name];
     if(topic&&PARTS[topic])renderInfo(PARTS[topic],false);
@@ -7699,14 +7510,15 @@ function isNoIso(o){
 }
 function pickPartAt(clientX,clientY){
   var nd=new THREE.Vector2((clientX/innerWidth)*2-1,-(clientY/innerHeight)*2+1);
+  if(viewMode==='xray')updateSlices();
   ray.setFromCamera(nd,camera);
   var hits=ray.intersectObjects(pickables,false);
   for(var i=0;i<hits.length;i++){
     var m=hits[i].object, part=m.userData.part;
     if(!part||part==='disc')continue;
     if(!isShown(m)||isNoIso(m))continue;
-    if(viewMode==='xray'&&(part==='nacelle'||part==='hub'||part==='tower'||part==='blade'))continue;
-    if((viewMode==='cut'||viewMode==='inside')&&m.material.clippingPlanes&&clipPlane.distanceToPoint(hits[i].point)<0)continue;
+    const mat=Array.isArray(m.material)?m.material[hits[i].face.materialIndex]:m.material;
+    if(mat&&mat.clippingPlanes&&mat.clippingPlanes.some(p=>p.distanceToPoint(hits[i].point)<0))continue;
     var pickedRoot=isDescendant(m,gearCore)?gearG:isDescendant(m,genCore)?genG:rootOf(m);
     return {part:part,root:pickedRoot,object:m,point:hits[i].point};
   }
@@ -9924,6 +9736,19 @@ function placeLabel(L){
     dx=(L.text==='유압장치'?-1:1)*Math.min(64,innerWidth*.075);
     if(innerWidth<560)dx=L.text==='증속기 열교환기'?-26:L.text==='유압장치'?2:21;
   }
+  // Keep labels clear of the exposed shafts, especially on a portrait display.
+  if(viewMode==='xray'&&L.part&&controls.target.distanceToSquared(shaftCenter)<64){
+    const narrow=innerWidth<560, room=innerHeight>540;
+    const side=sx<innerWidth/2?-1:1;
+    if(L.part==='brake'){dx=side*(narrow?59:30);dy=room?(narrow?94:69):50;}
+    if(L.part==='yaw'){dx=side*(narrow?42:36);dy=narrow?89:43;}
+    if(room){
+      if(L.part==='shaft'||L.part==='gearbox'||L.part==='generator'||L.part==='transformer'){
+        dx=side*(narrow?37:10);dy=narrow?-52:-37;
+      }
+      if(L.part==='hatch'&&narrow){dx=side*22;dy=-73;}
+    }
+  }
   if(viewMode==='outside'&&camera.position.distanceTo(controls.target)>80&&L.part){
     var side=innerWidth<560?0.62:1;
     if(L.part==='nacelle'){dx=92*side;dy=-17;}
@@ -10345,6 +10170,8 @@ function followWind(dt){
   const old=nacelle.rotation.y;
   const exhibition=viewMode==='cut'||viewMode==='inside'||document.querySelector('[data-cam=hatch].on');
   if(exhibition){if(old)orientHead(0);return;}
+  // Hold the existing yaw in close inspection without stopping shaft rotation.
+  if(viewMode==='xray'&&(camTween?camTween.toP:camera.position).distanceToSquared(shaftCenter)<40*40)return;
   if(weather.speed<.1||weather.speed>=25||initialEquipment==='joint'||initialEquipment==='shaft'||initialEquipment==='roof')return;
   const error=weather.yaw-old,limit=Math.min(.12,dt)*.37;
   const delta=clamp(Math.atan2(Math.sin(error),Math.cos(error)),-limit,limit);
@@ -10407,6 +10234,7 @@ function animate(){
     buildMode.tickLeaves(rawDt,false);
     scene.fog.near=Math.max(44,camera.position.distanceTo(controls.target)*.80);
     scene.fog.far=scene.fog.near+383;
+    if(viewMode==='xray')updateSlices();
     drawTraining();
     if(frameNo===1)document.getElementById('loading').remove();
     if(labelsOn&&!iso.active&&!walk.active){
@@ -11013,17 +10841,15 @@ const palette=new Map();
 function clean(m){
  if(Array.isArray(m))return m.map(clean);
  if(!palette.has(m)){
-   const c=m.clone(),k=shellMats.indexOf(m),raw=k>=0?shellOrig[k]:m===MAT.blade?bladeOrig:null;
-   c.clippingPlanes=null;
-   if(raw){c.transparent=false;c.opacity=1;c.depthWrite=true;c.side=raw.side;c.color.copy(raw.color);
-      if(raw.emissive&&c.emissive){c.emissive.copy(raw.emissive);c.emissiveIntensity=raw.emissiveIntensity}}
+    const c=m.clone();
+    c.clippingPlanes=null;
    palette.set(m,c)
  }
  return palette.get(m)
 }
 function copy(src){
  // Avoid copying interactive selection state, circular metadata and transient section planes.
- const g=src.isMesh?new THREE.Mesh(src.geometry,clean(src.userData.fullMaterial||src.userData.fadeOrig||src.userData.glowOrig||src.material)):new THREE.Group();
+ const g=src.isMesh?new THREE.Mesh(src.geometry,clean(src.userData.fullMaterial||src.material)):new THREE.Group();
  if(g.isMesh){g.castShadow=g.receiveShadow=true}g.position.copy(src.position);g.quaternion.copy(src.quaternion);g.scale.copy(src.scale);
  src.children.forEach(c=>{if(!c.userData.selectionOutline&&!c.isSprite)g.add(copy(c))});return g
 }
@@ -12939,6 +12765,8 @@ if(['internal','external','clearance','rigging','lift','boarding'].includes(init
   var fit=Math.max(1,1.10/camera.aspect);
   manualCamera();flyTo([20*fit,63+6.2*fit,1+20*fit],[0,63,1]);
   renderInfo(PARTS.nacelle,false);
+}else if(initialEquipment==='xray'){
+  goCam('nacelle');setView('xray');
 }else if(initialEquipment==='shaft'){
   manualCamera();setView('xray');
   var eyeDistance=4.6*Math.max(1,1.28/camera.aspect);
