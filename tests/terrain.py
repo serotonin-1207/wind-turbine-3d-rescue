@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 html = Path("index.html").read_text("utf8")
 html = html.replace("return {open,frame,fit,get active()", """
 window.buildProbe=()=>{
+  setFilm(false);
   setStep(19);
   cam.position.set(103,2,134);nav.target.set(103,-.5,95);
   frame(0);

@@ -21,6 +21,7 @@ with sync_playwright() as w:
  assert q.locator('#bTasks .current').count()==1
  assert q.locator('#bProof div').inner_text()
  assert q.locator('#bSpeed').inner_text()=='2×'
+ assert q.locator('#bFilm').get_attribute('aria-pressed')=='true'
  q.wait_for_function('bList.value==="2"')
  q.locator('#bPlay').click()
  q.wait_for_timeout(3000)
@@ -46,6 +47,9 @@ with sync_playwright() as w:
  q.mouse.move(510,360,steps=6)
  q.mouse.up()
  q.mouse.wheel(0,250)
+ assert q.locator('#bFilm').get_attribute('aria-pressed')=='false'
+ q.locator('#bFilm').click()
+ assert q.locator('#bFilm').get_attribute('aria-pressed')=='true'
  q.locator('#bFit').click()
  for a,h in [(390,844),(320,600),(844,390),(568,320),(1024,768)]:
     q.set_viewport_size({"width":a,"height":h})

@@ -1018,6 +1018,9 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
 #bTasks li.current:before{color:#86f1dc}
 #bProof{padding:9px 12px;border-left:3px solid #f4bf70;background:#071b2880;font-size:14px;line-height:1.52;color:#dfe9ee}
 #bProof strong{display:block;color:#ffda9e;margin-bottom:3px;font-size:12px}
+#build #bFooter .bRow+.bRow{gap:3px}
+#build #bFooter .bRow+.bRow button{font-size:12px;padding:7px 6px}
+@media(max-width:370px),(max-height:560px) and (orientation:landscape){#build #bFooter .bRow+.bRow button{font-size:11px;padding:5px 4px}}
 #build #buildWind{color:#94e8db;background:#143649}
 #bWindInfo{font-size:12px;color:#94e8db;line-height:1.5}
 #bUpcoming{font-size:13px;color:#8fe3df;margin:11px 0;line-height:1.5}
@@ -1123,6 +1126,9 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
      <small>ACCIONA 현장은 날개를 개별 설치합니다. 이 모형은 지상에서 로터를 조립해 인양하는 사례입니다.</small></div>
     <details id="bSources"><summary>예시 공법의 범위와 출처</summary>
      <p>영광 특정 단지의 준공도면은 아닙니다. 실제로는 지반에 따라 말뚝이나 암반 앵커 등을 쓰며, 타워 수와 날개 설치 방식도 달라집니다. 시간과 부재 비율, 장비 이동, 줄걸이와 임시 지지, 접합·검사는 일부 생략하거나 단순화한 교육용 표현입니다. 공사 및 인양 지침으로 사용할 수 없습니다.</p>
+     <p>단계 안에서 장비를 따라 이동하거나 다른 앵글로 전환합니다. 화면을 드래그하거나 확대하면 수동 시점으로 바뀝니다. 하단의 시점 버튼을 누르면 다시 자동으로 따라갑니다. 작업자와 장비 조립은 대표 동작만 보여줍니다.</p>
+     <a href="https://projects.statkraft.ie/globalassets/0/.ie/0.-projects/4.-sid-sites/ballinla-wf-sid/eiar-v2/chapter-03-civil-engineering.pdf#page=20" target="_blank" rel="noopener">Ballinla · 기초 철근과 펌프 타설·다짐</a>
+     <a href="https://www-assets.liebherr.com/media/bu-media/lhbu-lwn/pdf/brochures/liebherr-brochure-lr-series-crawler-cranes-solutions-for-lifting-applications-13111393-en.pdf#page=43" target="_blank" rel="noopener">Liebherr · 격자 붐 하역과 조립</a>
      <p>장비 외형은 Volvo EC480E와 Liebherr LR 11000을 참고해 Bob에서 제작했습니다. 작동 범위와 일부 치수, 보조 크레인은 훈련장에 맞게 바꿨습니다.</p>
      <a href="https://www.volvoce.com/-/media/volvoce/global/products/excavators/crawler-excavators/brochures/brochure_ec480e_stagev_en_21_20057532_b.pdf?v=unRhPw#page=19" target="_blank" rel="noopener">Volvo EC480E · 장비 사진과 치수도</a>
      <a href="https://www.liebherr.com/shared/media/products/images/wind-special/windenergy-crawler-cranes/windenergy-crawler-cranes-downloads/windenergy-crawler-cranes-download-liebherr-spitzentechnik-krane-f%C3%BCr-die-windkraft.pdf#page=24" target="_blank" rel="noopener">Liebherr LR 11000 · 풍력 현장 사진</a>
@@ -1144,7 +1150,7 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
    <div id="bFooter">
     <input id="bSeek" type="range" aria-label="단계 이동" min="0" value="0">
     <div class="bRow"><button id="bPrev">← 이전</button><button id="bPlay">일시정지</button><button id="bNext">다음 →</button></div>
-    <div class="bRow"><button id="bRepeat">↺ 단계 다시 보기</button><button id="bSpeed">2×</button><button id="buildWind" aria-label="바람 설정" aria-haspopup="dialog"></button></div>
+    <div class="bRow"><button id="bRepeat" title="현재 단계 다시 보기">↺ 다시 보기</button><button id="bFilm" aria-pressed="true">자동 시점</button><button id="bSpeed">2×</button><button id="buildWind" aria-label="바람 설정" aria-haspopup="dialog"></button></div>
    </div>
   </section>
  </div>
@@ -10841,9 +10847,9 @@ const steps=[
 [0,'지반 조사와 기초 선정','시추한 흙과 암석, 지하수 등을 조사합니다. 이 예시는 지반이 하중을 지지할 수 있어 넓은 판으로 힘을 분산하는 중력식 기초를 택했습니다.','시추기와 지층'],
 [0,'중심과 높이 측량','측량 기준점을 잡고 타워의 중심, 굴착 경계와 기준 높이를 표시합니다. 흰 원이 기초를 놓을 자리입니다.','측량 말뚝'],
 [0,'진입로와 작업장 조성','긴 날개가 통과할 진입로와 회전 공간을 확보합니다. 크레인 작업장과 부재 조립장 바닥을 다지고 지지력을 확인합니다.','회색 진입로와 작업장'],
-[1,'표토 걷기와 굴착','굴착기가 버킷을 오므려 흙을 담고 상부를 돌려 옆에 쌓습니다. 날 끝과 버킷 바닥이 닿은 자리를 살펴보세요. 세 번의 작업을 보여 줍니다.','굴착면과 바닥'],
+[1,'표토 걷기와 굴착','굴착기가 흙을 떠서 상부를 돌린 뒤 덤프트럭 적재함에 쏟습니다. 날 끝과 버킷 바닥이 닿은 자리를 살펴보세요. 세 번의 작업을 보여 줍니다.','굴착면과 바닥'],
 
-[1,'바닥 확인과 배수','반복 굴착과 잔토 반출이 끝난 뒤입니다. 노출된 지층을 설계 조건과 대조합니다. 배수로와 집수 지점으로 물을 모으고 지반이 약하면 보강한 뒤 다시 확인합니다.','청색 배수로와 집수부'],
+[1,'굴착토 반출과 배수','굴착토를 옆 적치장으로 운반해 내립니다. 반복 굴착은 생략하고 바닥이 드러난 모습을 보여 줍니다. 노출된 지층을 설계 조건과 대조합니다. 배수로와 집수 지점으로 물을 모으고 지반이 약하면 보강한 뒤 다시 확인합니다.','청색 배수로와 집수부'],
 [1,'기초 바닥 정리','바닥의 느슨한 흙을 걷어 내고 이 예시에서는 쇄석을 다져 안정된 받침층을 만듭니다.','짙은 회색 쇄석층'],
 [1,'버림콘크리트 깔기','얇은 콘크리트층을 깔아 바닥의 높이와 평탄도를 맞춥니다. 다음 공정에서 중심선과 철근 위치를 표시하는 바탕입니다.','연회색 바탕면'],
 [2,'피복 받침과 하부 철근','받침으로 바닥과 철근을 띄워 콘크리트가 감쌀 공간을 둡니다. 방사형 철근과 둘레 철근을 교차해 묶습니다.','하부 철근망'],
@@ -10858,7 +10864,7 @@ const steps=[
 [3,'덮개와 양생','수분 손실과 급격한 온도 변화를 줄이기 위해 덮고 관리합니다. 두꺼운 기초는 내부와 표면의 온도 차이도 살핍니다.','보양 덮개'],
 [3,'강도 확인과 탈형','시험 결과와 현장 조건을 확인한 뒤 거푸집과 설치용 틀을 해체합니다. 기초의 표면 상태, 치수와 앵커 위치를 다시 확인합니다.','노출된 콘크리트 기초'],
 [3,'되메우기와 다짐','접지망과 관로를 확인한 뒤 기초 주변을 층별로 되메우고 다집니다. 지상에는 타워를 지지하는 중앙 부분만 보입니다.','지하 기초와 복구 지면'],
-[4,'부재 반입과 크레인 준비','운반해 온 타워 구간을 받침대에 놓고 손상 여부를 확인합니다. 크레인 지지면과 작업 범위, 기상 조건을 확인합니다.','운반 받침과 주 크레인'],
+[4,'격자 붐 조립과 타워 반입','보조 장비로 운반차에서 마지막 붐 구간을 내려 지상에서 연결합니다. 주 크레인이 붐을 세우고 타워 인양을 준비합니다. 핀 체결과 와이어 설치는 생략했습니다.','운반 받침과 주 크레인'],
 [4,'하부 타워 세우기','크레인과 보조 장치로 하부 구간을 세워 기초 위에 놓습니다. 밑판 구멍과 앵커볼트를 맞춰 수직도와 높이를 조정합니다.','하부 타워와 기초 접합부'],
 [4,'그라우트와 앵커 긴장','타워 밑판 아래 틈을 그라우트로 채워 힘을 고르게 전달합니다. 필요한 강도를 확인한 뒤 설계에 맞춰 앵커를 긴장하고 검사합니다.','밑판 아래 주입층과 너트'],
 [4,'중간 타워 체결','두 번째 구간을 올리고 내부의 원형 연결판인 플랜지를 맞춥니다. 볼트를 체결하고 수직도와 연결 상태를 확인합니다.','두 구간 사이의 플랜지'],
@@ -10880,7 +10886,7 @@ const cues=[["풍황탑 계측기 설치","높이별 풍향·풍속 관측","입
 ["기준점 설정","중심과 기준축 표시","굴착 외곽 측설","중심 위치와 표고를 재확인한 측량 기록"],
 ["운반로 확보","회전 공간과 조립장 조성","장비 작업면 정리","운송 경로의 간섭과 크레인 지지면 검토 결과"],
 ["표토 분리·집토","반복 굴착과 상차","잔토 반출·바닥 정리","계획 굴착 깊이와 실제 노출 지층의 일치 여부"],
-["바닥 지층 확인","외곽 배수로 연결","집수부에서 배수","고인 물과 약한 지반의 처리 결과"],
+["덤프트럭 이동","굴착토 하차와 적재함 복귀","굴착면 확인과 집수부 배수","고인 물과 약한 지반의 처리 결과"],
 ["쇄석 반입","층별 포설","다짐과 레벨 확인","바닥 높이와 다짐 품질 기록"],
 ["바탕면 준비","버림콘크리트 타설","표면 정리와 중심 확인","철근을 놓을 바탕면의 높이와 평탄성"],
 ["피복 받침 배치","방사형 철근 배치","둘레 철근 결속","철근 간격과 바닥 피복 확보 여부"],
@@ -10890,21 +10896,21 @@ const cues=[["풍황탑 계측기 설치","높이별 풍향·풍속 관측","입
 ["수직 간격재 설치","경사 철근 연결","상부 철근 결속","상·하부 철근 사이 간격과 상면 피복"],
 ["외곽 패널 조립","버팀대 설치","중앙 거푸집 조립","패널 이음부와 지지 상태"],
 ["중심선 대조","볼트 원과 높이 대조","매입물 최종 확인","타설 전 검사 결과와 매립부 사진 기록"],
-["반입 검사·시편 채취","펌프 공급과 다짐","기초판 채우기","반입 기록과 타설 연속성, 다짐 누락 여부"],
+["믹서 후진·시편 채취","호스 이동과 진동 다짐","기초판 채우기","반입 기록과 타설 연속성, 다짐 누락 여부"],
 ["경사부 채우기","중앙 받침부 타설","상면 마감","앵커와 관로 위치, 받침부 마감 표고"],
 ["보양 덮개 설치","온도와 수분 관리","양생 기록 확인","경과 시간만으로 강도를 판정하지 않습니다"],
 ["시험 결과 대조","고정틀과 거푸집 해체","노출면과 치수 확인","결함 보수와 탈형 승인 기록"],
 ["매입물 보호 확인","층별 되메우기","다짐과 지표 복구","관로 인출부와 접지망 손상 여부"],
-["받침대에 실은 타워 반입","운반차 정렬","인양구와 작업면 확인","부재 손상, 장비 배치, 기상과 인양 계획 확인"],
+["붐 구간 하역과 지상 조립","주 크레인 붐 세우기","타워 반입과 인양 준비","부재 손상, 장비 배치, 기상과 인양 계획 확인"],
 ["두 훅으로 구간 세우기","기초 중심 이동","앵커 정렬과 임시 고정","레벨 조정과 임시 고정 상태"],
 ["밑판 아래 그라우트 충전","양생과 강도 확인","앵커 긴장과 기록","강도 확인 후 최종 긴장 결과와 수직도"],
-["중간 구간 들어 올리기","플랜지 정렬","볼트 체결·인양구 회수","접합면 밀착과 체결 기록"],
-["상부 구간 인양","상단부 정렬","내부 통로 연결 확인","사다리·발판과 배선 경로의 연속성"],
+["운반차에서 중간 구간 세우기","수직 인양·플랜지 정렬","볼트 체결·인양구 회수","접합면 밀착과 체결 기록"],
+["운반차에서 상부 구간 세우기","수직 인양·상단부 정렬","내부 통로 연결 확인","사다리·발판과 배선 경로의 연속성"],
 ["나셀 들어 올리기","요 베어링 중심 정렬","체결 확인과 훅 회수","타워 상단 접합부와 연결 설비 상태"],
 ["조립대 위치 확인","허브 내려놓기","세 연결면 점검","지지 상태와 날개 연결면의 청결"],
-["첫 날개 지지","뿌리 위치 정렬","허브 쪽으로 밀착","첫 번째 피치 베어링과 체결부 상태"],
-["두 번째 날개 지지","뿌리 위치 정렬","두 번째 연결면 밀착","지상 받침과 블레이드 외피의 손상 여부"],
-["마지막 날개 지지","세 번째 연결면 밀착","로터 조립 상태 대조","세 결합부의 체결 기록과 인양 전 확인"],
+["운반차 진입과 첫 날개 인양","뿌리 위치 정렬","허브 쪽으로 밀착","첫 번째 피치 베어링과 체결부 상태"],
+["두 번째 날개 반입·인양","뿌리 위치 정렬","두 번째 연결면 밀착","지상 받침과 블레이드 외피의 손상 여부"],
+["마지막 날개 반입·인양","세 번째 연결면 밀착","로터 조립 상태 대조","세 결합부의 체결 기록과 인양 전 확인"],
 ["두 크레인 하중 인수","하단 날개를 받치며 세우기","보조 훅 분리","날개 끝 지상 여유와 훅 사이 하중 이동"],
 ["로터 수직 인양","허브와 주축 정렬","결합 확인과 훅 회수","주축 플랜지 체결과 내부 접속 기록"],
 ["집전반 인입","지중 관로와 타워 배선","나셀 연결부 확인","회로 식별과 전력·통신 케이블 시험 기록"],
@@ -10914,8 +10920,8 @@ function cueIndex(){
  const edge=cueTimes[i]||[.31,.69];
  return time<edge[0]?0:time<edge[1]?1:2;
 }
-const cueTimes={9:[.14,.76],15:[.12,.62],16:[.46,.81],20:[.5,.76],21:[.51,.77],
- 23:[.56,.76],24:[.56,.76],25:[.56,.76],30:[.09,.83],31:[.53,.904]};
+const cueTimes={5:[.27,.69],8:[.22,.65],9:[.14,.76],15:[.12,.62],16:[.46,.81],20:[.41,.69],21:[.51,.77],
+ 23:[.44,.76],24:[.44,.76],25:[.56,.76],30:[.09,.83],31:[.53,.904]};
 function updateCue(){
  const n=cueIndex();
  for(let j=0;j<3;j++){
@@ -11097,6 +11103,101 @@ function tread(parent,length,width,h,gap){
  }
  mergeStaticMeshes(g,false)
 }
+// Reuse the detailed hardhat, face, textile and boot meshes. Solve the hands in the
+// shoulder frame so tools follow the workpiece, including when scrubbing backwards.
+function siteTechnician(parent,name,size=.72){
+ const actor=humanRig(false,0,false,false),p=actor.userData.parts;
+ actor.name=name;actor.scale.setScalar(size);parent.add(actor);
+ const down=at(0,-1,0);
+ function grip(side,worldPoint){
+   const arm=p['arm'+side],elbow=p['elbow'+side],target=p.torso.worldToLocal(worldPoint.clone()).sub(arm.position);
+   const d=clamp(target.length(),.076,.692),u=target.normalize(),v=at(side==='L'?-.48:.48,-1,-.31);
+   v.addScaledVector(u,-v.dot(u)).normalize();
+   const along=(.311**2-.382**2+d*d)/(2*d);
+   const knee=u.clone().multiplyScalar(along).addScaledVector(v,Math.sqrt(Math.max(0,.311**2-along**2)));
+   arm.quaternion.setFromUnitVectors(down,knee.clone().normalize());
+   elbow.quaternion.setFromUnitVectors(down,u.multiplyScalar(d).sub(knee).normalize().applyQuaternion(arm.quaternion.clone().invert()))
+ }
+ function stance(flex,lean,nod){
+   const y=.106+.748*cos(flex),z=-.004*sin(flex);
+   p.torso.position.set(0,y-.004,z);p.torso.rotation.x=lean;p.skull.rotation.x=nod;
+   for(const side of ['L','R']){
+     p['leg'+side].position.set(side==='L'?-.126:.126,y,z);
+     p['leg'+side].rotation.x=-flex;p['shin'+side].rotation.x=flex*2;p['boot'+side].rotation.x=-flex
+   }
+ }
+ return {actor,p,grip,stance}
+}
+function pitCrew(){
+ // Assemble a representative tie at an actual intersection of the two bars.
+ const bench=mark(8,8),tie=siteTechnician(bench,'철근 결속');
+ const r=.6+.47*13,deck=pivot(bench,0,-1.902,r+.61);
+ for(let j=-1;j<=1;j++)block(deck,j*.17,.019,0,.167,.038,.76,sand);
+ for(const z of [-.22,.22])block(deck,0,-.023,z,.5,.047,.082,steel);
+ tie.actor.rotation.y=pi;tie.actor.position.set(0,-1.864,r+.59);
+ const tool=pivot(bench,0,-1.92,r);
+ for(let j of [-1,1]){
+   strut(tool,[0,.02,0],[j*.056,.11,0],.018,chrome);
+   strut(tool,[j*.056,.11,0],[j*.079,.193,0],.021,orange)
+ }
+ const binding=mark(8);
+ const loop=mesh(new THREE.TorusGeometry(.104,.009,9,32),edge,0,-2.005,r,binding);
+ loop.rotation.y=pi/4;
+ const tails=[-1,1].map(d=>bar(binding,at(d*.028,-1.921,r),at(0,-1.86,r),.008,steel));
+ // A surveyor follows the sight line and checks the handheld field controller.
+ const surveyor=mark(2,2),surv=siteTechnician(surveyor,'측량 담당');
+ surv.actor.position.set(-5.14,0,4.28);surv.actor.rotation.y=-1.86;
+ const review=mark(33,33),tech=siteTechnician(review,'검사 담당');
+ tech.actor.position.set(-5.02,0,-6.154);tech.actor.rotation.y=pi;
+ const meter=pivot(review,-5.02,.872,-6.49);meter.rotation.x=-.55;
+ block(meter,0,0,0,.254,.299,.061,paint);block(meter,0,.056,.033,.197,.123,.021,edge);
+ block(meter,0,.059,.05,.164,.081,.019,mint);pin(meter,0,-.067,.045,.048,.02,black);
+ const tablet=pivot(surveyor,-5.48,.844,4.18);tablet.rotation.set(-.86,-1.86,0,'YXZ');
+ block(tablet,0,0,0,.253,.163,.024,black);block(tablet,0,0,-.015,.224,.13,.008,mint);
+ for(let j=0;j<4;j++)block(tablet,-.022,.044-.027*j,-.021,.145,.007,.004,edge);
+ // One jack remains seated on the near stud. The other stations are a progress overlay.
+ const pumpSet=mark(22,22);pumpSet.rotation.y=pi/2;
+ const op=siteTechnician(pumpSet,'앵커 검사');
+ op.actor.rotation.y=pi;op.actor.position.set(0,.35,3.016);
+ block(pumpSet,.827,.49,2.852,.39,.28,.36,edge);
+ block(pumpSet,.827,.66,2.852,.34,.076,.32,paint);
+ for(const sign of [-1,1])tube([[.693,.65,2.852+sign*.055],[.54,.443,2.84+sign*.046],[.36,.416,2.55+sign*.065],[.124,.786,2.37+sign*.034]],.018,tire,pumpSet);
+ const monitor=pivot(pumpSet,0,.811,2.548);monitor.rotation.x=-.41;
+ pin(monitor,0,0,0,.092,.031,steel);pin(monitor,0,0,.019,.078,.01,white);
+ const needle=pivot(monitor,0,0,.027);block(needle,0,.033,0,.009,.067,.006,red);
+ for(const j of [-1,1])strut(pumpSet,[j*.098,.775,2.37],[j*.125,.827,2.491],.024,chrome);
+ strut(pumpSet,[-.125,.827,2.491],[.125,.827,2.491],.023,black);
+ return t=>{
+   binding.visible=i>8||i===8&&t>.785;
+   if(i===33){
+     const look=smooth((t-.06)/.25)-smooth((t-.65)/.28);
+     tech.stance(.073,.078,.38-.63*look);
+     tech.p.skull.rotation.y=.41*look*sin(7.21*t);
+     meter.position.y=.832+.087*look;meter.rotation.x=-.66+.35*look;
+     tech.grip('R',meter.localToWorld(at(-.1,-.027,.018)));
+     tech.grip('L',meter.localToWorld(at(.1,-.06,.025)));
+   }
+   if(i===2){
+     const a=sin(t*8);surv.stance(.11,.087+.023*a,.29+.18*a);surv.p.skull.rotation.y=.25*cos(t*8);
+     tablet.position.y=.846+.02*a;
+     for(const k of ['L','R'])surv.grip(k,tablet.localToWorld(at(k==='L'?-.114:.114,-.03,0)))
+   }
+   if(i===8){
+     bench.visible=t>.762;
+     if(!bench.visible)return;
+     const u=smooth((t-.82)/.12),h=.108*(1-smooth((t-.758)/.066)+smooth((t-.94)/.06));
+     tool.position.y=-1.906+h;tool.rotation.y=u*2.24;
+     tie.stance(1.16-.15*h,1.03-.82*h,.38);
+     for(const k of ['L','R'])tie.grip(k,tool.localToWorld(at(k==='L'?.065:-.065,.164,0)));
+     tails.forEach((bar,j)=>link(bar,at(j?.024:-.024,-1.922,r),at((j?1:-1)*.016*cos(6*u),-1.832-.041*u,r+(j?1:-1)*.016*sin(6*u)),.008))
+   }
+   if(i===22){
+     pumpSet.visible=t>.459;
+     op.stance(.921,.55+.05*sin(t*9),.38);needle.rotation.z=1.91-3.36*smooth((t-.57)/.23)+2.69*smooth((t-.89)/.1);
+     for(const k of ['L','R'])op.grip(k,pumpSet.localToWorld(at(k==='L'?.113:-.113,.827,2.491)))
+   }
+ }
+}
 function cabin(parent,x,y,z,k,crane){
  const g=pivot(parent,x,y,z);g.scale.setScalar(k);plant('cab',g);
  strut(g,[.835,.55,-.41],[.741,1.158,.236],.018,black);
@@ -11108,26 +11209,18 @@ function cabin(parent,x,y,z,k,crane){
    else block(g,.24,1.966,s*.38,.274,.19,.274,ivory)
  }
  cyl(.066,.095,.141,orange,-.499,2.012,.417,g,12);
- // Seated operator, head just below the windshield header.
- const driver=pivot(g,-.137,.78,0);
- function soft(m,x,y,z,w,h,d){
-   const o=mesh(new THREE.SphereGeometry(1,16,12),m,x,y,z,driver);o.scale.set(w,h,d)
+ // Keep the original cockpit free of the old primitive mannequin.
+ mergeStaticMeshes(g,false);
+ const {actor,p}=siteTechnician(g,'장비 운전원',.845);
+ actor.position.set(-.169,.032,0);actor.rotation.y=pi/2;
+ p.torso.rotation.x=.089;p.skull.rotation.x=.044;
+ for(const s of ['L','R']){
+   p['leg'+s].rotation.x=-1.53;p['shin'+s].rotation.x=1.33;p['boot'+s].rotation.x=.2;
+   p['arm'+s].rotation.x=-.31;p['elbow'+s].rotation.x=-1.37
  }
- const skin=color(0xbb8565);
- soft(orange,-.07,.19,0,.166,.306,.214);soft(skin,-.04,.587,0,.132,.17,.126);
- soft(gold,-.04,.701,0,.149,.088,.149);cyl(.168,.168,.02,gold,-.021,.673,0,driver);
- soft(black,.062,.602,0,.045,.039,.121);
- for(const s of [-1,1]){
-  strut(driver,[-.116,.349,s*.182],[.008,.102,s*.238],.068,blue);
-  strut(driver,[.008,.102,s*.238],[.249,.18,s*.338],.054,blue);
-  soft(black,.246,.18,s*.338,.061,.06,.066);
-  strut(driver,[-.08,-.041,s*.112],[.264,-.089,s*.128],.093,edge);
-  strut(driver,[.264,-.089,s*.128],[.317,-.317,s*.134],.079,edge)
- }
- mergeStaticMeshes(g,false)
 }
 // Keep the load-bearing pad level. Share one footprint for grading, roots and the gravel feather.
-const terraces=[[-21.6,5,25,112],[11,63,17,16],[-76,-15,134,8],[5,41,76,60],[0,-31,12,44],[-6,-52,6.2,86],[0,-51,7,84]];
+const terraces=[[0,42.5,78,65],[-21.6,5,25,112],[11,63,17,16],[-76,-15,134,8],[5,41,76,60],[0,-31,12,44],[-6,-52,6.2,86],[0,-51,7,84]];
 function vergeDistance(x,z){
  let v=Infinity;
  for(const [u,w,b,h] of terraces)v=Math.min(v,Math.max(Math.abs(x-u)-b*.5,Math.abs(z-w)-h*.5));
@@ -11139,7 +11232,7 @@ function groundLevel(x,z){
  const f=THREE.MathUtils.smoothstep,swale=valleyNoise(.022*x,.022*z),rough=valleyNoise(.09*x,.09*z);
  return f(d,0,4)*(.33*rough+.14*valleyNoise(.37*x,.37*z)-.22)
        +f(d,1,29)*(6.7*swale-1.83+1.6*rough)+f(d,13,110)*(21*valleyNoise(x*.009+1,z*.009)-1)
-       +.83*(valleyHeight(x,z)+.055)
+       +f(d,2,28)*.83*(valleyHeight(x,z)+.055)
 }
 const sitePhase={value:0};
 function groundAtlas(span,n){
@@ -11861,13 +11954,13 @@ function resetDetail(v){
 }
 let detail=false,machineView=false,mainDeck,focusPoint=new V();
 ui('bMachine').onclick=()=>{
- const v=!machineView;resetDetail(false);machineView=v;
+ const v=!machineView;resetDetail(false);machineView=v;if(v)setFilm(false);
  ui('bMachine').setAttribute('aria-pressed',String(v));
  ui('bMachine').textContent=v?'전체 보기':i===4?'굴착기 보기':'크레인 보기';
  slice=false;buttons();pose();fit()
 };
 ui('bFocus').onclick=()=>{
- resetDetail(!detail);slice=false;buttons();pose();fit()
+ resetDetail(!detail);if(detail)setFilm(false);slice=false;buttons();pose();fit()
 };
 function dressSite(pad){
  const gravel=new THREE.DodecahedronGeometry(1,0);
@@ -11934,12 +12027,90 @@ function dustCloud(parent){
      const v=t||k;
      p.material.opacity=sin(pi*v)*(t?.26:.102);
      p.scale.setScalar((t?1.2:.62)*(.41+v*1.4));
-     if(t)p.position.set(-12.35+r*.59*sin(j*9)+v*.73,.15+r*.4+v*.57,-5.87+r*.48*cos(j*9));
+     if(t)p.position.set(-12.35+r*.59*sin(j*9)+v*.73,1.31+r*.4+v*.57,-6.39+r*.48*cos(j*9));
      else p.position.set(where.x+sin(j)*.55+.41*v,.06+v*.29,where.z+cos(j)*.61)
    }
  }
 }
+// Truck coordinates: +X toward the rear, Z across the road. The same load
+// follows the body pivot, then leaves the open tailgate on the receiving pad.
+function tipper(parent){
+ const truck=group(parent),frame=group(truck),wheels=[];
+ truck.name='굴착토 운반';truck.position.set(-12.35,.06,-6.39);
+ const enamel=color(0xc77024,.28),cab=color(0xe9e3d6,.13),rubber=color(0x24292d);
+ block(frame,-.83,.799,0,6.64,.32,1.53,edge);
+ block(frame,-3.43,1.51,0,1.89,.93,2.36,cab);
+ block(frame,-3.392,2.365,0,1.827,.894,2.287,pane);
+ block(frame,-3.36,2.849,0,1.997,.136,2.402,cab);
+ block(frame,-4.419,1.54,0,.103,.736,1.79,black);
+ for(let n=0;n<5;n++)block(frame,-4.483,1.248+n*.124,0,.047,.045,1.73,chrome);
+ block(frame,-4.447,.905,0,.218,.296,2.42,steel);
+ for(const side of [-1,1]){
+   for(const x of [-4.25,-2.879,-2.53])block(frame,x,2.36,1.15*side,.082,.97,.083,cab);
+   block(frame,-4.302,2.384,1.081*side,.141,.91,.11,cab);
+   block(frame,-4.58,.92,.91*side,.04,.162,.433,ivory);
+   block(frame,-3.31,1.77,1.19*side,1.943,.078,.026,enamel);
+   block(frame,-3.012,1.615,1.193*side,.251,.054,.038,black);
+   strut(frame,[-4,2.71,1.16*side],[-4.069,2.48,1.38*side],.032,black);
+   block(frame,-4.082,2.324,1.373*side,.171,.389,.107,black);
+   block(frame,-1.93,.679,.948*side,.91,.56,.51,chrome);
+   for(const x of [-2.22,-1.7])block(frame,x,.682,.952*side,.05,.583,.523,edge);
+   for(const x of [-3.42,-.37,.93]){
+     const wheel=pivot(truck,x,.561,side*1.001);wheels.push(wheel);
+     pin(wheel,0,0,0,.532,.436,rubber);pin(wheel,0,0,.21*side,.303,.057,chrome);
+     pin(wheel,0,0,.24*side,.132,.069,edge);
+     repeat(26,a=>block(wheel,.544*sin(a),.544*cos(a),0,.093,.034,.441,black).rotation.z=-a);
+     repeat(8,a=>pin(wheel,.212*sin(a),.212*cos(a),.241*side,.026,.041,edge));
+     mergeStaticMeshes(wheel,false)
+   }
+   block(frame,1.81,.876,side*.843,.083,.148,.41,signalRed);
+   block(frame,1.574,.632,side*1.018,.089,.69,.483,black);
+   block(frame,-.93,.44,side*1.13,.861,.093,.091,chrome)
+ }
+ cyl(.091,.088,.178,orange,-3.12,3.014,.7,frame);
+ mergeStaticMeshes(frame,false);footShadow(truck,9,3.3);
+ const body=pivot(truck,1.76,1.185,0),tub=group(body);
+ block(tub,-1.994,-.097,0,4.12,.194,2.48,enamel);
+ block(tub,-4.012,.714,0,.107,1.59,2.54,enamel);
+ for(const side of [-1,1]){
+   block(tub,-2,.513,1.211*side,4,.989,.104,enamel);
+   for(let j=0;j<=7;j++)block(tub,-.04-.557*j,.52,side*1.283,.089,1.051,.103,paint);
+   for(const y of [.024,1.024])block(tub,-2,y,1.253*side,4.142,.11,.193,paint);
+   for(let j=0;j<8;j++)block(tub,-.25-j*.5,.133,side*1.318,.461,.102,.028,j%2?ivory:signalRed)
+ }
+ mergeStaticMeshes(tub,false);
+ const gate=pivot(body,0,1.033,0);block(gate,0,-.508,0,.084,1.032,2.42,enamel);
+ for(let j=-2;j<=2;j++)block(gate,.054,-.532,j*.486,.071,.843,.091,paint);
+ const struts=[-1,1].map(s=>[s,bar(truck,Y,Y,.1,edge),bar(truck,Y,Y,.054,chrome)]);
+ const load=pivot(body,-1.76,.005,0);load.name='적재함 토사';
+ const abroad=pivot(parent,-20.55,.06,-6.39);
+ const bed=new THREE.RingGeometry(.001,1,50,12).rotateX(-pi/2),v=bed.attributes.position;
+ for(let j=0;j<v.count;j++)v.setY(j,(1-Math.hypot(v.getX(j),v.getZ(j)))*(.89+.077*sin(j*4.97)));
+ bed.computeVertexNormals();mesh(bed,soil,0,0,0,load);mesh(bed,soil,0,0,0,abroad);
+ const spill=Array.from({length:88},(_,j)=>mesh(new THREE.DodecahedronGeometry(.076+.033*sin(j)),soil,0,0,0,parent));
+ function reset(distance,lift,fill,done=false){
+   truck.position.x=-12.35-distance;body.rotation.z=-.73*lift;gate.rotation.z=.91*lift;
+   for(const w of wheels)w.rotation.z=distance/.561;
+   for(const [s,barrel,rod] of struts){
+     const a=at(.41,.65,.512*s),b=at(-3.02,-.143,.512*s).applyQuaternion(body.quaternion).add(body.position);
+     link(barrel,a,a.clone().lerp(b,1.28/a.distanceTo(b)),.123);link(rod,a,b,.071)
+   }
+   const release=done?1:smooth((lift-.26)/.72),amount=fill*(1-release);
+   load.visible=amount>0;load.position.x=-1.76+release*1.23;
+   const radius=Math.cbrt(amount);
+   load.scale.set(1.28*radius,1.08*radius,Math.min(1.117,radius));
+   abroad.visible=release>0;abroad.scale.setScalar(1.682*Math.cbrt(release));
+   for(let j=0;j<spill.length;j++){
+     const o=spill[j],p=(lift-.24-j*.0065)/.196;
+     o.visible=!done&&p>0&&p<1;
+     if(o.visible){o.position.set(-22.85+2.54*p,.06+1.2*(1-p*p)+.56*p,(sin(j*32)*.922)-6.39);o.rotation.z=p*11}
+   }
+ }
+ return {truck,reset,capacity:0}
+}
+let hauler;
 function earthworks(site){
+ const haulRoot=mark(4,5);cover.push(haulRoot);hauler=tipper(haulRoot);
  const dust=dustCloud(site);
  const rig=pivot(site,-12.35,.06,0);
  plant('undercarriage',rig);tread(rig,4.75,.71,.86,1.1);
@@ -12051,30 +12222,9 @@ function earthworks(site){
    points.setY(j,0);
    if(x<-1&&Math.abs(z)<3.5){if(!bins.has(k))bins.set(k,[]);bins.get(k).push(j)}
  }
- const pile=pivot(site,-12.35,.06,-5.87);
- const heap=new THREE.RingGeometry(.0001,1,84,26).rotateX(-pi/2);
- const mound=mesh(heap,soil,0,0,0,pile),pp=heap.attributes.position;
- for(let j=0;j<pp.count;j++){
-   const x=pp.getX(j),z=pp.getZ(j),r=Math.hypot(x,z);
-   pp.setY(j,Math.max(0,(1-r)*(.67+.045*sin(24*x+8*z)*cos(16*z))+.024*sin(39*z)*cos(62*x)*sin(pi*r)));
- }
- heap.computeVertexNormals();
- heapFloor=(x,z)=>{
-   const r=mound.scale.x;
-   if(!pile.visible||!r)return 0;
-   const d=Math.hypot(x-pile.position.x,z-pile.position.z);
-   return .56+Math.max(0,.72*(r-d));
- };
- const fall=[],landed=group(pile);
- for(let j=0;j<84;j++){
-   const size=.045+.085*(j%7)/6;
-   fall.push(mesh(new THREE.DodecahedronGeometry(size),soil,0,0,0,site));
-   const a=j*2.4,r=.64+.39*Math.abs(cos(j*4));
-   const lump=mesh(new THREE.DodecahedronGeometry(size*.43),j%5?soil:base,r*sin(a),Math.max(.008,(1-r)*.66),r*cos(a),landed);
-   lump.rotation.set(j,j*5,j*3)
- }
- mergeStaticMeshes(landed,false);
-
+ const pile=hauler.truck;
+ heapFloor=(x,z)=>Math.abs(x-pile.position.x)<2.43&&Math.abs(z-pile.position.z)<1.36?3.08:0;
+ const fall=Array.from({length:84},(_,j)=>mesh(new THREE.DodecahedronGeometry(.045+.085*(j%7)/6),soil,0,0,0,site));
  const lip=pivot(scoop,-1.49,-.85,0);
  const cuts=[],totals=[],flights=[],stepsPerBite=480;
  let dug=0,cursor=-1;
@@ -12140,7 +12290,7 @@ function earthworks(site){
        let impact=0;
        for(let k=0;k<7;k++){
          const r=Math.cbrt((previous+volume*j/fall.length)*3/(pi*.67));
-         const h=.06+.67*Math.max(0,r-Math.hypot(p.x+vx*impact-pile.position.x,p.z+vz*impact-pile.position.z));
+         const h=1.245+.91*Math.max(0,r-Math.hypot(p.x+vx*impact+12.35,p.z+vz*impact+6.39));
          impact=(vy+Math.sqrt(vy*vy+2*g*(p.y-h)))/g
        }
        return {launch,p,vx,vz,vy,g,impact}
@@ -12148,7 +12298,7 @@ function earthworks(site){
    }
  }
  return function(t){
-   if(!cuts.length)bake();
+   if(!cuts.length){bake();hauler.capacity=totals.at(-1)}
    const n=Math.min(2,Math.floor(t*3)),f=t*3-n;
    const goal=Math.min(cuts.length-1,Math.floor(t*cuts.length));
    let dirty=false;
@@ -12181,16 +12331,104 @@ function earthworks(site){
    const flying=scooped*(spilled-deposited)/fall.length;
    const r=Math.cbrt(pileVol*3/(pi*.67));
    dust(f,r,scooped>0,focusPoint,flights[n][0].launch+flights[n][0].impact/11);
-   landed.scale.setScalar(r);mound.scale.setScalar(r);pile.visible=r>0;
+   hauler.reset(0,0,pileVol);
    const volumeScale=Math.min(1,Math.cbrt(held/.82));
    muck.visible=held>0;muck.scale.set(.69*volumeScale,.49*volumeScale,.64*volumeScale);
    const m3=v=>(v*UNIT_M**3).toFixed(2)+' m³';
-   stats('누적 굴착',m3(totals[goal]),flying>0?'낙하 중':'버킷 안',m3(flying>0?flying:held),'쌓인 흙',m3(pileVol));
+   stats('누적 굴착',m3(totals[goal]),flying>0?'낙하 중':'버킷 안',m3(flying>0?flying:held),'트럭 적재',m3(pileVol));
    phaseNote='굴착 '+(n+1)+'/3　'+(f<.1?'버킷 내리기':f<.27?'흙 뜨기':f<.4?'들어 올리기':f<.665?'상부 선회':f<.88?'흙 쏟기':'굴착면 복귀')
+ }
+}
+// Low-bed transporters share a suspension datum. Each axle set carries a
+// visible hub so wheel rotation follows the distance actually travelled.
+function bogie(parent,x,z,width=2.64){
+ const g=pivot(parent,x,0,z),spinners=[];
+ block(g,0,.787,0,width,.206,2.98,steel);
+ for(const side of [-1,1]){
+   for(let j=-1;j<=1;j++){
+     const w=pivot(g,side*(width*.5-.216),.362,.96*j);spinners.push(w);
+     cyl(.362,.362,.416,black,0,0,0,w,24).rotation.z=pi/2;
+     cyl(.207,.207,.066,chrome,.202*side,0,0,w,18).rotation.z=pi/2;
+     block(w,.237*side,0,0,.041,.238,.055,edge);
+     mergeStaticMeshes(w,false)
+   }
+   for(let j=0;j<6;j++)block(g,width*.502*side,.791,-1.24+.493*j,.037,.147,.457,j%2?ivory:signalRed)
+ }
+ footShadow(g,width+1,4.3);
+ return distance=>spinners.forEach(w=>w.rotation.x=distance/.362)
+}
+function boomDelivery(boom,deck,stays,feeds,hooks,spread,cables){
+ const yard=mark(20,20),count=17,len=90/count;
+ const lanes=boom.children.filter(o=>o.isInstancedMesh),trim=boom.children.at(-1);
+ const supports=group(yard);
+ const az=-Math.PI-.035,out=at(cos(az),0,-sin(az));
+ const origin=at(-17,3.25,-11),seat=origin.clone().addScaledVector(out,91.9-len/2);
+ const last=plant('bay',yard);last.scale.y=len/5.2;
+ for(const d of [10,24,38,52,66,80,88]){
+   const p=origin.clone().addScaledVector(out,d);
+   block(supports,p.x,1.105,p.z,.42,2.09,2.84,edge);
+   block(supports,p.x,2.183,p.z,.62,.065,2.99,gold)
+ }
+ const cart=group(yard);cart.rotation.y=pi/2;
+ const wheels=[-1.36,1.36].map(z=>bogie(cart,0,z));
+ block(cart,0,.971,0,2.46,.171,5.68,paint);
+ for(const z of [-1.62,1.62])block(cart,0,1.132,z,2.37,.151,.57,sand);
+ // Assembly truck is offset from the main boom's ground line.
+ const knuckle=pivot(yard,seat.x+6.7,.06,-17.19);
+ block(knuckle,0,.91,0,6.46,.46,2.18,paint);
+ for(const side of [-1,1]){
+   for(const x of [-2.33,-1.34,1.97])pin(knuckle,x,.501,side*1,.501,.376,tire);
+   for(const x of [-1.83,1.45]){
+     block(knuckle,x,.87,side*1.436,.24,.21,1.26,steel);
+     cyl(.128,.129,.85,chrome,x,.425,side*1.92,knuckle)
+   }
+ }
+ block(knuckle,2.167,1.86,0,1.87,1.429,2.28,paint);
+ block(knuckle,2.167,2.07,0,1.909,.638,2.296,pane);
+ block(knuckle,-.515,1.65,0,2.62,1.118,2.42,paint);
+ block(knuckle,-.513,2.374,-.79,1.45,.796,.81,pane);
+ const base=knuckle.position.clone().add(at(-.54,2.21,0));
+ const links=[paint,steel,edge].map(m=>bar(yard,Y,Y,.23,m)),line=bar(yard,Y,Y,.037,black);
+ const sling=Array.from({length:4},()=>bar(yard,Y,Y,.044,orange));
+ const grab=mesh(new THREE.TorusGeometry(.18,.047,8,18),steel,0,0,0,yard);
+ return (t,finalYaw,finalPitch)=>{
+   const f=(a,b)=>smooth((t-a)/(b-a));
+   const joined=t>=.407,raise=f(.447,.689),slew=f(.667,.882);
+   const active=i===20;
+   for(const run of lanes){run.count=active&&!joined?count-1:count;run.frustumCulled=false}
+   const free=!active||joined;
+   trim.visible=!active||joined;last.visible=active&&!joined;
+   for(const [a,u,l] of stays)u.visible=l.visible=free;
+   for(const o of feeds)o.visible=free;
+   hooks.visible=spread.visible=!active||t>=.886;
+   for(const o of cables)o.visible=hooks.visible;
+   if(!active)return;
+   // Keep full-length boom on timber stools while the final section is aligned.
+   deck.rotation.y=az+(finalYaw-az)*slew;
+   boom.rotation.z=-pi/2+(pi/2-.077)*raise+(finalPitch+.077)*slew;
+   const incoming=1-f(0,.115),retreat=f(.261,.444),dist=-10*incoming-17*retreat;
+   cart.position.set(seat.x+dist,.06,-17.44);
+   wheels.forEach(w=>w(dist));
+   const travel=f(.216,.335),lift=f(.116,.222),land=f(.335,.406);
+   const mid=at(seat.x-10*incoming,2.308+3.29*lift-2.348*land,-17.44).lerp(at(seat.x,2.308+3.29*lift-2.348*land,seat.z),travel);
+   last.rotation.set(0,az,-pi/2,'YXZ');
+   last.position.copy(mid).addScaledVector(out,-len/2);
+   const hook=mid.clone().add(at(0,3.3+3.6*(1-f(.062,.115)+f(.407,.467)),-5*f(.46,.527)));
+   grab.position.copy(hook);
+   const tip=hook.clone().add(at(0,3.46+2*f(.218,.35),0));
+   links.forEach((o,j)=>link(o,base.clone().lerp(tip,j/3),base.clone().lerp(tip,(j+1)/3),.281-j*.07));
+   link(line,tip,hook,.034);
+   sling.forEach((o,j)=>{
+     const end=hook.clone().addScaledVector(out,j%2?1.53:-1.53)
+       .addScaledVector(at(sin(az),0,cos(az)),j<2?1.034:-1.034);
+     end.y-=2.257;link(o,hook,end,.046)
+   });
+   phaseNote=t<.126?'격자 붐 끝단 반입':t<.41?'하역 · 지상 정렬과 연결':t<.689?'조립한 붐 세우기':t<.882?'타워 운반차 정렬':'인양구 연결';
  }
 }
 function crawler(first,last,x,z,aux){
  const root=mark(first,last);
+ if(first===20&&aux)root.name='타워 보조 크레인';
  const rig=pivot(root,x,.06,z);
  plant('pedestal',rig);tread(rig,8.4,1.42,1.37,2.365);
  footShadow(rig,11.9,9.7);
@@ -12290,6 +12528,7 @@ function crawler(first,last,x,z,aux){
   upper:bar(spread,Y,Y,.049,edge),lower:bar(spread,Y,Y,.067,signalRed),
   lug:pin(spread,0,0,0,.159,.37,steel),tip:pin(spread,0,0,0,.15,.29,signalRed)
  }));
+ const install=aux?null:boomDelivery(boom,deck,stays,feeds,hooks,spread,cables);
  // Resolve the rotating deck, bridle, vertical reeving and spreader from world-space pick points.
  return function(a,b,headroom,detach=0,drift=null){
    const mid=a.clone().lerp(b,.5);
@@ -12301,6 +12540,7 @@ function crawler(first,last,x,z,aux){
    // wire endpoint at the deformed sheave. The winch takes up the small length change.
    const force=sample?(aux?sample.tension-sample.main:sample.main):0;
    boom.rotation.z-=force/(aux?1.2e9:1.7e9)*sin(-boom.rotation.z);
+   if(install)install(time,deck.rotation.y,boom.rotation.z);
    const top=boom.localToWorld(at(0,reach,0));
    if(drift){a.add(drift);b.add(drift);mid.add(drift)}
    stays.forEach(([start,upper,lower],j)=>{
@@ -12309,6 +12549,26 @@ function crawler(first,last,x,z,aux){
       link(rope,start,node,h===reach?.066:.051)
      }
    });
+   // Until the rig is erected the loose hook block is stowed. Do not solve
+   // hanging-line geometry against the future load while the boom is horizontal.
+   if(!hooks.visible){
+     // Pay out the reeved line during luffing instead of popping a suspended
+     // block into view over the transporter at the end of the shot.
+     if(i===20&&time>.45){
+       const u=smooth((time-.45)/.436),h=top.clone();
+       h.y=THREE.MathUtils.lerp(top.y-1.84,Math.max(a.y,b.y)+headroom+detach+2.96,u);
+       hooks.visible=true;hooks.position.copy(h);hooks.rotation.y=deck.rotation.y;
+       cables.forEach((line,j)=>{
+         const v=at(0,0,(j-1.5)*.23).applyQuaternion(deck.quaternion);
+         line.visible=true;link(line,top.clone().add(v),h.clone().add(v).add(at(0,1.12,0)),.043)
+       })
+     }
+     feeds.forEach((rope,j)=>{
+       const guide=at(0,reach-.43,(j?1:-1)*1.04).applyQuaternion(boom.quaternion).add(boom.position);
+       link(rope,winches[j].position.clone().add(at(.447,0,0)),guide,.034)
+     });
+     return
+   }
    const beamY=Math.max(a.y,b.y)+headroom+detach;
    const hitch=at(mid.x,beamY+2.96,mid.z);
    hooks.position.copy(hitch);hooks.rotation.y=deck.rotation.y;
@@ -12364,7 +12624,7 @@ function suspended(n){
    const weight=grab*(1-release);
    const guide=n===30?smooth((t-.83)/.14):smooth((t-(n===31?.78:.762))/(n===31?.124:.138));
    const support=1-(1-guide)*grab;
-   const tailShare=n===21?.48*(1-smooth((t-.30)/.21)):n===30?.14*(1-smooth((t-.58)/.25)):0;
+   const tailShare=(n===21||n===23||n===24)?.48*(1-smooth((t-.30)/(n===21?.21:.116))):n===30?.14*(1-smooth((t-.58)/.25)):0;
    // Rope groups are tension-only Kelvin–Voigt elements. Commanded length
    // compensates nominal dead load. The light hook block stays suspended.
    let tension=0,extension=0,main=0;
@@ -12413,7 +12673,8 @@ function solveRig(){
  const a=track[j],b=track[Math.min(j+1,track.length-1)];
  sample={...a,drift:a.drift.clone().lerp(b.drift,f)};
  const kn=x=>(x/1000).toFixed(0)+' kN';
- stats('주 훅 하중',kn(sample.main),i===21||i===30?'보조 훅 하중':'줄 늘어남',i===21||i===30?kn(sample.tension-sample.main):(sample.extension*100).toFixed(1)+' cm','옆 흔들림',(Math.hypot(sample.drift.x,sample.drift.z)*UNIT_M*100).toFixed(1)+' cm');
+ const dual=[21,23,24,30].includes(i);
+ stats('주 훅 하중',kn(sample.main),dual?'보조 훅 하중':'줄 늘어남',dual?kn(sample.tension-sample.main):(sample.extension*100).toFixed(1)+' cm','옆 흔들림',(Math.hypot(sample.drift.x,sample.drift.z)*UNIT_M*100).toFixed(1)+' cm');
  ui('loadReadout').textContent=(a.kg/1000).toFixed(1)+' t'
 }
 massInput.oninput=()=>{running=false;paused=true;buttons();pose()};
@@ -12422,20 +12683,36 @@ function liftSequence(time,probe=false){
  let other=null;
  const inRange=(a,b)=>smooth((time-a)/(b-a));
  carriers.visible=i===20;
- carriers.parent.position.z=i===20?-13*(1-inRange(.03,.76)):-84*inRange(.12,.68);
- carriers.parent.visible=i===20||i===21&&time<.69;
+ carriers.parent.position.z=i===20?-26*(1-inRange(.52,.87)):-84*inRange(.12,.68);
+ const upper=i===23||i===24;
+ carriers.parent.visible=i===20||(i===21||upper)&&time<.69;
+ if(upper||i===20||i===21){
+   const section=lifts[upper?i-22:0];
+   carriers.parent.position.x=upper?-.7:0;
+   for(const pad of carriers.userData.stools){
+     const height=3.83-shellRadius(section.lo+pad.position.z+9.7)-1.13;
+     pad.scale.y=height;pad.position.y=1.13+height*.5
+   }
+ }
  if(carriers.parent.visible)for(const w of carriers.userData.axles){
    const z=w.position.z+carriers.parent.position.z;
    const deck=z<-9?(w.position.x>=-6?.06:.05):0;
-   w.position.y=.54+deck
+   w.position.y=.54+deck;
+   w.rotation.x=carriers.parent.position.z/.54
  }
  let pick=at(-7,9,7),span=1.65,clearance=1.3,detach=0;
  for(const l of lifts){
    const g=l.g;g.position.set(0,l.lo,0);g.rotation.x=0;
    if(l.eyes)l.eyes.visible=i===l.n&&time<.95;
+   if(l.fork)l.fork.visible=i===l.n&&time<.542;
    if(i!==l.n)continue;
    const vertical=inRange(.07,.56),slew=inRange(.56,.76),lower=inRange(.76,.9);
-   if(i===21){
+   if(upper){
+     const upright=inRange(.095,.416),base=4.97+(l.lo+3-4.97)*inRange(.49,.664);
+     g.rotation.x=pi/2*(1-upright);
+     g.position.set(-6.7*(1-inRange(.664,.775)),base-1.14*(1-inRange(.018,.083))-3*lower,-9.7*(1-upright));
+     phaseNote=time<.095?'운반차에서 인양':time<.442?'두 훅으로 타워 세우기':time<.63?'수직 인양':time<.903?'플랜지 정렬과 안착':'체결 후 인양구 회수'
+   }else if(i===21){
      const upright=inRange(.07,.51),move=inRange(.52,.77);
      g.rotation.x=pi/2*(1-upright);
      g.position.set(-6*(1-move),3.83+1.14*inRange(.015,.08)-4.52*lower,-9.7*(1-upright));
@@ -12449,13 +12726,14 @@ function liftSequence(time,probe=false){
    pick=g.localToWorld(at(0,l.h,0));span=i===25?1.37:shellRadius(l.lo+l.h)-.055;
    detach=inRange(.927,1)*2.8
  }
- if(i===20){pick=at(-6,3.83,9.85+carriers.parent.position.z);span=2.02;detach=(1-inRange(.76,1))*3;clearance=2.7}
- if(i===20)assist(at(-8.34,3.83,-10.45+carriers.parent.position.z),at(-8.34,3.83,-8.95+carriers.parent.position.z),2.88,3*(1-inRange(.76,1)));
- if(i===21){
-   const g=lifts[0].g;
-   const release=inRange(.51,.6);
+ if(i===20){pick=at(-6,3.83,9.85);span=2.02;detach=(1-inRange(.89,1))*3;clearance=2.7}
+ if(i===20)assist(at(-8.34,3.83,-10.45),at(-8.34,3.83,-8.95),2.88,6*(1-inRange(.89,1)));
+ if(i===21||upper){
+   const g=lifts[upper?i-22:0].g;
+   const release=upper?inRange(.416,.489):inRange(.51,.6);
    const tail=g.localToWorld(at(0,0,0));
-   tail.x=-8.34-release*3.8;
+   tail.x=upper?-6.7-shellRadius(lifts[i-22].lo)-.04-release*3.8:-8.34-release*3.8;
+   if(upper&&time>=.416)tail.set(tail.x,4.97,0);
    other={length:lineLength(tail,2.88,-17,-28,41),attached:1-release,draw:d=>assist(tail.clone().add(at(0,0,-.75)),tail.clone().add(at(0,0,.75)),2.88,release*3,d)};
    clearance=2.7
  }
@@ -12499,6 +12777,83 @@ function liftSequence(time,probe=false){
 
 }
 
+// Fill order follows the hose around the slab. A broad trailing edge gives
+// slurry a slope at the front; the top converges to the designed cross section.
+function wetCourse(){
+ const wet=mark(15,16),segments=96,rows=42;
+ const geo=new THREE.BufferGeometry(),xyz=[],tri=[],nodes=[];
+ for(let j=0;j<=segments;j++){
+   const a=tau*j/segments;
+   for(let k=0;k<=rows;k++){
+     const r=k===rows?7.62:k<=17?3.25*k/17:3.25+(k-18)*4.37/(rows-19),id=nodes.length;
+     const h=k<=17?1.465:1.05*(7.62-r)/4.37;
+     nodes.push({r,h,a,j,k,id});xyz.push(r*sin(a),0,r*cos(a));
+     if(j*k>0)tri.push(id-rows-2,id-1,id,id-rows-2,id,id-rows-1)
+   }
+ }
+ const pos=new THREE.Float32BufferAttribute(xyz,3);
+ geo.setAttribute('position',pos);geo.setIndex(tri);
+ const coating=crete.clone();coating.roughness=.38;
+ const surface=mesh(geo,coating,0,0,0,wet);surface.name='호스별 타설면';surface.frustumCulled=false;
+ const base=i=>i===15?-2.28:-1.12;
+ function height(p,f,r){
+   // Joined ends of the circular pour. The last pass levels the surface.
+   const poured=i===15?Math.max(smooth((p-f+.11)/.23),smooth((p-.763-(1-f))/.235)):
+     smooth((p-.52*(1-r/7.62)-.23*f+.055)/.27);
+   return Math.min(1,poured*smooth(p/.09)+.16*smooth((p-.86)/.14))
+ }
+ return (p,r,angle)=>{
+   const show=!slice&&p<1;
+   wet.visible=show;
+   if(i===15)concrete.visible=!show;
+   else cone.visible=!show;
+   if(show){
+     const floor=base(i);
+     for(const {id,j,r,k,h} of nodes){
+       const f=j===segments?0:j/segments;
+       const level=height(p,f,r),middle=smooth(r/2.5);
+       const seam=smooth((1-f)/.055);
+       const amt=THREE.MathUtils.lerp(smooth(p),THREE.MathUtils.lerp(height(p,0,r),level,seam),middle);
+       const depth=i===15?1.16:h;
+       const ripple=.014*sin(11*r+7*tau*f-12*p)*sin(pi*amt);
+       pos.setY(id,floor+(k===rows?0:Math.max(.001,amt*depth+ripple)))
+     }
+     pos.needsUpdate=true;geo.computeVertexNormals();
+   }
+   const f=angle/tau%1,level=THREE.MathUtils.lerp(height(p,0,r),height(p,f,r),smooth((1-f)/.055));
+   return base(i)+level*(i===15?1.16:r>3.25?(7.62-r)*1.05/4.37:1.465)
+ }
+}
+function paveCrew(){
+ // The poker is driven from a portable power unit on a service platform.
+ const g=mark(15,15),post=pivot(g,0,0,0);
+ const stand=siteTechnician(post,'다짐 작업');
+ const ground=-.055;
+ stand.actor.position.set(0,ground,6.19);stand.actor.rotation.y=pi;
+ for(let j=-1;j<=1;j++)block(post,.193*j,ground-.04,7.69,.187,.08,3.48,sand);
+ for(const side of [-1,1]){
+   for(const z of [6.09,7.21,8.69]){
+     const x=side*.236;strut(post,[x,-2.28,z],[x,ground-.08,z],.038,steel)
+   }
+   for(const z of [6.32,7.39,8.79])strut(post,[side*.268,ground-.121,z],[side*.268,ground+.73,z],.019,paint);
+   for(const h of [.355,.732])strut(post,[side*.268,ground+h,6.32],[side*.268,ground+h,8.79],.018,paint);
+   strut(post,[side*.24,ground-.079,6.03],[side*.24,ground-.079,9.39],.048,steel)
+ }
+ block(post,0,.018,9.258,.686,.036,.586,steel);
+ block(post,0,.246,9.258,.56,.416,.48,orange);
+ tube([[0,.29,9.185],[.33,.126,8.95],[.23,ground+.03,7.37],[.22,ground+.03,6.43],[.24,.325,5.99],[.01,.569,5.812]],.025,black,post);
+ const cable=bar(post,Y,Y,.032,black);
+ const line=bar(post,Y,Y,.031,black),probe=bar(post,Y,Y,.055,chrome);
+ return t=>{
+   const u=smooth((t-.135)/.162),k=sin(t*38);
+   const vib=.005*sin(417*t),tip=-1.14-u*(.45+.236*k);
+   const a=at(vib,.569+.057*k,5.812),b=at(0,tip+.385,5.813);
+   link(cable,at(.01,.569,5.812),a,.032);link(line,a,b,.032);link(probe,b,at(vib,tip,5.814),.055);
+   stand.stance(.43+.05*k,.47-.076*k,.305);
+   stand.grip('R',at(vib,a.y-.066,5.812));
+   stand.grip('L',at(vib,a.y-.19,5.812));
+ }
+}
 let animateWork;
 function makeSite(){
  world.background=new THREE.Color(0xd7dfeb);world.fog=new THREE.Fog(0xa9bfd4,71,408);
@@ -12640,13 +12995,12 @@ function makeSite(){
     block(l.eyes,r,l.h,0,.18,.19,.25,paint)
    }
  }
- // Temporary support frames under the waiting tower courses and the nacelle.
+ // The upper tower sections arrive horizontally on the shared transporter.
  for(const l of lifts.slice(1)){
-   const pads=mark(l.n,l.n),r=shellRadius(l.lo)-.11;
-   repeat(8,a=>{
-     const v=radial(a,r,0);
-     block(pads,v.x-6.7,.215,v.z,.48,.43,.46,steel).rotation.y=a;
-   });
+   const r=shellRadius(l.lo)+.04,fork=group(l.g);
+   block(fork,-r,0,0,.17,.22,1.57,paint);
+   for(const dir of [-1,1])strut(fork,[-r,0,dir*.75],[-r+.29,.24,dir*.75],.07,steel);
+   l.fork=fork
  }
  const chocks=mark(25,25);
  for(const z of [-3.45,2.54]){
@@ -12673,21 +13027,20 @@ function makeSite(){
  const cradle=group(lifts[0].g);
  block(cradle,-2.34,0,0,.24,.25,1.64,paint);
  for(const z of [-.75,.75])strut(cradle,[-2.34,0,z],[-2.13,.22,z],.095,steel);
- const trailer=mark(20,21);
+ const trailer=mark(20,24);trailer.name="타워 저상 운반차";const stools=[];
  const wheels=[];box(5,.42,20,steel,-6,.92,0,trailer);
  for(let x of [-8.1,-3.9])for(let z of [-8,-6,6,8]){
-   const wheel=cyl(.54,.54,.75,tire,x,.59,z,trailer);wheel.rotation.z=pi/2;wheels.push(wheel)
+   const wheel=pivot(trailer,x,.59,z);cyl(.54,.54,.75,tire,0,0,0,wheel).rotation.z=pi/2;wheels.push(wheel)
  }
  for(let z of [-7,7]){
-   const top=3.83-shellRadius(z+10.15);
-   box(4.1,top-1.13,.7,sand,-6,(top+1.13)/2,z,trailer)
+   stools.push(box(4.1,1,.7,sand,-6,(top+1.13)/2,z,trailer))
  }
  carriers=group(trailer);carriers.position.set(-6,3.83,-9.7);carriers.rotation.x=pi/2;
- carriers.add(cradle.clone());carriers.userData.axles=wheels;
+ carriers.add(cradle.clone());carriers.userData.axles=wheels;carriers.userData.stools=stools;
  for(let side of [-1,1]){
    for(let k=0;k<18;k++)block(trailer,-6+side*2.52,1.01,k-8.5,.043,.16,.91,k%2?ivory:signalRed);
    for(let z of [-8,-6,6,8]){
-     const hub=pin(trailer,-6+2.51*side,.59,z,.31,.08,chrome);hub.rotation.y=pi/2;wheels.push(hub)
+     const hub=pivot(trailer,-6+2.51*side,.59,z);pin(hub,0,0,0,.31,.08,chrome).rotation.y=pi/2;block(hub,.053*side,0,0,.04,.38,.06,edge);wheels.push(hub)
    }
  }
  block(trailer,-6,1.62,-10.75,3.9,1.26,1.45,paint);block(trailer,-6,2.52,-10.75,3.42,.85,1.2,pane);
@@ -12699,7 +13052,11 @@ function makeSite(){
  cyl(1.55,2.1,1.46,steel,0,.78,35,jigHub);cyl(.53,.61,.88,gold,0,1.95,35,jigHub);
  wheel=mark(26);wheel.rotation.order='YXZ';wheel.rotation.z=pi-.5;
  wheel.add(copy(hubG));
- const bladesInJig=[];
+ const bladesInJig=[],hauls=[];
+ const roadbed=mark(26,31);
+ // Reinforced, flat blade handling area including the end of each transporter lane.
+ block(roadbed,0,.028,42.5,78,.056,65,sand);
+
  blades.forEach((b,k)=>{
    const blade=copy(b);const end=group(wheel);end.rotation.z=b.rotation.z;end.add(blade);blade.rotation.z=0;
    const v=at(0,22,0).applyAxisAngle(at(0,0,1),b.rotation.z+pi-.5).applyAxisAngle(at(1,0,0),-pi/2);
@@ -12716,10 +13073,31 @@ function makeSite(){
     strut(foot,[x*1.33,0,z*1.33],[-x,bottom-.21,z],.051,steel)
   }
   block(foot,0,bottom-.16,0,2.89,.2,2.08,gold);
+   const lane=mark(27+k,27+k),cart=group(lane);
+   cart.rotation.y=k*tau/3;cart.name='블레이드 운반차 '+(k+1);
+   const runningGear=[];
+   for(const d of [5.4,21.6]){
+     runningGear.push(bogie(cart,0,d));
+     let low=Infinity;
+     for(let h=0;h<96;h++){
+       const p=sampleBladeSkin((d-bladeSeat)/ys-.6,h*tau/96);
+       low=Math.min(low,3.5+(d-bladeSeat)*Math.tan(coneAngle)+p.z*cos(coneAngle)-.06)
+     }
+     for(const s of [-1,1]){
+       block(cart,.861*s,(low+.78)/2,d,.181,low-.99,.59,paint);
+       strut(cart,[s*.86,.86,d],[-s*.86,low-.155,d],.053,steel)
+     }
+     block(cart,0,low-.084,d,2.31,.166,.69,edge);
+     block(cart,0,low-.186,d,2.38,.101,.7,paint)
+   }
+   for(const s of [-.47,.47])block(cart,s,.78,13.5,.24,.24,13.21,edge);
+   block(cart,0,1.26,4.088,2.441,.698,.544,paint);
+   for(const s of [-1,1])block(cart,s*.939,1.43,3.791,.27,.138,.107,white);
+   hauls.push({cart,runningGear});
    groups.push([end,27+k,34]);
    bladesInJig.push(blade);
  });
- mainRig=crawler(20,31,-17,-11,false);tailRig=crawler(30,30,14,62,true);assist=crawler(20,21,-17,-28,true);
+ mainRig=crawler(20,31,-17,-11,false);tailRig=crawler(30,30,14,62,true);assist=crawler(20,24,-17,-28,true);
  const circuit=mark(32);
  box(4.5,3.7,4,steel,-5,1.85,-9,circuit);box(3.9,3.21,.15,blue,-5,1.82,-6.97,circuit);
  for(let x=-6.5;x<=-3.5;x++)box(.055,3.2,.065,edge,x,1.82,-6.88,circuit);
@@ -12789,6 +13167,19 @@ function makeSite(){
  block(padRoller,0,1.18,0,2.02,.65,2.08,paint);
  block(padRoller,0,2.19,0,1.56,1.39,1.32,pane);
  block(padRoller,0,2.94,0,1.94,.14,1.76,paint);
+ for(const side of [-1,1]){
+   block(padRoller,side*1.011,1.17,0,.037,.397,.805,edge);
+   for(let j=0;j<6;j++)block(padRoller,side*1.04,1.18,-.32+j*.123,.041,.286,.052,black);
+   for(const z of [-1.51,1.51]){
+     pin(padRoller,side*1.17,.68,z,.163,.093,steel).rotation.y=pi/2;
+     block(padRoller,side*.82,1.54,z,.254,.139,.161,ivory);
+     block(padRoller,0,1.436,z,2.15,.104,.55,paint);
+     block(padRoller,side*.62,2.948,Math.sign(z)*.887,.234,.145,.071,ivory)
+   }
+   strut(padRoller,[side*.64,2.721,.603],[side*1.16,2.69,.764],.03,edge);
+   block(padRoller,side*1.152,2.573,.769,.173,.27,.075,black)
+ }
+ cyl(.083,.092,.142,orange,.63,3.081,-.54,padRoller);
  footShadow(padRoller,3,5);
  const sump=mark(5,5);
  cyl(.28,.28,.72,paint,0,-2.23,-8.46,sump);
@@ -12897,6 +13288,7 @@ function makeSite(){
  });
 
  const anchorGauge=mark(22,22);
+ anchorGauge.rotation.y=pi/2;
  cyl(.144,.144,.36,paint,0,.24,0,anchorGauge,24);
  cyl(.129,.129,.142,chrome,0,.488,0,anchorGauge,24);
  pin(anchorGauge,0,.423,.136,.075,.043,ivory);
@@ -12916,7 +13308,9 @@ function makeSite(){
  const count=route.index.count;
  const routeTip=mesh(new THREE.SphereGeometry(.29,16,10),new THREE.MeshBasicMaterial({color:0xffe5ad,depthTest:false,depthWrite:false}),0,0,0,wire);
  routeTip.renderOrder=21;
+ const updateCrew=pitCrew(),updateWet=wetCourse(),vibrate=paveCrew();
  animateWork=t=>{
+   updateCrew(t);
    const range=(a,b)=>smooth((t-a)/(b-a));
    cradle.visible=i===21&&t<.6;
    yoke.visible=i===25&&t<.95;
@@ -12939,13 +13333,21 @@ function makeSite(){
      drums.forEach(d=>d.rotation.x=36*range(.04,.96)/.67);
      padRoller.position.set(-18,.061,-16+36*range(.04,.96));
    }
-   water.visible=!slice&&t<.89;water.position.y=-2.44-.29*range(.12,.89);
+   if(i===5){
+     if(!hauler.capacity)dig(1);
+     hauler.reset(12.26*range(.01,.27),range(.26,.505)-range(.56,.69),hauler.capacity,t>.51);
+     phaseNote=t<.264?'굴착토 운반':t<.565?'적재함 기울여 하차':t<.7?'적재함 복귀':'집수부 배수';
+   }
+   water.visible=!slice&&t<.98;water.position.y=-2.44-.29*range(.64,.98);
    rise(gravel,-2.7,progress(6));rise(blinding,-2.43,progress(7));
    for(let j=0;j<32;j++){
-     rebar.children[j*3].visible=progress(8,.22,.65)*32>j;
+     const seated=smooth((progress(8,.22,.535)*34-j)/3);
+     const rod=rebar.children[j*3],a=j*tau/32;
+     rod.visible=seated>0;
+     if(rod.visible)link(rod,radial(a,.21,-2.05),radial(a,.21+7.24*cos(.13*(1-seated)),-2.05+7.24*sin(.13*(1-seated))),.045);
      for(let k=1;k<=2;k++)rebar.children[j*3+k].visible=progress(8,0,.22)*32>j;
    }
-   assemble(rebar,progress(8,.62,.94),96);
+   assemble(rebar,progress(8,.531,.756),96);
    cage.position.y=jig.position.y=0;
    if(i===9){
      const h=2.5*(1-range(.14,.76));
@@ -12958,11 +13360,19 @@ function makeSite(){
    assemble(duct,progress(10,.44,.75),6);
    assemble(earth,progress(11));
    for(let j=0;j<32;j++){
-     for(let k=0;k<5;k++)top.children[j*5+k].visible=(k<2?progress(12,.32,.67):progress(12,.01,.32))*32>j;
+     for(let k=0;k<5;k++){
+       const member=top.children[j*5+k],placed=smooth(((k<2?progress(12,.32,.67):progress(12,.01,.32))*34-j)/3);
+       member.visible=placed>0;
+       member.userData.finalY??=member.position.y;
+       member.position.y=member.userData.finalY+.32*(1-placed)
+     }
    }
    assemble(top,progress(12,.65,.95),160);
    for(let j=0;j<48;j++){
-     forms.children[j*2].visible=progress(13,0,.54)*48>j;
+     const panel=forms.children[j*2],fit=smooth((progress(13,0,.54)*51-j)/4);
+     const a=j*tau/48,bend=(1-fit)*1.23;
+     panel.visible=fit>0;panel.rotation.set(bend,a,0,'YXZ');
+     panel.position.copy(radial(a,7.68+.58*sin(bend),-2.28+.58*cos(bend)));
      forms.children[j*2+1].visible=progress(13,.32,.78)*48>j;
    }
    // Respect the sectional visibility of the last three meshes of the central form.
@@ -12977,8 +13387,11 @@ function makeSite(){
      head.rotation.y=Math.atan2(v.x-start.x,v.z-start.z);
      link(beam,start,v,.018)
    }
+   concrete.visible=cone.visible=true;
    if(i===15||i===16){
-     const a=range(.12,.9)*tau*(i===15?1.25:1),r=i===15?5.5:6-3.27*range(0,.52);
+     const a=i===15?.238+range(.12,.91)*(tau-.476):range(.02,.89)*tau*1.42,r=i===15?5.45+.72*sin(a*4):6-3.21*range(.1,.78);
+     if(i===15)vibrate(t);
+     mixer.position.z=-8.07-(i===15?7*(1-range(0,.12)):8*range(.94,1));
      const v=radial(a,r,5.5),root=at(-12,2.58,0);
      const elbow=new V();
      // A symmetric two-link boom with the joint normal to the shoulder-to-tip vector.
@@ -12993,13 +13406,13 @@ function makeSite(){
      const p=i===15?range(.12,.91):range(.01,.94);
      if(i===15)concrete.scale.y=Math.max(.001,p);
      else cone.scale.y=Math.max(.001,p);
-     const y=i===15?-2.28+p*1.16:-1.12+p*(r>3.25?(7.62-r)*1.05/4.37:1.465);
+     const y=updateWet(p,r,a);
      const surface=at(v.x,y,v.z);
      const tip=surface.clone().add(at(0,.42,0));
      link(flow,v,tip,.099);link(delivery,tip,surface,.072);
      slurry.position.copy(surface);slurry.rotation.y=t*33;slurry.scale.setScalar(.94+.1*sin(52*t));
      slurry.visible=delivery.visible=p>0&&p<1&&!slice;
-     drum.rotation.z=t*9;
+     drum.rotation.z=(i-15+t)*9;
    }
    protect.visible=i===17&&t>.13;
    if(i===18){
@@ -13015,21 +13428,29 @@ function makeSite(){
      grout.visible=t>.08;
      const n=Math.floor(range(.62,.94)*40);
      // The highlighted stations show progress, not a specified tightening pattern.
-     anchorGauge.position.copy(radial(tau*(Math.min(n,39)*17%40)/40,2.37,.548));
-     anchorGauge.visible=t>.6&&t<.95;
+     anchorGauge.position.set(2.37,.579,0);
+     anchorGauge.visible=t>.459;
      nuts.children.forEach((o,k)=>o.material=(k*33%40)<n?chrome:steel)
    }else if(i>22)nuts.children.forEach(o=>o.material=chrome);
    // Scrubbing past a blade operation must also restore the seated transforms.
    for(const blade of bladesInJig)blade.position.set(0,0,0);
    if(i>=26&&i<=29){
-     const unhook=range(.88,1)*3;
+     const unhook=i===26?range(.88,1)*3:3*(1-range(.19,.245)+range(.925,1));
      let a,b;
      if(i===26){
        wheel.position.y+=3.9*(1-range(.05,.76));
        a=wheel.position.clone().add(at(-1.25,.46,0));b=wheel.position.clone().add(at(1.25,.46,0));
      }else{
        const blade=bladesInJig[i-27];
-       blade.position.set(0,3.5*(1-range(.4,.84)),2.7*(1-range(.04,.39)));
+       const k=i-27,{cart,runningGear}=hauls[k],out=k===2?-5.48:5.48;
+       const advance=k===0?6:4.8;
+       const approach=advance*(1-range(.012,.211)),lift=range(.245,.41);
+       const cross=range(.422,.653),settle=range(.62,.832);
+       const run=3.61+approach+advance*range(.429,.78);
+       cart.position.set(-out*cos(cart.rotation.y)+run*sin(cart.rotation.y),.06,35+out*sin(cart.rotation.y)+run*cos(cart.rotation.y));
+       runningGear.forEach(roll=>roll(run));
+       blade.position.set(out*(1-cross),3.61+approach-3.61*range(.795,.908),-.5+2.81*lift-2.31*settle);
+       phaseNote=t<.22?'받침 운반차 진입':t<.43?'두 인양점으로 들어 올리기':t<.8?'운반차 후퇴 · 지상 받침 정렬':t<.92?'베어링에 뿌리 밀착':'인양구 회수';
        // Place the sling contact on the local upper surface at each lifting station.
        const pos=y=>{
          let high=at(0,0,-Infinity);
@@ -13057,10 +13478,10 @@ function makeSite(){
 
  ready=true;
 }
-function duration(){return i===4?18:[21,30,31].includes(i)?14:[15,16,23,24,25,34].includes(i)?11:8}
+function duration(){return i===20?20:[5,8,27,28,29].includes(i)?12:i===4?18:[21,23,24,30,31].includes(i)?14:[15,16,25,34].includes(i)?11:8}
 function pose(){
  const p=smooth(time/.74);
- for(const [g,n,last] of groups)g.visible=i>=n&&i<=last;
+ for(const [g,n,last] of groups)g.visible=i>=n&&i<=last&&!(i===22&&g.name==='타워 보조 크레인');
  if(slice)cover.forEach(g=>g.visible=false);
  sitePhase.value=slice?-1:i>=3&&i<=33?1:0;
  for(const [f,w] of slices){f.visible=!slice;w.visible=slice}
@@ -13072,6 +13493,102 @@ function pose(){
  updateCue();
  const note=i===34&&!weather.omega?'로터 정지 · 바람 설정 확인':phaseNote||cues[i][cueIndex()];if(!slice&&ui('buildLabel').textContent!==note)ui('buildLabel').textContent=note;
 }
+// Each shot is evaluated from stage time, never from the previous frame.
+// An orbit gesture owns the camera until the user explicitly resumes the tour.
+let film=!reduced;
+const lens=ui('bFilm');
+function setFilm(on){
+ film=on;lens.setAttribute('aria-pressed',String(on));
+ lens.textContent=on?'자동 시점':'수동 시점';
+ lens.title=on?'자동 카메라 끄기':'공정에 맞춰 카메라 이동';
+}
+setFilm(film);
+nav.addEventListener('start',()=>{if(film)setFilm(false);if(detail)resetDetail(false)});
+function shot(force=false){
+ if(!film||slice||detail||machineView)return false;
+ const t=time,k=smooth(t),p=(a,b)=>smooth((t-a)/(b-a)),lerp=THREE.MathUtils.lerp;
+ let target,r,a,e;
+ const frame=(x,y,z,size,az,el)=>{target=at(x,y,z);r=size;a=az;e=el};
+ const glide=(from,to,u=k)=>frame(...from.map((v,j)=>lerp(v,to[j],u)));
+ switch(i){
+  case 0:glide([0,7,0,21,.52,.52],[0,10,0,9.2,1.15,.21]);break;
+  case 1:glide([0,2,0,5.56,.66,.32],[1,.65,1.08,2.78,1.24,.4]);break;
+  case 2:
+    if(t<.54)glide([0,0,0,12,.54,.95],[-2,0,1,10,.28,.85],p(0,.54));
+    else glide([-5.6,.94,4.1,1.49,.28,.288],[-5.57,.9,4,1.23,-.21,.273],p(.54,1));
+    break;
+  case 3:frame(-17.5,1,-16+36*p(.04,.96),9.4-3.6*k,.94-.58*k,.44-.22*k);break;
+  case 4:{
+    const pass=Math.floor(t*3),b=focusPoint;
+    if(!pass)frame(-10.7,1.69,-2.63,8.47,.87+.29*p(0,.334),.454);
+    else if(pass===1)frame(-7.5+.27*(b.x+7.5),1.87+.46*(b.y-1.87),b.z*.54,4.9,1.17,.327);
+    else frame(-12.2,2.07,-5.41,5.21-.66*p(.68,1),2.28,.365);
+    break
+  }
+  case 5:
+    if(t<.69)frame(hauler.truck.position.x+1.25,1.49,-6.39,6.51-1.23*p(.15,.42),.28+.44*p(.2,.69),.32);
+    else glide([1,0,-1,11,2.49,.75],[1,-1.38,-6.76,5.14,2.82,.94],p(.69,1));
+    break;
+  case 6:case 7:glide([0,-1,0,11.8,1,.66],[0,-1.5,0,9.78,.56,.89]);break;
+  case 8:
+    if(t<.767)glide([0,-1.39,0,10.5,.21,.74],[0,-1.48,2.1,7.84,-.42,1.07],p(.01,.767));
+    else frame(0,-1.58,6.97,1.18,2.26+.19*p(.767,1),.876);
+    break;
+  case 9:glide([-4.75,4.95,0,12.4,.52,.34],[0,1.71,0,6.66,.84,.61]);break;
+  case 10:case 11:glide([0,-.28,-1,8.54,2.09,.81],[-.35,-.58,-2.35,5.54,2.71,1.02]);break;
+  case 12:case 13:case 14:glide([0,-.48,0,10.65,.26,.78],[0,-.73,0,i===14?5.55:10.04,.73,.55]);break;
+  case 15:
+    if(t<.62)glide([-5,3.67,-1,13.84,.553,.41],[-3,2.1,0,11.1,.28,.68],p(0,.62));
+    else frame(0,.27,5.96,1.87,1.65+.51*p(.62,1),.29);
+    break;
+  case 16:glide([-1,2,0,11.6,.72,.826],[0,.47,0,6.21,.19,.751]);break;
+  case 17:case 18:case 19:glide([0,0,0,10.71,1.43,.59],[0,0,0,9.42,.96,.85]);break;
+  case 20:
+    if(t<.438)glide([-103,3.1,-15,13.28,.54,.39],[-105,3.95,-14.91,6.8,.32,.27],p(.02,.426));
+    else if(t<.856)frame(-53+34*p(.45,.708),24+15*p(.44,.72),-11,61,.37-.18*p(.447,.816),.26);
+    else frame(-8,5,0,16.34,1.199,.343);
+    break;
+  case 21:frame(-6+6*p(.52,.77),6+6*p(.082,.52),-1,17.48-.92*k,1.37-.62*k,.32);break;
+  case 22:
+    if(t<.46)glide([1,1,0,4.25,.98,.476],[1,1,0,3.46,1.22,.376],p(0,.46));
+    else glide([2.674,.861,0,1.19,2.35,.26],[2.674,.87,0,1.014,2.72,.193],p(.46,1));
+    break;
+  case 23:case 24:case 25:{
+    const lift=lifts.find(q=>q.n===i),o=lift.g.position;
+    const middle=lift.g.localToWorld(at(0,lift.h*.45,0));
+    frame(middle.x,middle.y,middle.z,(i===25?8:16.5)+4*sin(pi*t),i===25?-.31+.52*k:-1.16+1.37*p(.21,.73),.34-.08*k);
+    break
+  }
+  case 26:glide([0,6,35,7.75,.62,.41],[0,4,35,4.96,1.16,.16]);break;
+  case 27:case 28:case 29:{
+    const dir=(i-27)*tau/3,off=i===29?-5.48:5.48,d=16+4.8*(1-p(.014,.211)),ac=off*(1-p(.422,.653));
+    if(t<.735)frame(d*sin(dir)-ac*cos(dir),3.8,35+d*cos(dir)+ac*sin(dir),20.6,dir+(i===28?-1.47:1.22)+.31*p(0,.73),.457);
+    else frame(2.95*sin(dir),4,35+2.95*cos(dir),4.93,dir+(i===28?-1.326:1.326),.27);
+    break
+  }
+  case 30:frame(0,6+16*p(.074,.68),38,44,1.2-.73*k,.77-.53*k);break;
+  case 31:
+    if(t<.703)frame(0,wheel.position.y-7,wheel.position.z,44,.416+.588*p(0,.705),.16);
+    else frame(0,HUB_Y,HUB_Z+(wheel.position.z-HUB_Z)*.54,10.6-3*p(.695,.94),1.381,.205);
+    break;
+  case 32:
+    if(t<.34)frame(-3,1.86,-8.21,6.524,-.67,.64);
+    else frame(0,31,0,44,.521-.31*p(.34,1),.169);
+    break;
+  case 33:glide([-4.83,1.51,-6.27,2.24,-.98,.29],[-5,1.49,-6.46,1.91,-.37,.145]);break;
+  case 34:frame(0,46,0,58,.759-1.04*k,.28-.174*k);break;
+  default:return false
+ }
+ const distance=r*(stage.clientHeight<400?3.79:3.22)/Math.min(1,cam.aspect*1.09);
+ nav.target.copy(target);
+ cam.position.copy(target).addScaledVector(at(sin(a)*cos(e),sin(e),cos(a)*cos(e)),distance);
+ if(force||light.target.position.distanceToSquared(target)>4||Math.abs(light.shadow.camera.right-Math.max(15,r*1.85))>2)pointSun(target,r);
+ return true
+}
+lens.onclick=()=>{
+ setFilm(!film);
+ if(film){resetDetail(false);slice=false;buttons();pose();fit()}
+};
 function fit(){
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!w||!h)return;
@@ -13106,6 +13623,7 @@ function fit(){
  }
  const dist=r*(h<400?3.83:3.16)/Math.min(cam.aspect*(i>=32?1.36:1),1);
  nav.enableDamping=false;nav.update();nav.enableDamping=true;
+ if(shot(true)){nav.update();guardView(true);return}
  pointSun(at(...t),r);nav.target.set(...t);cam.position.copy(nav.target).add(at(sin(a)*cos(e),sin(e),cos(a)*cos(e)).multiplyScalar(dist));nav.update();
 }
 function buttons(){
@@ -13149,6 +13667,7 @@ function open(){
  if(dialog.open||walk.active||incident||iso.active||ropeOn)return;
  closeMenus();resetTouches();moveKeys={};pressedPointers.clear();syncKeyState();cancelWheelZoom();stopOrbitInertia();camTween=null;
  if(!ready)makeSite();
+ setFilm(!reduced);
  oldShadows=renderer.shadowMap.enabled;renderer.shadowMap.enabled=true;
 
  stage.prepend(renderer.domElement);dialog.showModal();slice=false;
@@ -13178,7 +13697,7 @@ function frame(dt){
      if(time>=1){if(i===steps.length-1){running=false;paused=true;buttons()}else setStep(i+1)}
    }
  }
- pose();trackFocus();nav.update();guardView(true);
+ pose();if(!shot())trackFocus();nav.update();guardView(true);
  const symbol=time>=1?'↺':paused?'▶':'Ⅱ';
  if(freeze.textContent!==symbol){
    freeze.textContent=symbol;freeze.setAttribute('aria-label',time>=1?'현재 작업 다시 보기':paused?'현재 작업 계속 보기':'현재 작업 일시정지')
@@ -13216,7 +13735,7 @@ dialog.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setStep(i+(e.key==='ArrowLeft'?-1:1))}
 });
 ui('bSlice').onclick=()=>{resetDetail(false);slice=!slice;if(slice&&running){paused=true;running=false}buttons();pose();fit()};
-ui('bFit').onclick=()=>{resetDetail(false);fit()};ui('bPlay').onclick=toggle;
+ui('bFit').onclick=()=>{resetDetail(false);setFilm(false);fit()};ui('bPlay').onclick=toggle;
 ui('bPrev').onclick=()=>setStep(i-1);ui('bNext').onclick=()=>setStep(i+1);
 ui('bRepeat').onclick=repeatStage;
 ui('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;ui('bSpeed').textContent=speed+'×'};

@@ -155,6 +155,31 @@ with sync_playwright() as w:
      check(final[0]>pass[0]&&final[0]<8000,'local cut');
      pose(4,.12);check(profileCheck()[1]===pass[1],'rewind');
      pose(4,1);check(profileCheck()[1]===final[1],'repeat');
+     // Transport and camera regressions. Evaluate from a seek, not from prior frames.
+     const cargo='world.getObjectByName("적재함 토사")';
+     check(pose(5,.28,cargo+'.visible')&&!pose(5,.59,cargo+'.visible'),'dumped soil returns');
+     const truck='hauler.truck.position.x';
+     check(pose(5,0,truck)>pose(5,.3,truck)+10,'no earth transport');
+     check(pose(4,1,cargo+'.visible')&&Math.abs(pose(4,1,'hauler.capacity')-release[2])<1e-6,'bed reload');
+     check(pose(20,.27,'mainDeck.children.find(g=>g.children.some(c=>c.isInstancedMesh)).rotation.z')< -1.5,'boom not horizontal');
+     for(const n of [21,23,24]){
+       check(pose(n,0,'carriers.parent.visible&&lifts.find(l=>l.n===i).g.rotation.x>1.56'),'horizontal cargo');
+       check(pose(n,.27,'sample.tension>sample.main&&sample.main>0'),'tower tail load');
+       check(pose(n,.71,'lifts.find(l=>l.n===i).g.rotation.x===0'),'tower not upright');
+     }
+     for(const n of [27,28,29]){
+       const load='wheel.children[i-26].children[0].position';
+       check(pose(n,.21,load+'.z')<0&&pose(n,.42,load+'.z')>2,'blade lift');
+       check(pose(n,.68,'Math.abs('+load+'.x)')<.0001&&pose(n,1,load+'.length()')===0,'blade alignment');
+     }
+     const wet='world.getObjectByName("호스별 타설면").geometry.attributes.position';
+     check(pose(15,.5,wet+'.getY(20*43+30)-'+wet+'.getY(68*43+30)')>.79,'slab fills uniformly');
+     for(const n of [2,4,8,15,20,22,23,24,25,31,33,34]){
+       const lens='(shot(true),nav.update(),cam.position.toArray())';
+       const a=pose(n,.17,lens),b=pose(n,.86,lens),again=pose(n,.17,lens);
+       check(a.every((x,j)=>Number.isFinite(x)&&Math.abs(x-again[j])<1e-4),'shot rewind '+n);
+       check(a.some((x,j)=>Math.abs(x-b[j])>.1),'camera stuck '+n);
+     }
      let response=[],peakSway=0;
      for(const n of [21,23,24,25,30,31]){
        let prev=0;
