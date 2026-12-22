@@ -1062,6 +1062,24 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
  #build .bRow+.bRow{margin-top:4px}
 }
 @media(max-width:365px),(max-height:400px){#build .bRow span{display:none}#buildBadge{display:none}#build .bRow+.bRow button{padding:3px 6px}#build .bHead{font-size:13px}}
+#siteStage{container-type:inline-size}
+#buildTools{max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:end}
+#build #bScreen{background:#a5f2e5;color:#102934;border-color:#a5f2e5}
+#build.cinema #buildLayout{display:block}
+#build.cinema #siteStage{width:100%;height:100%;height:100dvh}
+#build.cinema #buildPane{display:none}
+#bCinema:not([hidden]){position:absolute;z-index:3;display:flex;align-items:center;gap:6px;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px;border-radius:13px;background:#081d2ed9;max-width:96%;white-space:nowrap}
+#bNow{font-size:13px;font-weight:bold;text-overflow:ellipsis;overflow:hidden}
+#build #bCinema button{padding:5px 10px;flex:none;font-size:12px}
+#build #bBack,#build #bForward{font:700 21px/18px Arial}
+#build.cinema #motionBar{bottom:calc(7px + env(safe-area-inset-bottom))}
+#build.cinema #buildLabel{bottom:calc(49px + env(safe-area-inset-bottom))}
+#siteStage #buildLabel{max-width:96%;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:880px){#buildBadge{display:none}#build #buildTools button{padding:7px;font-size:12px}}
+@container(max-width:550px){#build #buildTools{gap:4px;top:7px;right:7px}#build #buildTools button{padding:7px 6px;font-size:11px}#bNow{font-size:12px}}
+@container(max-width:445px){#build #buildTools{justify-content:center;left:6px;right:6px}#build #buildTools:has(#bFocus:not([hidden])) button{flex:1 0 28%;padding:6px 3px}#build #bFit{padding:5px}#build #buildTools{max-width:calc(100% - 12px)}}
+@container(max-width:353px){#build #bSlice:disabled{display:none}#build #buildTools button{font-size:10px;padding:6px 4px}}
+@media(max-height:540px){#build.cinema #bCinema{bottom:6px;left:8px;transform:none;max-width:48%}#build.cinema #motionBar{left:auto;transform:none;right:8px;width:47%}#build.cinema #buildLabel{bottom:49px}}
 #windChip,#windPanel{color:#effbff;background:#0c2334f5;border:1px solid #8cc9cd78;box-shadow:0 3px 12px #061a3133}
 #windChip{position:fixed;z-index:12;top:calc(var(--top) + 12px);left:176px;border-radius:24px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:40px;padding:5px 13px 5px 6px}
 #airCompass{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#16465a;color:#98fff0;font:700 21px/1 Arial}
@@ -1100,7 +1118,8 @@ body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
  <div id="buildLayout">
   <div id="siteStage"><div id="buildOrbit"></div>
    <div id="buildBadge">육상 풍력 · 중력식 기초</div>
-   <div id="buildTools"><button id="bMachine" aria-pressed="false" hidden>장비 보기</button><button id="bFocus" aria-pressed="false" hidden>버킷 추적</button><button id="bSlice" aria-pressed="false">기초 단면</button><button id="bFit">시점 복원</button></div>
+   <div id="buildTools"><button id="bWide" aria-pressed="false" title="현장 전체 배치 보기">현장 전경</button><button id="bMachine" aria-pressed="false" hidden>장비 보기</button><button id="bFocus" aria-pressed="false" hidden>버킷 추적</button><button id="bSlice" aria-pressed="false">기초 단면</button><button id="bFit">시점 복원</button><button id="bScreen" aria-pressed="false" title="화면 가득 보기 (F)">전체 화면</button></div>
+   <div id="bCinema" hidden><button id="bBack" aria-label="이전 단계">‹</button><span id="bNow"></span><button id="bForward" aria-label="다음 단계">›</button><button id="bTrack" aria-pressed="true">자동 시점</button></div>
    <div id="buildLabel"></div>
    <div id="motionBar"><button id="bFreeze" aria-label="현재 작업 일시정지">Ⅱ</button><input type="range" id="bMotion" min="0" max="1000" step="1" value="0" aria-label="현재 단계의 동작 위치"></div>
   </div>
@@ -8103,7 +8122,7 @@ function frameOverview(){
   controls.update();
 }
 addEventListener('resize',function(){
-  if(buildMode&&buildMode.active){buildMode.fit();return;}resetTouches();if(incident){incidentSize();if(incident.demo)powerFrame(incident.demo.wide);return;}fitOverview();
+  if(buildMode&&buildMode.active){buildMode.stageSize();return;}resetTouches();if(incident){incidentSize();if(incident.demo)powerFrame(incident.demo.wide);return;}fitOverview();
   renderer.setSize(innerWidth,innerHeight);
   if(walk.active){releaseWalkDrag();walkLens();return;}
   if(iso.active)frameIso(true);
@@ -11142,6 +11161,74 @@ function siteTechnician(parent,name,size=.72){
  }
  return {actor,p,grip,stance}
 }
+// Shared etched dials. The local arrow indicates a relative value, never a field reading.
+function dial(g,x,y,z,r){
+ const c=pivot(g,x,y,z);
+ pin(c,0,0,0,r*1.11,r*.51,edge);
+ pin(c,0,0,r*.243,r*1.06,r*.14,chrome);
+ pin(c,0,0,r*.321,r*.952,r*.058,ivory);
+ for(let j=0;j<=36;j++){
+   const a=-2.29+j*4.58/36;
+   block(c,r*sin(a)*.78,r*cos(a)*.78,r*.365,r*(j%4?.015:.036),r*(j%4?.081:.186),r*.02,j>31?red:black).rotation.z=-a
+ }
+ pin(c,0,0,.43*r,.088*r,.081*r,black);mergeStaticMeshes(c,false);
+ const needle=pivot(c,0,0,.404*r);
+ block(needle,0,r*.296,0,r*.065,r*.848,.036*r,red);return needle
+}
+function panelPaint(hex,roughness=.39){
+ const m=color(hex,.28);m.roughness=roughness;m.onBeforeCompile=paint.onBeforeCompile;m.customProgramCacheKey=paint.customProgramCacheKey;return m
+}
+function tensionKit(pumpSet){
+ const skid=pivot(pumpSet,.786,.346,2.759);skid.name='유압 펌프와 보호 프레임';
+ const pack=group(skid);
+ // Rounded reservoir, sight glass, filter and two guards around the pump motor.
+ coach(pack,[[.035,-.258,.26,.165,.036],[.059,-.274,.27,.183,.037],[.191,-.274,.27,.183,.037],[.211,-.264,.264,.176,.035]],edge);
+ block(pack,0,.224,0,.556,.028,.375,paint);
+ for(const s of [-1,1]){
+   tube([[s*.234,.03,-.194],[s*.278,.07,-.194],[s*.278,.522,-.194],[s*.278,.573,-.152],[s*.278,.573,.152],[s*.278,.522,.194],[s*.278,.07,.194],[s*.234,.03,.194]],.016,edge,pack);
+   strut(pack,[-.245,.029,s*.194],[.245,.029,s*.194],.016,steel);
+   for(const k of [-1,1]){
+     block(pack,.209*s,.017,k*.152,.087,.034,.084,tire);
+     for(const x of [.104,.227])cyl(.009,.009,.013,chrome,x*s,.244,.154*k,pack,6)
+   }
+ }
+ strut(pack,[-.278,.57,0],[.278,.57,0],.019,chrome);strut(pack,[-.15,.57,0],[.15,.57,0],.026,black);
+ for(const [r,y,h,m] of [[.127,.256,.032,chrome],[.105,.362,.18,steel],[.116,.466,.03,edge],[.105,.498,.033,black]])
+    cyl(r,r,h,m,.097,y,0,pack,36);
+ repeat(22,a=>block(pack,.097+.104*sin(a),.361,.104*cos(a),.009,.155,.019,chrome).rotation.y=a);
+ block(pack,-.145,.283,0,.161,.079,.229,chrome);
+ for(const s of [-1,1]){
+   pin(pack,-.14,.292,.12*s,.023,.078,s>0?red:black);
+   strut(pack,[-.214,.284,.067*s],[-.31,.284,.067*s],.022,chrome);
+   strut(pack,[-.259,.284,.067*s],[-.285,.284,.067*s],.027,s>0?red:blue)
+ }
+ strut(pack,[-.131,.304,.038],[-.131,.427,.038],.021,chrome);
+ sidePlate(pack,.084,.126,.185,.264,.063,1,'HYD');
+ block(pack,-.18,.126,.189,.044,.109,.016,chrome);block(pack,-.18,.126,.201,.025,.083,.009,gold);
+ mergeStaticMeshes(pack,false);
+ const meter=pivot(skid,-.131,.415,.065);meter.rotation.x=-.31;meter.rotation.y=-.42;
+ const needle=dial(meter,0,0,0,.079);
+ // Open inspection window over the working nut. Body occupies the stud centre.
+ const jack=pivot(pumpSet,0,.45,2.37);jack.name='기초 앵커 유압 인장기';
+ for(const [y,r,R,h,m] of [[.006,.132,.132,.012,edge],[.174,.124,.13,.034,steel],[.213,.135,.135,.046,paint],[.279,.132,.132,.087,gold],[.335,.135,.135,.024,edge],[.354,.112,.119,.018,chrome]]){
+   if(y<.01){ring(jack,.12,y,.009,steel);continue}
+   cyl(r,R,h,m,0,y,0,jack,40)
+ }
+ mesh(new THREE.CylinderGeometry(.117,.126,.15,42,1,true,.84,tau-1.68),edge,0,.084,0,jack);
+ for(const y of [.205,.238,.3,.318])ring(jack,.133,y,.003,steel);
+ for(const s of [-1,1]){
+   strut(jack,[s*.113,.267,.065],[s*.222,.267,.065],.023,chrome);
+   strut(jack,[s*.169,.267,.065],[s*.196,.267,.065],.028,s>0?red:blue);
+   tube([[s*.216,.717,2.435],[s*.296,.681,2.478],[s*.314,.419,2.537],[.242+.097*s,.372,2.604+.304*s],[.448,.429,2.759+.14*s],[.473,.63,2.759+.067*s]],.013,black,pumpSet);
+ }
+ const ram=pivot(jack,0,.36,0);
+ cyl(.084,.089,.093,chrome,0,.019,0,ram);cyl(.098,.098,.045,edge,0,.083,0,ram,12);
+ cyl(.058,.061,.054,steel,0,.103,0,ram,6);
+ return t=>{
+   const load=smooth((t-.57)/.23)-smooth((t-.89)/.1);
+   needle.rotation.z=2.01-3.73*load;ram.position.y=.36+.019*load
+ }
+}
 function pitCrew(){
  // Assemble a representative tie at an actual intersection of the two bars.
  const bench=mark(8,8),tie=siteTechnician(bench,'철근 결속');
@@ -11161,14 +11248,7 @@ function pitCrew(){
  // A surveyor follows the sight line and checks the handheld field controller.
  // One jack remains seated on the near stud. The other stations are a progress overlay.
  const pumpSet=mark(22,22);pumpSet.rotation.y=pi/2;
- block(pumpSet,.827,.49,2.852,.39,.28,.36,edge);
- block(pumpSet,.827,.66,2.852,.34,.076,.32,paint);
- for(const sign of [-1,1])tube([[.693,.65,2.852+sign*.055],[.54,.443,2.84+sign*.046],[.36,.416,2.55+sign*.065],[.124,.786,2.37+sign*.034]],.018,tire,pumpSet);
- const monitor=pivot(pumpSet,0,.811,2.548);monitor.rotation.x=-.41;
- pin(monitor,0,0,0,.092,.031,steel);pin(monitor,0,0,.019,.078,.01,white);
- const needle=pivot(monitor,0,0,.027);block(needle,0,.033,0,.009,.067,.006,red);
- for(const j of [-1,1])strut(pumpSet,[j*.098,.775,2.37],[j*.125,.827,2.491],.024,chrome);
- strut(pumpSet,[-.125,.827,2.491],[.125,.827,2.491],.023,black);
+ const tension=tensionKit(pumpSet);
  return t=>{
    binding.visible=i>8||i===8&&t>.785;
    if(i===8){
@@ -11182,7 +11262,7 @@ function pitCrew(){
    }
    if(i===22){
      pumpSet.visible=t>.459;
-     needle.rotation.z=1.91-3.36*smooth((t-.57)/.23)+2.69*smooth((t-.89)/.1);
+     tension(t);
    }
  }
 }
@@ -12049,7 +12129,7 @@ function coach(g,levels,m){
 }
 function siteWheel(g,x,z,r,width,heavy){
  const s=Math.sign(z),w=pivot(g,x,r,z),u=width/2;
- const rubber=color(0x282825),alloy=heavy?paint:chrome;
+ const rubber=panelPaint(0x272725,.88),alloy=heavy?paint:chrome;
  const profile=[[.5,-.85],[.61,-1],[.8,-1],[.91,-.86],[.948,-.64],[.948,.64],[.91,.86],[.8,1],[.63,1],[.56,.95],[.52,.86],[.5,.76]];
  mesh(new THREE.LatheGeometry(profile.map(([a,b])=>new THREE.Vector2(r*a,u*b)),40),rubber,0,0,0,w).rotation.x=pi/2;
  const n=heavy?22:38;
@@ -12073,7 +12153,7 @@ function siteWheel(g,x,z,r,width,heavy){
 function siteChassis(parent,x,z,dir,cabColor){
  const truck=pivot(parent,x,0,z),frame=group(truck),wheels=[];
  truck.rotation.y=dir*pi/2;
- const cab=color(cabColor,.23),trim=orange,glass=pane;
+ const cab=panelPaint(cabColor),trim=orange,glass=pane;
  assembleCab(truck,frame,wheels,cab,trim,glass);return wheels
 }
 function assembleCab(truck,frame,wheels,cab,trim,glass){
@@ -12413,21 +12493,82 @@ function earthworks(site){
 }
 // Low-bed transporters share a suspension datum. Each axle set carries a
 // visible hub so wheel rotation follows the distance actually travelled.
-function bogie(parent,x,z,width=2.64){
- const g=pivot(parent,x,0,z),spinners=[];
- block(g,0,.787,0,width,.206,2.98,steel);
- for(const side of [-1,1]){
-   for(let j=-1;j<=1;j++){
-     const w=pivot(g,side*(width*.5-.216),.362,.96*j);spinners.push(w);
-     cyl(.362,.362,.416,black,0,0,0,w,24).rotation.z=pi/2;
-     cyl(.207,.207,.066,chrome,.202*side,0,0,w,18).rotation.z=pi/2;
-     block(w,.237*side,0,0,.041,.238,.055,edge);
-     mergeStaticMeshes(w,false)
-   }
-   for(let j=0;j<6;j++)block(g,width*.502*side,.791,-1.24+.493*j,.037,.147,.457,j%2?ivory:signalRed)
+// Share geometry across all transporter axles. Only the rims turn.
+const axleCatalog=new Map();
+function transportWheel(g,x,y,z,r,width){
+ const mount=pivot(g,x,y,z),s=Math.sign(x),key=[r,width,s].join('/');
+ if(!axleCatalog.has(key)){
+   const rim=siteWheel(new THREE.Group(),0,s*width,r,width,false);
+   rim.position.set(0,0,0);axleCatalog.set(key,rim)
  }
- footShadow(g,width+1,4.3);
+ const hub=axleCatalog.get(key).clone();hub.rotation.y=pi/2;mount.add(hub);return mount
+}
+function bogie(parent,x,z,width=2.64){
+ const g=pivot(parent,x,0,z),frame=group(g),spinners=[];
+ for(const s of [-1,1]){
+   block(frame,.33*s,.67,0,.21,.389,2.913,edge);
+   for(let j=-1;j<=1;j++){
+     const a=s*(width*.5-.268),p=.96*j;
+     spinners.push(transportWheel(g,a,.362,p,.362,.392));
+     pin(frame,.665*s,.328,p,.103,.401,edge).rotation.y=pi/2;
+     cyl(.119,.089,.358,chrome,.649*s,.486,p,frame,16);
+     cyl(.152,.131,.17,paint,.649*s,.604,p,frame,16);
+     strut(frame,[s*.719,.306,p],[s*.413,.521,p+.183],.068,steel);
+     block(frame,a,.775,p,.499,.052,.818,black);
+     block(frame,s*width*.488,.851,p,.055,.11,.28,ivory);
+     for(const k of [-1,1])block(frame,s*width*.489,.851,p+k*.316,.055,.11,.241,signalRed)
+   }
+   block(frame,width*.478*s,.843,0,.099,.119,2.922,edge)
+ }
+ for(const p of [-1.423,1.423]){
+   block(frame,0,.748,p,2.614,.259,.116,paint);
+   for(const s of [-1,1]){
+     pin(frame,s*1.022,.756,p*1.052,.066,.067,signalRed);
+     pin(frame,s*.866,.756,p*1.052,.052,.068,ivory)
+   }
+ }
+ block(frame,0,.871,0,2.512,.055,2.951,steel);
+ mergeStaticMeshes(frame,false);footShadow(g,width+1,4.3);
  return distance=>spinners.forEach(w=>w.rotation.x=distance/.362)
+}
+function craneCarrier(mobileCrane){
+ siteChassis(mobileCrane,0,-.413,1,0xe4a02d);
+ const platform=group(mobileCrane);
+ block(platform,0,1.122,-.242,2.54,.146,5.143,steel);
+ for(const s of [-1,1]){
+   for(const z of [-2.05,1.12]){
+     block(platform,s*1.735,.986,z,1.714,.281,.317,paint);
+     block(platform,s*2.459,.984,z,.816,.19,.209,steel);
+     cyl(.081,.085,.92,chrome,2.87*s,.575,z,platform);
+     cyl(.137,.137,.578,paint,2.87*s,.944,z,platform,24);
+     cyl(.19,.21,.079,steel,2.87*s,.188,z,platform);
+     block(platform,2.87*s,.075,z,.78,.15,.78,edge);
+     for(let k=0;k<4;k++)block(platform,(1.408+.224*k)*s,.988,z+.161,.056,.233,.012,black).rotation.z=-.411;
+     tube([[s*2.87,1.217,z],[s*2.681,1.311,z],[s*2.283,1.161,z],[s*1.157,1.232,z]],.023,tire,platform)
+   }
+ }
+ mergeStaticMeshes(platform,false);footShadow(mobileCrane,5.18,8.57);
+ const turn=group(mobileCrane);
+ cyl(1.111,1.128,.403,edge,0,1.431,0,turn,48);
+ for(let k=0;k<3;k++)ring(turn,1.116,1.382+k*.115,.023,chrome);
+ repeat(36,a=>{const v=radial(a,1.011,1.652);cyl(.043,.043,.078,steel,v.x,v.y,v.z,turn,6)});
+ for(let j=0;j<4;j++)coach(turn,[[1.598+j*.231,-1.949,-.709,.964,.225],[1.799+j*.231,-1.95,-.687,.976,.257]],j===0?edge:paint);
+ for(const s of [-1,1]){
+   forged(turn,[[-.92,1.593],[.803,1.593],[.462,2.277],[-.028,2.548],[-.665,2.119]],s*.372,.151,paint);
+   pin(turn,0,2.05,.487*s,.238,.12,steel);
+   pin(turn,0,2.05,.56*s,.139,.041,chrome);
+   sidePlate(turn,-1.376,2.174,.99*s,.93,.188,s,'LIFT')
+ }
+ const op=pivot(turn,.225,1.589,-1.106);op.rotation.y=pi;
+ coach(op,[[0,-.926,.726,.484,.095],[.444,-.94,.735,.487,.091]],paint);
+ coach(op,[[.439,-.933,.73,.476,.094],[1.526,-.625,.695,.458,.086]],pane);
+ coach(op,[[1.503,-.689,.746,.517,.097],[1.611,-.62,.702,.486,.09]],paint);
+ for(const s of [-1,1]){
+   strut(op,[-.911,.412,s*.423],[-.609,1.513,s*.417],.043,edge);
+   for(const x of [.29,.675])strut(op,[x,.441,s*.446],[x,1.515,s*.441],.038,edge);
+   block(op,-.098,.728,s*.488,.65,.038,.043,black)
+ }
+ mergeStaticMeshes(turn,false);return turn
 }
 function boomDelivery(boom,deck,stays,feeds,hooks,spread,cables){
  const yard=mark(20,20),count=17,len=90/count;
@@ -12438,31 +12579,50 @@ function boomDelivery(boom,deck,stays,feeds,hooks,spread,cables){
  const last=plant('bay',yard);last.scale.y=len/5.2;
  for(const d of [10,24,38,52,66,80,88]){
    const p=origin.clone().addScaledVector(out,d);
-   block(supports,p.x,1.105,p.z,.42,2.09,2.84,edge);
-   block(supports,p.x,2.183,p.z,.62,.065,2.99,gold)
+   const trestle=pivot(supports,p.x,.06,p.z);
+   for(const s of [-1,1]){
+     block(trestle,0,.06,s*1.118,.83,.12,.331,edge);
+     for(const side of [-1,1]){
+       strut(trestle,[side*.282,.09,s*1.116],[side*.198,2.016,s*.968],.084,steel);
+       strut(trestle,[side*.282,.09,s*1.116],[side*.198,2.016,-s*.968],.046,edge)
+     }
+   }
+   block(trestle,0,2.037,0,.62,.159,2.99,paint);
+   block(trestle,0,2.136,0,.59,.04,2.84,tire);mergeStaticMeshes(trestle,false)
  }
  const cart=group(yard);cart.rotation.y=pi/2;
- const wheels=[-1.36,1.36].map(z=>bogie(cart,0,z));
+ const wheels=[-1.502,1.502].map(z=>bogie(cart,0,z));
  block(cart,0,.971,0,2.46,.171,5.68,paint);
  for(const z of [-1.62,1.62])block(cart,0,1.132,z,2.37,.151,.57,sand);
  // Assembly truck is offset from the main boom's ground line.
- const knuckle=pivot(yard,seat.x+6.7,.06,-17.19);
- block(knuckle,0,.91,0,6.46,.46,2.18,paint);
- for(const side of [-1,1]){
-   for(const x of [-2.33,-1.34,1.97])pin(knuckle,x,.501,side*1,.501,.376,tire);
-   for(const x of [-1.83,1.45]){
-     block(knuckle,x,.87,side*1.436,.24,.21,1.26,steel);
-     cyl(.128,.129,.85,chrome,x,.425,side*1.92,knuckle)
+ const knuckle=pivot(yard,seat.x+7.71,.06,-18.321);
+ knuckle.name='붐 조립용 이동식 크레인';
+ const turret=craneCarrier(knuckle),base=knuckle.position.clone().add(at(0,2.05,0));
+ const ramEnd=pivot(turret,1.164,1.631,0),rodEnd=pivot(turret,0,0,0);
+ const actuate=hydraulic(yard,ramEnd,rodEnd,.107,2.606);
+ const links=[paint,steel,edge,steel].map((m,j)=>{
+   const g=group(yard),r=.369-.057*j;
+   block(g,0,0,0,1,2*r,1.61*r,m);
+   block(g,.48,0,0,.054,2*r+.101,1.65*r+.09,j?paint:edge);
+   for(const s of [-1,1]){
+     block(g,.002,s*r,0,1,.021,r*1.71,m);
+     for(const k of [-1,0,1])pin(g,.48,k*r*.69,s*(.826*r+.051),.021,.067,chrome)
    }
+   mergeStaticMeshes(g,false);return g
+ });
+ const line=bar(yard,Y,Y,.037,black),topLine=bar(yard,Y,Y,.029,steel),crown=group(yard);
+ for(const s of [-1,1]){
+   pin(crown,0,0,.087*s,.238,.111,edge);
+   pin(crown,0,0,.183*s,.196,.074,paint);
+   pin(crown,0,0,.231*s,.087,.047,chrome)
  }
- block(knuckle,2.167,1.86,0,1.87,1.429,2.28,paint);
- block(knuckle,2.167,2.07,0,1.909,.638,2.296,pane);
- block(knuckle,-.515,1.65,0,2.62,1.118,2.42,paint);
- block(knuckle,-.513,2.374,-.79,1.45,.796,.81,pane);
- const base=knuckle.position.clone().add(at(-.54,2.21,0));
- const links=[paint,steel,edge].map(m=>bar(yard,Y,Y,.23,m)),line=bar(yard,Y,Y,.037,black);
+ mergeStaticMeshes(crown,false);
  const sling=Array.from({length:4},()=>bar(yard,Y,Y,.044,orange));
- const grab=mesh(new THREE.TorusGeometry(.18,.047,8,18),steel,0,0,0,yard);
+ const grab=group(yard);
+ tube([[0,.174,0],[-.086,.016,0],[-.116,-.099,0],[.055,-.148,0],[.138,-.04,0]],.054,steel,grab);
+ cyl(.091,.074,.19,chrome,0,.191,0,grab);pin(grab,0,.39,0,.177,.217,edge);
+ for(const s of [-1,1])pin(grab,0,.389,s*.139,.135,.068,paint);
+ mergeStaticMeshes(grab,false);
  return (t,finalYaw,finalPitch)=>{
    const f=(a,b)=>smooth((t-a)/(b-a));
    const joined=t>=.407,raise=f(.447,.689),slew=f(.667,.882);
@@ -12488,7 +12648,17 @@ function boomDelivery(boom,deck,stays,feeds,hooks,spread,cables){
    const hook=mid.clone().add(at(0,3.3+3.6*(1-f(.062,.115)+f(.407,.467)),-5*f(.46,.527)));
    grab.position.copy(hook);
    const tip=hook.clone().add(at(0,3.46+2*f(.218,.35),0));
-   links.forEach((o,j)=>link(o,base.clone().lerp(tip,j/3),base.clone().lerp(tip,(j+1)/3),.281-j*.07));
+   const ray=tip.clone().sub(base),length=ray.length(),pitch=Math.asin(ray.y/length),azimuth=-Math.atan2(ray.z,ray.x);
+   turret.rotation.y=azimuth;
+   const along=ray.clone().normalize(),normal=at(-sin(pitch)*cos(azimuth),cos(pitch),sin(pitch)*sin(azimuth));
+   links.forEach((o,j)=>{
+     o.rotation.set(0,azimuth,pitch,'YXZ');
+     const front=5.23+(length-5.23)*j/3,back=j?front-(length-5.23)/3-.14:0;
+     o.scale.x=front-back;o.position.copy(base).addScaledVector(along,(front+back)*.5)
+   });
+   crown.position.copy(tip);crown.rotation.y=azimuth;
+   rodEnd.position.set(4.69*cos(pitch)+.236*sin(pitch),2.05+4.69*sin(pitch)-.236*cos(pitch),0);actuate();
+   link(topLine,base.clone().addScaledVector(normal,.548).addScaledVector(along,-.36),tip.clone().addScaledVector(normal,.237),.026);
    link(line,tip,hook,.034);
    sling.forEach((o,j)=>{
      const end=hook.clone().addScaledVector(out,j%2?1.53:-1.53)
@@ -12595,7 +12765,13 @@ function crawler(first,last,x,z,aux){
  tube([[0,.07,0],[-.28,-.31,0],[0,-.56,0],[.275,-.35,0]],.105,black,hooks);
  mergeStaticMeshes(hooks,false);
  const cables=Array.from({length:4},()=>bar(root,Y,Y,.039,edge));
- const spread=group(root),beam=block(spread,0,0,0,1,.25,.34,paint);
+ const spread=group(root),beam=group(spread);
+ block(beam,0,0,0,1,.268,.153,paint);
+ for(const s of [-1,1]){
+    block(beam,0,.141*s,0,1,.039,.353,paint);
+    for(let k=0;k<=12;k++)block(beam,k/12-.5,0,s*.121,.006,.271,.099,steel);
+ }
+ mergeStaticMeshes(beam,false);
  const ends=[-1,1].map(s=>({
   upper:bar(spread,Y,Y,.049,edge),lower:bar(spread,Y,Y,.067,signalRed),
   lug:pin(spread,0,0,0,.159,.37,steel),tip:pin(spread,0,0,0,.15,.29,signalRed)
@@ -13223,8 +13399,18 @@ function paveCrew(){
    strut(post,[side*.24,ground-.079,6.03],[side*.24,ground-.079,9.39],.048,steel)
  }
  block(post,0,.018,9.258,.686,.036,.586,steel);
- block(post,0,.246,9.258,.56,.416,.48,orange);
- tube([[0,.29,9.185],[.33,.126,8.95],[.23,ground+.03,7.37],[.22,ground+.03,6.43],[.24,.325,5.99],[.01,.569,5.812]],.025,black,post);
+ const pack=pivot(post,0,.036,9.258);
+ for(const s of [-1,1]){
+   tube([[s*.277,0,-.206],[s*.277,.368,-.206],[s*.277,.447,-.134],[s*.277,.447,.134],[s*.277,.368,.206],[s*.277,0,.206]],.019,steel,pack);
+   strut(pack,[-.277,0,s*.206],[.277,0,s*.206],.018,steel);
+ }
+ for(let k=0;k<8;k++)pin(pack,-.107,.194,.126-.036*k,.128,.014,edge);
+ pin(pack,-.107,.194,0,.107,.35,chrome);
+ pin(pack,-.107,.194,-.171,.097,.068,orange);
+ block(pack,.13,.193,0,.18,.274,.32,steel);
+ coach(pack,[[.327,-.229,.225,.195,.035],[.41,-.217,.216,.192,.036]],orange);
+ cyl(.053,.053,.033,edge,.083,.422,0,pack);mergeStaticMeshes(pack,false);
+ tube([[-.107,.23,9.053],[.33,.126,8.95],[.23,ground+.03,7.37],[.22,ground+.03,6.43],[.24,.325,5.99],[.01,.569,5.812]],.025,black,post);
  const cable=bar(post,Y,Y,.032,black);
  const line=bar(post,Y,Y,.031,black),probe=bar(post,Y,Y,.055,chrome);
  return t=>{
@@ -13373,8 +13559,13 @@ function makeSite(){
  }
  for(let j=0;j<9;j++){
   const x=-30+j*1.7;
-  block(verge,x,.38,-38,1.63,.64,.65,j%2?ivory:signalRed);
-  block(verge,x,.14,-38,1.67,.22,.89,j%2?ivory:signalRed)
+  const barrier=pivot(verge,x,.06,-38),m=j%2?ivory:signalRed;
+  coach(barrier,[[0,-.816,.816,.383,.061],[.17,-.82,.82,.38,.053],[.274,-.79,.79,.28,.057],[.59,-.762,.762,.148,.042],[.847,-.758,.758,.145,.044]],m);
+  cyl(.083,.083,.038,edge,0,.854,0,barrier,16);
+  for(const s of [-1,1]){
+    block(barrier,s*.56,.729,0,.281,.112,.309,j%2?signalRed:ivory);
+    block(barrier,s*.458,.044,0,.184,.091,.779,black)
+  }
  }
  mergeStaticMeshes(verge,false);cover.push(verge);
 
@@ -13382,12 +13573,22 @@ function makeSite(){
  repeat(3,(a,j)=>{
    bar(mast,radial(a,6,0),at(0,14,0),.034,steel);
    const r=radial(a,1.85,9+j*4);
-   bar(mast,at(0,r.y,0),r,.08,white);bar(mast,r,r.clone().add(at(0,.5,0)),.06,orange);
-   cyl(.3,.24,.18,gold,r.x,r.y+.5,r.z,mast,12);
+   bar(mast,at(0,r.y,0),r,.045,steel);bar(mast,r,r.clone().add(at(0,.5,0)),.06,orange);
+   cyl(.109,.087,.316,ivory,r.x,r.y+.506,r.z,mast,28);
+   for(const f of [.373,.421,.579,.67])cyl(.112,.112,.025,steel,r.x,r.y+f,r.z,mast,32);
+   const armEnd=r.clone().multiplyScalar(.86);armEnd.y=r.y;
+   bar(mast,at(0,r.y-.834,0),armEnd,.024,steel);
+   const cable=armEnd.clone();cable.y-=.077;
+   tube([[0,r.y-.75,0],[r.x*.641,r.y-.318,r.z*.641],cable.toArray(),[r.x,r.y-.113,r.z],[r.x+.1,r.y+.03,r.z],[r.x+.084,r.y+.361,r.z]],.013,edge,mast);
+   repeat(3,(ang,k)=>cyl(.128,.129,.06,chrome,0,r.y-.36*k,0,mast));
+
  });
  const runRig=coreRig();
  const survey=mark(2,3);ring(survey,8.94,.04,.045,white);
- repeat(16,a=>{const v=radial(a,9,.36);cyl(.052,.052,.72,orange,v.x,v.y,v.z,survey);box(.36,.18,.06,white,v.x,.66,v.z,survey)});
+ repeat(16,a=>{const v=radial(a,9,.36);cyl(.052,.052,.72,orange,v.x,v.y,v.z,survey);const target=pivot(survey,v.x,.66,v.z);target.rotation.y=Math.atan2(-6-v.x,4-v.z);
+   block(target,0,0,0,.3,.272,.067,ivory);
+   for(const s of [-1,1])block(target,s*.071,s*.062,.037,.14,.123,.009,red);
+   pin(target,0,0,.045,.059,.034,edge);pin(target,0,0,.065,.038,.016,chrome)});
  repeat(2,(a,j)=>box(19,.016,.04,white,0,.024,0,survey).rotation.y=j*pi/2);
  const pad=mark(3,33);dressSite(pad);
  box(25,.06,112,sand,-21.6,.03,5,pad);box(17,.06,16,sand,11,.03,63,pad);box(134,.06,8,sand,-76,.03,-15,pad);
@@ -13407,10 +13608,17 @@ function makeSite(){
  });
  for(let r=.6;r<7.55;r+=.47)ring(rebar,r,-1.966,.04,steel);
  const cage=mark(9);
+ const threaded=group(cage);
+ const pitchRib=new THREE.TorusGeometry(.046,.0028,4,16).rotateX(pi/2);
+ const ribs=new THREE.InstancedMesh(pitchRib,chrome,40*20);ribs.receiveShadow=true;threaded.add(ribs);
+ repeat(40,(a,k)=>{
+   const p=radial(a,2.37,0);
+   for(let f=0;f<20;f++)ribs.setMatrixAt(20*k+f,new THREE.Matrix4().makeTranslation(p.x,.477+.01*f,p.z));
+ });
  band(cage,2.07,2.54,-1.88,-1.76,steel);
  repeat(40,a=>{
    const v=radial(a,2.37,0);
-   cyl(.046,.046,2.54,gold,v.x,-.60,v.z,cage,10);
+   cyl(.046,.046,2.54,steel,v.x,-.60,v.z,cage,24);
    cyl(.089,.089,.084,steel,v.x,-1.91,v.z,cage,6);
  });
  const jig=mark(9,17);band(jig,2.08,2.55,.42,.52,blue);
@@ -13421,6 +13629,11 @@ function makeSite(){
  }
  const earth=mark(11);ring(earth,6.92,-1.69,.06,mint);bar(earth,at(6.92,-1.69,0),at(9,-1.69,0),.06,mint);
  tube([[-6.92,-1.69,0],[-2.3,-1.69,0],[-1.45,-1.05,0],[-1.45,.62,0]],.055,mint,earth);
+ for(const s of [-1,1]){
+    const coupler=pivot(earth,s*6.92,-1.69,0);
+    block(coupler,0,0,0,.172,.124,.307,steel);
+    for(const j of [-1,1])cyl(.032,.033,.041,chrome,0,.081,j*.096,coupler,6)
+ }
  const top=mark(12);
  function level(r){return -.28-Math.max(r-3.2,0)*.23}
  repeat(32,a=>{
@@ -13432,7 +13645,15 @@ function makeSite(){
  const forms=mark(13,17);
  repeat(48,(a,j)=>{
    const v=radial(a,7.68,-1.7);
-   box(.995,1.16,.1,j%2?gold:sand,v.x,v.y,v.z,forms).rotation.y=a;
+   const panel=pivot(forms,v.x,v.y,v.z);panel.rotation.y=a;
+   block(panel,0,0,0,.993,1.16,.061,sand);
+   for(const s of [-1,1]){
+     block(panel,s*.469,0,.067,.045,1.156,.097,paint);
+     block(panel,0,s*.536,.067,.924,.061,.097,paint);
+     for(const h of [-.392,0,.392])pin(panel,.467*s,h,.137,.031,.04,edge)
+   }
+   for(const h of [-.276,.011,.296])block(panel,0,h,.058,.911,.041,.071,steel);
+   mergeStaticMeshes(panel,false);
    bar(forms,radial(a,7.76,-1.26),radial(a,8.74,-2.7),.06,steel)
  });
  band(forms,3.26,3.36,-.07,.35,gold);
@@ -13465,11 +13686,56 @@ function makeSite(){
  block(bodywork,0,1.461,-2.571,1.732,.057,.654,edge);
  for(let j=-8;j<=8;j++)block(bodywork,j*.102,1.515,-2.574,.031,.056,.692,chrome);
  mergeStaticMeshes(bodywork,false);
- const boomA=bar(pump,at(-12,1,0),at(-9,8,0),.22,orange);
+ // The boom's unit axis is Y. Keep the 10 m kinematics while the side plates,
+ // hydraulic rams, pipe shoes and hinge pins retain their actual dimensions.
+ function pumpArm(h){
+   const section=group(pump),plates=group(section);plates.scale.y=.1;
+   const d=.154;
+   forged(plates,[[-h,0],[-h,.821],[-h*.645,9.54],[-h*.76,10],[h*.76,10],[h*.67,9.52],[h,1.24],[h,0]],0,.252,orange,.016);
+   for(const s of [-1,1]){
+     for(const y of [.01,9.985]){
+       pin(plates,0,y,.166*s,.251,.106,orange);
+       pin(plates,0,y,.223*s,.14,.03,edge);
+       pin(plates,0,y,.246*s,.088,.024,chrome)
+     }
+     for(let j=0;j<3;j++){
+       const x=h*(.53-j*.15);
+       strut(plates,[x,.161,s*d],[x*.671,9.862,s*d],.014,steel)
+     }
+   }
+   for(let j=0;j<6;j++){
+     const y=(j+.5)*10/6;
+     block(plates,0,y,.218,.082,.068,.199,steel);
+     pin(plates,0,y,-.172,.038,.055,chrome)
+   }
+   sidePlate(plates,0,4,-.165,1.411,.211,-1,'CONCRETE').rotation.z=pi/2;
+   mergeStaticMeshes(plates,false);return section
+ }
+ const boomA=pumpArm(.28);
  boomA.name='펌프 주 붐';
- const boomB=bar(pump,at(-9,8,0),at(3,5,1),.17,orange);boomB.name='펌프 끝 붐';
+ const boomB=pumpArm(.213);boomB.name='펌프 끝 붐';
  flow=bar(pump,at(3,5,1),at(3,-1,1),.109,tire);
- protect=mark(17,17);band(protect,3.2,7.65,-1.09,-.025,blue,3.26);band(protect,2.59,3.26,.35,.378,blue);
+ protect=mark(17,17);
+ // Separate tapered overlaps of curing fabric. Keep the section view unobstructed.
+ const sheet=panelPaint(0x80979a,.91),hems=group(protect);
+ const fabric=new THREE.PlaneGeometry(1,1,14,38),fp=fabric.attributes.position;
+ for(let j=0;j<fp.count;j++){
+   const a=(fp.getX(j)+.5)*(tau/24+.005),v=fp.getY(j)+.5,r=3.251+4.379*v;
+   const fold=.018*cos(84*a+2*sin(9*v))+.013*sin(36*a+17*v)+.011*sin(97*v+96*a);
+   fp.setXYZ(j,r*sin(a),.009-1.067*v+fold,r*cos(a))
+ }
+ fabric.computeVertexNormals();
+ repeat(24,(a,k)=>{
+   const panel=mesh(fabric,sheet,0,0,0,hems);panel.rotation.y=a;
+   bar(hems,radial(a,3.264,.042),radial(a,7.622,-1.024),.021,ivory);
+   for(const r of [3.52,7.338]){
+     const pos=radial(a,r,.065-(r-3.25)*.245);
+     const bag=mesh(new THREE.SphereGeometry(1,12,8),sand,pos.x,pos.y,pos.z,hems);
+     bag.scale.set(.322,.098,.173);bag.rotation.y=a+.034*sin(k*23)
+   }
+ });
+ ring(hems,3.281,.044,.036,edge);ring(hems,7.586,-1.007,.047,edge);
+ mergeStaticMeshes(hems,false);band(protect,2.59,3.26,.35,.378,sheet);
  const fill=mark(19);
  band(fill,8.24,9,-2.7,-2.43,soil);band(fill,7.97,9,-2.43,-2.28,soil);band(fill,7.62,9,-2.28,-1.12,soil);
  // Annular backfill with a sloped inner face following the concrete.
@@ -13543,10 +13809,27 @@ function makeSite(){
  block(cradle,-2.34,0,0,.24,.25,1.64,paint);
  for(const z of [-.75,.75])strut(cradle,[-2.34,0,z],[-2.13,.22,z],.095,steel);
  const trailer=mark(20,24);trailer.name="타워 저상 운반차";const stools=[];
- const wheels=[];box(5,.42,20,steel,-6,.92,0,trailer);
- for(let x of [-8.1,-3.9])for(let z of [-8,-6,6,8]){
-   const wheel=pivot(trailer,x,.59,z);cyl(.54,.54,.75,tire,0,0,0,wheel).rotation.z=pi/2;wheels.push(wheel)
+ const wheels=[],chassisFrame=pivot(trailer,-6,0,0);
+ block(chassisFrame,0,1.048,0,4.962,.164,20,steel);
+ for(const s of [-1,1]){
+   for(const x of [.25,1.54])block(chassisFrame,x*s,.806,0,.212,.448,19.996,edge);
+   block(chassisFrame,s*2.458,1.005,0,.123,.189,19.978,edge);
+   for(const d of [-8.67,-7.328,-5.986,5.986,7.328,8.67]){
+     const pair=transportWheel(chassisFrame,2.118*s,0,d,.54,.61);
+     trailer.add(pair);pair.position.x-=6;wheels.push(pair);
+     pin(chassisFrame,1.661*s,.543,d,.179,.577,edge).rotation.y=pi/2;
+     cyl(.138,.085,.39,chrome,1.658*s,.724,d,chassisFrame);
+     block(chassisFrame,1.293*s,.778,d,1.146,.26,.187,paint)
+   }
+   for(let k=0;k<8;k++){
+     const d=k*1.231-4.32;
+     block(chassisFrame,s*2.083,.782,d,.674,.347,1.182,paint);
+     block(chassisFrame,s*2.432,.771,d,.044,.299,1.092,steel);
+     block(chassisFrame,s*2.474,.808,d,.056,.037,.233,chrome)
+   }
+   for(const d of [-9.817,9.817])block(chassisFrame,s*2.141,.838,d,.712,.31,.313,signalRed)
  }
+ mergeStaticMeshes(chassisFrame,false);
  for(let z of [-7,7]){
    stools.push(box(4.1,1,.7,sand,-6,(top+1.13)/2,z,trailer))
  }
@@ -13554,8 +13837,10 @@ function makeSite(){
  carriers.add(cradle.clone());carriers.userData.axles=wheels;carriers.userData.stools=stools;
  for(let side of [-1,1]){
    for(let k=0;k<18;k++)block(trailer,-6+side*2.52,1.01,k-8.5,.043,.16,.91,k%2?ivory:signalRed);
-   for(let z of [-8,-6,6,8]){
-     const hub=pivot(trailer,-6+2.51*side,.59,z);pin(hub,0,0,0,.31,.08,chrome).rotation.y=pi/2;block(hub,.053*side,0,0,.04,.38,.06,edge);wheels.push(hub)
+   for(const z of [-7,7])for(const x of [1.67,2.011]){
+     const support=pivot(trailer,-6+x*side,1.126,z);
+     strut(support,[.367*side,0,0],[0,.397,0],.076,edge);
+     block(support,0,.231,0,.103,.381,.61,paint)
    }
  }
  const powerPack=pivot(trailer,-6,0,-10.97);
@@ -13593,6 +13878,32 @@ function makeSite(){
  joining(31,shaftMount,adapter);
 
  const bladesInJig=[],hauls=[];
+ // Clip the actual blade mesh to the rectangular footprint of a support. Include
+ // edge crossings: a spanwise sample alone misses the low end of a sloping pad.
+ function padLevel(blade,d,halfSpan,halfWidth,axisY){
+   const skin=blade.getObjectByName('bladeSkin'),geo=skin.geometry;
+   skin.updateWorldMatrix(true,false);
+   const matrix=blade.matrixWorld.clone().invert().multiply(skin.matrixWorld);
+   const vertices=Array.from({length:geo.attributes.position.count},(_,j)=>
+       new V().fromBufferAttribute(geo.attributes.position,j).applyMatrix4(matrix));
+   const index=geo.index?.array;
+   let low=Infinity;
+   for(let n=0;n<(index?.length||vertices.length);n+=3){
+     let poly=[0,1,2].map(k=>vertices[index?index[n+k]:n+k]);
+     if(poly.every(p=>p.y<d-halfSpan)||poly.every(p=>p.y>d+halfSpan))continue;
+     for(const [axis,side,limit] of [['y',1,d+halfSpan],['y',-1,d-halfSpan],['x',1,halfWidth],['x',-1,-halfWidth]]){
+       const clipped=[];
+       for(let k=0;k<poly.length;k++){
+         const a=poly[k],b=poly[(k+1)%poly.length],inside=side*(a[axis]-limit)<=0;
+         if(inside)clipped.push(a);
+         if(inside!==(side*(b[axis]-limit)<=0))clipped.push(a.clone().lerp(b,(limit-a[axis])/(b[axis]-a[axis])))
+       }
+       poly=clipped
+     }
+     for(const p of poly)low=Math.min(low,p.z)
+   }
+   return axisY+low
+ }
  const roadbed=mark(26,31);
  // Reinforced, flat blade handling area including the end of each transporter lane.
  block(roadbed,0,.028,42.5,78,.056,65,sand);
@@ -13609,53 +13920,142 @@ function makeSite(){
    socket.position.set(-sin(b.rotation.z)*bladeSeat,cos(b.rotation.z)*bladeSeat,0);
    const v=at(0,22,0).applyAxisAngle(at(0,0,1),b.rotation.z+pi-.5).applyAxisAngle(at(1,0,0),-pi/2);
    const stand=mark(27+k,29);
-  const ys=(ROTOR_RADIUS-bladeSeat)/(32.58*cos(coneAngle));
-  let bottom=Infinity;
-  for(let h=0;h<64;h++){
-    const q=sampleBladeSkin((22-bladeSeat)/ys-.6,h*tau/64);
-    bottom=Math.min(bottom,4+(22-bladeSeat)*sin(coneAngle)+q.z*cos(coneAngle));
-  }
-  const foot=pivot(stand,v.x,.06,35+v.z);
+  const bottom=padLevel(blade,22,1.04,1.445,4);
+  const foot=pivot(stand,v.x,.06,35+v.z);foot.rotation.y=k*tau/3;
   for(const x of [-.92,.92])for(const z of [-.87,.87]){
     strut(foot,[x*1.33,0,z*1.33],[x,bottom-.21,z],.095,steel);
     strut(foot,[x*1.33,0,z*1.33],[-x,bottom-.21,z],.051,steel)
   }
-  block(foot,0,bottom-.16,0,2.89,.2,2.08,gold);
+  for(const side of [-1,1]){
+     block(foot,0,.065,side*1.15,2.838,.13,.33,edge);
+     block(foot,0,bottom-.193,side*.874,2.81,.166,.178,paint);
+     for(const s of [-1,1])strut(foot,[.92*s,bottom-.216,.863*side],[1.219*s,.21,-1.08*side],.053,steel)
+   }
+   block(foot,0,bottom-.097,0,2.89,.074,2.08,tire);
+   mergeStaticMeshes(foot,false);
    const lane=mark(27+k,27+k),cart=group(lane);
    cart.rotation.y=k*tau/3;cart.name='블레이드 운반차 '+(k+1);
    const runningGear=[];
    for(const d of [5.4,21.6]){
      runningGear.push(bogie(cart,0,d));
-     let low=Infinity;
-     for(let h=0;h<96;h++){
-       const p=sampleBladeSkin((d-bladeSeat)/ys-.6,h*tau/96);
-       low=Math.min(low,3.5+(d-bladeSeat)*Math.tan(coneAngle)+p.z*cos(coneAngle)-.06)
-     }
+     const low=padLevel(blade,d,.345,1.155,3.44);
+     const rack=pivot(cart,0,0,d);rack.name='받침 프레임';
      for(const s of [-1,1]){
-       block(cart,.861*s,(low+.78)/2,d,.181,low-.99,.59,paint);
-       strut(cart,[s*.86,.86,d],[-s*.86,low-.155,d],.053,steel)
+       for(const k of [-1,1]){
+         const z=k*.241;
+         block(rack,.861*s,(low+.687)/2,z,.12,low-1.081,.092,steel);
+         strut(rack,[.861*s,.952,z],[-.861*s,low-.211,z],.037,edge);
+         strut(rack,[1.079*s,.926,.51*k],[s*.856,1.51,z],.058,paint);
+         for(const x of [.724,1.017])cyl(.033,.033,.042,chrome,x*s,.967,z,rack,6)
+       }
+       block(rack,.86*s,.921,0,.551,.079,.778,paint);
+       for(const y of [1.124,low-.388]){
+         block(rack,.861*s,y,0,.189,.117,.578,paint);
+         for(const k of [-1,1])pin(rack,.853*s,y,k*.308,.029,.051,chrome)
+       }
+       pin(rack,.936*s,low-.185,0,.118,.726,steel);
+       for(const k of [-1,1])pin(rack,.936*s,low-.185,k*.368,.069,.038,chrome);
+       tube([[.948*s,.936,.36],[1.053*s,1.13,.255],[.967*s,1.495,.126],[.955*s,low-.422,.121],[.914*s,low-.287,.09]],.021,black,rack)
      }
-     block(cart,0,low-.084,d,2.31,.166,.69,edge);
-     block(cart,0,low-.186,d,2.38,.101,.7,paint)
+     block(rack,0,low-.043,0,2.31,.086,.69,tire);
+     block(rack,0,low-.115,0,2.39,.058,.71,paint);
+     block(rack,0,low-.19,0,2.122,.102,.264,steel);
+     mergeStaticMeshes(rack,false);
    }
-   for(const s of [-.47,.47])block(cart,s,.78,13.5,.24,.24,13.21,edge);
-   block(cart,0,1.26,4.088,2.441,.698,.544,paint);
+   const spar=group(cart);
+   for(const s of [-.47,.47]){
+     block(spar,s,.78,13.5,.185,.376,13.21,steel);
+     for(const y of [.597,.964])block(spar,s,y,13.5,.265,.046,13.21,edge);
+     for(let j=0;j<12;j++){
+       block(spar,s*1.246,.797,7.465+j*1.096,.061,.113,.994,j%2?signalRed:ivory);
+       if(s>0)strut(spar,[-s,.78,6.93+j*1.096],[s,.78,8.026+j*1.096],.052,edge)
+     }
+   }
+   mergeStaticMeshes(spar,false);
+   const pack=pivot(cart,0,.9,4.214);
+   coach(pack,[[0,-1.217,1.217,.379,.091],[.173,-1.26,1.26,.395,.084],[.228,-1.193,1.193,.369,.063]],edge);
+   coach(pack,[[.228,-1.181,1.181,.36,.057],[.663,-1.181,1.181,.36,.057],[.731,-1.105,1.105,.283,.061]],paint);
+   block(pack,0,.423,-.382,1.248,.478,.067,black);
+   for(const s of [-1,1]){
+     block(pack,s*1.192,.44,0,.036,.38,.608,edge);
+     for(let j=0;j<5;j++)block(pack,s*1.226,.312+j*.063,0,.044,.021,.551,steel);
+     block(pack,.91*s,.445,-.371,.442,.372,.054,steel);
+     cyl(.084,.079,.05,edge,s*.733,.734,-.067,pack);
+     tube([[1.21*s,.215,-.132],[1.269*s,.734,-.248],[1.215*s,.82,.27],[1.119*s,.232,.355]],.023,chrome,pack);
+     for(const z of [-.286,.286])pin(pack,1.218*s,.152,z,.057,.069,orange).rotation.y=pi/2
+   }
+   mergeStaticMeshes(pack,false);
    for(const s of [-1,1])block(cart,s*.939,1.43,3.791,.27,.138,.107,white);
+   for(let j=0;j<7;j++)block(cart,0,1.145+j*.059,3.79,1.178,.027,.061,steel);
+   for(const s of [-1,1])tube([[s*.733,1.645,4.147],[s*.76,1.746,4.46],[s*.68,1.2,5.68],[s*.377,.894,5.982]],.04,tire,cart);
    hauls.push({cart,runningGear});
    groups.push([end,27+k,34]);
    bladesInJig.push(blade);
  });
  mainRig=crawler(20,31,-17,-11,false);tailRig=crawler(30,30,14,62,true);assist=crawler(20,24,-17,-28,true);
  const circuit=mark(32);
- box(4.5,3.7,4,steel,-5,1.85,-9,circuit);box(3.9,3.21,.15,blue,-5,1.82,-6.97,circuit);
- for(let x=-6.5;x<=-3.5;x++)box(.055,3.2,.065,edge,x,1.82,-6.88,circuit);
- for(let j=0;j<3;j++){
-   const x=-6+j;
-   block(circuit,x,2.94,-6.858,.62,.35,.07,edge);
-   block(circuit,x,2.33,-6.858,.7,.39,.091,steel);
-   for(let k=0;k<5;k++)block(circuit,x,.54+.107*k,-6.855,.64,.045,.08,edge);
-   sidePlate(circuit,x,2.33,-6.806,.651,.198,1,['MECH','ELEC','TRIP'][j])
+ const lamps=[],onLamp=new THREE.MeshBasicMaterial({color:0x75f3ad});
+ const kiosk=pivot(circuit,-5,.002,-9);kiosk.name='옥외 집전 설비';
+ const enamel=panelPaint(0xc9d1cc),roof=panelPaint(0x596467),bezel=panelPaint(0x38434b);
+ block(kiosk,0,.088,0,4.69,.174,4.29,crete);
+ block(kiosk,0,.219,0,4.196,.126,3.94,edge);
+ block(kiosk,0,1.675,0,4.11,2.838,3.81,roof);
+ for(const s of [-1,1]){
+   for(let k=0;k<26;k++){
+     block(kiosk,s*2.078,1.697,k*.145-1.812,.071,2.807,.095,enamel);
+     if(s===1)block(kiosk,k*.152-1.908,1.697,-1.917,.093,2.807,.064,enamel)
+   }
+   for(const z of [-1.916,1.916])block(kiosk,s*2.109,1.686,z,.118,2.849,.138,bezel);
+   block(kiosk,1.812*s,1.697,1.946,.491,2.784,.142,enamel);
+   for(const y of [.679,2.623]){
+     block(kiosk,1.825*s,y,2.023,.348,.56,.052,edge);
+     for(let k=0;k<10;k++)block(kiosk,1.825*s,y-.229+.05*k,2.065,.338,.02,.087,roof).rotation.x=.39
+   }
  }
+ block(kiosk,0,3.145,0,4.504,.12,4.327,bezel);
+ for(let j=0;j<20;j++)block(kiosk,-2.109+.222*j,3.23,0,.049,.068,4.302,roof);
+ block(kiosk,0,3.079,2.111,3.314,.044,.38,chrome);
+ for(let j=0;j<3;j++){
+   const g=pivot(kiosk,j-1,0,1.967);
+   for(const [y,h] of [[.888,1.098],[1.896,.888],[2.71,.708]]){
+     block(g,0,y,0,.986,h,.137,enamel);
+     for(const s of [-1,1])for(const q of [-1,1])pin(g,s*.442,y+q*(h/2-.059),.073,.013,.014,steel)
+   }
+   for(let k=0;k<3;k++)cyl(.022,.022,.155,chrome,-.473,.624+k*.976,.073,g);
+   block(g,.394,1.164,.103,.083,.36,.082,bezel);
+   strut(g,[.394,1.112,.16],[.394,1.284,.16],.022,chrome);
+   block(g,0,.643,.087,.734,.363,.046,edge);
+   for(let k=0;k<7;k++)block(g,0,.501+k*.047,.124,.731,.016,.078,roof).rotation.x=.473;
+   sidePlate(g,0,2.966,.071,.665,.109,1,['01   MECH','02   ELEC','03   TRIP'][j]);
+   block(g,-.113,2.614,.104,.488,.394,.089,edge);
+   block(g,-.14,2.653,.152,.299,.151,.015,pane);
+   for(let k=0;k<5;k++)block(g,-.247+.054*k,2.495,.157,.039,.044,.022,k>2?mint:chrome);
+   for(let k=0;k<3;k++){
+     const y=2.745-k*.128;
+     pin(g,.274,y,.099,.052,.097,black);
+     pin(g,.274,y,.152,.04,.026,chrome);
+     if(k)pin(g,.274,y,.172,.032,.023,k===1?red:gold)
+   }
+   lamps.push(pin(circuit,j-6+.274,2.747,-6.858,.033,.027,black));
+   // Closed-door training fascia with a mimic line, selectors and test sockets.
+   block(g,-.098,1.928,.078,.622,.635,.029,bezel);
+   for(const x of [-.249,.051]){
+     block(g,x,2.067,.097,.012,.233,.016,ivory);
+     block(g,x,1.754,.097,.012,.18,.016,ivory);
+     block(g,x+.034,1.901,.097,.017,.124,.016,ivory).rotation.z=-.51;
+     for(const y of [1.843,1.957])pin(g,x,y,.108,.021,.009,chrome)
+   }
+   block(g,-.098,2.177,.096,.465,.015,.013,ivory);
+   for(const y of [1.762,2.087]){
+     pin(g,.304,y,.096,.09,.059,edge);pin(g,.304,y,.133,.069,.026,chrome);
+     block(g,.304,y,.164,.032,.121,.059,black).rotation.z=.7
+   }
+   for(const x of [-.153,0,.153])pin(g,x,1.508,.092,.029,.044,[red,gold,steel][j]);
+   const warning=mesh(new THREE.CircleGeometry(.149,3,pi/2),gold,0,1.073,.071,g);
+   block(g,0,1.094,.076,.017,.065,.012,black).rotation.z=-.25;
+   pin(g,.011,1.037,.081,.012,.008,black)
+ }
+ mergeStaticMeshes(kiosk,false);
  wire=mark(32,32);
  const signal=new THREE.MeshBasicMaterial({color:0xff8c27,depthTest:false,depthWrite:false,transparent:true});
  const ductPath=new THREE.CurvePath();
@@ -13663,15 +14063,17 @@ function makeSite(){
  for(let k=1;k<routeNodes.length;k++)ductPath.add(new THREE.LineCurve3(at(...routeNodes[k-1]),at(...routeNodes[k])));
  mesh(new THREE.TubeGeometry(ductPath,144,.136,8),signal,0,0,0,wire);
  wire.traverse(o=>o.renderOrder=20);
- const test=mark(33,34);block(test,-5,1.74,-6.848,.42,.21,.093,mint);
+ const test=mark(33,34);block(test,-5.139,2.633,-6.868,.241,.017,.018,onLamp);
  // Survey, temporary works and equipment. Poses use normalized stage time so
  // reversing a timeline never depends on what was previously played.
  const instruments=[];
- mast.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.3).forEach(o=>{
+ mast.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.109).forEach(o=>{
    const g=pivot(mast,o.position.x,o.position.y+.2,o.position.z); instruments.push(g);
-   cyl(.044,.044,.38,steel,0,0,0,g);
+   cyl(.044,.044,.223,steel,0,.063,0,g);
+    cyl(.064,.071,.061,black,0,.129,0,g);cyl(.043,.062,.027,chrome,0,.172,0,g);
    repeat(3,a=>{const p=radial(a,.48,.128);bar(g,at(0,.128,0),p,.022,edge);
-     mesh(new THREE.SphereGeometry(.13,18,11,0,pi),edge,p.x,p.y,p.z,g).rotation.y=a+pi/2})
+     mesh(new THREE.SphereGeometry(.13,24,13,0,pi),edge,p.x,p.y,p.z,g).rotation.y=a+pi/2;
+      mesh(new THREE.TorusGeometry(.13,.009,6,28),black,p.x,p.y,p.z,g).rotation.y=a+pi/2})
  });
  function station(g,x,z,y){
    const root=pivot(g,x,y,z);
@@ -13709,7 +14111,8 @@ function makeSite(){
  {
  const road=pivot(padRoller,0,0,0),chassis=group(road);
  road.rotation.y=pi/2;road.name='토공용 진동롤러';
- const coat=color(0xf2a516,.236),glazing=color(0x284957,.501),wear=color(0xa29480,.51);
+ const coat=panelPaint(0xd59828),glazing=panelPaint(0x284957),wear=panelPaint(0x908878,.46);
+ glazing.onBeforeCompile=pane.onBeforeCompile;glazing.customProgramCacheKey=()=> "roller-glass";
  glazing.roughness=.245;glazing.emissive.setHex(0x12242e);wear.roughness=.48;
  const drum=pivot(road,-1.696,.778,0);drums.push(drum);drum.name='다짐 드럼';
  pin(drum,0,0,0,.778,2.076,wear).geometry=new THREE.CylinderGeometry(.778,.778,2.076,80);
@@ -13769,10 +14172,51 @@ function makeSite(){
  mergeStaticMeshes(chassis,false);footShadow(padRoller,3.23,6.76);
  }
  const sump=mark(5,5);
- cyl(.28,.28,.72,paint,0,-2.23,-8.46,sump);
- tube([[0,-2,-8.46],[0,-.5,-8.68],[0,.38,-9.18],[1,.22,-10.5],[2,.25,-11]],.079,black,sump);
- block(sump,2.6,.34,-11,1.2,.55,1.4,steel);
- const water=cyl(8.68,8.68,.087,new THREE.MeshStandardMaterial({color:0x5490b8,transparent:true,opacity:.64}),0,-2.51,0,sump,72);
+ // Submersible strainer with separate power lead, discharge and sediment tank.
+ const sub=pivot(sump,0,-2.563,-8.46);
+ sub.name='배수 펌프';
+ for(const [r,y,h,m] of [[.232,.025,.05,steel],[.186,.113,.14,black],[.243,.191,.056,edge],[.219,.278,.138,paint],[.179,.461,.299,steel],[.191,.626,.059,chrome],[.163,.672,.058,paint]]){
+   cyl(r,r,h,m,0,y,0,sub,32)
+ }
+ repeat(24,a=>{
+   block(sub,.21*sin(a),.106,.21*cos(a),.021,.13,.027,chrome).rotation.y=a;
+   if(cos(a)<.71)block(sub,.18*sin(a),.448,.18*cos(a),.012,.23,.024,edge).rotation.y=a
+ });
+ tube([[-.121,.692,0],[-.115,.792,0],[.114,.792,0],[.122,.692,0]],.018,edge,sub);
+ tube([[0,.286,0],[0,.306,.211],[0,.406,.259],[0,.665,.259]],.076,paint,sub);
+ for(const y of [.542,.586,.64])cyl(.089,.09,.026,chrome,0,y,.259,sub);
+ const discharge=[[0,-1.927,-8.201],[0,-1.73,-8.2],[0,-.33,-8.514],[0,.189,-8.815],[0,.228,-9.129],[.31,.204,-9.78],[.92,.413,-10.768],[1.414,.733,-11],[1.814,.735,-11]];
+ tube(discharge,.065,black,sump);
+ const tank=pivot(sump,2.516,.06,-11);
+ tank.name='침전조';
+ block(tank,0,.061,0,1.467,.119,1.22,steel);
+ for(const s of [-1,1]){
+   block(tank,0,.46,s*.583,1.393,.703,.052,roof);
+   block(tank,.691*s,.46,0,.052,.703,1.177,roof);
+   for(const y of [.152,.802]){
+     block(tank,0,y,.608*s,1.48,.06,.049,enamel);
+     block(tank,.721*s,y,0,.049,.06,1.246,enamel)
+   }
+   for(const k of [-1,0,1]){
+     block(tank,.661*k,.461,.619*s,.058,.773,.069,steel);
+     block(tank,.718*s,.461,.552*k,.062,.774,.056,steel)
+   }
+   block(tank,.222*s,.411,0,.031,.59,.989,steel)
+ }
+ block(tank,0,.522,0,1.338,.033,1.101,panelPaint(0x5a6957));
+ for(const x of [-.741,-.819,-.904])pin(tank,x,.675,0,.099,.048,chrome).rotation.y=pi/2;
+ tube([[-.62,.674,0],[-.512,.673,0],[-.442,.622,0],[-.429,.535,0]],.069,edge,tank);
+ const breaker=pivot(sump,-.979,.06,-10.441);breaker.rotation.y=pi;
+ for(const s of [-1,1]){
+   block(breaker,.192*s,.436,0,.045,.872,.048,steel);
+   block(breaker,.192*s,.03,0,.099,.06,.527,edge)
+ }
+ block(breaker,0,.868,0,.526,.63,.247,enamel);block(breaker,0,1.198,0,.572,.045,.299,steel);
+ block(breaker,0,.976,.124,.329,.136,.022,edge);
+ for(const s of [-1,0,1])pin(breaker,.103*s,.746,.14,.036,.038,[black,gold,red][s+1]);
+ tube([[-.113,-1.904,-8.46],[-.3,-1.493,-8.63],[-.354,-.223,-8.612],[-.379,.156,-8.846],[-.423,.143,-9.239],[-.875,.096,-9.93],[-1.121,.129,-10.37],[-1.135,.642,-10.406]],.019,tire,sump);
+ footShadow(tank,2.07,1.682);mergeStaticMeshes(tank,false);mergeStaticMeshes(sub,false);mergeStaticMeshes(breaker,false);
+ const water=cyl(8.68,8.68,.087,new THREE.MeshStandardMaterial({color:0x697772,roughness:.33,transparent:true,opacity:.59}),0,-2.51,0,sump,72);
  // Reveal successive courses at their installed elevation, not as levitating slabs.
  function rise(g,baseHeight,f){
   g.scale.y=Math.max(.0001,f);g.position.y=baseHeight*(1-g.scale.y);
@@ -13784,51 +14228,27 @@ function makeSite(){
  const conduits=duct.children.slice();
  for(let n=-1;n<=1;n++)for(const z of [-6,-3,-1.1]){
    block(duct,n*.42,-1.42,z,.32,.1,.23,steel);
-   for(const d of [-1,1])block(duct,n*.42+d*.147,-1.24,z,.034,.39,.064,steel);
+   for(const d of [-1,1]){
+      block(duct,n*.42+d*.147,-1.24,z,.034,.39,.064,steel);
+      cyl(.032,.032,.052,chrome,n*.42+d*.147,-1.035,z,duct,6)
+    }
+    mesh(new THREE.TorusGeometry(.145,.023,7,32),chrome,n*.42,-1.229,z,duct);
+    pin(duct,n*.42,-1.23,z-.159,.144,.157,edge);
  }
  // Instruments and levelling fixtures come off once the base has been checked.
  const cageStools=mark(9);
  repeat(8,a=>{
   const p=radial(a,2.21,-2.08);
-  block(cageStools,p.x,p.y,p.z,.14,.4,.14,steel);
+  const jack=pivot(cageStools,p.x,p.y,p.z);jack.rotation.y=a;
+  for(const y of [-.181,.181])block(jack,0,y,0,.285,.038,.239,steel);
+  cyl(.047,.047,.339,chrome,0,0,0,jack,16);
+  cyl(.072,.072,.191,edge,0,-.07,0,jack,16);
+  cyl(.103,.103,.047,paint,0,.02,0,jack,6);
  });
  const temporary=mark(9,9);
  // A compact telescopic crane on four jack pads supports the steel cage.
  const mobileCrane=pivot(temporary,-13,.06,0);
- siteChassis(mobileCrane,0,-.413,1,0xe4a02d);
- const turn=group(mobileCrane);
- block(turn,0,1.122,-.242,2.54,.146,5.143,steel);
- for(const s of [-1,1]){
-   for(const z of [-2.05,1.12]){
-     block(turn,s*1.735,.986,z,1.714,.281,.317,paint);
-     block(turn,s*2.459,.984,z,.816,.19,.209,steel);
-     cyl(.081,.085,.92,chrome,2.87*s,.575,z,turn);
-     cyl(.137,.137,.578,paint,2.87*s,.944,z,turn,24);
-     cyl(.19,.21,.079,steel,2.87*s,.188,z,turn);
-     block(turn,2.87*s,.075,z,.78,.15,.78,edge);
-     for(let k=0;k<4;k++)block(turn,(1.408+.224*k)*s,.988,z+.161,.056,.233,.012,black).rotation.z=-.411;
-     tube([[s*2.87,1.217,z],[s*2.681,1.311,z],[s*2.283,1.161,z],[s*1.157,1.232,z]],.023,tire,turn)
-   }
- }
- cyl(1.111,1.128,.403,edge,0,1.431,0,turn,48);
- for(let k=0;k<3;k++)ring(turn,1.116,1.382+k*.115,.023,chrome);
- repeat(36,a=>{const v=radial(a,1.011,1.652);cyl(.043,.043,.078,steel,v.x,v.y,v.z,turn,6)});
- for(let j=0;j<4;j++)coach(turn,[[1.598+j*.231,-1.949,-.709,.964,.225],[1.799+j*.231,-1.95,-.687,.976,.257]],j===0?edge:paint);
- for(const s of [-1,1]){
-   forged(turn,[[-.92,1.593],[.803,1.593],[.462,2.277],[-.028,2.548],[-.665,2.119]],s*.372,.151,paint);
-   pin(turn,0,2.05,.487*s,.238,.12,steel);
-   pin(turn,0,2.05,.56*s,.139,.041,chrome);
-   sidePlate(turn,-1.376,2.174,.99*s,.93,.188,s,'LIFT')
- }
- const op=pivot(turn,.225,1.589,-1.106);op.rotation.y=pi;
- coach(op,[[0,-.926,.726,.484,.095],[.444,-.94,.735,.487,.091]],paint);
- coach(op,[[.439,-.933,.73,.476,.094],[1.526,-.625,.695,.458,.086]],pane);
- coach(op,[[1.503,-.689,.746,.517,.097],[1.611,-.62,.702,.486,.09]],paint);
- for(const s of [-1,1]){
-   strut(op,[-.911,.412,s*.423],[-.609,1.513,s*.417],.043,edge);
-   for(const x of [.29,.675])strut(op,[x,.441,s*.446],[x,1.515,s*.441],.038,edge);
-   block(op,-.098,.728,s*.488,.65,.038,.043,black)
- }
+ const turn=craneCarrier(mobileCrane);
  const heel=at(-13,2.11,0),nose=at(0,14.6,0);
  const arm=pivot(temporary,...heel.toArray());arm.rotation.z=Math.atan2(12.49,13);
  const spanArm=heel.distanceTo(nose);
@@ -13847,7 +14267,7 @@ function makeSite(){
    strut(temporary,[-11.68,1.54,.338*s],[-9.686,5.334,.338*s],.076,chrome);
    strut(temporary,[-11.68,1.54,.338*s],[-10.512,3.762,.338*s],.119,paint)
  }
- mergeStaticMeshes(turn,false);mergeStaticMeshes(arm,false);
+ mergeStaticMeshes(arm,false);
  const cageLines=Array.from({length:4},()=>bar(temporary,Y,Y,.036,steel));
  const liftingEye=mesh(new THREE.TorusGeometry(.24,.054,8,32),edge,0,4.4,0,temporary);
  const wireEnd=bar(temporary,Y,Y,.044,steel);
@@ -13855,7 +14275,11 @@ function makeSite(){
  const inspectHead=station(inspection,9.5,2,0);
  const gauge=bar(inspection,Y,Y,.023,mint);
  // The pump has two linked boom sections and a hanging delivery hose.
- const elbowPin=mesh(new THREE.SphereGeometry(.267,14,12),paint,0,0,0,pump);
+ const pivotA=pivot(pump,0,0,0),pivotB=pivot(pump,0,0,0);
+ const liftPin=pivot(pump,0,0,0),foldPin=pivot(pump,0,0,0);
+ const liftRam=hydraulic(pump,pivotA,liftPin,.096,2.11),foldRam=hydraulic(pump,pivotB,foldPin,.078,1.414);
+ const feed=bar(pump,Y,Y,.077,edge),bend=bar(pump,Y,Y,.077,edge);
+ const jackTie=bar(pump,Y,Y,.133,orange),topTie=bar(pump,Y,Y,.105,orange);
  const hoseA=bar(pump,Y,Y,.068,steel),hoseB=bar(pump,Y,Y,.068,steel);
  const collars=Array.from({length:2},()=>Array.from({length:6},()=>cyl(.087,.087,.074,chrome,0,0,0,pump,16)));
  const swivel=group(pump);pin(swivel,0,0,0,.212,.611,steel);
@@ -13868,6 +14292,12 @@ function makeSite(){
  }
  for(const x of [-14.6,-9.4])for(const z of [-2.5,2.5]){
    block(pump,x,.133,z,.68,.144,.62,steel);cyl(.11,.11,.86,chrome,x,.624,z,pump);
+   cyl(.19,.221,.086,edge,x,.233,z,pump);
+   cyl(.151,.151,.624,orange,x,.944,z,pump);
+   for(const y of [.697,1.199])cyl(.162,.162,.037,steel,x,y,z,pump);
+   const s=x< -12?-1:1;
+   tube([[x,1.24,z],[x-.19*s,1.343,z],[x-.691*s,1.213,z],[x-1.46*s,1.201,z*.87]],.028,tire,pump);
+   for(let j=0;j<4;j++)block(pump,x-.338*s-.201*j*s,.991,z+.134,.08,.25,.019,edge).rotation.z=-.36;
    block(pump,(x-12)/2,.991,z,2.83,.25,.26,paint);
  }
  const mixer=mark(15,16);
@@ -13891,9 +14321,26 @@ function makeSite(){
  mergeStaticMeshes(rack,false);
  const drumTilt=pivot(mixer,0,2.47,.61);drumTilt.rotation.x=-.153;
  const drum=group(drumTilt);
+ for(const s of [-1,1]){
+   strut(rack,[1.141*s,1.19,1.314],[s*.722,1.87,1.41],.08,steel);
+   pin(rack,.744*s,1.812,1.41,.123,.208,edge);
+   strut(rack,[s*.425,1.301,2.674],[s*.571,2.782,3.301],.045,steel);
+   tube([[s*1.01,1.279,2.813],[s*1.011,2.112,2.866],[s*.768,2.331,3.367],[s*.693,2.718,3.495]],.027,orange,rack);
+   for(let k=0;k<6;k++)block(rack,s*1.205,1.031,.261*k+.624,.038,.103,.224,k%2?red:ivory)
+ }
+ cyl(.348,.334,1.877,chrome,0,1.53,-1.94,rack,32).rotation.z=pi/2;
+ for(const s of [-1,1])cyl(.36,.36,.06,black,s*.695,1.53,-1.94,rack).rotation.z=pi/2;
+
  const shell=new THREE.LatheGeometry([[0,-2.45],[.77,-2.44],[1.3,-1.4],[1.37,.38],[.61,2.58],[.48,2.6]].map(p=>new THREE.Vector2(...p)),40);
- shell.rotateX(pi/2);mesh(shell,white,0,0,0,drum);
- for(const z of [-1.09,-.51,.07])cyl(1.376,1.376,.223,orange,0,0,z,drum,72).rotation.x=pi/2;
+ shell.rotateX(pi/2);mesh(shell,panelPaint(0xdddcd6),0,0,0,drum);
+ for(const z of [-1.09,-.51,.07]){
+    const r=1.302+(z+1.4)*.07/1.78;
+    cyl(r+.006,r-.003,.223,orange,0,0,z,drum,72).rotation.x=pi/2
+ }
+ for(const z of [-1.29,.539,1.998]){
+   const r=z<0?1.308:1.37-(z-.38)*.76/2.2;
+   mesh(new THREE.TorusGeometry(r,.014,7,64),chrome,0,0,z,drum)
+ }
  for(const z of [-1.403,.391,1.672,2.557])mesh(new THREE.TorusGeometry(z<0?1.296:z<1?1.371:z<2?.929:.617,.045,8,64),steel,0,0,z,drum);
  for(const side of [-1,1])sidePlate(drum,1.389*side,0,-.51,1.151,.363,side,'MIX  09').rotation.y=side*pi/2;
  const testForms=mark(15,18);
@@ -13902,31 +14349,49 @@ function makeSite(){
    cyl(.18,.18,.31,edge,-9.8,.22,3.7+n*.43,testForms,20)
  }
  const logger=mark(17,17);
- block(logger,3.99,.7,1,.55,.48,.27,steel);block(logger,3.99,.74,1.14,.42,.24,.025,mint);
- bar(logger,at(3.99,-.42,1),at(3.99,.55,1),.054,edge);
+ const meter=pivot(logger,3.994,-.151,1);
+ meter.rotation.y=.938;meter.name='양생 온도 기록계';
+ for(const s of [-1,1]){
+   block(meter,s*.179,.387,0,.039,.851,.044,edge);
+   block(meter,s*.179,.033,0,.096,.072,.514,tire)
+ }
+ block(meter,0,.804,0,.543,.525,.209,enamel);
+ block(meter,0,.804,.109,.52,.486,.055,roof);
+ block(meter,0,.86,.143,.39,.19,.042,edge);
+ block(meter,0,.86,.169,.344,.156,.016,pane);
+ for(let k=0;k<5;k++)pin(meter,.082*k-.16,.662,.147,.025,.036,k===4?gold:ivory);
+ for(let j=0;j<2;j++){
+   const cable=.071*j;
+   tube([[cable,.544,0],[cable,.237,0],[cable+.056,.06,.331],[.315,.012,.517+cable],[.605,-.13,.73+cable]],.01,j?orange:tire,meter);
+   for(let k=1;k<18;k++){
+     const sample=f=>at(-.163+.018*f,.895-j*.071-.013*sin(f*.521+j),.182);
+     bar(meter,sample(k-1),sample(k),.003,j?gold:mint)
+   }
+ }
+ block(meter,0,1.076,0,.597,.039,.318,enamel);mergeStaticMeshes(meter,false);
  const installed=fill.children.slice();
  const levelNuts=mark(20);
  repeat(40,a=>{
    const v=radial(a,2.37,.3625);cyl(.084,.084,.035,steel,v.x,v.y,v.z,levelNuts,6)
  });
 
- const anchorGauge=mark(22,22);
- anchorGauge.rotation.y=pi/2;
- cyl(.144,.144,.36,paint,0,.24,0,anchorGauge,24);
- cyl(.129,.129,.142,chrome,0,.488,0,anchorGauge,24);
- pin(anchorGauge,0,.423,.136,.075,.043,ivory);
  // The ground-assembled rotor is lifted from its jig, not from a second copy.
  const electric=mark(32,32);
- const cableDrum=pivot(electric,-1.46,1.05,-9.58);
+ const cableDrum=pivot(electric,-1.46,1.174,-9.58);
+ for(const s of [-1,1]){
+   const skid=pivot(electric,-1.46+s*.927,.004,-9.58);
+   block(skid,0,.064,0,.321,.119,1.94,steel);
+   for(const k of [-1,1])strut(skid,[0,.11,k*.828],[0,1.17,0],.064,paint);
+   pin(skid,0,1.173,0,.121,.179,steel).rotation.y=pi/2;
+   const x=s*.77;
+   for(const r of [.313,.945])mesh(new THREE.TorusGeometry(r,.028,6,58),edge,x,0,0,cableDrum).rotation.y=pi/2;
+   repeat(10,a=>pin(cableDrum,x,.413*cos(a),.413*sin(a),.039,.069,chrome).rotation.y=pi/2);
+   if(s>0)pin(cableDrum,0,0,0,.069,2.14,chrome).rotation.y=pi/2
+ }
  for(const x of [-.69,.69])cyl(1,1,.134,sand,x,0,0,cableDrum,32).rotation.z=pi/2;
  cyl(.797,.797,1.32,edge,0,0,0,cableDrum,48).rotation.z=pi/2;
  for(let j=0;j<13;j++)cyl(.832,.832,.066,black,j*.094-.57,0,0,cableDrum,48).rotation.z=pi/2;
- for(const x of [-2.15,-.77])for(const z of [-10.09,-9.07])block(electric,x,.139,z,.35,.27,.24,paint);
- const lamps=[];
- for(let j=0;j<3;j++){
-   const o=pin(circuit,-6+j,2.94,-6.804,.118,.102,mint);
-   lamps.push(o);block(circuit,-5.68+j,1.69,-6.82,.04,.38,.087,edge)
- }
+ mergeStaticMeshes(cableDrum,false);
  const route=wire.children[0].geometry;
  const count=route.index.count;
  const routeTip=mesh(new THREE.SphereGeometry(.29,16,10),new THREE.MeshBasicMaterial({color:0xffe5ad,depthTest:false,depthWrite:false}),0,0,0,wire);
@@ -13952,7 +14417,7 @@ function makeSite(){
    if(i===5){
      if(!hauler.capacity)dig(1);
      hauler.reset(12.26*range(.01,.27),range(.26,.505)-range(.56,.69),hauler.capacity,t>.51);
-     phaseNote=t<.264?'굴착토 운반':t<.565?'적재함 기울여 하차':t<.7?'적재함 복귀':'집수부 배수';
+     phaseNote=t<.264?'굴착토 운반':t<.565?'적재함 기울여 하차':t<.7?'적재함 복귀':t<.84?'집수부 · 수중 펌프':'배수 호스 · 침전조';
    }
    water.visible=!slice&&t<.98;water.position.y=-2.44-.29*range(.64,.98);
    rise(gravel,-2.7,progress(6));rise(blinding,-2.43,progress(7));
@@ -14014,11 +14479,23 @@ function makeSite(){
      const mid=root.clone().lerp(v,.5),d=v.clone().sub(root).normalize();
      const perp=Y.clone().addScaledVector(d,-d.y).normalize();
      elbow.copy(mid).addScaledVector(perp,Math.sqrt(100-root.distanceToSquared(v)/4));
-     link(boomA,root,elbow,.201);link(boomB,elbow,v,.163);
-     elbowPin.position.copy(elbow);
-     const side=d.clone().cross(Y).normalize().multiplyScalar(.215);
+     const lateral=d.clone().cross(Y).normalize(),side=lateral.clone().multiplyScalar(.331);
+     const first=elbow.clone().sub(root).normalize(),second=v.clone().sub(elbow).normalize();
+     [boomA,boomB].forEach((o,j)=>{
+       const axis=j?second:first;
+       o.scale.set(1,10,1);o.position.copy(j?elbow:root);
+       o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis.clone().cross(lateral),axis,lateral))
+     });
+     const fwd=at(d.x,0,d.z).normalize();
+     pivotA.position.copy(root).addScaledVector(fwd,.748).addScaledVector(Y,-.763);
+     liftPin.position.copy(root).addScaledVector(first,2.841);
+     pivotB.position.copy(elbow).addScaledVector(first,-2.43);
+     foldPin.position.copy(elbow).addScaledVector(second,.659).addScaledVector(Y,-.435);
+     link(jackTie,pivotA.position,root,.117);link(topTie,foldPin.position,elbow,.108);
+     liftRam();foldRam();
+     link(feed,root,root.clone().add(side),.076);link(bend,v,v.clone().add(side),.076);
      const joint=elbow.clone().add(side);
-     link(hoseA,root.clone().add(side),joint,.068);link(hoseB,joint,v,.068);
+     link(hoseA,root.clone().add(side),joint,.068);link(hoseB,joint,v.clone().add(side),.068);
      swivel.position.copy(elbow);swivel.quaternion.setFromUnitVectors(at(0,0,1),side.clone().normalize());
      [hoseA,hoseB].forEach((hose,k)=>collars[k].forEach((c,j)=>{
        c.position.copy(hose.position).addScaledVector(Y.clone().applyQuaternion(hose.quaternion),hose.scale.y*((j+.5)/6-.5));c.quaternion.copy(hose.quaternion)
@@ -14034,7 +14511,7 @@ function makeSite(){
      slurry.visible=delivery.visible=p>0&&p<1&&!slice;
      drum.rotation.z=(i-15+t)*9;mixTires.forEach(w=>w.rotation.z=mixer.position.z/.561);
    }
-   protect.visible=i===17&&t>.13;
+   protect.visible=i===17&&t>.13;hems.visible=!slice;
    if(i===18){
       forms.visible=t<.52;jig.visible=t<.35;protect.visible=t<.07
    }
@@ -14046,8 +14523,7 @@ function makeSite(){
    grout.visible=i>=22;
    if(i===22){
      grout.visible=t>.08;
-     anchorGauge.position.set(2.37,.579,0);
-     anchorGauge.visible=t>.459;
+           phaseNote=t<.459?'그라우트 충전 · 강도 확인':t<.57?'인장기 설치 · 호스 연결':t<.89?'앵커 긴장 · 대표 지점 확대':'유압 해제 · 기록 확인';
    }
    // Scrubbing past a blade operation must also restore the seated transforms.
    for(const blade of bladesInJig)blade.position.set(0,0,0);
@@ -14088,8 +14564,9 @@ function makeSite(){
      route.setDrawRange(0,Math.round(count*f/48)*48);
      routeTip.position.copy(route.parameters.path.getPointAt(f));
      routeTip.visible=i===32;
+     if(i===32)phaseNote=t<.34?'집전반 인입 · 주황선은 관로 투시 표시':t<.78?'지중 관로와 타워 배선':'나셀 연결부 확인';
      cableDrum.rotation.x=-f*14;
-     lamps.forEach((l,j)=>l.material=i===34||i===33&&t>j*.32+.21?mint:black);
+     lamps.forEach((l,j)=>l.material=i===34||i===33&&t>j*.32+.21?onLamp:black);
      test.visible=i===34||i===33&&t>.91
    }
  };
@@ -14115,15 +14592,89 @@ function pose(){
 }
 // Each shot is evaluated from stage time, never from the previous frame.
 // An orbit gesture owns the camera until the user explicitly resumes the tour.
-let film=!reduced;
+let film=!reduced,wide=false,cinema=false,ownsFullscreen=false;
+const screenButton=ui('bScreen'),wideButton=ui('bWide');
+function showWide(active){
+ wide=active;wideButton.setAttribute('aria-pressed',String(wide));
+ wideButton.textContent=wide?'전경 해제':'현장 전경'
+}
+function stageSize(){
+ if(!dialog.open)return;
+ if(film||wide||detail||machineView||slice){fit();return}
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(w&&h){renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+}
+function cinemaMode(active,request=true){
+ cinema=active;dialog.classList.toggle('cinema',active);
+ ui('bCinema').hidden=!active;
+ screenButton.textContent=active?'화면 복귀':'전체 화면';
+ screenButton.setAttribute('aria-pressed',String(active));
+ screenButton.title=active?'설명 패널 보이기 (Esc)':'화면 가득 보기 (F)';
+ if(active&&request&&document.fullscreenEnabled&&!document.fullscreenElement){
+   // A modal dialog cannot be the fullscreen element. Keep it in the top layer.
+   document.documentElement.requestFullscreen().then(()=>{
+     if(cinema)ownsFullscreen=true;
+     else if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})
+   }).catch(()=>{})
+ }else if(!active&&ownsFullscreen){
+   ownsFullscreen=false;
+   if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})
+ }
+ stageSize()
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(ownsFullscreen&&!document.fullscreenElement){ownsFullscreen=false;if(cinema)cinemaMode(false)}
+});
+screenButton.onclick=()=>cinemaMode(!cinema);
+ui('bBack').onclick=()=>ui('bPrev').click();
+ui('bForward').onclick=()=>ui('bNext').click();
+ui('bTrack').onclick=()=>ui('bFilm').click();
+wideButton.onclick=()=>{
+ const on=!wide;resetDetail(false);slice=false;setFilm(!on);showWide(on);buttons();pose();fit()
+};
+// Fit the work area, including the trailing crane and the waiting trailer.
+// Use projected corners rather than a radius so portrait phones keep the hook in view.
+function yardView(){
+ const [x0,x1,y0,y1,z0,z1,az,el]=i<1?[-8,8,0,19,-8,8,.72,.31]:
+ i===1?[-4,3,0,5,-3,3,.78,.36]:
+ i===2?[-10,10,0,3,-10,10,.44,.87]:
+ i<=5?[-24,10,-3,7,-19,22,.5,.71]:
+ i===9?[-17,10,-3,16,-10,10,.61,.51]:
+ i===15||i===16?[-16,10,-3,14,-23,10,.71,.58]:
+ i<20?[-11,11,-3,3,-11,11,.35,.91]:
+ i===20?[-128,8,0,97,-43,12,.35,.42]:
+ i<26?[-28,12,0,98,-43,16,1.12,.24]:
+ i<32?[-42,45,0,100,-20,80,.943,.349]:
+ [-10,10,0,102,-35,38,1.09,.18];
+ const target=at((x0+x1)/2,(y0+y1)*(i===20?.392:i>=20?.449:.5),(z0+z1)/2);
+ const dir=at(sin(az)*cos(el),sin(el),cos(az)*cos(el)),right=Y.clone().cross(dir).normalize(),up=dir.clone().cross(right);
+ const half=Math.tan(cam.fov*pi/360);
+ let dist=0;
+ for(const x of [x0,x1])for(const y of [y0,y1])for(const z of [z0,z1]){
+   const v=at(x,y,z).sub(target);
+   dist=Math.max(dist,v.dot(dir)+Math.max(Math.abs(v.dot(up))*(cinema?1.34:1.22),Math.abs(v.dot(right))*1.08/cam.aspect)/half)
+ }
+ // Reserve room for the bottom playback strip, especially on a landscape phone.
+ if(cinema||stage.clientHeight<480){
+   const pad=Math.min(.32,(cinema?78:43)/stage.clientHeight);
+   dist*=1+pad*.43;
+   target.addScaledVector(up,-pad*dist*half)
+ }
+ dist=Math.min(dist,505);
+ nav.target.copy(target);cam.position.copy(target).addScaledVector(dir,dist);nav.update();
+ pointSun(target,Math.max(6,Math.hypot(x1-x0,y1-y0,z1-z0)*.48));guardView(true)
+}
 const lens=ui('bFilm');
 function setFilm(on){
+ showWide(false);
+ ui('bTrack').setAttribute('aria-pressed',String(on));
+ ui('bTrack').textContent=on?'자동 시점':'자동 복귀';
  film=on;lens.setAttribute('aria-pressed',String(on));
  lens.textContent=on?'자동 시점':'수동 시점';
  lens.title=on?'자동 카메라 끄기':'공정에 맞춰 카메라 이동';
 }
 setFilm(film);
-nav.addEventListener('start',()=>{if(film)setFilm(false);if(detail)resetDetail(false)});
+nav.addEventListener('start',()=>{if(film||wide)setFilm(false);if(detail)resetDetail(false)});
 function shot(force=false){
  if(!film||slice||detail||machineView)return false;
  const t=rigTime(i,time),k=smooth(t),p=(a,b)=>smooth((t-a)/(b-a)),lerp=THREE.MathUtils.lerp;
@@ -14152,7 +14703,8 @@ function shot(force=false){
   case 5:
     if(t<.27)frame(hauler.truck.position.x-1.42,1.484,-6.39,(cam.aspect<1?3.65:2.98)+.53*k,-.961+.59*p(.01,.27),.23);
     else if(t<.69)frame(hauler.truck.position.x+.02,1.873,-6.39,(cam.aspect<1?4.16:3.57)-.22*p(.15,.42),.51+.41*p(.27,.69),.37);
-    else glide([1,0,-1,11,2.49,.75],[1,-1.38,-6.76,5.14,2.82,.94],p(.69,1));
+    else if(t<.84)glide([0,-.18,-5.41,4.35,.409,.932],[0,-1.09,-7.925,2.144,.484,.79],p(.69,.84));
+    else glide([.787,.12,-10.11,2.827,2.37,.61],[.92,.24,-10.412,2.277,2.884,.444],p(.84,1));
     break;
   case 6:case 7:glide([0,-1,0,11.8,1,.66],[0,-1.5,0,9.78,.56,.89]);break;
   case 8:
@@ -14168,16 +14720,19 @@ function shot(force=false){
     else frame(0,.27,5.96,1.87,1.65+.51*p(.62,1),.29);
     break;
   case 16:if(t<.24)glide([-12,2.03,0,5.55,.782,.264],[-12,2.56,-.174,6.84,1.204,.29],p(0,.24));else glide([-1,2,0,11.6,.72,.826],[0,.47,0,6.21,.19,.751]);break;
-  case 17:case 18:case 19:glide([0,0,0,10.71,1.43,.59],[0,0,0,9.42,.96,.85]);break;
+  case 17:if(t>.553){glide([4,.611,1,2.083,1.77,.447],[4,.599,1,.886,1.259,.302],p(.553,1));break}
+   // fall through to the foundation overview
+   case 18:case 19:glide([0,0,0,10.71,1.43,.59],[0,0,0,9.42,.96,.85]);break;
   case 20:
-    if(t<.438)glide([-103,3.1,-15,13.28,.54,.39],[-105,3.95,-14.91,6.8,.32,.27],p(.02,.426));
+    if(t<.23)glide([-100,4.22,-17.41,10.214,2.086,.371],[-102,5.31,-17.036,8.646,2.379,.314],p(0,.23));
+    else if(t<.438)glide([-104,4.1,-15,8.28,.54,.39],[-105,3.95,-14.91,6.8,.32,.27],p(.23,.426));
     else if(t<.856)frame(-53+34*p(.45,.708),24+15*p(.44,.72),-11,61,.37-.18*p(.447,.816),.26);
     else frame(-8,5,0,16.34,1.199,.343);
     break;
   case 21:frame(-6+6*p(.52,.77),6+6*p(.082,.52),-1,17.48-.92*k,1.37-.62*k,.32);break;
   case 22:
     if(t<.46)glide([1,1,0,4.25,.98,.476],[1,1,0,3.46,1.22,.376],p(0,.46));
-    else glide([2.674,.861,0,1.19,2.35,.26],[2.674,.87,0,1.014,2.72,.193],p(.46,1));
+    else glide([2.646,.636,-.392,.777,1.839,.37],[2.602,.666,-.375,.613,1.144,.292],p(.46,1));
     break;
   case 23:case 24:case 25:{
     const lift=lifts.find(q=>q.n===i),o=lift.g.position;
@@ -14198,10 +14753,12 @@ function shot(force=false){
     else frame(0,HUB_Y,HUB_Z+(wheel.position.z-HUB_Z)*.54,10.6-3*p(.695,.94),1.381,.205);
     break;
   case 32:
-    if(t<.34)frame(-3,1.86,-8.21,6.524,-.67,.64);
+    if(t<.34)glide([-2.1,1.367,-9.27,3.356,.991,.33],[-2.78,1.543,-9.479,4.447,1.229,.439],p(0,.34));
     else frame(0,31,0,44,.521-.31*p(.34,1),.169);
     break;
-  case 33:glide([-4.83,1.51,-6.27,2.24,-.98,.29],[-5,1.49,-6.46,1.91,-.37,.145]);break;
+  case 33:
+    if(t<.32)glide([-4.83,1.44,-8.29,3.09,-.869,.263],[-5,1.64,-7.91,2.39,-.413,.155],p(0,.32));
+    else glide([-5.65,2.224,-6.852,1.119,-.281,.056],[-4.489,2.242,-6.883,1.023,.293,.071],p(.32,1));break;
   case 34:frame(0,46,0,58,.759-1.04*k,.28-.174*k);break;
   default:return false
  }
@@ -14261,6 +14818,7 @@ function fit(){
  }
  const dist=r*(h<400?3.83:3.16)/Math.min(cam.aspect*(i>=32?1.36:1),1);
  nav.enableDamping=false;nav.update();nav.enableDamping=true;
+ if(wide){yardView();return}
  if(shot(true)){nav.update();guardView(true);return}
  pointSun(at(...t),r);nav.target.set(...t);cam.position.copy(nav.target).add(at(sin(a)*cos(e),sin(e),cos(a)*cos(e)).multiplyScalar(dist));nav.update();
 }
@@ -14268,7 +14826,8 @@ function buttons(){
  const end=i===steps.length-1;
  play.textContent=running?'일시정지':end&&time===1?'처음부터':'계속 재생';
  play.title=running?'자동 진행 일시정지':'다음 단계까지 자동 진행';
- ui('bPrev').disabled=i===0;ui('bNext').disabled=end;
+ ui('bBack').disabled=ui('bPrev').disabled=i===0;ui('bForward').disabled=ui('bNext').disabled=end;
+ ui('bNow').textContent=(i+1)+' / '+steps.length+' · '+steps[i][1];
  ui('bSlice').disabled=i<1||i===4;
  ui('bSlice').setAttribute('aria-pressed',String(slice));
  ui('bSlice').textContent=slice?'공정 보기':'기초 단면';
@@ -14283,7 +14842,7 @@ function setStep(n){
  seek.value=i;list.value=i;
  ui('bSources').open=false;ui('bText').scrollTop=0;
  ui('bMeta').textContent=String(i+1).padStart(2,'0')+' / '+steps.length+'　'+phases[steps[i][0]];
- ui('buildBadge').textContent=i===1?'무한궤도식 코어 시추기':i===4?'Volvo EC480E · 교육 모형':i===3?'토공용 롤러 · 앞 드럼 다짐':i===5?'6×4 덤프트럭 · 교육 모형':nominal[i]?'Liebherr LR 11000 · 교육 모형':'육상 풍력 · 중력식 기초';
+ ui('buildBadge').textContent=({0:'풍황 계측탑',2:'측량기 · 측설',9:'이동식 크레인 · 앵커 인양',15:'레미콘 · 콘크리트 펌프',16:'펌프 붐 · 배관',17:'양생 덮개 · 온도 기록계',20:'격자 붐 조립 · 운반차',22:'기초 앵커 · 유압 인장',32:'케이블 드럼 · 집전 설비',33:'보호 기능 시험 · 모의 표시'})[i]|| (i===1?'무한궤도식 코어 시추기':i===4?'Volvo EC480E · 교육 모형':i===3?'토공용 롤러 · 앞 드럼 다짐':i===5?'6×4 덤프트럭 · 교육 모형':nominal[i]?'Liebherr LR 11000 · 교육 모형':'육상 풍력 · 중력식 기초');
  ui('bTitle').textContent=steps[i][1];ui('bDesc').textContent=steps[i][2];
  Array.from(ui('bTasks').children).forEach((e,j)=>e.textContent=cues[i][j]);
  ui('bProof').lastElementChild.textContent=cues[i][3];
@@ -14313,10 +14872,13 @@ function open(){
  const start=arg.get('view')==='construction'?Number(arg.get('step')):0;
  running=true;paused=false;
  setStep(Number.isInteger(start)&&start>0&&start<=steps.length?start-1:0);
+ if(arg.get('camera')==='wide')wideButton.click();
+ if(arg.get('screen')==='full')cinemaMode(true,false);
  if(arg.get('camera')==='machine'&&!ui('bMachine').hidden)ui('bMachine').click();
 }
 function close(){
  if(!dialog.open)return;
+ if(cinema)cinemaMode(false);
  running=false;dialog.close();wrap.appendChild(renderer.domElement);renderer.shadowMap.enabled=oldShadows;renderer.shadowMap.needsUpdate=true;
 
  fitOverview();renderer.setSize(innerWidth,innerHeight);ui('buildTab').focus({preventScroll:true});
@@ -14367,19 +14929,21 @@ phases.forEach((phase,n)=>{
 });
 seek.max=steps.length-1;
 ui('buildTab').onclick=open;ui('bClose').onclick=close;
-dialog.oncancel=e=>{e.preventDefault();close()};
+dialog.oncancel=e=>{e.preventDefault();if(cinema)cinemaMode(false);else close()};
 dialog.addEventListener('keydown',e=>{
- e.stopPropagation();if(e.target===seek||e.target===list||e.target===massInput||e.target===motion)return;
+ e.stopPropagation();
+ if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.code==='KeyF'){e.preventDefault();cinemaMode(!cinema);return}
+ if(e.target===seek||e.target===list||e.target===massInput||e.target===motion)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setStep(i+(e.key==='ArrowLeft'?-1:1))}
 });
-ui('bSlice').onclick=()=>{resetDetail(false);slice=!slice;if(slice&&running){paused=true;running=false}buttons();pose();fit()};
+ui('bSlice').onclick=()=>{showWide(false);resetDetail(false);slice=!slice;if(slice&&running){paused=true;running=false}buttons();pose();fit()};
 ui('bFit').onclick=()=>{resetDetail(false);setFilm(false);fit()};ui('bPlay').onclick=toggle;
 ui('bPrev').onclick=()=>setStep(i-1);ui('bNext').onclick=()=>setStep(i+1);
 ui('bRepeat').onclick=repeatStage;
 ui('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;ui('bSpeed').textContent=speed+'×'};
 seek.oninput=()=>setStep(+seek.value);list.onchange=()=>setStep(+list.value);
 ui('bSources').ontoggle=()=>{if(ui('bSources').open){paused=true;running=false;buttons();ui('bText').scrollTop=ui('bSources').offsetTop-ui('bText').offsetTop}};
-return {open,frame,fit,get active(){return dialog.open},get frozen(){return paused||ui('windPanel').open},tickLeaves,eyeFloor,guardView};
+return {open,frame,fit,get active(){return dialog.open},get frozen(){return paused||ui('windPanel').open},stageSize,tickLeaves,eyeFloor,guardView};
 })();
 var initialEquipment=new URLSearchParams(location.search).get('view');
 var initialRecord=RECORDS.findIndex(function(f){return f.id===initialEquipment;});

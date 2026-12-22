@@ -52,6 +52,15 @@
 | 27~32 | 허브 설치, 운반차에서 날개를 들어 지상 조립, 지지대와 인양 빔, 세 날개 초기 고정과 최종 조임, 두 크레인으로 로터 세우기, 주축 결합과 검사 |
 | 33~35 | 케이블과 집전 설비, 검사·보호 기능 시험, 시운전과 인계 |
 
+### 발표용 전체 화면과 현장 전경
+
+- [설명 패널을 접고 시작](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&screen=full) · [현장 전경으로 시작](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&screen=full&camera=wide)
+- **전체 화면** 버튼이나 **F**를 누르면 설명을 접고 브라우저에 전체 화면 전환을 요청합니다. 지원하지 않는 환경에서는 현재 창을 채웁니다. 링크로 직접 열면 브라우저 도구 모음이 유지됩니다. **화면 복귀** 또는 **Esc**로 설명 패널을 다시 열 수 있습니다.
+- **현장 전경**은 해당 공정의 기초와 장비, 부재를 함께 보도록 카메라를 넓게 잡습니다. 다음 단계에도 유지되며 드래그나 휠 조작으로 수동 시점으로 넘어갑니다. **자동 복귀** 또는 **전경 해제**로 세부 동작을 다시 따라갑니다. 패널을 접어도 단계 이동, 정지, 구간 이동이 가능합니다.
+- 6단계에서는 수중 펌프와 침전조를 연결하는 배관, 16~17단계에서는 펌프 배관과 유압 실린더, 18단계에서는 양생 덮개와 기록계를 볼 수 있습니다. 21단계는 운반 모듈, 이동식 크레인과 조립 받침대, 23단계는 앵커 인장기와 펌프를 보여줍니다. 33~34단계의 주황선은 지중 배선을 투시하는 설명선이며 표시등은 교육용 진행 상태입니다.
+- 장비의 형상과 기능은 [배수 펌프](https://www.tsurumi-global.com/products/Submersible_Pumps/detail/KTZ.php), [운반 모듈](https://www.goldhofer.com/fileadmin/user_upload/BRO_THP-SL-Family_EN.pdf), [이동식 크레인](https://www.liebherr.com/en-int/p/ltc105031-5387278), [믹서트럭](https://www-assets.liebherr.com/media/bu-media/lhbu-lmt/documents/truck-mixer/liebherr-truck-mixer-generation-05-en.pdf), [펌프차](https://precast.putzmeister.com/documents/20127/71252/M36-4%2BData%2BSheet%2BEN.pdf/2a810d14-d606-9a22-9793-e66143a8c5c1), [유압 공구](https://vault.enerpac.com/m/6e56b17fe9d91b15/original/Enerpac_Bolting_Tools_Catalog_E415e-1_EN-GB.pdf), [배전반](https://www.siemens.com/en-us/products/energy-systems/8djh/) 자료를 참고했습니다. 기종별 치수, 축 수와 붐 절수, 배관과 전기 계통은 시각 교육용으로 단순화했습니다. 모의 계기와 체결 순서로 현장 운전이나 안전 여부를 판단할 수 없습니다.
+- 전체 화면, 전경, 이전·다음, 창 크기 변경과 복귀는 `python tests/construction_screen.py`로 확인합니다.
+
 ### 장비와 접합부를 가까이에서 보기
 
 - [2단계 시추기](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?view=construction&step=2)에서 궤도와 수평 지지대, 마스트를 따라 내려오는 회전 헤드, 코어 배럴과 유압 호스의 움직임을 확인합니다. 시료함은 별도로 채취한 시료의 예입니다. 장비는 [Geoprobe 7822DT](https://geoprobe.com/drilling-rigs/7822dt-drill-rig), [Liebherr 이동식 크레인](https://www.liebherr.com/en-us/mobile-and-crawler-cranes/mobile-cranes/ltm-mobile-cranes/ltm-1040-2-1-4407338), [HTM 904 믹서](https://www.liebherr.com/en-int/p/644576-5379125) 등의 구조를 참고했습니다. 운반 차대는 공용 교육 모형을 사용하고 붐의 관절 수와 작업 반경은 단순화했습니다.

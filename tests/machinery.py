@@ -212,6 +212,14 @@ with sync_playwright() as w:
      check(pose(25,.608,'focusJoint().n===25'),'yaw detail');
      check(pose(29,.837,'focusJoint().n===27')&&pose(29,.881,'focusJoint().n===28')&&pose(29,.931,'focusJoint().n===29'),'final blade pass');
      check(pose(31,.929,'focusJoint().n===31'),'rotor detail');
+     for(let n=0;n<35;n++){
+       const framing=pose(n,.331,`(()=>{
+         yardView();cam.updateMatrixWorld();
+         const p=nav.target.clone().project(cam);
+         return [p.x,p.y,p.z,cam.position.distanceTo(nav.target)]
+       })()`);
+       check(framing.every(Number.isFinite)&&framing[3]>=2&&framing[3]<=510,'yard view '+n)
+     }
      // Transport and camera regressions. Evaluate from a seek, not from prior frames.
      const cargo='world.getObjectByName("적재함 토사")';
      check(pose(5,.28,cargo+'.visible')&&!pose(5,.59,cargo+'.visible'),'dumped soil returns');
@@ -225,6 +233,35 @@ with sync_playwright() as w:
        check(pose(n,.71,'lifts.find(l=>l.n===i).g.rotation.x===0'),'tower not upright');
      }
      for(const n of [27,28,29]){
+       // On arrival each rubber saddle must actually support the loaded mesh.
+       // Probe both contact patches, rather than just the centre of the axle.
+       const saddle=`(()=>{
+         const truck=world.getObjectByName('블레이드 운반차 '+(i-26));
+         const blade=wheel.children[i-26].children[0],skin=blade.getObjectByName('bladeSkin');
+         const rack=truck.children.filter(o=>o.name==='받침 프레임');
+         if(rack.length!==2)return false;
+         const p=skin.geometry.attributes.position;
+         const toCart=truck.matrixWorld.clone().invert().multiply(skin.matrixWorld);
+         const vertices=Array.from({length:p.count},(_,j)=>new V().fromBufferAttribute(p,j).applyMatrix4(toCart));
+         return rack.every(r=>{
+           const near=vertices.filter(v=>Math.abs(v.x)<1.155&&Math.abs(v.z-r.position.z)<.345);
+           const top=r.children.find(c=>c.material===tire);
+           top.geometry.computeBoundingBox();
+           // A narrow pad may meet a sloped triangle at the pad edge between
+           // mesh vertices. Cast vertical rays through both edges and the centre.
+           const height=top.geometry.boundingBox.max.y;
+           let clearance=Math.min(...near.map(v=>v.y))-height;
+           const probe=new THREE.Raycaster(),up=new V(0,1,0);
+           for(const z of [-.345,0,.345])for(let k=-24;k<=24;k++){
+             const start=truck.localToWorld(at(1.155*k/24,height-.2,r.position.z+z));
+             probe.set(start,up);
+             const hit=probe.intersectObject(skin,false)[0];
+             if(hit)clearance=Math.min(clearance,hit.distance-.2)
+           }
+           return clearance>-.0001&&clearance<.006
+         })
+       })()`;
+       check(pose(n,.193,saddle),'blade saddle gap '+n);
        const load='wheel.children[i-26].children[0].position';
        check(pose(n,.21,load+'.z')<0&&pose(n,.42,load+'.z')>2,'blade lift');
        check(pose(n,.68,'Math.abs('+load+'.x)')<.0001&&pose(n,1,load+'.length()')===0,'blade alignment');
