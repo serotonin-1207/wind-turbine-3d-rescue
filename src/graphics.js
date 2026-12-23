@@ -232,10 +232,18 @@ var gfxSurface=`
     roughnessFactor=mix(roughnessFactor,.95,dust*.75);metalnessFactor*=1.-.65*dust;
   }
   if(gfxB.x>.9){
-    vec2 cs=gO.xy*2.1+gO.z*vec2(1.3,.4);
-    float fold=gn(cs*vec2(.55,.19)),f2=gn(cs*vec2(.55,.19)+vec2(.012,0.)),f3=gn(cs*vec2(.55,.19)+vec2(0.,.012));
-    normal=normalize(normal+vec3(fold-f2,fold-f3,0.)*4.2);
-    diffuseColor.rgb*=.70+.60*fold;
+    // 겉감: 능직 결, 격자 보강사, 몸을 따라 비스듬히 잡힌 잔주름 (높이 단위 m)
+    vec2 cs=vec2(gO.x+gO.z*.8,gO.y);
+    float w1=gn(cs*vec2(1.5,.62)+.12*gn(cs*.9)),w2=gn(cs*vec2(.95,2.5)+.4);
+    float crease=pow(1.-abs(2.*w1-1.),5.)*.0030+pow(1.-abs(2.*w2-1.),7.)*.0020;
+    float near_=1.-smoothstep(.0004,.0016,gPx);
+    float twill=sin((cs.x+cs.y)*2900.)*.00006,rip=(smoothstep(.93,1.,cos(cs.x*785.))+smoothstep(.93,1.,cos(cs.y*785.)))*.00012;
+    float hC=crease*(1.-smoothstep(.004,.03,gPx))+near_*(twill+rip);
+    vec3 cx=dFdx(-vViewPosition),cy=dFdy(-vViewPosition),c1=cross(cy,normal),c2=cross(normal,cx);
+    float cd=dot(cx,c1)*faceDirection;
+    normal=normalize(abs(cd)*normal-sign(cd)*(dFdx(hC)*c1+dFdy(hC)*c2)*.9);
+    diffuseColor.rgb*=.90+.10*g1+22.*crease*.8;
+    diffuseColor.rgb*=1.-near_*.10*smoothstep(.93,1.,max(cos(cs.x*785.),cos(cs.y*785.)));
     float lime=smoothstep(.02,.16,diffuseColor.g-diffuseColor.r),silver=smoothstep(.34,.50,diffuseColor.b)*smoothstep(.20,.06,diffuseColor.r-diffuseColor.b);
     float tape=max(lime,silver);
     diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.20*smoothstep(.48,.66,g2)),diffuseColor.rgb*1.10,tape);

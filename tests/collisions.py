@@ -13,6 +13,18 @@ window.checkCollisions = function () {
     expect(rescueRoute === route, route);
   }
   const casualty=maintenanceWorker();
+  // 새 장갑과 신발도 동작 계산이 쓰는 기준점을 지킨다: 손잡이는 쥔 손 안, 밑창은 -.106
+  for(const kind of ['ff','pt']){
+    const sole=rigCache[kind+'Boot'][0][0];sole.computeBoundingBox();
+    const s=sole.boundingBox;
+    expect(Math.abs(s.min.y+.106)<.0006 && s.max.z>.185 && s.max.z<.205 && s.min.z>-.1,kind+' boot size '+JSON.stringify(s));
+    const glove=rigCache[kind+'Fore'].find(n=>n[2]==='glove')[0].attributes.position;
+    let near=9,low=0;
+    for(let i=0;i<glove.count;i++){
+      near=Math.min(near,Math.hypot(glove.getX(i),glove.getY(i)+.382,glove.getZ(i)));low=Math.min(low,glove.getY(i));
+    }
+    expect(near>.012 && near<.03 && low>-.46,kind+' grip clearance '+near+' '+low);
+  }
   const floor=liftCage.children.find(o=>o.position.y===-1.055);
   const floorSize=new THREE.Box3().setFromObject(floor).getSize(new THREE.Vector3());
   const bounds=new THREE.Box3();

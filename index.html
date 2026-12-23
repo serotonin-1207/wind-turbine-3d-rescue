@@ -3167,9 +3167,9 @@ function fittedHead(role){
     var mouth=face*fall(x/.211)*fall((y+.694)/.057);
     var beard=face*fall((y+.82)/.223)*fall(x/.45);
     shade*=1-.23*socket-.094*beard-.14*face*fall((y+.503)/.066)*fall(x/.163);
-    c.r*=1+.066*cheek+.087*mouth;
-    c.g*=1-.068*cheek-.21*mouth;
-    c.b*=1-.082*cheek-.121*mouth+.064*beard;
+    c.r*=1+.030*cheek+.050*mouth;
+    c.g*=1-.030*cheek-.15*mouth;
+    c.b*=1-.040*cheek-.09*mouth+.064*beard;
     if(role!==0)shade*=1-.28*Math.max(0,Math.min(1,(y+.012)*4));
     col[j]=c.r*shade;col[j+1]=c.g*shade;col[j+2]=c.b*shade;
     uv[i*2]=x*1.21+z*.33;uv[i*2+1]=y*1.17;
@@ -3195,7 +3195,7 @@ function addFace(head,role,lying){
   skin.name='Face';skin.userData.keepSeparate=true;
   skin.onBeforeRender=function(){
     var phase=((elapsed||0)+1.13*role)%(4.09+role*.275);
-    skin.morphTargetInfluences[0]=lying?1:Math.exp(-Math.pow((phase-.31)/.059,2))*.92;
+    skin.morphTargetInfluences[0]=lying?1:.17+.77*Math.exp(-Math.pow((phase-.31)/.059,2));
   };
   var eyes=new THREE.SphereGeometry(1,24,16);
   function detail(parent,mat,x,y,z,w,h,d){
@@ -3219,6 +3219,175 @@ function addFace(head,role,lying){
     detail(gaze,M(0xfef7ee,.15,0,{emissive:0x777164}),x-.019,.008,.164,.008,.008,.003);
   });
 }
+/* gfx-people:start */
+/* ================= 사람: 장갑, 장화, 두건, 어깨선 =================
+   손과 발은 둥근 덩어리를 부드럽게 이어 붙인 곡면이다(거리 함수를 격자로 읽어 면을 만든다).
+   손잡이를 쥐는 점(팔꿈치 기준 0,-.382,0)과 신발 바닥(-.106)은 예전 그대로라 동작 계산은 바뀌지 않는다. */
+function isoMesh(lo,hi,cell,field,paint){
+  var n=[0,1,2].map(function(a){return Math.ceil((hi[a]-lo[a])/cell)+1;}),nx=n[0],ny=n[1],nz=n[2],sx=nx,sy=nx*ny;
+  var val=new Float32Array(nx*ny*nz),at=new Int32Array(nx*ny*nz).fill(-1),pos=[],idx=[],i,j,k,q=0;
+  for(k=0;k<nz;k++)for(j=0;j<ny;j++)for(i=0;i<nx;i++)val[q++]=field(lo[0]+i*cell,lo[1]+j*cell,lo[2]+k*cell);
+  var corner=[];for(i=0;i<8;i++)corner.push([i&1,i>>1&1,i>>2&1]);
+  var edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  for(k=0;k<nz-1;k++)for(j=0;j<ny-1;j++)for(i=0;i<nx-1;i++){
+    q=i+j*sx+k*sy;var mask=0,c,v=[];
+    for(c=0;c<8;c++){v[c]=val[q+corner[c][0]+corner[c][1]*sx+corner[c][2]*sy];if(v[c]<0)mask|=1<<c;}
+    if(!mask||mask===255)continue;
+    var x=0,y=0,z=0,m=0;
+    edges.forEach(function(e){
+      var a=v[e[0]],b=v[e[1]];if((a<0)===(b<0))return;
+      var t=a/(a-b),A=corner[e[0]],B=corner[e[1]];
+      x+=A[0]+(B[0]-A[0])*t;y+=A[1]+(B[1]-A[1])*t;z+=A[2]+(B[2]-A[2])*t;m++;
+    });
+    at[q]=pos.length/3;pos.push(lo[0]+(i+x/m)*cell,lo[1]+(j+y/m)*cell,lo[2]+(k+z/m)*cell);
+  }
+  function quad(a,b,c,d,flip){if(a<0||b<0||c<0||d<0)return;if(flip)idx.push(a,c,b,a,d,c);else idx.push(a,b,c,a,c,d);}
+  for(k=1;k<nz-1;k++)for(j=1;j<ny-1;j++)for(i=1;i<nx-1;i++){
+    q=i+j*sx+k*sy;var s=val[q]<0;
+    if(s!==val[q+1]<0)quad(at[q-sx-sy],at[q-sy],at[q],at[q-sx],!s);
+    if(s!==val[q+sx]<0)quad(at[q-1-sy],at[q-1],at[q],at[q-sy],!s);
+    if(s!==val[q+sy]<0)quad(at[q-1-sx],at[q-sx],at[q],at[q-1],!s);
+  }
+  var nor=[],col=[],uv=[],h=cell*.5;
+  for(i=0;i<pos.length;i+=3){
+    var X=pos[i],Y=pos[i+1],Z=pos[i+2],f=field(X,Y,Z);
+    var gx=field(X+h,Y,Z)-field(X-h,Y,Z),gy=field(X,Y+h,Z)-field(X,Y-h,Z),gz=field(X,Y,Z+h)-field(X,Y,Z-h),L=Math.hypot(gx,gy,gz)||1;
+    gx/=L;gy/=L;gz/=L;X-=gx*f;Y-=gy*f;Z-=gz*f;
+    pos[i]=X;pos[i+1]=Y;pos[i+2]=Z;nor.push(gx,gy,gz);
+    // 움푹한 곳일수록 바깥쪽 거리가 짧다. 손가락 사이와 갑피 이음매에 그늘이 진다.
+    var open=Math.max(.25,Math.min(1,field(X+gx*.012,Y+gy*.012,Z+gz*.012)/.012));
+    var rgb=paint(X,Y,Z,gx,gy,gz),ao=.35+.65*open;
+    col.push(rgb[0]*ao,rgb[1]*ao,rgb[2]*ao);uv.push(3.4*(X+Z*.53),Y*3.2);
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);return g;
+}
+function smin(a,b,k){var h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25;}
+function rod(x,y,z,a,b,ra,rb){
+  var dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2];
+  var t=Math.max(0,Math.min(1,(px*dx+py*dy+pz*dz)/(dx*dx+dy*dy+dz*dz)));
+  return Math.hypot(px-dx*t,py-dy*t,pz-dz*t)-(ra+(rb-ra)*t);
+}
+function egg(x,y,z,c,r){
+  var X=x-c[0],Y=y-c[1],Z=z-c[2],a=Math.hypot(X/r[0],Y/r[1],Z/r[2]),b=Math.hypot(X/(r[0]*r[0]),Y/(r[1]*r[1]),Z/(r[2]*r[2]));
+  return b>1e-6?a*(a-1)/b:-Math.min(r[0],r[1],r[2]);
+}
+function slab(x,y,z,c,s,r){
+  var X=Math.abs(x-c[0])-s[0]+r,Y=Math.abs(y-c[1])-s[1]+r,Z=Math.abs(z-c[2])-s[2]+r;
+  return Math.hypot(Math.max(X,0),Math.max(Y,0),Math.max(Z,0))+Math.min(Math.max(X,Y,Z),0)-r;
+}
+// 반쯤 쥔 손. 손바닥은 안쪽(-x), 엄지는 앞쪽(+z)이다.
+var FINGERS=[[.038,.0136,0],[.0125,.0144,-.007],[-.0135,.0140,-.004],[-.0385,.0126,.005]];
+function gloveField(x,y,z){
+  var d=slab(x,y,z,[.0275,-.336,0],[.0165,.043,.047],.015);
+  d=smin(d,rod(x,y,z,[.021,-.300,0],[.010,-.262,0],.037,.043),.022);
+  for(var i=0;i<4;i++){
+    var f=FINGERS[i],Z=f[0],r=f[1],e=f[2];
+    if(Math.abs(z-Z)>.035)continue;
+    var g=rod(x,y,z,[.030,-.368,Z],[.034,-.408+e,Z],r*1.05,r);
+    g=smin(g,rod(x,y,z,[.034,-.408+e,Z],[.012,-.432+e,Z*.97],r,r*.95),.006);
+    g=smin(g,rod(x,y,z,[.012,-.432+e,Z*.97],[-.016,-.425+e,Z*.95],r*.95,r*.84),.006);
+    d=smin(d,g,.0052);
+  }
+  var t=rod(x,y,z,[.014,-.312,.034],[.000,-.345,.062],.0185,.0165);
+  t=smin(t,rod(x,y,z,[.000,-.345,.062],[-.018,-.383,.058],.0160,.0132),.007);
+  d=smin(d,t,.016);
+  // 손목 밴드와 손목 덮개
+  d=smin(d,Math.max(Math.hypot((x-.012)/1.02,z)-.0475,Math.abs(y+.282)-.011)-.002,.004);
+  return Math.max(d,y+.250);
+}
+function gloveMesh(role){
+  return isoMesh([-.062,-.468,-.080],[.076,-.244,.096],.0056,gloveField,function(x,y,z,nx,ny,nz){
+    var back=nx>.25,cuff=y>-.296,band=y>-.294&&y<-.270,tip=y<-.40&&!back;
+    if(role==='ff'){
+      if(band)return back?[.55,.60,.10]:[.030,.032,.034];
+      if(cuff)return [.026,.028,.031];
+      if(back&&y<-.352&&y>-.380)return [.012,.013,.015];
+      return back?[.055,.050,.043]:tip?[.090,.066,.042]:[.105,.078,.050];
+    }
+    if(cuff)return band?[.16,.17,.18]:[.42,.43,.43];
+    return back&&y>-.405?[.40,.41,.41]:[.055,.062,.070];
+  });
+}
+function bootField(x,y,z){
+  // 바닥창: 뒤꿈치, 허리, 볼, 앞코를 잇는 실제 발 모양
+  var s=Math.hypot(x,z+.047)-.043;
+  s=smin(s,Math.hypot(x,z-.025)-.036,.05);s=smin(s,Math.hypot(x-.003,z-.094)-.050,.05);s=smin(s,Math.hypot(x,z-.147)-.045,.04);
+  var sole=Math.max(s,Math.abs(y+.093)-.0125);
+  // 옆면의 미끄럼 방지 홈. 얕고 완만해서 거친 격자에서도 면이 끊기지 않는다.
+  sole+=.0022*Math.max(0,Math.sin(z*250))*THREE.MathUtils.smoothstep(-y,.084,.094);
+  var u=egg(x,y,z,[0,-.066,.136],[.0475,.040,.057]);
+  u=smin(u,rod(x,y,z,[0,-.054,.100],[0,-.008,.006],.0400,.0480),.020);
+  u=smin(u,egg(x,y,z,[0,-.050,-.040],[.0430,.052,.048]),.022);
+  u=smin(u,rod(x,y,z,[0,-.012,-.018],[0,.106,-.024],.0500,.0560),.026);
+  // 앞코 보강대와 뒤축 덧댐의 단차, 발목 주름
+  if(y<-.030)u-=.0016*THREE.MathUtils.smoothstep(z,.106,.110)+.0014*THREE.MathUtils.smoothstep(-z,.030,.034);
+  u+=.0016*Math.sin(y*210+z*60)*Math.exp(-Math.pow((y+.004)/.026,2))*THREE.MathUtils.smoothstep(z,-.01,.05);
+  u=Math.max(u,-y-.086,y-.110);
+  return Math.min(sole,u);
+}
+function bootMesh(role){
+  var g=isoMesh([-.066,-.114,-.104],[.066,.118,.206],.0074,bootField,function(x,y,z,nx,ny){
+    if(y<-.081)return role==='ff'?[.030,.030,.031]:[.050,.043,.034];
+    if(y<-.076)return [.012,.012,.012];
+    if(role==='ff'){
+      if(z<-.05&&y>-.046&&y<-.030)return [.55,.60,.10];
+      return z>.108&&y<-.030?[.020,.020,.022]:[.034,.033,.034];
+    }
+    // 작업화: 끈과 혀
+    if(ny>.2&&z>.018&&z<.098&&Math.abs(x)<.024)return Math.abs(((z+1)%.013)-.0065)<.0028?[.30,.27,.20]:[.028,.022,.018];
+    return z>.108?[.052,.034,.022]:[.085,.054,.032];
+  });
+  var p=g.attributes.position;for(var i=0;i<p.count;i++)if(p.getY(i)<-.106)p.setY(i,-.106);
+  return g;
+}
+// 방화두건: 머리를 감싸고 목에서 어깨로 퍼지며 접힌다
+function hoodMesh(){
+  return isoMesh([-.172,-.246,-.180],[.172,.080,.172],.0125,function(x,y,z){
+    var a=Math.atan2(x,z),low=THREE.MathUtils.smoothstep(-y,.07,.19);
+    var d=egg(x,y,z,[0,-.018,-.020],[.128,.152,.140]);
+    d=smin(d,rod(x*.94,y,z*1.16,[0,-.10,-.012],[0,-.235,-.010],.092,.142),.05);
+    d+=low*(.0045*Math.sin(a*7+y*24)+.0026*Math.sin(a*13-y*31));
+    d+=.0032*Math.sin(y*92+2.2*Math.cos(a))*THREE.MathUtils.smoothstep(-y,.05,.10);
+    d=Math.max(d,-egg(x,y,z,[0,-.030,.165],[.100,.128,.140]));
+    return Math.max(d,-y-.225);
+  },function(x,y){var s=y<-.212?.72:1;return [.60*s,.455*s,.275*s];});
+}
+// 어깨는 목에서 팔로 비스듬히 내려온다. 외투, 어깨끈, 무전기를 같은 식으로 옮긴다.
+function shoulderSlope(g){
+  var p=g.attributes.position,S=THREE.MathUtils.smoothstep;
+  for(var i=0;i<p.count;i++){
+    var x=p.getX(i),y=p.getY(i);
+    p.setY(i,y-.062*S(Math.abs(x),.055,.225)*S(y,.36,.545));
+  }
+  return g;
+}
+function dropTriangles(g,gone){
+  var p=g.attributes.position,old=g.index.array,keep=[];
+  for(var i=0;i<old.length;i+=3)if(!(gone(p,old[i])&&gone(p,old[i+1])&&gone(p,old[i+2])))keep.push(old[i],old[i+1],old[i+2]);
+  g.setIndex(keep);return g;
+}
+// 불러온 모형 조각을 다듬는다. 돌려준 목록이 그대로 화면에 그려진다.
+function refinePiece(key,kind,g){
+  var body=key.endsWith('Body'),c=g.attributes.color;
+  if(body)shoulderSlope(g);
+  if(kind==='trim'&&key.startsWith('ff')&&c)for(var i=0;i<c.count;i++){
+    // 갈색 덧주머니를 겉감과 같은 천으로
+    var r=c.getX(i),e=c.getY(i),b=c.getZ(i);
+    if(r>.16&&r<.9&&e<r*.8&&b<e*.8&&e>.08)c.setXYZ(i,.50,.350,.185);
+  }
+  if(kind==='trim'&&key==='ffHead')dropTriangles(g,function(p,n){return p.getZ(n)<.02;});
+  if(kind==='trim'&&key.endsWith('Fore'))dropTriangles(g,function(p,n){return p.getY(n)<-.245;});
+  return g;
+}
+var limbMat={};
+function limbFinish(key){
+  var rough=key.endsWith('Boot')?.52:.78;
+  return limbMat[key]||(limbMat[key]=(function(){var m=M(0xffffff,rough,.02,{vertexColors:true});m.userData.fleet=true;return m;})());
+}
+/* gfx-people:end */
 // Refine each Bob garment once. Joint-local targets are shared; every
 // character keeps independent weights. Patches, tapes and hardware stay rigid.
 function tailoredPanel(source,key){
@@ -3273,14 +3442,14 @@ function tailoredPanel(source,key){
       var push=elbow*(.46+.54*outside),pull=elbow*(.5-.5*outside);
       var phase=95*d+1.42*Math.sin(3*a+12*y)+2.35*Math.cos(a-9*y)+1.8*load;
       var broad=Math.sin(6*a+.72*Math.sin(21*y)+5*y)+.39*Math.cos(9*a-13*y);
-      var fold=Math.cos(phase+1.27*bend)+.42*Math.cos(2*phase-.7*bend);
-      var crumple=.0027*broad+(.00145+.0026*elbow)*fold;
+      var ridge=.5+.5*Math.cos(phase+1.27*bend),fold=2.3*ridge*ridge*ridge-.72+.30*Math.cos(2*phase-.7*bend);
+      var crumple=.0015*broad+(.0017+.0034*elbow)*fold;
       crumple+=.0011*Math.cos(142*y+3.1*Math.sin(a*3)+3.6*a);
       crumple+=bend*(push*(.007*fold+.004)-pull*.0038);
       crumple+=load*(.0026*Math.sin(a*4+8*y)+.004*shoulder*Math.cos(phase));
       if(body){
         var hem=bell((y+.063)/.086),waist=bell((y-.15)/.072);
-        crumple=(.0048*broad+.0033*fold)*(1+.44*waist);
+        crumple=(.0026*broad+.0036*fold)*(1+.60*waist);
         crumple+=bend*(waist*.0067*fold+hem*.007*Math.sin(3*a+6*y));
         crumple+=load*(.006*Math.cos(a*5+7*y)+.005*waist*Math.sin(103*y+2.8*a));
       }
@@ -3299,12 +3468,17 @@ function tailoredPanel(source,key){
       if(arm){
         radial+=.038*shoulder;
         // The upper sleeve slopes into the shoulder instead of a ball joint.
-        slide-=THREE.MathUtils.smoothstep(y,-.04,.083)*(fire?.012:.022);
       }
       if(shin&&fire)radial+=.112*bell((y+.322)/.037);
       if(fore&&fire)radial-=.165*bell((y+.287)/.031);
-      if(body&&!fire&&colours[i][0]<.18)radial-=.041;
+      if(body&&!fire&&colours[i][0]<.18)radial-=.041+.06*(1-THREE.MathUtils.smoothstep(y,-.02,.10));
       if(thigh)radial+=.039*bell((y+.14)/.083);
+      if(thigh&&!fire)radial-=.44*THREE.MathUtils.smoothstep(y,-.13,.01);
+      // 무릎 보호대 밑의 천은 눌려 있다
+      if(z>.03&&(shin||thigh)){
+        var pad=(shin?THREE.MathUtils.smoothstep(y,-.115,-.07):1-THREE.MathUtils.smoothstep(y,-.335,-.285))*THREE.MathUtils.smoothstep(z,.03,.07);
+        radial=radial*(1-pad)+pad*.88;
+      }
       if(body)slide=bend*.018*bell((y+.11)/.095)*Math.cos(a)+load*.012*Math.sin(a)*bell((y+.1)/.143);
       if(mode===3){
         // A small, delayed hem swing stays below the equipment belt.
@@ -3315,9 +3489,11 @@ function tailoredPanel(source,key){
       }
       v[i*3]=x*radial;
       v[i*3+1]=y+slide*free;
+      // 소매 윗부분은 낮고 둥글게 눌러 어깨선에 잇는다
+      if(arm&&v[i*3+1]>-.03)v[i*3+1]=-.03+(v[i*3+1]+.03)*(fire?.56:.50);
       v[i*3+2]=z*radial;
       if(!mode){
-        var ao=(1+free*Math.min(.15,crumple*29))*(.89+.11*Math.cos(a*2-.4));
+        var ao=(1+free*Math.min(.09,crumple*15))*(.89+.11*Math.cos(a*2-.4));
         if(body&&fire)ao*=1-.32*bell((Math.abs(x)-.145)/.032)*bell((y-.335)/.22);
         if(shin||fore)ao*=1-.245*bell((y+.038)/.052);
         if(!body)ao*=1-.16*seam-.12*bell((y+.308)/.03);
@@ -3366,7 +3542,8 @@ function articulateFabric(piece,root,key,side){
 }
 function bobPart(key,parent,color,mirror,rig,side){
   if(!rigCache[key]){
-    rigCache[key]=rigData[key].map(function(row){
+    if(key.endsWith('Boot'))rigCache[key]=[[bootMesh(key.slice(0,2)),limbFinish(key),'boot']];
+    else rigCache[key]=rigData[key].map(function(row){
       var raw=atob(row[2]),count=row[1],bytes=new Uint8Array(raw.length);
       for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
       var v=new Int16Array(bytes.buffer,0,count*9),g=new THREE.BufferGeometry();
@@ -3382,6 +3559,8 @@ function bobPart(key,parent,color,mirror,rig,side){
       idx=idx.filter(function(n){return Math.abs(col.getX(n)-.62396)>.001||Math.abs(col.getY(n)-.27889)>.001;});
     }
     g.setIndex(new THREE.BufferAttribute(idx,1));
+      refinePiece(key,row[0],g);
+      if(key==='ffHead'&&cloth)g=hoodMesh();
       var mat=M(0xffffff,cloth?.88:.397,cloth?0:.14,{vertexColors:true});
       if(cloth){
         var a=g.attributes.position,uv=new Float32Array(2*count);
@@ -3396,6 +3575,7 @@ function bobPart(key,parent,color,mirror,rig,side){
       if(cloth&&key!=='ffHead')g=tailoredPanel(g,key);
       return [g,mat,row[0]];
     });
+    if(key.endsWith('Fore'))rigCache[key].push([gloveMesh(key.slice(0,2)),limbFinish(key),'glove']);
     delete rigData[key];
   }
   rigCache[key].forEach(function(node){
@@ -3437,7 +3617,9 @@ function jointTrim(parent,name,draw){
     }
     draw(rect,circle,wire);
     var m=M(0xffffff,.41,.23,{vertexColors:true});m.userData.fleet=true;
-    trimCache[name]=[THREE.BufferGeometryUtils.mergeGeometries(pieces),m];
+    var merged=THREE.BufferGeometryUtils.mergeGeometries(pieces);
+    if(name==='radio and straps'||name==='utility vest')shoulderSlope(merged);
+    trimCache[name]=[merged,m];
   }
   var part=mesh(trimCache[name][0],trimCache[name][1],0,0,0,parent);
   part.userData.keepSeparate=true;part.name=name;
@@ -3536,7 +3718,8 @@ function humanRig(responder,helmet,lying,medic){
       [a,e,l,s].forEach(function(j){
         j.children.forEach(function(o){
           if(!o.isMesh)return;
-          o.scale.x*=j===a||j===e?.85:.89;o.scale.z*=j===a||j===e?.86:.92;
+          if(o.name.endsWith('Fore')&&o.material===limbFinish('ptFore'))return;
+          o.scale.x*=j===a||j===e?.78:.87;o.scale.z*=j===a||j===e?.82:.90;
         });
       });
     }else{
@@ -3558,7 +3741,7 @@ function humanRig(responder,helmet,lying,medic){
     for(var j=0;j<18;j++)rect(0x717981,.003*(j%2),.088+.019*j,.189,.009,.004,.004);
     rect(0xb7b6a9,.003,.371,.193,.012,.037,.005);
   });
-  var bodyType=responder?(helmet===0xff792b?1.026:helmet===0xf3f6fa?.97:1):.922;
+  var bodyType=responder?(helmet===0xff792b?1.026:helmet===0xf3f6fa?.97:1):.885;
   body.children.forEach(function(o){
     if(!o.isMesh)return;
     o.scale.x*=bodyType;
@@ -7625,10 +7808,18 @@ var gfxSurface=`
     roughnessFactor=mix(roughnessFactor,.95,dust*.75);metalnessFactor*=1.-.65*dust;
   }
   if(gfxB.x>.9){
-    vec2 cs=gO.xy*2.1+gO.z*vec2(1.3,.4);
-    float fold=gn(cs*vec2(.55,.19)),f2=gn(cs*vec2(.55,.19)+vec2(.012,0.)),f3=gn(cs*vec2(.55,.19)+vec2(0.,.012));
-    normal=normalize(normal+vec3(fold-f2,fold-f3,0.)*4.2);
-    diffuseColor.rgb*=.70+.60*fold;
+    // 겉감: 능직 결, 격자 보강사, 몸을 따라 비스듬히 잡힌 잔주름 (높이 단위 m)
+    vec2 cs=vec2(gO.x+gO.z*.8,gO.y);
+    float w1=gn(cs*vec2(1.5,.62)+.12*gn(cs*.9)),w2=gn(cs*vec2(.95,2.5)+.4);
+    float crease=pow(1.-abs(2.*w1-1.),5.)*.0030+pow(1.-abs(2.*w2-1.),7.)*.0020;
+    float near_=1.-smoothstep(.0004,.0016,gPx);
+    float twill=sin((cs.x+cs.y)*2900.)*.00006,rip=(smoothstep(.93,1.,cos(cs.x*785.))+smoothstep(.93,1.,cos(cs.y*785.)))*.00012;
+    float hC=crease*(1.-smoothstep(.004,.03,gPx))+near_*(twill+rip);
+    vec3 cx=dFdx(-vViewPosition),cy=dFdy(-vViewPosition),c1=cross(cy,normal),c2=cross(normal,cx);
+    float cd=dot(cx,c1)*faceDirection;
+    normal=normalize(abs(cd)*normal-sign(cd)*(dFdx(hC)*c1+dFdy(hC)*c2)*.9);
+    diffuseColor.rgb*=.90+.10*g1+22.*crease*.8;
+    diffuseColor.rgb*=1.-near_*.10*smoothstep(.93,1.,max(cos(cs.x*785.),cos(cs.y*785.)));
     float lime=smoothstep(.02,.16,diffuseColor.g-diffuseColor.r),silver=smoothstep(.34,.50,diffuseColor.b)*smoothstep(.20,.06,diffuseColor.r-diffuseColor.b);
     float tape=max(lime,silver);
     diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.20*smoothstep(.48,.66,g2)),diffuseColor.rgb*1.10,tape);
