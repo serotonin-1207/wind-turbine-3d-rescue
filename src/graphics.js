@@ -1,0 +1,295 @@
+/* ================= 표면과 모서리 =================
+   모든 재질이 셰이더 하나를 함께 쓰고 재질마다 값만 다르게 준다. 그래서 준비 시간이 거의 늘지 않는다.
+   gfxA = 투명 도장막, 모서리 닳음, 쌓인 먼지, 빗물 자국 / gfxB = 천, 피부, 기름, 어두운 금속 밝히기 */
+var gfxSoot={value:new THREE.Vector4(0,-99,0,0)};
+// 칼로 자른 듯한 상자와 원통의 모서리를 둥글린다. 치수와 위치는 그대로다.
+var bevelCache={};
+function chamferCylinder(p){
+  var h=p.height,top=p.radiusTop,low=p.radiusBottom,c=Math.min(.02,h*.22,Math.min(top,low)*.12),seg=p.radialSegments;
+  var slope=(low-top)/h,k=1/Math.hypot(1,slope);
+  var rows=[[0,-h/2,0,-1],[low-c,-h/2,0,-1],[low,-h/2+c,k,slope*k],[top,h/2-c,k,slope*k],[top-c,h/2,0,1],[0,h/2,0,1]];
+  var pos=[],nor=[],uv=[],idx=[],w=seg+1;
+  rows.forEach(function(r,i){
+    for(var j=0;j<=seg;j++){
+      var a=j/seg*Math.PI*2,s=Math.sin(a),o=Math.cos(a);
+      pos.push(r[0]*s,r[1],r[0]*o);nor.push(r[2]*s,r[3],r[2]*o);uv.push(j/seg,i<2?.05*i:i>3?.95+.05*(i-4):r[1]/h+.5);
+      if(i&&j){var b=i*w+j;if(i>1)idx.push(b-w-1,b-w,b-1);if(i<5)idx.push(b-w,b,b-1);}
+    }
+  });
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.type='CylinderGeometry';g.parameters=p;return g;
+}
+function bevelParts(roots){
+  if(softwareRenderer)return;
+  roots.forEach(function(root){
+    if(!root)return;
+    root.traverse(function(o){
+      if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.userData.noIso)return;
+      var g=o.geometry,p=g.parameters,key,made=null;
+      if(!p||g.attributes.color)return;
+      if(g.type==='BoxGeometry'&&p.widthSegments===1&&p.radius===undefined){
+        var s=Math.min(p.width,p.height,p.depth);if(s<.036)return;
+        key=['b',p.width,p.height,p.depth].join('/');
+        made=bevelCache[key]||(bevelCache[key]=new THREE.RoundedBoxGeometry(p.width,p.height,p.depth,1,Math.min(.021,s*.17)));
+      }else if(g.type==='CylinderGeometry'&&!p.openEnded&&p.heightSegments===1&&p.radialSegments>=12&&
+        p.thetaLength>6.28&&Math.min(p.radiusTop,p.radiusBottom)>.06&&p.height>.02){
+        key=['c',p.radiusTop,p.radiusBottom,p.height,p.radialSegments].join('/');
+        made=bevelCache[key]||(bevelCache[key]=chamferCylinder(p));
+      }
+      if(made)o.geometry=made;
+    });
+  });
+}
+// 각진 배관을 매끈하게 하고, 호스 끝 슬리브와 조임쇠, 판재 볼트, 모터 방열 핀을 더한다.
+function partDetails(roots){
+  if(softwareRenderer)return;
+  var steel=upgradeMaterial(MAT.steel),dark=upgradeMaterial(MAT.darkSteel),black=upgradeMaterial(MAT.black),blue=upgradeMaterial(MAT.genBlue);
+  var up=new THREE.Vector3(0,1,0),bolt=new THREE.CylinderGeometry(.021,.021,.02,6),washer=new THREE.CylinderGeometry(.031,.031,.007,14);
+  function fit(o,geo,mat,pos,dir){
+    var m=mesh(geo,mat,0,0,0,o.parent);m.position.copy(pos);m.quaternion.setFromUnitVectors(up,dir);
+    m.castShadow=false;return m;
+  }
+  roots.forEach(function(root){
+    var list=[];root.traverse(function(o){if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!o.userData.noIso)list.push(o);});
+    list.forEach(function(o){
+      var g=o.geometry,p=g.parameters;if(!p)return;
+      if(g.type==='TubeGeometry'&&p.radialSegments===7&&p.path){
+        o.geometry=new THREE.TubeGeometry(p.path,Math.max(36,p.tubularSegments),p.radius,14);
+        var long=p.path.getLength(),big=p.radius;
+        if(long<.7||big<.028||big>.13||o.material.metalness>.9)return;
+        [.012,.988].forEach(function(u){
+          var sleeve=fit(o,new THREE.CylinderGeometry(big*1.24,big*1.24,Math.min(.11,big*1.9),16),steel,p.path.getPointAt(u),p.path.getTangentAt(u));
+          sleeve.position.applyMatrix4(o.matrix.compose(o.position,o.quaternion,o.scale));sleeve.quaternion.premultiply(o.quaternion);
+        });
+        var n=Math.min(7,Math.floor(long/.72));
+        for(var i=1;i<=n;i++){
+          var u=i/(n+1),tie=fit(o,new THREE.CylinderGeometry(big*1.13,big*1.13,.022,16),i%2?dark:black,p.path.getPointAt(u),p.path.getTangentAt(u));
+          tie.position.applyMatrix4(o.matrix);tie.quaternion.premultiply(o.quaternion);
+        }
+      }else if(g.type==='BoxGeometry'&&p.radius===undefined&&o.material.metalness>.28&&o.material.map!==TEX.grate){
+        var d=[p.width,p.height,p.depth],k=d.indexOf(Math.min.apply(null,d)),a=(k+1)%3,b=(k+2)%3;
+        if(d[k]<.026||d[k]>.30||d[a]<.40||d[b]<.40)return;
+        var na=Math.max(2,Math.round(d[a]/.62)+1),nb=Math.max(2,Math.round(d[b]/.62)+1);
+        for(var x=0;x<na;x++)for(var y=0;y<nb;y++){
+          if(x&&x<na-1&&y&&y<nb-1)continue;
+          [-1,1].forEach(function(s){
+            var v=[0,0,0],q=[0,0,0];q[k]=s;
+            v[a]=(x/(na-1)-.5)*(d[a]-.11);v[b]=(y/(nb-1)-.5)*(d[b]-.11);
+            var dir=new THREE.Vector3().fromArray(q);
+            [[washer,.0035,dark],[bolt,.013,steel]].forEach(function(c){
+              v[k]=s*(d[k]/2+c[1]);
+              var m=fit(o,c[0],c[2],new THREE.Vector3().fromArray(v),dir);
+              m.position.applyMatrix4(o.matrix.compose(o.position,o.quaternion,o.scale));m.quaternion.premultiply(o.quaternion);
+            });
+          });
+        }
+      }
+    });
+  });
+  // 요 구동 모터: 세로 방열 핀, 단자함과 인입선
+  for(var i=0;i<6;i++){
+    var at=i/6*Math.PI*2+.4,cx=Math.cos(at)*1.25,cz=Math.sin(at)*1.25;
+    for(var j=0;j<22;j++){
+      var f=j/22*Math.PI*2,fin=box(.052,.56,.013,blue,cx+Math.cos(f)*.316,.82,cz+Math.sin(f)*.316,yawG);
+      fin.rotation.y=-f;fin.castShadow=false;
+    }
+    var out=at+.9,bx=cx+Math.cos(out)*.37,bz=cz+Math.sin(out)*.37;
+    box(.13,.19,.21,dark,bx,.93,bz,yawG).rotation.y=-out;
+    cyl(.031,.031,.07,steel,bx,.80,bz,yawG,12);
+    tube([[bx,.79,bz],[bx*1.01,.62,bz*1.01],[bx*.96,.45,bz*.96]],.021,black,yawG);
+  }
+}
+// 타이어 트레드. 바퀴 중심과 반지름은 각 차량 모형의 값이다.
+function tyreTread(car,wheels,lugs){
+  if(softwareRenderer)return;
+  var geos=[],m4=new THREE.Object3D();
+  wheels.forEach(function(w){
+    for(var j=0;j<lugs;j++)for(var row=-1;row<=1;row++){
+      var a=(j+(row?0:.5))/lugs*Math.PI*2,wide=row?w.width*.34:w.width*.20;
+      var g=new THREE.BoxGeometry(wide,.017,w.r*Math.PI*2/lugs*.60);
+      m4.rotation.set(a,row*.34,0);m4.position.set(w.x+row*w.width*.325,w.y+Math.cos(a)*(w.r-.003),w.z+Math.sin(a)*(w.r-.003));
+      m4.updateMatrix();geos.push(g.applyMatrix4(m4.matrix));
+    }
+    [.90,.95].forEach(function(k){
+      var ring=new THREE.TorusGeometry(w.r*k,.0045,5,48).toNonIndexed();ring.rotateY(Math.PI/2);
+      ring.translate(w.x+Math.sign(w.x)*(w.width/2),w.y,w.z);geos.push(ring);
+    });
+  });
+  geos=geos.map(function(g){return g.index?g.toNonIndexed():g;});
+  var tread=mesh(THREE.BufferGeometryUtils.mergeGeometries(geos,false),coat('202123',.8,.01),0,0,0,car);
+  tread.name='타이어 트레드';tread.userData.keepSeparate=true;tread.castShadow=false;
+}
+function vehicleDetails(){
+  var T=[],A=[];
+  [-1,1].forEach(function(s){
+    [2.567,-1.99].forEach(function(z){T.push({x:s*.987,y:.464,z:z,r:.462,width:.348});});
+    [1.66,-1.64].forEach(function(z){A.push({x:s*.874,y:.364,z:z,r:.36,width:.216});});
+  });
+  tyreTread(truck,T,40);tyreTread(ambulance,A,44);
+}
+var gfxVertexPars='varying vec3 gP,gO;\n';
+var gfxVertex=`#include <worldpos_vertex>
+  vec4 gW=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+    gW=instanceMatrix*gW;
+  #endif
+  gO=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+  gP=(modelMatrix*gW).xyz;`;
+var gfxPars='varying vec3 gP,gO;uniform sampler2D gNoise;uniform vec4 gfxA,gfxB,gfxSoot;uniform float gfxTime;\nfloat gn(vec2 p){return texture2D(gNoise,p).r;}\n';
+var gfxSurface=`
+  vec3 gUp=inverseTransformDirection(normal,viewMatrix);
+  vec2 gS=gO.xy+gO.z*vec2(.49,.85);
+  float gPx=length(fwidth(gP));
+  float g1=gn(gS*.17),g2=gn(gS*1.13+.31);
+  {
+    // 둥글린 모서리는 화면에서 법선이 빠르게 변한다. 그 자리의 도장이 닳아 금속이 드러난다.
+    float bend=length(fwidth(nonPerturbedNormal))/max(gPx,1e-5);
+    float worn=gfxA.y*smoothstep(30.,72.,bend)*(1.-smoothstep(.006,.024,gPx))*smoothstep(.36,.60,.7*g2+.3*g1);
+    float grainy=gn(gS*vec2(7.1,.83));
+    roughnessFactor=clamp(roughnessFactor+(grainy-.5)*.30*gfxA.y+(g1-.5)*.18*gfxA.y,.07,1.);
+    diffuseColor.rgb=mix(diffuseColor.rgb+.030*gfxB.w,vec3(.44,.45,.45),worn*.72);
+    metalnessFactor=mix(metalnessFactor,.92,worn*.7);roughnessFactor=mix(roughnessFactor,.27,worn*.7);
+    float oil=gfxB.z*smoothstep(.50,.64,.62*g1+.38*g2)*smoothstep(.6,-.3,gUp.y);
+    diffuseColor.rgb*=1.-.42*oil;roughnessFactor=mix(roughnessFactor,.15,oil*.75);
+    float dust=gfxA.z*smoothstep(.45,.95,gUp.y)*(.22+.95*g2);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.275,.235),dust*.50);
+    roughnessFactor=mix(roughnessFactor,.95,dust*.75);metalnessFactor*=1.-.65*dust;
+  }
+  if(gfxB.x>.9){
+    vec2 cs=gO.xy*2.1+gO.z*vec2(1.3,.4);
+    float fold=gn(cs*vec2(.55,.19)),f2=gn(cs*vec2(.55,.19)+vec2(.012,0.)),f3=gn(cs*vec2(.55,.19)+vec2(0.,.012));
+    normal=normalize(normal+vec3(fold-f2,fold-f3,0.)*4.2);
+    diffuseColor.rgb*=.70+.60*fold;
+    float lime=smoothstep(.02,.16,diffuseColor.g-diffuseColor.r),silver=smoothstep(.34,.50,diffuseColor.b)*smoothstep(.20,.06,diffuseColor.r-diffuseColor.b);
+    float tape=max(lime,silver);
+    diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.20*smoothstep(.48,.66,g2)),diffuseColor.rgb*1.10,tape);
+    // 재귀반사: 미세한 육각 무늬가 보는 쪽으로 빛을 되돌린다
+    float cell=.72+.28*sin(gO.x*820.)*sin(gO.y*820.+gO.z*410.);
+    totalEmissiveRadiance+=diffuseColor.rgb*tape*cell*.16*pow(max(0.,dot(normal,normalize(vViewPosition))),3.);
+    roughnessFactor=mix(roughnessFactor,.42,tape);
+  }
+  if(gfxA.w>0.){
+    float side=1.-abs(gUp.y);
+    bool mast=dot(gP.xz,gP.xz)<6.4&&gP.y<61.;
+    float turn=atan(gP.z,gP.x)*.15915494;
+    vec2 run=mast?vec2(turn*5.,gP.y*.011):vec2(gO.z*.19+gO.x*.07,gO.y*.045);
+    float wash=.55*gn(run)+.45*gn(run*vec2(4.,2.3)+.23);
+    float line=smoothstep(.49,.66,wash)*side*gfxA.w;
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.735,.725,.675),line*.62);
+    diffuseColor.rgb*=1.-.10*gfxA.w*(g1-.35);
+    roughnessFactor=clamp(roughnessFactor+.16*line+.12*(g2-.5),.1,1.);
+    if(mast){
+      // 요 장치 아래로 흘러내린 그리스와 밑동의 흙물, 원통 구간의 용접선
+      float seep=smoothstep(47.,60.,gP.y)*smoothstep(.55,.70,gn(vec2(turn*9.,gP.y*.017+.4)));
+      diffuseColor.rgb*=1.-.40*seep*gfxA.w;
+      float mud=(1.-smoothstep(.5,3.6,gP.y+2.*(g2-.5)))*gfxA.w;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.30,.235),mud*.26);
+      float ring=abs(fract(gP.y/1.93)-.5)*1.93,seam=1.-smoothstep(.007,.016+gPx,ring);
+      diffuseColor.rgb*=1.-.13*seam*(1.-smoothstep(.02,.07,gPx));
+    }
+  }
+  if(gfxSoot.w>0.){
+    vec3 gone=(gP-gfxSoot.xyz)*vec3(1.,.52,1.)-vec3(0.,.5,0.);
+    float away=length(gone);
+    float char_=gfxSoot.w*(1.-smoothstep(1.,5.2,away+3.4*(g1-.5)+1.6*(g2-.5)));
+    diffuseColor.rgb*=1.-.94*char_;roughnessFactor=mix(roughnessFactor,.97,char_);metalnessFactor*=1.-char_;
+    totalEmissiveRadiance+=vec3(2.1,.33,.04)*gfxSoot.w*smoothstep(.55,.70,g2+.05*sin(gfxTime*3.+gP.x*5.))*(1.-smoothstep(.2,1.8,away));
+  }
+`;
+var gfxLight=`
+  {
+    vec3 gV=normalize(vViewPosition);
+    float nv=clamp(dot(nonPerturbedNormal,gV),0.,1.);
+    if(gfxA.x>0.){
+      float fres=clamp((.045+.80*pow(1.-nv,5.))*min(gfxA.x,1.)+.30*max(0.,gfxA.x-1.),0.,1.);
+      vec3 sky=vec3(0.);
+      #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
+        sky=getIBLRadiance(gV,nonPerturbedNormal,.07);
+      #endif
+      outgoingLight=outgoingLight*(1.-fres)+sky*fres*1.15;
+      #if NUM_DIR_LIGHTS>0
+        float lum=dot(reflectedLight.directDiffuse,vec3(1.))/max(.02,dot(diffuseColor.rgb,vec3(1.)));
+        float glint=pow(max(0.,dot(nonPerturbedNormal,normalize(directionalLights[0].direction+gV))),720.);
+        outgoingLight+=directionalLights[0].color*glint*1.5*gfxA.x*clamp(lum*1.6,0.,1.);
+      #endif
+    }
+    if(gfxB.x>0.)outgoingLight+=diffuseColor.rgb*pow(1.-nv,2.4)*.42*gfxB.x*(reflectedLight.indirectDiffuse+.35*reflectedLight.directDiffuse)/max(vec3(.05),diffuseColor.rgb);
+    #if NUM_DIR_LIGHTS>0
+      if(gfxB.y>0.){
+        // 피부: 빛과 그늘의 경계에 붉은 기운이 돈다
+        float nl=dot(nonPerturbedNormal,directionalLights[0].direction);
+        float band=smoothstep(-.45,.02,nl)*(1.-smoothstep(.05,.5,nl));
+        outgoingLight+=diffuseColor.rgb*vec3(.36,.075,.035)*band*gfxB.y*directionalLights[0].color*.13;
+      }
+    #endif
+  }
+  #include <opaque_fragment>`;
+var gfxDone=new Set(),gfxTime={value:0};
+function finish(m,a,b){
+  if(!m||!m.isMeshStandardMaterial||gfxDone.has(m)||softwareRenderer)return;
+  gfxDone.add(m);
+  var before=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m),old=before===THREE.Material.prototype.onBeforeCompile?'':key();
+  var A={value:new THREE.Vector4().fromArray(a)},B={value:new THREE.Vector4().fromArray(b||[0,0,0,0])};
+  m.userData.gfx=[a,b];
+  m.customProgramCacheKey=function(){return old+'|gfx';};
+  m.onBeforeCompile=function(s,r){
+    before.call(m,s,r);
+    s.uniforms.gfxA=A;s.uniforms.gfxB=B;s.uniforms.gfxSoot=gfxSoot;s.uniforms.gfxTime=gfxTime;s.uniforms.gNoise=fxNoise;
+    s.vertexShader=gfxVertexPars+s.vertexShader.replace('#include <worldpos_vertex>',gfxVertex);
+    s.fragmentShader=gfxPars+s.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>',gfxSurface+'\n#include <clearcoat_normal_fragment_begin>')
+      .replace('#include <opaque_fragment>',gfxLight);
+  };
+  m.needsUpdate=true;
+}
+// 투시 단면은 재질을 복사해 쓴다. 복사본도 같은 표면을 갖게 한다.
+function cloneFinish(from,to){
+  if(gfxDone.has(from)){to.onBeforeCompile=from.onBeforeCompile;to.customProgramCacheKey=from.customProgramCacheKey;}
+  return to;
+}
+function finishMaterials(){
+  function each(root,fn){
+    if(root)root.traverse(function(o){
+      if(!o.isMesh)return;
+      [].concat(o.material).forEach(function(m){
+        if(!m||!m.isMeshStandardMaterial||m.transparent||(m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.22))return;
+        fn(m,o);
+      });
+    });
+  }
+  var printed=function(m){return m.map&&!Object.keys(SURF).some(function(k){return SURF[k].map===m.map;})&&m.map!==TEX.grate;};
+  finish(MAT.shell,[.55,0,.10,1]);finish(MAT.blade,[.5,0,.06,.55]);
+  [p1,p2,pNac,walker].concat(scene.children.filter(function(o){return o.userData.parts;})).forEach(function(who){person(who);});
+  function person(who){
+    each(who,function(m,o){
+      if(o.name==='Face')finish(m,[0,0,0,0],[0,1,0,0]);
+      else if(m.map&&m.bumpMap===m.map)finish(m,[0,0,.25,0],[1,0,0,0]);
+      else if(m.roughness<.3)finish(m,[.8,0,.2,0]);
+      else if(!m.map)finish(m,[0,.25,.2,0],[m.roughness>.75?.7:0,0,0,0]);
+    });
+  }
+  scene.traverse(function(o){if(o.userData.parts&&o.userData.body)person(o);});
+  // 펌프차 앞유리에도 하늘이 비치게 한다
+  truck.traverse(function(o){if(o.isMesh&&o.material.transparent&&o.material.userData.fleet&&!o.material.map)finish(o.material,[1.5,0,0,0]);});
+  scene.traverse(function(o){if(o.isMesh&&o.renderOrder===3&&o.material.opacity===.213)finish(o.material,[1.5,0,0,0]);});
+  [truck,ambulance].forEach(function(car){
+    each(car,function(m){
+      if(printed(m))return;
+      var gloss=m.roughness<.4&&m.metalness<.36;
+      finish(m,[gloss?1:0,gloss?0:.35,m.roughness>.7?.5:.16,0],[0,0,0,m.metalness>.5?.6:0]);
+    });
+  });
+  // 발전기 주변 시설: 도장은 하늘이 비치고, 철재는 닳고 먼지가 앉는다
+  scene.traverse(function(o){
+    if(!o.isMesh||Array.isArray(o.material)||!o.material.userData.site)return;
+    var m=o.material,gloss=m.roughness<.3;
+    finish(m,[gloss?.9:.2,gloss?.12:.75,gloss?.18:.45,0],[0,0,m.roughness>.4&&m.roughness<.5?.35:0,.2]);
+  });
+  each(turbine,function(m){
+    if(printed(m))return;
+    var metal=m.metalness>.3,soft=m.roughness>.6&&m.metalness<.3;
+    finish(m,[!metal&&m.roughness<.5?.35:0,soft?0:.85,soft?.35:.42,0],[0,0,metal?.55:.12,metal?1:.4]);
+  });
+}

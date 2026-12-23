@@ -866,6 +866,7 @@ body:has(#equipmentMenu):has(.menuBtn[aria-expanded=true]) #jetPanel{display:non
 #incidentPanel .powerFlow{flex-wrap:wrap;gap:3px}
 @media(max-width:680px){#incidentPanel .powerFlow{font-size:11px}}
 @media(max-width:780px),(max-height:560px){.powerProgress{margin:4px 0 6px}}
+#incidentPanel .powerWhere{display:table;margin:0 0 7px;padding:3px 11px;border-radius:14px;background:#17483f;color:#a5f5df;font-size:13px;font-weight:700}
 #incidentPanel .electroRisk{border-left:3px solid #ffc075;padding:6px 11px;background:#20384a;color:#ffdeb0;margin:10px 0}
 #incidentPanel .electroRefs{margin-top:14px;font-size:13px;color:#acd2e6}
 #incidentPanel .electroRefs a{display:block;padding:5px 0}
@@ -1101,8 +1102,14 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
 @container(max-width:445px){#build #buildTools{justify-content:center;left:6px;right:6px}#build #buildTools:has(#bFocus:not([hidden])) button{flex:1 0 28%;padding:6px 3px}#build #bFit{padding:5px}#build #buildTools{max-width:calc(100% - 12px)}}
 @container(max-width:353px){#build #bSlice:disabled{display:none}#build #buildTools button{font-size:10px;padding:6px 4px}}
 @media(max-height:540px){#build.cinema #bCinema{bottom:6px;left:8px;transform:none;max-width:48%}#build.cinema #motionBar{left:auto;transform:none;right:8px;width:47%}#build.cinema #buildLabel{bottom:49px}}
-#windChip,#windPanel{color:#effbff;background:#0c2334f5;border:1px solid #8cc9cd78;box-shadow:0 3px 12px #061a3133}
-#windChip{position:fixed;z-index:12;top:calc(var(--top) + 12px);left:176px;border-radius:24px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:40px;padding:5px 13px 5px 6px}
+#windChip,#windRun,#windPanel{color:#effbff;background:#0c2334f5;border:1px solid #8cc9cd78;box-shadow:0 3px 12px #061a3133}
+#windBar{position:fixed;z-index:12;top:calc(var(--top) + 12px);left:176px;display:flex;align-items:center;gap:6px}
+#windRun{border-radius:24px;min-height:40px;padding:5px 14px;font-size:13px;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:7px}
+#windRun::before{content:'';width:0;height:0;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor}
+#windRun[aria-pressed=true]::before{width:10px;height:10px;border:0;background:currentColor;border-radius:1px}
+#windRun[aria-pressed=false]{background:#89e2d5;border-color:#c9fff4;color:#0c2736}
+#windRun:focus-visible,#windChip:focus-visible{outline:3px solid #ffda90;outline-offset:2px}
+#windChip{border-radius:24px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:40px;padding:5px 13px 5px 6px}
 #airCompass{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#16465a;color:#98fff0;font:700 21px/1 Arial}
 #windChip.manual #airCompass{color:#ffda90;background:#4d4433}
 #windPanel{border-radius:17px;padding:18px;width:min(355px,94vw);max-height:92dvh;overflow:auto;margin:auto;word-break:keep-all;font-size:14px;line-height:1.55}
@@ -1115,18 +1122,18 @@ body:not(.iso,.rescue-on,.in-case,.walking) #info.collapsed .localBrief{display:
 #windSet label{margin:12px 0 0}#windSet input{width:100%;accent-color:#8ce6d9;height:32px}
 #windPanel p{margin:10px 0 14px}#windReading{color:#9ef3df;font-size:21px;font-weight:800;margin-top:10px}
 #windPanel small{display:block;color:#cad7e1}#windPanel a{color:#96e8dc;display:inline-block;margin-top:10px}
-body:is(.ui-hidden,.iso,.walking,.route-open,.picker-open,.rescue-on,.in-case) #windChip,body:has(#tour:not([hidden])) #windChip{display:none}
-body:has(#alert.show) #windChip{left:14px;top:calc(var(--top) + 92px)}
+body:is(.ui-hidden,.iso,.walking,.route-open,.picker-open,.rescue-on,.in-case) #windBar,body:has(#tour:not([hidden])) #windBar{display:none}
+body:has(#alert.show) #windBar{left:14px;top:calc(var(--top) + 92px)}
 body:has(#alert.show) #keyGuide{top:calc(var(--top) + 142px)}
 @media(max-width:1000px),(pointer:coarse){
- #windChip{font-size:12px;gap:6px}
- body:has(#info:not(.collapsed)) #windChip{display:none}
+ #windChip{font-size:12px;gap:6px}#windRun{font-size:12px;padding:5px 12px}
+ body:has(#info:not(.collapsed)) #windBar{display:none}
 }
 @media(max-width:650px){
- #windChip{left:auto;right:9px;top:calc(var(--top) + 10px)}
- body:has(#alert.show) #windChip{top:calc(var(--top) + 75px);right:9px;left:auto}
+ #windBar{left:auto;right:9px;top:calc(var(--top) + 10px);flex-direction:column;align-items:flex-end}
+ body:has(#alert.show) #windBar{top:calc(var(--top) + 75px);right:9px;left:auto}
 }
-@media(max-height:520px){#windChip,body:has(#alert.show) #windChip{top:auto;bottom:calc(var(--foot) + 7px);left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}}
+@media(max-height:520px){#windBar{flex-direction:row;align-items:center}#windBar,body:has(#alert.show) #windBar{top:auto;bottom:calc(var(--foot) + 7px);left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}}
 @media(pointer:coarse){
  body.move-on:not(.walking) #joy{width:98px;height:98px}
  body.move-on #liftBtns button{min-height:43px}
@@ -1394,7 +1401,7 @@ function windBoot(p,t){var f=document.getElementById('bootFill'),s=document.getE
 </dialog>
 <div id="vignette"></div>
 <div id="labels"></div>
-<button id="windChip" aria-haspopup="dialog" aria-controls="windPanel"><span id="airCompass" aria-hidden="true">↑</span><span id="windText">영광군 관측 조회 중</span><span aria-hidden="true">⌄</span></button>
+<div id="windBar"><button id="windChip" aria-haspopup="dialog" aria-controls="windPanel"><span id="airCompass" aria-hidden="true">↑</span><span id="windText">영광군 관측 조회 중</span><span aria-hidden="true">⌄</span></button><button id="windRun" type="button" aria-pressed="false">돌리기</button></div>
 <dialog id="windPanel" aria-labelledby="windTitle">
   <header><strong id="windTitle">영광군 바람</strong><button id="windClose" aria-label="닫기">✕</button></header>
   <div id="windReading"></div><p id="windStatus"></p>
@@ -1427,7 +1434,7 @@ function windBoot(p,t){var f=document.getElementById('bootFill'),s=document.getE
       <li><strong>운영사 전기 담당자에게 확인</strong>　정지 여부와 별도로 관련 전원 분리, 재투입 방지, 잔류에너지 처리와 검전 범위를 확인합니다. 누가 언제 어느 구간을 확인했는지 기록합니다.</li>
       <li><strong>미확인 구간은 통전 상태로 간주</strong>　답이 없거나 검전이 불가능하면 통제를 유지하고 지휘부에 보고합니다. 진입·구조·무인 방수는 현장 지휘와 기종별 비상계획에 따라 별도로 판단합니다.</li>
     </ol>
-    <button class="drill" id="ygDrill">전원 차단과 확인 과정 시연 보기 · 90초</button>
+    <button class="drill" id="ygDrill">전원 차단과 확인 과정 시연 보기 · 70초</button>
     <h3 id="ygOffices" tabindex="-1">영광군 단지별 문의처</h3>
     <p><strong>긴급 신고는 119입니다.</strong> 아래는 공개된 발전사 업무 연락처입니다. 사고 호기의 관제실 직통번호는 확인되지 않았습니다. 단지명으로 해당 운영사와 현장 당직자 연결을 요청하세요.</p>
     <div class="directory">
@@ -4594,47 +4601,277 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
 
 
   var ring2=mesh(new THREE.RingGeometry(12.9,13.55,64),MAT.dirt,0,0.17,0); ring2.rotation.x=-Math.PI/2; ring2.castShadow=false;
-  var sub=new THREE.Group(); sub.position.set(-14,0,9); sub.rotation.y=0.5; scene.add(sub);
-  box(4.6,2.5,2.3,surfMat(0x8fa39a,0.58,0.42,SURF.paintedMetal),0,1.45,0,sub);
-  for(var sf=0;sf<8;sf++)box(0.09,2.0,0.3,MAT.darkSteel,-2+sf*0.57,1.45,1.28,sub);
-  // Each incoming conductor actually terminates on a supported insulator.
-  [-3.47,3.47].forEach(function(x){cyl(.113,.18,5.16,MAT.darkSteel,x,2.48,-6,sub,12);});
-  box(7.22,.17,.2,MAT.steel,0,5.03,-6,sub);
-  [-1.4,0,1.4].forEach(function(x){
-    cyl(.07,.12,.8,MAT.copper,x,3.1,0,sub,12);
-    cyl(.084,.13,.54,MAT.cabinet,x*2.2,5.35,-6,sub,12);
-    tube([[x,3.45,0],[x*1.6,3.68,-2.5],[x*2.2,5.6,-6]],.035,MAT.black,sub);});
-  box(5,.32,2.7,MAT.concrete,0,.085,0,sub);
-  stainDisc(-14,9,4.4,0.42,scene,0.08);
-  var cont=new THREE.Group(); cont.position.set(-11,0,-8); cont.rotation.y=-0.35; scene.add(cont);
-  box(6,2.5,2.4,surfMat(0x3d6478,0.58,0.42,SURF.paintedMetal),0,1.35,0,cont);
-  for(var cf=0;cf<11;cf++)box(0.12,2.3,0.08,surfMat(0x335665,0.6,0.4,SURF.paintedMetal),-2.7+cf*0.54,1.35,1.22,cont);
-  box(0.08,2.2,2.2,surfMat(0x335665,0.6,0.4,SURF.paintedMetal),3.02,1.35,0,cont);
-  stainDisc(-11,-8,4.6,0.4,scene,0.08);
-  box(6.34,.175,2.72,MAT.concrete,-11,.0175,-8,scene).rotation.y=-.35;
-  var pickup=new THREE.Group(); pickup.position.set(-13,-.055,14); pickup.rotation.y=0.4; pickup.scale.setScalar(0.82); scene.add(pickup);
-  box(1.85,0.62,4.6,MAT.white,0,0.78,0,pickup);
-  box(1.75,0.72,1.9,MAT.white,0,1.42,0.55,pickup);
-  box(1.6,0.55,0.08,MAT.glass,0,1.48,1.52,pickup);
-  box(1.7,0.3,1.7,MAT.cabinetD,0,1.05,-1.35,pickup);
-  [[-0.85,1.55],[0.85,1.55],[-0.85,-1.55],[0.85,-1.55]].forEach(function(w){
-    var wh=cyl(0.42,0.42,0.3,MAT.black,w[0],0.42,w[1],pickup,22); wh.rotation.z=Math.PI/2;});
-  var pb2=mesh(new THREE.SphereGeometry(0.11,10,8),M(0xd2a128,0.3,0,{emissive:0x7a5600,emissiveIntensity:1.2}),0,1.92,0.55,pickup);
-  pb2.castShadow=false;
-  // Use the same interrupted arcs for the visible wires and the collision model.
-  var posts=[];
-  fenceRuns.forEach(function(run){
-    var span=run[1]-run[0],steps=Math.ceil(span*16.5/2.8);
-    for(var j=0;j<=steps;j++){
-      var a=run[0]+span*j/steps;
-      posts.push([16.5*Math.cos(a),.67,16.5*Math.sin(a)]);
+/* gfx-yard:start */
+/* ================= 발전기 주변 시설 =================
+   단지 전기설비(유입 변압기), 인출 철구, 자재 컨테이너, 점검 차량, 울타리.
+   놓인 자리와 크기, 전선이 닿는 점은 충돌 상자와 맞춰 둔 값이다. */
+(function(){
+  function paint(c,r,m,o){var x=M(c,r,m,o);x.userData.site=true;return x;}
+  var V=THREE.Vector3,up=new V(0,1,0);
+  var tankM=paint(0x8d9d95,.46,.30),finM=paint(0x84948c,.44,.34),steelM=MAT.steel,darkM=MAT.darkSteel;
+  var zinc=paint(0xa3abae,.52,.72),brown=paint(0x5b2b1c,.20,.05),grey=paint(0x9aa3a6,.24,.05),blackM=paint(0x1d2225,.74,.05);
+  // 두 점을 잇는 각재
+  function strut(a,b,w,mat,parent){
+    var p=new V().fromArray(a),q=new V().fromArray(b),d=q.clone().sub(p);
+    var o=box(w,d.length(),w,mat,0,0,0,parent);
+    o.position.copy(p.add(q).multiplyScalar(.5));o.quaternion.setFromUnitVectors(up,d.normalize());return o;
+  }
+  // 갓이 층층이 있는 애자
+  function sheds(r,h,n,mat,x,y,z,parent){
+    var pts=[new THREE.Vector2(0,0),new THREE.Vector2(r*.62,0)];
+    for(var i=0;i<n;i++){
+      var y0=h*(i+.12)/n,s=h/n;
+      pts.push(new THREE.Vector2(r*.56,y0),new THREE.Vector2(r*(i%2?.86:1),y0+s*.30),new THREE.Vector2(r*(i%2?.84:.98),y0+s*.40),new THREE.Vector2(r*.56,y0+s*.72));
     }
-    [.72,1.18].forEach(function(y){
-      var geo=new THREE.TorusGeometry(16.5,.014,5,steps*6,span);geo.rotateZ(run[0]);
-      var wire=mesh(geo,MAT.steel,0,y,0);wire.rotation.x=Math.PI/2;wire.castShadow=false;
+    pts.push(new THREE.Vector2(r*.52,h),new THREE.Vector2(0,h));
+    return mesh(new THREE.LatheGeometry(pts,18),mat,x,y,z,parent);
+  }
+  function sign(w,h,bg,fg,lines,x,y,z,turn,parent){
+    var s=plate(w,h,bg,fg,lines);s.position.set(x,y,z);s.rotation.y=turn;s.castShadow=false;parent.add(s);return s;
+  }
+
+  /* ----- 유입 변압기 ----- */
+  var sub=new THREE.Group();sub.position.set(-14,0,9);sub.rotation.y=.5;scene.add(sub);sub.name='단지 전기설비';
+  box(5,.32,2.7,MAT.concrete,0,.085,0,sub);
+  // 기름받이 턱과 자갈
+  box(4.72,.03,2.42,MAT.dirt,0,.25,0,sub);
+  [-1,1].forEach(function(s){box(5,.11,.13,MAT.concrete,0,.29,s*1.285,sub);box(.13,.11,2.44,MAT.concrete,s*2.435,.29,0,sub);});
+  [-1.05,1.05].forEach(function(x){box(.17,.17,1.9,darkM,x,.345,0,sub);});
+  box(3.3,1.76,1.12,tankM,0,1.31,0,sub);
+  box(3.46,.075,1.28,tankM,0,2.225,0,sub);box(3.46,.05,1.28,finM,0,2.15,0,sub);
+  for(var i=0;i<18;i++)[-1,1].forEach(function(s){cyl(.021,.021,.17,steelM,-1.62+i*.1906,2.19,s*.60,sub,6);});
+  for(var i=0;i<7;i++)[-1,1].forEach(function(s){cyl(.021,.021,.17,steelM,s*1.69,2.19,-.52+i*.173,sub,6);});
+  // 방열기 네 묶음: 위아래 모관과 얇은 판
+  [-1,1].forEach(function(s){[-.80,.80].forEach(function(cx){
+    [.60,2.0].forEach(function(y){
+      cyl(.052,.052,1.32,finM,cx,y,s*.90,sub,14).rotation.z=Math.PI/2;
+      [-.42,.42].forEach(function(dx){cyl(.045,.045,.36,finM,cx+dx,y,s*.72,sub,12).rotation.x=Math.PI/2;cyl(.082,.082,.035,steelM,cx+dx,y,s*.68,sub,14).rotation.x=Math.PI/2;});
     });
+    for(var k=0;k<13;k++)box(.026,1.52,.50,finM,cx-.63+k*.105,1.30,s*.945,sub);
+    [.98,1.62].forEach(function(y){box(1.30,.03,.018,steelM,cx,y,s*1.205,sub);});
+  });});
+  // 주유구와 콘서베이터, 부흐홀츠 계전기, 흡습 호흡기
+  cyl(.225,.225,2.15,tankM,.05,2.93,.50,sub,30).rotation.z=Math.PI/2;
+  [-1.045,1.145].forEach(function(x){cyl(.24,.24,.035,finM,x,2.93,.50,sub,30).rotation.z=Math.PI/2;});
+  [-.75,.85].forEach(function(x){box(.07,.50,.30,tankM,x,2.49,.50,sub);});
+  cyl(.10,.10,.03,paint(0xf1f4f2,.3,.05),1.18,2.93,.50,sub,22).rotation.z=Math.PI/2;
+  box(.012,.13,.014,paint(0xc12a20,.4,.05),1.20,2.95,.50,sub).rotation.x=.6;
+  tube([[-.42,2.72,.50],[-.42,2.56,.40],[-.42,2.44,.24],[-.42,2.26,.22]],.034,steelM,sub);
+  box(.15,.12,.12,paint(0x7a8488,.35,.6),-.42,2.50,.32,sub);
+  tube([[1.02,2.78,.60],[1.55,2.70,.62],[1.86,2.40,.60],[1.88,1.75,.56]],.018,steelM,sub);
+  cyl(.052,.052,.20,paint(0xd9692a,.18,.05),1.88,1.66,.56,sub,16);cyl(.06,.06,.03,darkM,1.88,1.775,.56,sub,16);cyl(.06,.045,.05,darkM,1.88,1.54,.56,sub,16);
+  // 고압 부싱과 인출선. 전선이 닿는 점은 (x, 3.45, 0)이다.
+  [-1.4,0,1.4].forEach(function(x){
+    cyl(.15,.165,.16,tankM,x,2.33,0,sub,22);cyl(.185,.185,.032,steelM,x,2.42,0,sub,22);
+    sheds(.135,.86,11,brown,x,2.43,0,sub);
+    cyl(.052,.062,.07,steelM,x,3.32,0,sub,14);cyl(.021,.021,.12,MAT.copper,x,3.40,0,sub,10);
+    box(.085,.05,.05,zinc,x,3.45,0,sub);
   });
-  inst(new THREE.CylinderGeometry(.04,.05,1.47,8),MAT.darkSteel,posts).castShadow=false;
+  // 저압 단자함, 제어함과 전선관
+  box(.34,.92,.80,tankM,1.80,1.30,-.10,sub);box(.016,.80,.68,finM,1.975,1.30,-.10,sub);
+  for(var i=0;i<3;i++)cyl(.052,.052,.72,blackM,1.80,.53,-.33+i*.23,sub,14);
+  box(.30,1.02,.72,finM,-1.83,1.32,0,sub);box(.018,.92,.62,tankM,-1.988,1.32,0,sub);
+  box(.012,.17,.22,paint(0x1a2b33,.12,.2),-2.0,1.60,.08,sub);box(.03,.13,.03,steelM,-2.005,1.28,-.24,sub);
+  cyl(.032,.032,.62,steelM,-1.83,.55,.20,sub,12);cyl(.032,.032,.62,steelM,-1.83,.55,-.18,sub,12);
+  sign(.34,.25,'#ffd21f','#15181a',['고압','위험'],-2.001,1.10,.10,-Math.PI/2,sub);
+  [-1,1].forEach(function(s){sign(.30,.235,'#c4271c','#ffffff',['접근','금지'],0,1.42,s*.566,s>0?0:Math.PI,sub);});
+  // 배유 밸브와 접지선
+  cyl(.045,.045,.16,steelM,1.45,.56,.62,sub,12).rotation.x=Math.PI/2;
+  mesh(new THREE.TorusGeometry(.062,.011,8,20),paint(0xb02a20,.4,.2),1.45,.56,.72,sub);
+  tube([[-1.52,.62,.57],[-1.60,.42,.66],[-1.62,.28,1.0],[-1.62,.1,1.34]],.014,MAT.copper,sub);
+  // 관리용 사다리
+  [-.13,.13].forEach(function(z){box(.03,1.66,.03,steelM,1.69,1.34,.42+z,sub);});
+  for(var i=0;i<6;i++)cyl(.012,.012,.26,steelM,1.69,.68+i*.26,.42,sub,8).rotation.x=Math.PI/2;
+
+  /* ----- 인출 철구: 앵글을 짜 맞춘 기둥과 보 ----- */
+  function lattice(from,to,half,bays,parent){
+    var a=new V().fromArray(from),b=new V().fromArray(to),axis=b.clone().sub(a),n=axis.clone().normalize();
+    var s=Math.abs(n.y)>.9?new V(1,0,0):new V(0,1,0),t=new V().crossVectors(n,s);
+    function at(k,u,v){return a.clone().addScaledVector(axis,k).addScaledVector(s,u*half).addScaledVector(t,v*half).toArray();}
+    var c=[[1,1],[1,-1],[-1,-1],[-1,1]];
+    c.forEach(function(q){strut(at(0,q[0],q[1]),at(1,q[0],q[1]),.055,zinc,parent);});
+    for(var i=0;i<=bays;i++)c.forEach(function(q,j){
+      var r=c[(j+1)%4];
+      strut(at(i/bays,q[0],q[1]),at(i/bays,r[0],r[1]),.026,zinc,parent);
+      if(i<bays){var f=(i+j)%2;strut(at((i+f)/bays,q[0],q[1]),at((i+1-f)/bays,r[0],r[1]),.026,zinc,parent);}
+    });
+  }
+  [-3.47,3.47].forEach(function(x){
+    lattice([x,.02,-6],[x,5.0,-6],.17,8,sub);
+    box(.74,.42,.74,MAT.concrete,x,-.02,-6,sub);box(.46,.03,.46,steelM,x,.205,-6,sub);
+    [[1,1],[1,-1],[-1,-1],[-1,1]].forEach(function(q){cyl(.018,.018,.10,darkM,x+q[0]*.195,.25,-6+q[1]*.195,sub,6);});
+    sign(.26,.21,'#ffd21f','#15181a',['고압','위험'],x,1.62,-5.80,0,sub);
+  });
+  lattice([-3.62,4.95,-6],[3.62,4.95,-6],.13,13,sub);
+  [-1.4,0,1.4].forEach(function(x,i){
+    var bx=x*2.2;
+    cyl(.10,.12,.045,steelM,bx,5.105,-6,sub,18);sheds(.115,.44,6,grey,bx,5.12,-6,sub);cyl(.045,.055,.07,steelM,bx,5.585,-6,sub,14);
+    tube([[x,3.45,0],[x*1.12,3.50,-.55],[x*1.58,3.95,-2.75],[x*2.02,4.95,-4.9],[bx,5.61,-6]],.023,blackM,sub);
+    // 케이블 종단접속부에서 보를 타고 기둥 아래 땅속으로 간다
+    var ex=bx+.42*(i===2?-1:1);
+    sheds(.085,.40,7,brown,ex,5.12,-6,sub);cyl(.028,.034,.06,steelM,ex,5.55,-6,sub,12);
+    tube([[bx,5.61,-6],[(bx+ex)/2,5.66,-6],[ex,5.58,-6]],.017,blackM,sub);
+    var lane=-6.03+i*.075;
+    tube([[ex,5.13,-6],[ex+.10,5.075,lane],[ex+.4,5.075,lane],[2.95,5.075,lane],[3.47,5.04,-6.20-.02*i],[3.40+i*.08,4.5,-6.225],[3.40+i*.08,2.6,-6.225],[3.40+i*.08,.12,-6.225]],.031,blackM,sub);
+  });
+  [1.0,2.1,3.2,4.3].forEach(function(y){box(.32,.05,.045,steelM,3.48,y,-6.20,sub);});
+  box(.36,1.5,.10,zinc,3.48,.80,-6.235,sub);
+  stainDisc(-14,9,4.4,.42,scene,.08);
+
+  /* ----- 자재 컨테이너 ----- */
+  var cont=new THREE.Group();cont.position.set(-11,0,-8);cont.rotation.y=-.35;scene.add(cont);
+  var skin=paint(0x3b6379,.52,.28),frame=paint(0x33586b,.50,.32);
+  // 골이 진 철판
+  function corrugated(w,h,depth){
+    var xs=[],pos=[],n=Math.round(w/.26),p=w/n;
+    for(var i=0;i<n;i++){var x=-w/2+i*p;xs.push([x,0],[x+p*.27,0],[x+p*.5,-depth],[x+p*.77,-depth]);}
+    xs.push([w/2,0]);
+    for(var i=1;i<xs.length;i++){
+      var a=xs[i-1],b=xs[i],y=h/2;
+      pos.push(a[0],-y,a[1], b[0],-y,b[1], b[0],y,b[1], a[0],-y,a[1], b[0],y,b[1], a[0],y,a[1]);
+    }
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));return g;
+  }
+  box(5.80,2.28,2.20,frame,0,1.35,0,cont);
+  [-1,1].forEach(function(s){
+    var w=mesh(corrugated(5.76,2.24,.062),skin,0,1.35,s*1.182,cont);if(s<0)w.rotation.y=Math.PI;
+    [.17,2.53].forEach(function(y){box(5.78,.14,.12,frame,0,y,s*1.15,cont);});
+    [-1,1].forEach(function(e){
+      box(.15,2.5,.15,frame,e*2.93,1.35,s*1.13,cont);
+      [.14,2.56].forEach(function(y){box(.21,.15,.19,darkM,e*2.92,y,s*1.13,cont);});
+    });
+    sign(1.25,.30,'#3b6379','#e9f1f4',['자재 · 공구'],-1.9,2.02,s*1.192,s>0?0:Math.PI,cont);
+  });
+  mesh(corrugated(2.12,2.24,.062),skin,-2.985,1.35,0,cont).rotation.y=-Math.PI/2;
+  var lid=mesh(corrugated(5.72,2.16,.03),skin,0,2.605,0,cont);lid.rotation.x=-Math.PI/2;
+  [.17,2.53].forEach(function(y){[-1,1].forEach(function(e){box(.12,.14,2.2,frame,e*2.95,y,0,cont);});});
+  [-1,1].forEach(function(s){
+    box(.05,2.20,1.04,skin,2.985,1.35,s*.53,cont);
+    [.24,.72].forEach(function(z){
+      cyl(.022,.022,2.26,zinc,3.045,1.35,s*z,cont,10);
+      [.36,1.0,1.75,2.34].forEach(function(y){box(.04,.055,.10,zinc,3.03,y,s*z,cont);});
+      box(.03,.035,.30,zinc,3.07,1.08,s*(z+(z<.5?.12:-.12)),cont);
+    });
+    [.45,1.05,1.65,2.25].forEach(function(y){cyl(.028,.028,.13,darkM,3.01,y,s*1.055,cont,8);});
+  });
+  box(.012,2.2,.03,blackM,3.014,1.35,0,cont);
+  stainDisc(-11,-8,4.6,.4,scene,.08);
+  box(6.34,.175,2.72,MAT.concrete,-11,.0175,-8,scene).rotation.y=-.35;
+
+  /* ----- 점검 차량: 2열 픽업 ----- */
+  var car=new THREE.Group();car.position.set(-13,-.055,14);car.rotation.y=.4;car.scale.setScalar(.82);scene.add(car);car.name='점검 차량';
+  function coatOf(c,r,m){var x=paint(c,r,m);x.userData.fleet=true;return x;}
+  var white=coatOf(0xf0f3f2,.26,.10),trim=paint(0x1b2023,.62,.08),pane=coatOf(0x13212a,.08,.42),chrome=coatOf(0xc3cacd,.20,.90);
+  var lampW=coatOf(0xe9f3f6,.10,.25),lampR=paint(0xa3140f,.16,.10),lampA=paint(0xd87a16,.18,.08);
+  function profile(pts,width,mat,bevel,arches){
+    var s=new THREE.Shape();
+    if(arches){
+      s.moveTo(-2.26,.60);s.lineTo(-2.02,.50);
+      [-1.5,1.5].forEach(function(c){s.lineTo(c-.45,.50);s.absarc(c,.41,.46,Math.PI-.197,.197,true);});
+      s.lineTo(2.12,.50);
+    }
+    pts.forEach(function(p,i){if(i||arches)s.lineTo(p[0],p[1]);else s.moveTo(p[0],p[1]);});
+    s.closePath();
+    var g=new THREE.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel*.8,bevelOffset:-bevel*.8,bevelSegments:3,curveSegments:16});
+    g.translate(0,0,-(width-2*bevel)/2);g.rotateY(-Math.PI/2);return mesh(g,mat,0,0,0,car);
+  }
+  // 앞쪽이 +z다. 아래 몸체와 보닛, 적재함 바닥까지 한 덩어리로 만든다.
+  profile([[2.27,.62],[2.28,.93],[2.20,1.09],[1.72,1.19],[1.16,1.235],[-.60,1.235],[-.60,.90],[-2.26,.90]],1.86,white,.055,true);
+  [-1,1].forEach(function(s){
+    box(.085,.42,1.66,white,s*.885,1.07,-1.43,car);box(.10,.035,1.68,trim,s*.885,1.29,-1.43,car);
+  });
+  box(1.72,.42,.075,white,0,1.07,-2.225,car);box(1.72,.035,.09,trim,0,1.29,-2.225,car);
+  box(1.68,.02,1.58,trim,0,.912,-1.42,car);for(var i=0;i<9;i++)box(.05,.014,1.56,blackM,-.72+i*.18,.925,-1.42,car);
+  box(.20,.045,.03,trim,0,1.13,-2.27,car);
+  // 위로 갈수록 좁아지는 객실
+  function lean(y){return 1-Math.max(0,y-1.235)*.30;}
+  var roof=profile([[1.18,1.22],[.50,1.76],[.30,1.815],[-.30,1.815],[-.50,1.77],[-.58,1.22]],1.70,white,.05,false);
+  (function(p){for(var i=0;i<p.count;i++)p.setX(i,p.getX(i)*lean(p.getY(i)));p.needsUpdate=true;roof.geometry.computeVertexNormals();})(roof.geometry.attributes.position);
+  function quad(list,mat){
+    var pos=[];for(var i=2;i<list.length;i++)pos.push(...list[0],...list[i-1],...list[i]);
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));
+    var m=mesh(g,mat,0,0,0,car);m.castShadow=false;return m;
+  }
+  [-1,1].forEach(function(s){
+    [[[.98,1.285],[.46,1.70],[.29,1.735],[.29,1.285]],[[.21,1.285],[.21,1.738],[-.28,1.738],[-.43,1.69],[-.49,1.285]]].forEach(function(w){
+      var pts=w.map(function(p){return [s*(.854*lean(p[1])+.004),p[1],p[0]];});
+      quad(s>0?pts.reverse():pts,pane);
+    });
+    // 문 틈, 손잡이, 거울, 발판, 바퀴 덮개
+    [[.25,.80],[-.50,.80],[1.05,.80]].forEach(function(q){box(.008,.62,.012,trim,s*.931,.90,q[0],car);});
+    box(.008,.012,1.55,trim,s*.931,.585,.28,car);
+    [.40,-.36].forEach(function(z){box(.03,.032,.15,chrome,s*.94,1.115,z,car);});
+    box(.15,.03,.05,trim,s*.95,1.30,.93,car);box(.075,.17,.13,white,s*1.03,1.36,.93,car);box(.055,.14,.012,pane,s*1.03,1.36,.862,car);
+    box(.12,.05,1.72,trim,s*.93,.42,.10,car);
+    [-1.5,1.5].forEach(function(z){
+      mesh(new THREE.TorusGeometry(.475,.036,8,28,Math.PI),trim,s*.915,.41,z,car).rotation.y=Math.PI/2;
+      box(.03,.20,.24,blackM,s*.84,.32,z-.47,car);
+    });
+    box(.32,.17,.05,lampW,s*.71,.945,2.290,car);box(.35,.20,.045,trim,s*.71,.945,2.280,car);[-.075,.075].forEach(function(dx){cyl(.052,.052,.012,chrome,s*.71+dx,.945,2.318,car,18).rotation.x=Math.PI/2;});
+    box(.10,.13,.05,lampA,s*.905,.955,2.225,car);cyl(.05,.05,.04,lampW,s*.66,.62,2.31,car,16).rotation.x=Math.PI/2;
+    box(.10,.32,.05,lampR,s*.875,1.07,-2.265,car);box(.10,.07,.052,lampW,s*.875,.98,-2.267,car);
+    // 반사띠와 이름
+    box(.006,.09,2.9,paint(0xd9e23a,.34,.05),s*.934,.74,.02,car);box(.007,.028,2.9,paint(0x12405a,.4,.05),s*.934,.675,.02,car);
+    sign(.66,.165,'#f0f3f2','#12405a',['풍력 점검'],s*.937,.945,-.13,s*Math.PI/2,car);
+  });
+  quad([[-.76,1.275,1.125],[.76,1.275,1.125],[.665,1.735,.548],[-.665,1.735,.548]],pane);
+  quad([[.74,1.33,-.578],[-.74,1.33,-.578],[-.68,1.70,-.525],[.68,1.70,-.525]],pane);
+  [-1,1].forEach(function(s){var w=box(.62,.014,.016,trim,s*.34,1.285,1.14,car);w.rotation.z=s*.10;});
+  // 앞 그릴과 범퍼, 번호판
+  box(1.06,.21,.05,trim,0,.955,2.282,car);[.895,.955,1.015].forEach(function(y){box(1.02,.018,.02,chrome,0,y,2.310,car);});
+  box(1.84,.21,.16,trim,0,.62,2.25,car);box(1.0,.05,.03,zinc,0,.56,2.335,car);box(1.80,.17,.13,trim,0,.60,-2.25,car);
+  sign(.40,.10,'#f4f6f4','#1c2529',['점검 01'],0,.655,2.334,0,car);sign(.40,.10,'#f4f6f4','#1c2529',['점검 01'],0,.64,-2.318,Math.PI,car);
+  // 바퀴
+  [[-1,1.5],[1,1.5],[-1,-1.5],[1,-1.5]].forEach(function(q){
+    var w=new THREE.Group();w.position.set(q[0]*.80,.41,q[1]);w.rotation.y=q[0]>0?0:Math.PI;car.add(w);
+    var pts=[[.23,-.125],[.33,-.135],[.385,-.12],[.408,-.09],[.408,.09],[.385,.12],[.33,.135],[.23,.125]].map(function(p){return new THREE.Vector2(p[0],p[1]);});
+    mesh(new THREE.LatheGeometry(pts,34),blackM,0,0,0,w).rotation.z=-Math.PI/2;
+    for(var k=0;k<30;k++){var a=k/30*Math.PI*2,b=box(.19,.012,.035,blackM,0,Math.cos(a)*.411,Math.sin(a)*.411,w);b.rotation.x=a;}
+    cyl(.235,.235,.20,trim,0,0,0,w,28).rotation.z=Math.PI/2;
+    mesh(new THREE.TorusGeometry(.222,.017,8,32),chrome,.105,0,0,w).rotation.y=Math.PI/2;
+    for(var k=0;k<6;k++){var a=k/6*Math.PI*2,b=box(.03,.19,.062,chrome,.108,Math.cos(a)*.125,Math.sin(a)*.125,w);b.rotation.x=a;}
+    cyl(.062,.062,.05,chrome,.112,0,0,w,18).rotation.z=Math.PI/2;
+  });
+  // 경광등, 롤바, 공구함과 원뿔
+  box(.92,.035,.17,trim,0,1.845,.05,car);
+  [-.27,.27].forEach(function(x){var a=box(.34,.075,.14,M(0xffa21e,.22,0,{emissive:0xb06000,emissiveIntensity:.9}),x,1.897,.05,car);a.castShadow=false;});
+  tube([[-.86,1.28,-.72],[-.84,1.62,-.70],[-.72,1.74,-.69],[.72,1.74,-.69],[.84,1.62,-.70],[.86,1.28,-.72]],.034,trim,car);
+  box(1.52,.30,.40,zinc,0,1.08,-.88,car);box(1.54,.03,.42,steelM,0,1.24,-.88,car);
+  [-.42,.42].forEach(function(x){box(.10,.05,.02,trim,x,1.16,-1.085,car);});
+  [[-.45,-1.55],[-.45,-1.90]].forEach(function(q){cyl(.028,.135,.40,MAT.orange,q[0],1.12,q[1],car,18);box(.30,.03,.30,blackM,q[0],.94,q[1],car);cyl(.062,.082,.07,white,q[0],1.17,q[1],car,18);});
+  var reel=mesh(new THREE.TorusGeometry(.20,.062,10,28),MAT.orange,.42,1.00,-1.68,car);reel.rotation.x=Math.PI/2;
+
+  /* ----- 울타리: 마름모 철망, 기둥, 윗대 ----- */
+  var c=document.createElement('canvas');c.width=c.height=256;
+  var x2=c.getContext('2d');x2.lineWidth=5;x2.strokeStyle='#aab3b5';x2.lineCap='round';
+  for(var i=-4;i<=8;i++){x2.beginPath();x2.moveTo(i*64,0);x2.lineTo(i*64+256,256);x2.moveTo(i*64,0);x2.lineTo(i*64-256,256);x2.stroke();}
+  var net=new THREE.CanvasTexture(c);net.colorSpace=THREE.SRGBColorSpace;net.wrapS=net.wrapT=THREE.RepeatWrapping;net.anisotropy=8;
+  var netM=M(0xffffff,.55,.55,{map:net,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});
+  var posts=[],caps=[],R=16.5;
+  fenceRuns.forEach(function(run,k){
+    var span=run[1]-run[0],steps=Math.ceil(span*R/2.8);
+    for(var j=0;j<=steps;j++){
+      var a=run[0]+span*j/steps,p=[R*Math.cos(a),.67,R*Math.sin(a)];
+      posts.push(p);caps.push([p[0],1.42,p[2]]);
+    }
+    [.16,.72,1.33].forEach(function(y,n){
+      var geo=new THREE.TorusGeometry(R,n===2?.021:.007,n===2?8:4,steps*6,span);geo.rotateZ(run[0]);
+      var wire=mesh(geo,n===2?zinc:MAT.steel,0,y,0);wire.rotation.x=Math.PI/2;wire.castShadow=false;
+    });
+    var g=new THREE.CylinderGeometry(R,R,1.17,steps*6,1,true,Math.PI/2-run[1],span),uv=g.attributes.uv;
+    for(var j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*Math.round(span*R/.34),uv.getY(j)*3.44);
+    var m=mesh(g,netM,0,.745,0);m.castShadow=false;m.renderOrder=1;
+    if(span>.3){
+      var a=(run[0]+run[1])/2,w=new THREE.Group();w.position.set((R+.03)*Math.cos(a),.92,(R+.03)*Math.sin(a));w.rotation.y=Math.PI/2-a;scene.add(w);
+      sign(.62,.36,'#f7f9f8','#b3231a',['관계자 외','출입금지'],0,0,.012,0,w);box(.63,.37,.012,MAT.steel,0,0,0,w);
+    }
+  });
+  inst(new THREE.CylinderGeometry(.034,.040,1.47,10),MAT.darkSteel,posts).castShadow=false;
+  inst(new THREE.SphereGeometry(.044,10,6),MAT.steel,caps).castShadow=false;
+})();
+/* gfx-yard:end */
 
 
   var earthPit=box(.7,.065,.7,MAT.concrete,4.4,.325,1.6,turbine);adopt(footing,earthPit);
@@ -5398,7 +5635,7 @@ var fxNoise={value:(function(){
   tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;return tex;
 })()};
 
-var fxGL='uniform float tm,lit,hot;uniform sampler2D tex;varying vec2 q;varying vec4 r;varying float age;\n';
+var fxGL='uniform float tm,lit,hot;uniform sampler2D tex;varying vec2 q;varying vec4 r;varying float age;varying vec3 lv;\n';
 function fxLayer(root,geo,order,uniforms,vertex,fragment,add){
   var mat=new THREE.ShaderMaterial({uniforms:Object.assign({tm:fxClock,tex:fxNoise,lit:air.lit,hot:air.hot},uniforms),
     vertexShader:fxGL+vertex,fragmentShader:fxGL+'float noiseAt(vec2 p){return texture2D(tex,p).r;}\nvoid main(){float glow=1.;'+fragment+'\n gl_FragColor=sRGBTransferEOTF(gl_FragColor);gl_FragColor.rgb*=glow;\n #include <colorspace_fragment>\n}',
@@ -5509,7 +5746,7 @@ var weather=(function(){
     windG.rotation.y=Math.atan2(-windFlow.value.z,windFlow.value.x);
   }
   // Illustrative response only; there is no plant telemetry.
-  return {tick,get speed(){return velocity},get yaw(){return Math.PI-bearing*radians},
+  return {tick,get gale(){return velocity>=25||desired>=25},get speed(){return velocity},get yaw(){return Math.PI-bearing*radians},
     get omega(){return velocity>=25||desired>=25?0:Math.min(1.32,velocity*.11)}};
 })();
 
@@ -5529,56 +5766,103 @@ var faceCam=`
   eye.xy+=position.xy*span;
   gl_Position=projectionMatrix*eye;
 }`;
-// Smoke rises, then folds downwind. Separate shaded lobes keep their world scale while orbiting.
-fxPuffs(fireFX,52,10,plume,plumeVS+`
-  age=fract(r.x+tm*(.103+.043*r.w));
-  float h=age*17., width=1.6+age*6.5;
-  p=side*(.35+age*1.85)*r.z+wind*(.22+h*(.18+.66*age)+w*age*.55);
-  p.y=2.3+h;
-  p*=sizeFX;span=vec2(1.,1.12)*width*(1.05+.57*r.w)*sizeFX;
+/* gfx-fire:start */
+// 화재: 햇빛과 불빛을 따로 받는 연기, 혀 모양 불꽃, 떨어져 나가는 불꽃, 불티. 그림 파일 없이 계산한다.
+plume.sunFX={value:sun.position};
+var fireVS=plumeVS.replace('void main(){','uniform vec3 sunFX;\nvoid main(){lv=normalize((viewMatrix*vec4(sunFX,0.)).xyz);');
+// 연기: 솟으며 말려 올라간 뒤 바람에 눕는다. 뿌리 쪽은 검고 불빛을 받으며, 멀어질수록 옅은 회색이 된다.
+fxPuffs(fireFX,96,10,plume,fireVS+`
+  age=fract(r.x+tm*(.062+.022*r.w));
+  float h=26.*(1.-pow(1.-age,1.35)), roll=age*9.+a;
+  p=side*(.3+age*2.5)*r.z+wind*(h*(.12+.62*age)+age*age*3.);
+  p+=vec3(sin(roll),.45*cos(roll*1.3),cos(roll))*(.12+1.25*age)*(.4+r.w);
+  p.y+=1.7+h;
+  p*=sizeFX;span=vec2(1.)*(1.5+age*7.6)*(.86+.5*r.w)*sizeFX;
 `+faceCam,`
-  vec2 uvv=q*.36+vec2(r.y*2.+tm*.012,r.w-tm*.037);
-  float f=noiseAt(uvv)+.28*(noiseAt(uvv*2.4)-.5);
-  float d=length(q)+.85*(f-.5);
-  float alpha=(1.-smoothstep(.12,.89,d))*smoothstep(.0,.14,age)*(1.-smoothstep(.48,1.,age));
-  float light=clamp(.12+.46*age+.27*q.y-.14*q.x+.82*(f-.42),0.,1.);
-  vec3 c=mix(vec3(.048,.044,.048),vec3(.55,.56,.58),light);
-  c*=mix(.42,1.,lit);
-  c+=vec3(.55,.145,.025)*(1.-smoothstep(.04,.23,age));
-  gl_FragColor=vec4(c,alpha*.83);
+  float turn=r.w*6.283+tm*(.05+.09*r.z)*(r.y>.5?1.:-1.),cs=cos(turn),sn=sin(turn);
+  vec2 k=mat2(cs,sn,-sn,cs)*q*.30+vec2(r.y*3.1,r.w*2.3-tm*.012);
+  float w=noiseAt(k*.8+tm*.006);
+  vec2 kk=k+(w-.5)*.22;
+  float n=.56*noiseAt(kk)+.29*noiseAt(kk*2.35+.17)+.15*noiseAt(kk*5.3+.41);
+  float dd=dot(q,q);
+  float body=1.-sqrt(dd)+(n-.5)*1.75;
+  float alpha=smoothstep(.10,.62,body)*(1.-smoothstep(.72,1.,sqrt(dd)))*smoothstep(0.,.045,age)*(1.-smoothstep(.42,1.,age));
+  if(alpha<.004)discard;
+  // 구 모양 법선과 해 쪽으로 옮겨 읽은 밀도 차이로 뭉게뭉게한 음영을 만든다.
+  vec3 nn=normalize(vec3(q*.95,sqrt(max(.04,1.-dd))));
+  vec2 toSun=mat2(cs,sn,-sn,cs)*lv.xy*.052;
+  float thick=noiseAt(kk+toSun)*.6+noiseAt(kk*2.35+.17+toSun*2.3)*.4-(.6*noiseAt(kk)+.4*noiseAt(kk*2.35+.17));
+  float direct=clamp(.42+.58*dot(nn,lv),0.,1.)*clamp(1.-3.4*thick,.12,1.7);
+  float soot=1.-smoothstep(.05,.62,age);
+  vec3 base=mix(vec3(.50,.50,.52),vec3(.215,.198,.19),soot);
+  vec3 c=base*(.36+.86*direct)*mix(.42,1.,lit);
+  float under=(1.-smoothstep(.0,.20,age))*clamp(.72-.6*q.y,0.,1.3)*(.55+.9*n);
+  c+=vec3(1.05,.36,.075)*under*(.78+.22*sin(tm*9.+r.x*30.));
+  gl_FragColor=vec4(c,alpha*mix(.93,.62,smoothstep(.2,.9,age)));
 `);
-fxPuffs(fireFX,1,11,plume,plumeVS+`
-  age=0.;p=vec3(.2,1.75,0.)*sizeFX;span=vec2(8.,9.)*sizeFX;
+// 불 주위의 번진 빛
+fxPuffs(fireFX,1,11,plume,fireVS+`
+  age=0.;p=vec3(.1,1.9,0.)*sizeFX;span=vec2(9.,10.)*sizeFX;
 `+faceCam,`
-  gl_FragColor=vec4(1.,.33,.035,.4*pow(max(0.,1.-length(q)),2.));
+  float g=max(0.,1.-length(q));
+  gl_FragColor=vec4(1.,.36,.06,(.30+.05*sin(tm*13.)+.04*sin(tm*21.7))*g*g*g);
 `,true);
-fxPuffs(fireFX,32,12,plume,plumeVS+`
-  age=fract(r.x+tm*(.54+.38*r.z));
-  p=side*(.35+r.w)*(.86-.37*age)+wind*(age*age*1.45);
-  p.x+=w*.23*age;
-  p.y=.32+age*(3.2+2.85*r.z);
-  p*=sizeFX;span=vec2(1.7+.85*r.z,3.35+1.4*r.w)*sizeFX*(1.-.48*age);
-`+faceCam,`
-  vec2 pos=vec2(.34*q.x,.23*q.y)+vec2(r.w,2.*r.y-tm*.22);
-  float warp=noiseAt(pos*.85);
-  float n=noiseAt(pos+warp*.12)+.24*(noiseAt(pos*2.7)-.5);
-  vec2 st=vec2(q.x+(.5-warp)*1.35*(q.y+.98),q.y);
-  st.x*=1.24+.42*q.y;
-  float heat=1.-length(st)+1.18*(n-.5)-.30*age;
-  float fade=smoothstep(0.,.13,age)*(1.-smoothstep(.64,1.,age));
-  float opacity=smoothstep(.015,.31,heat)*fade*(1.-smoothstep(.72,1.,length(q)));
-  vec3 c=mix(vec3(.79,.068,.008),vec3(1.,.47,.024),smoothstep(.08,.47,heat));
-  c=mix(c,vec3(1.,.967,.57),smoothstep(.41,.9,heat-.15*age));
-  gl_FragColor=vec4(c,opacity);glow=hot;
+var flameFS=`
+  float y=q.y*.5+.5,x=q.x;
+  float seedX=r.w*5.3+r.y*2.1;
+  float slow=noiseAt(vec2(x*.10+seedX,y*.20-tm*.21));
+  float n=.62*noiseAt(vec2(x*.21+seedX,y*.36-tm*.47)+slow*.10)+.38*noiseAt(vec2(x*.52+seedX,y*.74-tm*.86));
+  x+=(slow-.5)*(.25+2.3*y)+(n-.5)*.75*y;
+  float wide=mix(.60,.10,pow(y,.72))*(.72+.62*slow);
+  float core=1.-abs(x)/wide;
+  float heat=core*.95+(n-.5)*(1.0+1.3*y)-.42*y+.10;
+  float alpha=smoothstep(.02,.30,heat)*smoothstep(0.,.24,y+.10*(slow-.5))*(1.-smoothstep(.74,1.,y))*(1.-smoothstep(.72,1.,abs(q.x)));
+`;
+var flameColor=`
+  float k=clamp(heat,0.,1.15);
+  vec3 c=mix(vec3(.62,.085,.012),vec3(1.,.40,.045),smoothstep(.06,.42,k));
+  c=mix(c,vec3(1.,.74,.26),smoothstep(.40,.80,k));
+  c=mix(c,vec3(1.,.95,.76),smoothstep(.80,1.15,k));
+  glow=mix(.42,.98,smoothstep(.1,.95,k))*hot;
+`;
+var standing=`
+  vec4 eye=modelViewMatrix*vec4(p,1.);
+  vec2 up=normalize((modelViewMatrix*vec4(airDir*airLoad*driftFX*.24+vec3(0.,1.,0.),0.)).xy+vec2(0.,.0001));
+  eye.xy+=vec2(up.y,-up.x)*position.x*span.x+up*(position.y+.5)*span.y;
+  gl_Position=projectionMatrix*eye;
+}`;
+// 바닥에 붙은 불꽃
+fxPuffs(fireFX,20,12,plume,fireVS+`
+  age=0.;
+  p=side*(.15+1.12*r.z);p.y=-.95+1.15*r.w*r.w-.25*r.z;
+  p*=sizeFX;span=vec2(2.5+1.3*r.w,(4.1+3.4*r.y)*(1.08-.42*r.z))*sizeFX*(1.+.06*sin(tm*7.+a*3.));
+`+standing,flameFS+flameColor+`
+  gl_FragColor=vec4(c,alpha*.72);
 `);
-fxPuffs(fireFX,158,13,plume,plumeVS+`
-  age=fract(r.x+tm*(.24+.4*r.z));
-  p=side*(.42+r.w*1.38+w*.31)+wind*(age*age*4.7);
-  p.y=.5+age*(4.+7.*r.w);
-  p*=sizeFX;span=vec2(.044,.146)*sizeFX*(.47+r.z);
+// 떨어져 솟는 불꽃
+fxPuffs(fireFX,18,13,plume,fireVS+`
+  age=fract(r.x+tm*(.55+.35*r.z));
+  p=side*(.25+.7*r.w)*(1.-.4*age)+wind*(age*age*1.7);
+  p.x+=w*.28*age;p.y=1.5+age*(4.3+3.1*r.z);
+  p*=sizeFX;span=vec2(1.25+.8*r.w,2.2+1.5*r.z)*(1.-.52*age)*sizeFX;
+`+standing,flameFS+`
+  heat-=.34*age;alpha*=smoothstep(0.,.16,age)*(1.-smoothstep(.5,1.,age));
+`+flameColor+`
+  gl_FragColor=vec4(c,alpha*.78);
+`);
+// 불티: 올라가며 식는다
+fxPuffs(fireFX,170,14,plume,fireVS+`
+  age=fract(r.x+tm*(.16+.30*r.z));
+  float curl=age*(7.+6.*r.w)+a;
+  p=side*(.3+r.w*1.1)+vec3(sin(curl),.35*sin(curl*1.7),cos(curl*.8))*(.12+1.15*age)+wind*(age*age*7.5);
+  p.y+=.4+age*(6.+11.*r.w);
+  p*=sizeFX;span=vec2(.050,.050+.105*(1.-age))*sizeFX*(.5+r.z);
 `+faceCam,`
-  gl_FragColor=vec4(1.,.39+.53*r.w,.063,(1.-smoothstep(.6,1.,age))*(1.-smoothstep(.2,1.,length(q))));glow=hot;
+  float cool=smoothstep(.1,.85,age+.2*r.w);
+  float spark=(1.-smoothstep(.15,1.,length(q)))*(1.-smoothstep(.62,1.,age))*(.62+.38*sin(tm*(11.+17.*r.y)+r.x*40.));
+  gl_FragColor=vec4(mix(vec3(1.,.83,.42),vec3(.92,.20,.03),cool),spark);glow=2.2*hot;
 `,true);
+/* gfx-fire:end */
 function placeFire(name){
   fireFX.visible=name!=='none';fireLight.intensity=0;
   if(!fireFX.visible)return;
@@ -5707,9 +5991,17 @@ function updateJet(j,t){
   u.lift.value=h;
   u.front.value=Math.min(2,(t-j.start)*(air?1.18:1.03));
 }
+// 불에 닿은 외피가 서서히 그을린다. 정상으로 돌아가면 지워진다.
+var sootSince=0,sootFor='none';
+function stepSoot(){
+  if(sootFor!==scenario){sootFor=scenario;sootSince=elapsed;}
+  var on=scenario!=='none'&&!iso.active&&!buildMode.active;
+  gfxSoot.value.set(fireFX.position.x,fireFX.position.y,fireFX.position.z,on?.35+.65*smooth(0,22,elapsed-sootSince):0);
+}
 function updateFX(t){
   fxClock.value=t;
-  fireLight.intensity=scenario==='none'||iso.active||(incident&&incident.file&&incident.file.id==='codrington')?0:plume.sizeFX.value*(84+13*Math.sin(t*16)+8*Math.sin(t*29)+14*Math.sin(t*6.1));
+  gfxTime.value=t;stepSoot();
+  fireLight.intensity=(scenario==='base'?.36:1)*(scenario==='none'||iso.active||(incident&&incident.file&&incident.file.id==='codrington')?0:plume.sizeFX.value*(84+13*Math.sin(t*16)+8*Math.sin(t*29)+14*Math.sin(t*6.1)));
   if(waterOn&&!iso.active)updateJet(truckJet,t);
   if(droneWaterOn&&!iso.active)updateJet(airJet,t);
   if(scenario!=='none'){
@@ -5786,7 +6078,7 @@ var PARTS={
     haz:['장거리 사다리 하강은 체력 소모가 크고 연기 속에서는 위험','리프트 고장 시 내부 갇힘 가능'],
     note:'리프트가 멈췄을 때 사다리가 환자 이송에 적합하다고 단정할 수 없습니다. 실제 구조는 환자 상태와 기종별 비상대응계획에 따릅니다.'},
   baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 하단 · 배전반과 제어 설비',
-    desc:'하부의 배전반, 케이블 단자와 제어 설비를 관찰합니다. 이 모형에서 건식 변압기는 나셀 뒤쪽의 분리된 구획에 있습니다.',
+    desc:'하부의 배전반, 케이블 단자와 제어 설비를 관찰합니다. V100 계열은 고압 개폐장치가 이곳, 타워 바닥에 있습니다. 불이 나면 이 안에 들어가지 않고 발전기 밖에서 전원을 분리합니다. 이 모형에서 건식 변압기는 나셀 뒤쪽의 분리된 구획에 있습니다.',
     haz:['전기설비 접촉 및 아크 위험','연기가 타워 상부로 이동할 가능성'],src:['v100','oshaWind']},
   door:{k:'외부 구조',name:'출입문',loc:'타워 하부 · 유일한 지상 출입구',
     desc:'타워 내부로 들어가는 유일한 문입니다. 내부 화재 시 이 문이 연기 배출구이자 진입구가 되므로, 개방 시 백드래프트·연기 분출에 주의해야 합니다.',
@@ -5848,6 +6140,9 @@ var SCEN={
 var SRC={
   powerRule:['산업안전보건기준에 관한 규칙 제319조 · 정전전로 전기작업','https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030668601'],
   fireWind:['온타리오 소방대원 지침 6-35 · 풍력발전기','https://www.ontario.ca/document/firefighter-guidance-notes/6-35-wind-turbines'],
+  switchV110:['Vestas V100·V110 일반사양서 5.9.2절 · 타워 바닥의 고압 개폐장치','https://www.reunion.gouv.fr/contenu/telechargement/17433/157214/file/annexe1_docstandardv100-110.pdf#page=16'],
+  feeder:['IEEE PSRC 보고서 · 풍력단지 집전선로 보호','https://www.pes-psrc.org/kb/report/112.pdf'],
+  navarra:['Fire Engineering · 나바라 소방의 풍력발전기 대응 절차','https://www.fireengineering.com/firefighting/response-to-emergencies-in-wind-turbines/'],
   arcWind:['OSHA · 풍력설비의 감전과 아크 위험','https://www.osha.gov/green-jobs/wind-energy/electrical'],
   windLock:['OSHA · 풍력 설비 잠금과 표지','https://www.osha.gov/green-jobs/wind-energy/lockout-tagout'],
   stored:['OSHA 1910.333 · 저장 에너지와 무전압 확인','https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333'],
@@ -6229,7 +6524,7 @@ function xrayHousing(m){
   if(housingCache.has(m))return housingCache.get(m);
   var c=m.clone();
   c.transparent=true;c.depthWrite=false;c.opacity=Math.min(.065,m.opacity);
-  housingCache.set(m,c);return c;
+  cloneFinish(m,c);housingCache.set(m,c);return c;
 }
 // X-ray opens towards the eye. Keep each slice centred on its own axis
 // so the tower, hub and rotating machinery stay readable as the head yaws.
@@ -6256,7 +6551,7 @@ function sectionMaterial(m,plane=clipPlane){
   const cache=sliceCache.get(plane);
   if(cache.has(m))return cache.get(m);
   const c=m.clone();
-  c.clippingPlanes=[plane];c.side=THREE.DoubleSide;c.clipShadows=true;
+  c.clippingPlanes=[plane];c.side=THREE.DoubleSide;c.clipShadows=true;cloneFinish(m,c);
   cache.set(m,c);
   return c;
 }
@@ -6438,9 +6733,37 @@ function setRotor(on){
     toggleDroneWater(false); toggleDroneRescue(false);
     showAlert('로터 회전 중 드론 근접 금지 — 드론 후퇴',3600);
   }
-  rotorOn=on;
-  document.querySelector('[data-tgl="rotor"]').classList.toggle('on',on);
+  rotorOn=on;if(!on)spinDemo=false;
+  syncSpin();
 }
+// 시연 회전: 바람이 약해도 사양서 운전 범위(분당 9.3~16.6회) 안의 일정한 속도로 돌린다. 관측 풍속 표시는 바꾸지 않는다.
+var DEMO_SPIN=1,WEAK_SPIN=.3,spinDemo=false,spinRate=0,spinShown='';
+function rotorRate(dt){
+  if(!spinDemo||weather.gale)spinRate=weather.omega;
+  else spinRate+=(DEMO_SPIN-spinRate)*(reduced?1:1-Math.exp(-dt*1.5));
+  return spinRate;
+}
+function spinning(){return rotorOn&&scenario==='none'&&!weather.gale&&(spinDemo||weather.omega>=WEAK_SPIN);}
+function syncSpin(){
+  var on=spinning(),text=on?(spinDemo?'시연 멈춤':'멈추기'):'돌리기';
+  if(text===spinShown)return;
+  spinShown=text;
+  var run=ui('windRun'),menu=document.querySelector('[data-tgl="rotor"]');
+  run.textContent=text;run.setAttribute('aria-pressed',String(on));
+  run.setAttribute('aria-label','풍력발전기 '+text);
+  run.title=on?(spinDemo?'실제 풍속과 관계없이 분당 약 9.5회로 도는 시연입니다. 누르면 멈춥니다.':'지금 바람에 맞춰 돌고 있습니다. 누르면 멈춥니다.'):'누르면 풍력발전기가 일정한 속도로 돕니다.';
+  menu.classList.toggle('on',on);menu.setAttribute('aria-pressed',String(on));
+}
+function toggleSpin(){
+  if(spinning()){setRotor(false);return;}
+  if(scenario==='none'&&weather.gale){
+    showAlert('풍속 25 m/s 이상에서는 발전기가 멈춥니다. 바람 설정에서 풍속을 낮춰 주세요.',3600);return;
+  }
+  setRotor(true);
+  if(rotorOn&&weather.omega<WEAK_SPIN){spinRate=weather.omega;spinDemo=true;}
+  syncSpin();
+}
+ui('windRun').onclick=toggleSpin;
 // Keep instructor choices across views. Only a full reset restores both overlays.
 function syncHazards(){
   var visible=!incident&&!ropeOn&&!iso.active&&!(walk&&walk.active)&&viewMode!=='inside';
@@ -6664,7 +6987,7 @@ ui('bottom').addEventListener('click',function(e){
   var b=e.target.closest('button[data-tgl]'); if(!b)return;
   var t=b.dataset.tgl;
   if(t==='labels')setLabels(!labelsOn);
-  if(t==='rotor')setRotor(!rotorOn);
+  if(t==='rotor')toggleSpin();
   if(t==='zone'){toggleZone(!zoneOn);if(zoneOn)showAlert('표시된 경계는 가상 범위입니다. 현장 통제 거리로 사용하지 마세요.',3400);}
   if(t==='disc'){scoutOpenedDisc=false;toggleDisc(!discOn);if(discOn)selectPart('disc');}
   if(t==='isolation'&&scenario!=='none'){
@@ -6828,6 +7151,305 @@ function mergeStaticMeshes(root,childrenOnly){
     root.add(m);
   });
 }
+/* gfx-surface:start */
+/* ================= 표면과 모서리 =================
+   모든 재질이 셰이더 하나를 함께 쓰고 재질마다 값만 다르게 준다. 그래서 준비 시간이 거의 늘지 않는다.
+   gfxA = 투명 도장막, 모서리 닳음, 쌓인 먼지, 빗물 자국 / gfxB = 천, 피부, 기름, 어두운 금속 밝히기 */
+var gfxSoot={value:new THREE.Vector4(0,-99,0,0)};
+// 칼로 자른 듯한 상자와 원통의 모서리를 둥글린다. 치수와 위치는 그대로다.
+var bevelCache={};
+function chamferCylinder(p){
+  var h=p.height,top=p.radiusTop,low=p.radiusBottom,c=Math.min(.02,h*.22,Math.min(top,low)*.12),seg=p.radialSegments;
+  var slope=(low-top)/h,k=1/Math.hypot(1,slope);
+  var rows=[[0,-h/2,0,-1],[low-c,-h/2,0,-1],[low,-h/2+c,k,slope*k],[top,h/2-c,k,slope*k],[top-c,h/2,0,1],[0,h/2,0,1]];
+  var pos=[],nor=[],uv=[],idx=[],w=seg+1;
+  rows.forEach(function(r,i){
+    for(var j=0;j<=seg;j++){
+      var a=j/seg*Math.PI*2,s=Math.sin(a),o=Math.cos(a);
+      pos.push(r[0]*s,r[1],r[0]*o);nor.push(r[2]*s,r[3],r[2]*o);uv.push(j/seg,i<2?.05*i:i>3?.95+.05*(i-4):r[1]/h+.5);
+      if(i&&j){var b=i*w+j;if(i>1)idx.push(b-w-1,b-w,b-1);if(i<5)idx.push(b-w,b,b-1);}
+    }
+  });
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.type='CylinderGeometry';g.parameters=p;return g;
+}
+function bevelParts(roots){
+  if(softwareRenderer)return;
+  roots.forEach(function(root){
+    if(!root)return;
+    root.traverse(function(o){
+      if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.userData.noIso)return;
+      var g=o.geometry,p=g.parameters,key,made=null;
+      if(!p||g.attributes.color)return;
+      if(g.type==='BoxGeometry'&&p.widthSegments===1&&p.radius===undefined){
+        var s=Math.min(p.width,p.height,p.depth);if(s<.036)return;
+        key=['b',p.width,p.height,p.depth].join('/');
+        made=bevelCache[key]||(bevelCache[key]=new THREE.RoundedBoxGeometry(p.width,p.height,p.depth,1,Math.min(.021,s*.17)));
+      }else if(g.type==='CylinderGeometry'&&!p.openEnded&&p.heightSegments===1&&p.radialSegments>=12&&
+        p.thetaLength>6.28&&Math.min(p.radiusTop,p.radiusBottom)>.06&&p.height>.02){
+        key=['c',p.radiusTop,p.radiusBottom,p.height,p.radialSegments].join('/');
+        made=bevelCache[key]||(bevelCache[key]=chamferCylinder(p));
+      }
+      if(made)o.geometry=made;
+    });
+  });
+}
+// 각진 배관을 매끈하게 하고, 호스 끝 슬리브와 조임쇠, 판재 볼트, 모터 방열 핀을 더한다.
+function partDetails(roots){
+  if(softwareRenderer)return;
+  var steel=upgradeMaterial(MAT.steel),dark=upgradeMaterial(MAT.darkSteel),black=upgradeMaterial(MAT.black),blue=upgradeMaterial(MAT.genBlue);
+  var up=new THREE.Vector3(0,1,0),bolt=new THREE.CylinderGeometry(.021,.021,.02,6),washer=new THREE.CylinderGeometry(.031,.031,.007,14);
+  function fit(o,geo,mat,pos,dir){
+    var m=mesh(geo,mat,0,0,0,o.parent);m.position.copy(pos);m.quaternion.setFromUnitVectors(up,dir);
+    m.castShadow=false;return m;
+  }
+  roots.forEach(function(root){
+    var list=[];root.traverse(function(o){if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!o.userData.noIso)list.push(o);});
+    list.forEach(function(o){
+      var g=o.geometry,p=g.parameters;if(!p)return;
+      if(g.type==='TubeGeometry'&&p.radialSegments===7&&p.path){
+        o.geometry=new THREE.TubeGeometry(p.path,Math.max(36,p.tubularSegments),p.radius,14);
+        var long=p.path.getLength(),big=p.radius;
+        if(long<.7||big<.028||big>.13||o.material.metalness>.9)return;
+        [.012,.988].forEach(function(u){
+          var sleeve=fit(o,new THREE.CylinderGeometry(big*1.24,big*1.24,Math.min(.11,big*1.9),16),steel,p.path.getPointAt(u),p.path.getTangentAt(u));
+          sleeve.position.applyMatrix4(o.matrix.compose(o.position,o.quaternion,o.scale));sleeve.quaternion.premultiply(o.quaternion);
+        });
+        var n=Math.min(7,Math.floor(long/.72));
+        for(var i=1;i<=n;i++){
+          var u=i/(n+1),tie=fit(o,new THREE.CylinderGeometry(big*1.13,big*1.13,.022,16),i%2?dark:black,p.path.getPointAt(u),p.path.getTangentAt(u));
+          tie.position.applyMatrix4(o.matrix);tie.quaternion.premultiply(o.quaternion);
+        }
+      }else if(g.type==='BoxGeometry'&&p.radius===undefined&&o.material.metalness>.28&&o.material.map!==TEX.grate){
+        var d=[p.width,p.height,p.depth],k=d.indexOf(Math.min.apply(null,d)),a=(k+1)%3,b=(k+2)%3;
+        if(d[k]<.026||d[k]>.30||d[a]<.40||d[b]<.40)return;
+        var na=Math.max(2,Math.round(d[a]/.62)+1),nb=Math.max(2,Math.round(d[b]/.62)+1);
+        for(var x=0;x<na;x++)for(var y=0;y<nb;y++){
+          if(x&&x<na-1&&y&&y<nb-1)continue;
+          [-1,1].forEach(function(s){
+            var v=[0,0,0],q=[0,0,0];q[k]=s;
+            v[a]=(x/(na-1)-.5)*(d[a]-.11);v[b]=(y/(nb-1)-.5)*(d[b]-.11);
+            var dir=new THREE.Vector3().fromArray(q);
+            [[washer,.0035,dark],[bolt,.013,steel]].forEach(function(c){
+              v[k]=s*(d[k]/2+c[1]);
+              var m=fit(o,c[0],c[2],new THREE.Vector3().fromArray(v),dir);
+              m.position.applyMatrix4(o.matrix.compose(o.position,o.quaternion,o.scale));m.quaternion.premultiply(o.quaternion);
+            });
+          });
+        }
+      }
+    });
+  });
+  // 요 구동 모터: 세로 방열 핀, 단자함과 인입선
+  for(var i=0;i<6;i++){
+    var at=i/6*Math.PI*2+.4,cx=Math.cos(at)*1.25,cz=Math.sin(at)*1.25;
+    for(var j=0;j<22;j++){
+      var f=j/22*Math.PI*2,fin=box(.052,.56,.013,blue,cx+Math.cos(f)*.316,.82,cz+Math.sin(f)*.316,yawG);
+      fin.rotation.y=-f;fin.castShadow=false;
+    }
+    var out=at+.9,bx=cx+Math.cos(out)*.37,bz=cz+Math.sin(out)*.37;
+    box(.13,.19,.21,dark,bx,.93,bz,yawG).rotation.y=-out;
+    cyl(.031,.031,.07,steel,bx,.80,bz,yawG,12);
+    tube([[bx,.79,bz],[bx*1.01,.62,bz*1.01],[bx*.96,.45,bz*.96]],.021,black,yawG);
+  }
+}
+// 타이어 트레드. 바퀴 중심과 반지름은 각 차량 모형의 값이다.
+function tyreTread(car,wheels,lugs){
+  if(softwareRenderer)return;
+  var geos=[],m4=new THREE.Object3D();
+  wheels.forEach(function(w){
+    for(var j=0;j<lugs;j++)for(var row=-1;row<=1;row++){
+      var a=(j+(row?0:.5))/lugs*Math.PI*2,wide=row?w.width*.34:w.width*.20;
+      var g=new THREE.BoxGeometry(wide,.017,w.r*Math.PI*2/lugs*.60);
+      m4.rotation.set(a,row*.34,0);m4.position.set(w.x+row*w.width*.325,w.y+Math.cos(a)*(w.r-.003),w.z+Math.sin(a)*(w.r-.003));
+      m4.updateMatrix();geos.push(g.applyMatrix4(m4.matrix));
+    }
+    [.90,.95].forEach(function(k){
+      var ring=new THREE.TorusGeometry(w.r*k,.0045,5,48).toNonIndexed();ring.rotateY(Math.PI/2);
+      ring.translate(w.x+Math.sign(w.x)*(w.width/2),w.y,w.z);geos.push(ring);
+    });
+  });
+  geos=geos.map(function(g){return g.index?g.toNonIndexed():g;});
+  var tread=mesh(THREE.BufferGeometryUtils.mergeGeometries(geos,false),coat('202123',.8,.01),0,0,0,car);
+  tread.name='타이어 트레드';tread.userData.keepSeparate=true;tread.castShadow=false;
+}
+function vehicleDetails(){
+  var T=[],A=[];
+  [-1,1].forEach(function(s){
+    [2.567,-1.99].forEach(function(z){T.push({x:s*.987,y:.464,z:z,r:.462,width:.348});});
+    [1.66,-1.64].forEach(function(z){A.push({x:s*.874,y:.364,z:z,r:.36,width:.216});});
+  });
+  tyreTread(truck,T,40);tyreTread(ambulance,A,44);
+}
+var gfxVertexPars='varying vec3 gP,gO;\n';
+var gfxVertex=`#include <worldpos_vertex>
+  vec4 gW=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+    gW=instanceMatrix*gW;
+  #endif
+  gO=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+  gP=(modelMatrix*gW).xyz;`;
+var gfxPars='varying vec3 gP,gO;uniform sampler2D gNoise;uniform vec4 gfxA,gfxB,gfxSoot;uniform float gfxTime;\nfloat gn(vec2 p){return texture2D(gNoise,p).r;}\n';
+var gfxSurface=`
+  vec3 gUp=inverseTransformDirection(normal,viewMatrix);
+  vec2 gS=gO.xy+gO.z*vec2(.49,.85);
+  float gPx=length(fwidth(gP));
+  float g1=gn(gS*.17),g2=gn(gS*1.13+.31);
+  {
+    // 둥글린 모서리는 화면에서 법선이 빠르게 변한다. 그 자리의 도장이 닳아 금속이 드러난다.
+    float bend=length(fwidth(nonPerturbedNormal))/max(gPx,1e-5);
+    float worn=gfxA.y*smoothstep(30.,72.,bend)*(1.-smoothstep(.006,.024,gPx))*smoothstep(.36,.60,.7*g2+.3*g1);
+    float grainy=gn(gS*vec2(7.1,.83));
+    roughnessFactor=clamp(roughnessFactor+(grainy-.5)*.30*gfxA.y+(g1-.5)*.18*gfxA.y,.07,1.);
+    diffuseColor.rgb=mix(diffuseColor.rgb+.030*gfxB.w,vec3(.44,.45,.45),worn*.72);
+    metalnessFactor=mix(metalnessFactor,.92,worn*.7);roughnessFactor=mix(roughnessFactor,.27,worn*.7);
+    float oil=gfxB.z*smoothstep(.50,.64,.62*g1+.38*g2)*smoothstep(.6,-.3,gUp.y);
+    diffuseColor.rgb*=1.-.42*oil;roughnessFactor=mix(roughnessFactor,.15,oil*.75);
+    float dust=gfxA.z*smoothstep(.45,.95,gUp.y)*(.22+.95*g2);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.275,.235),dust*.50);
+    roughnessFactor=mix(roughnessFactor,.95,dust*.75);metalnessFactor*=1.-.65*dust;
+  }
+  if(gfxB.x>.9){
+    vec2 cs=gO.xy*2.1+gO.z*vec2(1.3,.4);
+    float fold=gn(cs*vec2(.55,.19)),f2=gn(cs*vec2(.55,.19)+vec2(.012,0.)),f3=gn(cs*vec2(.55,.19)+vec2(0.,.012));
+    normal=normalize(normal+vec3(fold-f2,fold-f3,0.)*4.2);
+    diffuseColor.rgb*=.70+.60*fold;
+    float lime=smoothstep(.02,.16,diffuseColor.g-diffuseColor.r),silver=smoothstep(.34,.50,diffuseColor.b)*smoothstep(.20,.06,diffuseColor.r-diffuseColor.b);
+    float tape=max(lime,silver);
+    diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.20*smoothstep(.48,.66,g2)),diffuseColor.rgb*1.10,tape);
+    // 재귀반사: 미세한 육각 무늬가 보는 쪽으로 빛을 되돌린다
+    float cell=.72+.28*sin(gO.x*820.)*sin(gO.y*820.+gO.z*410.);
+    totalEmissiveRadiance+=diffuseColor.rgb*tape*cell*.16*pow(max(0.,dot(normal,normalize(vViewPosition))),3.);
+    roughnessFactor=mix(roughnessFactor,.42,tape);
+  }
+  if(gfxA.w>0.){
+    float side=1.-abs(gUp.y);
+    bool mast=dot(gP.xz,gP.xz)<6.4&&gP.y<61.;
+    float turn=atan(gP.z,gP.x)*.15915494;
+    vec2 run=mast?vec2(turn*5.,gP.y*.011):vec2(gO.z*.19+gO.x*.07,gO.y*.045);
+    float wash=.55*gn(run)+.45*gn(run*vec2(4.,2.3)+.23);
+    float line=smoothstep(.49,.66,wash)*side*gfxA.w;
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.735,.725,.675),line*.62);
+    diffuseColor.rgb*=1.-.10*gfxA.w*(g1-.35);
+    roughnessFactor=clamp(roughnessFactor+.16*line+.12*(g2-.5),.1,1.);
+    if(mast){
+      // 요 장치 아래로 흘러내린 그리스와 밑동의 흙물, 원통 구간의 용접선
+      float seep=smoothstep(47.,60.,gP.y)*smoothstep(.55,.70,gn(vec2(turn*9.,gP.y*.017+.4)));
+      diffuseColor.rgb*=1.-.40*seep*gfxA.w;
+      float mud=(1.-smoothstep(.5,3.6,gP.y+2.*(g2-.5)))*gfxA.w;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.30,.235),mud*.26);
+      float ring=abs(fract(gP.y/1.93)-.5)*1.93,seam=1.-smoothstep(.007,.016+gPx,ring);
+      diffuseColor.rgb*=1.-.13*seam*(1.-smoothstep(.02,.07,gPx));
+    }
+  }
+  if(gfxSoot.w>0.){
+    vec3 gone=(gP-gfxSoot.xyz)*vec3(1.,.52,1.)-vec3(0.,.5,0.);
+    float away=length(gone);
+    float char_=gfxSoot.w*(1.-smoothstep(1.,5.2,away+3.4*(g1-.5)+1.6*(g2-.5)));
+    diffuseColor.rgb*=1.-.94*char_;roughnessFactor=mix(roughnessFactor,.97,char_);metalnessFactor*=1.-char_;
+    totalEmissiveRadiance+=vec3(2.1,.33,.04)*gfxSoot.w*smoothstep(.55,.70,g2+.05*sin(gfxTime*3.+gP.x*5.))*(1.-smoothstep(.2,1.8,away));
+  }
+`;
+var gfxLight=`
+  {
+    vec3 gV=normalize(vViewPosition);
+    float nv=clamp(dot(nonPerturbedNormal,gV),0.,1.);
+    if(gfxA.x>0.){
+      float fres=clamp((.045+.80*pow(1.-nv,5.))*min(gfxA.x,1.)+.30*max(0.,gfxA.x-1.),0.,1.);
+      vec3 sky=vec3(0.);
+      #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
+        sky=getIBLRadiance(gV,nonPerturbedNormal,.07);
+      #endif
+      outgoingLight=outgoingLight*(1.-fres)+sky*fres*1.15;
+      #if NUM_DIR_LIGHTS>0
+        float lum=dot(reflectedLight.directDiffuse,vec3(1.))/max(.02,dot(diffuseColor.rgb,vec3(1.)));
+        float glint=pow(max(0.,dot(nonPerturbedNormal,normalize(directionalLights[0].direction+gV))),720.);
+        outgoingLight+=directionalLights[0].color*glint*1.5*gfxA.x*clamp(lum*1.6,0.,1.);
+      #endif
+    }
+    if(gfxB.x>0.)outgoingLight+=diffuseColor.rgb*pow(1.-nv,2.4)*.42*gfxB.x*(reflectedLight.indirectDiffuse+.35*reflectedLight.directDiffuse)/max(vec3(.05),diffuseColor.rgb);
+    #if NUM_DIR_LIGHTS>0
+      if(gfxB.y>0.){
+        // 피부: 빛과 그늘의 경계에 붉은 기운이 돈다
+        float nl=dot(nonPerturbedNormal,directionalLights[0].direction);
+        float band=smoothstep(-.45,.02,nl)*(1.-smoothstep(.05,.5,nl));
+        outgoingLight+=diffuseColor.rgb*vec3(.36,.075,.035)*band*gfxB.y*directionalLights[0].color*.13;
+      }
+    #endif
+  }
+  #include <opaque_fragment>`;
+var gfxDone=new Set(),gfxTime={value:0};
+function finish(m,a,b){
+  if(!m||!m.isMeshStandardMaterial||gfxDone.has(m)||softwareRenderer)return;
+  gfxDone.add(m);
+  var before=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m),old=before===THREE.Material.prototype.onBeforeCompile?'':key();
+  var A={value:new THREE.Vector4().fromArray(a)},B={value:new THREE.Vector4().fromArray(b||[0,0,0,0])};
+  m.userData.gfx=[a,b];
+  m.customProgramCacheKey=function(){return old+'|gfx';};
+  m.onBeforeCompile=function(s,r){
+    before.call(m,s,r);
+    s.uniforms.gfxA=A;s.uniforms.gfxB=B;s.uniforms.gfxSoot=gfxSoot;s.uniforms.gfxTime=gfxTime;s.uniforms.gNoise=fxNoise;
+    s.vertexShader=gfxVertexPars+s.vertexShader.replace('#include <worldpos_vertex>',gfxVertex);
+    s.fragmentShader=gfxPars+s.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>',gfxSurface+'\n#include <clearcoat_normal_fragment_begin>')
+      .replace('#include <opaque_fragment>',gfxLight);
+  };
+  m.needsUpdate=true;
+}
+// 투시 단면은 재질을 복사해 쓴다. 복사본도 같은 표면을 갖게 한다.
+function cloneFinish(from,to){
+  if(gfxDone.has(from)){to.onBeforeCompile=from.onBeforeCompile;to.customProgramCacheKey=from.customProgramCacheKey;}
+  return to;
+}
+function finishMaterials(){
+  function each(root,fn){
+    if(root)root.traverse(function(o){
+      if(!o.isMesh)return;
+      [].concat(o.material).forEach(function(m){
+        if(!m||!m.isMeshStandardMaterial||m.transparent||(m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.22))return;
+        fn(m,o);
+      });
+    });
+  }
+  var printed=function(m){return m.map&&!Object.keys(SURF).some(function(k){return SURF[k].map===m.map;})&&m.map!==TEX.grate;};
+  finish(MAT.shell,[.55,0,.10,1]);finish(MAT.blade,[.5,0,.06,.55]);
+  [p1,p2,pNac,walker].concat(scene.children.filter(function(o){return o.userData.parts;})).forEach(function(who){person(who);});
+  function person(who){
+    each(who,function(m,o){
+      if(o.name==='Face')finish(m,[0,0,0,0],[0,1,0,0]);
+      else if(m.map&&m.bumpMap===m.map)finish(m,[0,0,.25,0],[1,0,0,0]);
+      else if(m.roughness<.3)finish(m,[.8,0,.2,0]);
+      else if(!m.map)finish(m,[0,.25,.2,0],[m.roughness>.75?.7:0,0,0,0]);
+    });
+  }
+  scene.traverse(function(o){if(o.userData.parts&&o.userData.body)person(o);});
+  // 펌프차 앞유리에도 하늘이 비치게 한다
+  truck.traverse(function(o){if(o.isMesh&&o.material.transparent&&o.material.userData.fleet&&!o.material.map)finish(o.material,[1.5,0,0,0]);});
+  scene.traverse(function(o){if(o.isMesh&&o.renderOrder===3&&o.material.opacity===.213)finish(o.material,[1.5,0,0,0]);});
+  [truck,ambulance].forEach(function(car){
+    each(car,function(m){
+      if(printed(m))return;
+      var gloss=m.roughness<.4&&m.metalness<.36;
+      finish(m,[gloss?1:0,gloss?0:.35,m.roughness>.7?.5:.16,0],[0,0,0,m.metalness>.5?.6:0]);
+    });
+  });
+  // 발전기 주변 시설: 도장은 하늘이 비치고, 철재는 닳고 먼지가 앉는다
+  scene.traverse(function(o){
+    if(!o.isMesh||Array.isArray(o.material)||!o.material.userData.site)return;
+    var m=o.material,gloss=m.roughness<.3;
+    finish(m,[gloss?.9:.2,gloss?.12:.75,gloss?.18:.45,0],[0,0,m.roughness>.4&&m.roughness<.5?.35:0,.2]);
+  });
+  each(turbine,function(m){
+    if(printed(m))return;
+    var metal=m.metalness>.3,soft=m.roughness>.6&&m.metalness<.3;
+    finish(m,[!metal&&m.roughness<.5?.35:0,soft?0:.85,soft?.35:.42,0],[0,0,metal?.55:.12,metal?1:.4]);
+  });
+}
+/* gfx-surface:end */
+partDetails([hubG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,frameG,ladderG,liftG,baseG]);vehicleDetails();
+bevelParts([shellG,hubG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,frameG,ladderG,liftG,baseG,internals,doorG,truck]);
 hatchLid.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
 [shellG,hubG,doorG,hatchG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,
  ladderG,liftG,feeders,baseG,truck,p1,p2,pNac,zoneG,windG,rulerG].forEach(function(root){
@@ -8392,8 +9014,8 @@ function turnoutFabric(){
     var ctx=c.getContext('2d'),im=ctx.createImageData(256,256),seed=613;
     for(var y=0;y<256;y++)for(var x=0;x<256;x++){
       seed=(1664525*seed+1013904223)>>>0;
-      var lum=211+(seed/4294967296-.5)*39+(((x+y)&3)<2?9:-9)
-        -(x%32===0||y%32===0?29:0)+(x%32===1||y%32===1?13:0);
+      var lum=222+(seed/4294967296-.5)*16+(((x+y)&3)<2?8:-8)
+        -(x%16===0||y%16===0?15:0)+(x%16===1||y%16===1?7:0);
       var i=4*(y*256+x);
       im.data[i]=im.data[i+1]=im.data[i+2]=lum;im.data[i+3]=255;
     }
@@ -10062,7 +10684,7 @@ document.addEventListener('visibilitychange',cancelWheelZoom);
 var lastFrame=performance.now(), elapsed=0, frameNo=0;
 var projV=new THREE.Vector3();
 var hudRects=[];
-var hudBlocks=document.querySelectorAll('#lesson,#windChip,#info,#jetPanel,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#equipmentMenu,#camSeg,#planSeg');
+var hudBlocks=document.querySelectorAll('#lesson,#windBar,#info,#jetPanel,#quick,#tour,#topbar,#bottom,#rescueStage,#routePanel,#keyGuide,#zoomCtl,#alert,#joyWrap,#partPicker,#tgls,#equipmentMenu,#camSeg,#planSeg');
 function refreshHudRects(){
   hudRects.length=0;
   hudBlocks.forEach(function(el){
@@ -10456,20 +11078,29 @@ function setupPass(){
     var quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
       depthTest:false,depthWrite:false,
       uniforms:{imageMap:{value:target.texture},depthMap:{value:target.depthTexture},px:{value:new THREE.Vector2()},
-        rangeZ:{value:new THREE.Vector2()},focus:{value:1}},
+        rangeZ:{value:new THREE.Vector2()},focus:{value:1},heat:{value:new THREE.Vector4()},heatT:{value:new THREE.Vector2()},noiseMap:fxNoise},
       vertexShader:`varying vec2 st;
         void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader:`varying vec2 st;
         uniform sampler2D imageMap,depthMap;
         uniform vec2 px,rangeZ;
-        uniform float focus;
+        uniform float focus;uniform vec4 heat;uniform vec2 heatT;uniform sampler2D noiseMap;
         float atDepth(vec2 p){
           float d=texture2D(depthMap,p).x;
           return rangeZ.x*rangeZ.y/(rangeZ.y-d*(rangeZ.y-rangeZ.x));
         }
         void main(){
-          vec3 rgb=texture2D(imageMap,st).rgb;
-          float z=atDepth(st),ao=0.;
+          vec2 sp=st;
+          if(heat.z>0.){
+            vec2 o=(st-heat.xy)/heat.zw;
+            float air=1.-smoothstep(.15,1.,length(o));
+            if(air>0.&&atDepth(st)>heatT.y){
+              vec2 k=vec2(o.x*.45,o.y*.5-heatT.x*.33);
+              sp+=(vec2(texture2D(noiseMap,k).r,texture2D(noiseMap,k+.37).r)-.5)*air*heat.zw*.085;
+            }
+          }
+          vec3 rgb=texture2D(imageMap,sp).rgb;
+          float z=atDepth(sp),ao=0.;
           if(z<180.){
             // Opposite sample pairs cancel slopes on smooth shafts and flat panels.
             float radius=clamp(.39*focus/z,3.,23.);
@@ -10477,24 +11108,36 @@ function setupPass(){
             for(int i=0;i<6;i++){
               float reach=radius*(.18+float(i)*.16);
               vec2 stepUV=axis*reach*px;
-              float a=z-atDepth(st+stepUV),b=z-atDepth(st-stepUV);
+              float a=z-atDepth(sp+stepUV),b=z-atDepth(sp-stepUV);
               float tol=max(.0016,reach*z/focus);
               float cavity=(a+b)/(tol+abs(a)+abs(b));
               ao+=smoothstep(.08,.84,cavity)*(1.-smoothstep(1.5,5.,max(abs(a),abs(b))/tol));
               axis=mat2(.362,.932,-.932,.362)*axis;
             }
             rgb*=1.-.096*ao*(1.-smoothstep(68.,180.,z));
+            // 바퀴 밑, 장비 사이처럼 넓게 가려진 곳
+            float wide=clamp(1.05*focus/z,7.,86.),shade=0.;
+            axis=vec2(.31,.95);
+            for(int i=0;i<7;i++){
+              float reach=wide*(.24+float(i)*.126);
+              vec2 stepUV=axis*reach*px;
+              float a=z-atDepth(sp+stepUV),b=z-atDepth(sp-stepUV);
+              float tol=max(.004,reach*z/focus);
+              shade+=smoothstep(.10,.95,(a+b)/(tol+abs(a)+abs(b)))*(1.-smoothstep(1.2,3.4,max(abs(a),abs(b))/tol));
+              axis=mat2(-.737,.676,-.676,-.737)*axis;
+            }
+            rgb*=1.-.088*shade*(1.-smoothstep(60.,150.,z));
           }
           // Smooth high-contrast silhouette edges along the local tangent.
           vec3 luma=vec3(.213,.715,.072);
-          float l=dot(luma,texture2D(imageMap,st-vec2(px.x,0.)).rgb);
-          float r=dot(luma,texture2D(imageMap,st+vec2(px.x,0.)).rgb);
-          float b=dot(luma,texture2D(imageMap,st-vec2(0.,px.y)).rgb);
-          float t=dot(luma,texture2D(imageMap,st+vec2(0.,px.y)).rgb);
+          float l=dot(luma,texture2D(imageMap,sp-vec2(px.x,0.)).rgb);
+          float r=dot(luma,texture2D(imageMap,sp+vec2(px.x,0.)).rgb);
+          float b=dot(luma,texture2D(imageMap,sp-vec2(0.,px.y)).rgb);
+          float t=dot(luma,texture2D(imageMap,sp+vec2(0.,px.y)).rgb);
           vec2 grad=vec2(t-b,l-r);
           if(length(grad)>.14+.18*dot(rgb,luma)){
             vec2 along=normalize(grad)*px*.79;
-            vec3 mean=.5*(texture2D(imageMap,st-along).rgb+texture2D(imageMap,st+along).rgb);
+            vec3 mean=.5*(texture2D(imageMap,sp-along).rgb+texture2D(imageMap,sp+along).rgb);
             rgb=mix(rgb,mean,.39);
           }
           // 불꽃, 경광등과 전조등처럼 화면보다 밝은 빛만 주위로 번진다.
@@ -10503,13 +11146,13 @@ function setupPass(){
             float lod=2.+float(i)*1.15;vec2 tap=px*exp2(lod)*.75;
             for(int k=0;k<4;k++){
               vec2 way=k==0?vec2(1.,.4):k==1?vec2(-.4,1.):k==2?vec2(-1.,-.4):vec2(.4,-1.);
-              vec3 lit=min(textureLod(imageMap,st+way*tap,lod).rgb,vec3(9.));
+              vec3 lit=min(textureLod(imageMap,sp+way*tap,lod).rgb,vec3(9.));
               halo+=lit*smoothstep(1.45,3.1,max(lit.r,max(lit.g,lit.b)));
             }
           }
           rgb+=halo*.021;
           rgb=max(vec3(0.),mix(vec3(dot(rgb,luma)),rgb,1.07));
-          vec2 p=st*2.-1.;
+          vec2 p=sp*2.-1.;
           rgb*=1.-.057*dot(p,p);
           gl_FragColor=vec4(rgb,1.);
           #include <tonemapping_fragment>
@@ -10519,6 +11162,7 @@ function setupPass(){
     post.add(quad);detailPass={post:post,camera:ortho,quad:quad,target:target};
   }
 }
+var heatAt=new THREE.Vector3();
 function drawTraining(activeScene=scene,activeCam=camera,detail=ultra){
   air.hot.value=detail&&renderer.extensions.has('EXT_color_buffer_float')?2.6:1;
   if(!detail||!renderer.extensions.has('EXT_color_buffer_float')){
@@ -10531,6 +11175,15 @@ function drawTraining(activeScene=scene,activeCam=camera,detail=ultra){
   pass.target.setSize(w,h);
   u.px.value.set(1/w,1/h);u.rangeZ.value.set(activeCam.near,activeCam.far);
   u.focus.value=h*.5*activeCam.projectionMatrix.elements[5];
+  u.heat.value.z=0;
+  if(activeScene===scene&&fireFX.visible&&!iso.active&&!reduced){
+    heatAt.copy(fireFX.position);heatAt.y+=4.6*plume.sizeFX.value;
+    var far=heatAt.distanceTo(activeCam.position);heatAt.project(activeCam);
+    if(heatAt.z<1&&far>3){
+      var high=5.4*plume.sizeFX.value*u.focus.value/far/h;
+      u.heat.value.set(heatAt.x*.5+.5,heatAt.y*.5+.5,high*.55*h/w,high);u.heatT.value.set(fxClock.value,far-1.5);
+    }
+  }
   renderer.setRenderTarget(pass.target);
   try{renderer.render(activeScene,activeCam);}finally{renderer.setRenderTarget(null);}
   renderer.render(pass.post,pass.camera);
@@ -10686,7 +11339,8 @@ function animate(){
       if(camTween.t>=1)camTween=null;
     }
     followWind(rawDt);
-    if(rotorOn&&scenario==='none')rotor.rotation.z-=dt*weather.omega;
+    if(rotorOn&&scenario==='none')rotor.rotation.z-=dt*rotorRate(dt);
+    syncSpin();
 
 
     rotatingGears.forEach(function(g){g.wheel.rotation.z=rotor.rotation.z*g.ratio+g.phase;});
@@ -10863,7 +11517,11 @@ function focusRecord(){
 function caseBar(caption){
   return '<header><b>'+caption+'</b><button class="minor" data-do="exit">종료 ×</button></header>';
 }
-// Two separate locations. The console is a schematic, never a real switching diagram.
+/* gfx-electric:start */
+/* ================= 전원 차단 시연 =================
+   근거: V100-1.8 사양서 3.2·3.8·5.9·5.10절, V100/110 사양서 5.9.2절, 산업안전보건기준에 관한 규칙 제319조.
+   고압 개폐장치는 발전기 안(타워 바닥)에 있다. 불이 났을 때는 밖의 변전소에서 분리하는 예를 보여 준다.
+   무대는 셋이다: 통제선 밖(field), 변전소 제어실(room+desk), 변전소 특고압반실(room+gear). 실제 조작 도면이 아니다. */
 var controlSet;
 function buildControlSet(){
   var field=new THREE.Group(),room=new THREE.Group();
@@ -10872,7 +11530,7 @@ function buildControlSet(){
   room.position.set(40,.185,9);
   var crew=firefighter(0xff792b),tech=maintenanceWorker();
   field.add(crew);room.add(tech);tech.rotation.y=Math.PI;
-  var ink=M(0x132937,.42,.16),slate=M(0x405d70,.45,.27),pale=M(0xb7cad2,.53,.12);
+  var ink=M(0x1b3342,.46,.14,{emissive:0x14283a,emissiveIntensity:.2}),slate=M(0x5b7788,.48,.2,{emissive:0x2b4454,emissiveIntensity:.2}),pale=M(0xb7cad2,.53,.12);
   var amber=M(0xff9c24,.48,.09),rubber=M(0x111c21,.75,0);
   box(14,.36,12,MAT.asphalt,1.65,-.18,-1,field);
   [-3.85,6.28].forEach(function(x){box(.09,.008,11.5,pale,x,.005,-1,field);});
@@ -10920,66 +11578,158 @@ function buildControlSet(){
   box(8.9,.15,.55,MAT.concrete,0,-.201,5.83,room);
   box(10,.10,3.3,MAT.asphalt,0,-.20,7.68,room);
   box(5.68,.01,.055,amber,0,.01,.86,room);
-  walkSign('운영사   /   전력 관제실',2.55,.32,0,2.53,-.90,0,room);
+  var desk=new THREE.Group(),gear=new THREE.Group();room.add(desk,gear);
+  walkSign('변전소 제어실  ·  발전기 밖',2.75,.32,0,2.53,-.90,0,desk);
+  walkSign('변전소 특고압반실  ·  발전기 밖',3.0,.32,0,2.53,-.90,0,gear);
   walkSign('출입 통제',.73,.193,-3.14,1.56,-.912,0,room,'#994424');
   walkSign('관계자 전용',.73,.193,3.14,1.56,-.912,0,room);
   for(var i=-1;i<=1;i++){
-    box(1.55,2.18,.46,slate,1.57*i,1.09,-.67,room);
-    box(1.51,2.08,.06,ink,1.57*i,1.09,-.418,room);
-    box(1.50,.76,.036,slate,1.57*i,.452,-.375,room);
-    for(var n=0;n<6;n++)box(.76,.019,.012,ink,1.57*i,.24+n*.057,-.35,room);
-    box(.034,.18,.037,pale,1.57*i+.643,.68,-.34,room);
+    box(1.55,2.18,.46,slate,1.57*i,1.09,-.67,desk);
+    box(1.51,2.08,.06,ink,1.57*i,1.09,-.418,desk);
+    box(1.50,.76,.036,slate,1.57*i,.452,-.375,desk);
+    for(var n=0;n<6;n++)box(.76,.019,.012,ink,1.57*i,.24+n*.057,-.35,desk);
+    box(.034,.18,.037,pale,1.57*i+.643,.68,-.34,desk);
     if(i){
-      box(1.45,1.165,.085,ink,i*1.57,1.431,-.35,room);
+      box(1.45,1.165,.085,ink,i*1.57,1.431,-.35,desk);
     }
   }
-  walkSign('WTG 01   /   운영사 제어실',1.38,.185,0,1.962,-.37,0,room);
-  walkSign('원격 차단',.55,.159,-.297,1.01,-.363,0,room,'#325168');
-  box(.239,.169,.03,rubber,.365,1.01,-.357,room);
-  var key=box(.193,.128,.048,amber,.365,1.01,-.321,room);
+  walkSign('WTG 01   /   집전선로 감시',1.38,.185,0,1.962,-.37,0,desk);
+  walkSign('원격 개방',.46,.150,-.42,1.01,-.363,0,desk,'#325168');
+  // 회선마다 개방 단추가 하나씩 있다
+  var keys=[.17,.47].map(function(x,n){
+    walkSign(n?'2회선':'1회선',.22,.075,x,1.135,-.350,0,desk,'#24455a');
+    box(.215,.150,.03,rubber,x,1.0,-.357,desk);
+    return box(.165,.108,.048,amber,x,1.0,-.321,desk);
+  });
   var canvas=document.createElement('canvas');canvas.width=960;canvas.height=420;
   var tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
-  mesh(new THREE.PlaneGeometry(1.39,.615),new THREE.MeshBasicMaterial({map:tex}),0,1.504,-.364,room);
-  var last=-1;
-  function draw(mode){
-    if(last===mode)return; last=mode;
-    var c=canvas.getContext('2d'),mint='#77f3d9',gold='#ffc569';
-    c.fillStyle='#061927';c.fillRect(0,0,960,420);
-    c.lineWidth=11;c.lineCap='round';c.textBaseline='middle';c.textAlign='center';
-    function text(str,x,y,size,color){c.fillStyle=color;c.font='bold '+size+'px sans-serif';c.fillText(str,x,y);}
-    function path(x,y,x2,y2,color){c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
-    text(['전원 상태 미확인','개방 응답 · 검전 대기','재투입 방지 보고','지점 A 검전 회신','분리 보고 · 잠금 대기','검전 불가','검전 대기'][mode],480,66,62,mode===3?mint:gold);
-    ['계통','예비'].forEach(function(src,i){
-      var y=186+i*89,cut=mode>i;
-      text(src,115,y,45,'#daeaf6');path(197,y,348,y,gold);
-      path(348,y,468,y-(cut?58:0),cut?mint:gold);path(480,y,677,y,'#9daebc');
+  mesh(new THREE.PlaneGeometry(1.39,.615),new THREE.MeshBasicMaterial({map:tex}),0,1.504,-.364,desk);
+  var mint='#77f3d9',gold='#ffc569',last='';
+  function draw(open){
+    if(last===open)return;last=open;
+    var c=canvas.getContext('2d');
+    c.fillStyle='#061927';c.fillRect(0,0,960,420);c.lineCap='round';c.textBaseline='middle';
+    function text(str,x,y,size,color,align){c.textAlign=align||'center';c.fillStyle=color;c.font='bold '+size+'px sans-serif';c.fillText(str,x,y);}
+    function path(x,y,x2,y2,color){c.lineWidth=11;c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
+    text(['두 회선 투입 상태','1회선 개방 응답','두 회선 개방 응답 · 검전 전'][open],480,58,56,open>1?mint:gold);
+    text('변전소',84,216,42,'#daeaf6');path(176,160,176,272,'#9daebc');
+    [160,272].forEach(function(y,n){
+      var cut=open>n,col=cut?'#6f8593':gold;
+      path(176,y,250,y,gold);path(250,y,350,y-(cut?52:0),cut?mint:gold);path(366,y,640,y,col);
+      text((n+1)+'회선',505,y-34,38,'#c8dfe9');
     });
-    path(677,186,677,275,'#9daebc');path(677,230,746,230,'#9daebc');
-    text('01호기',838,230,44,'#e5efff');
-    text(['방수 보류','예비전원 별도 확인','잔류전하 처리 · 검전 대기','확인 범위 밖 접근 통제','검전 전 · 접근 통제','전압 미확인 · 통제 유지','잔류전하 처리 보고'][mode],480,366,48,mode===3?mint:gold);
+    path(640,160,640,272,open>1?'#6f8593':gold);path(640,216,694,216,open>1?'#6f8593':gold);
+    c.strokeStyle='#e6684f';c.lineWidth=6;c.setLineDash([16,11]);c.strokeRect(700,140,236,152);c.setLineDash([]);
+    text('01호기',818,188,46,'#ffffff');text('화재 · 내부 미확인',818,246,27,'#ff9d86');
+    text(open>1?'재투입 방지와 검전은 현장에서':'발전기 밖 차단기를 원격으로 엽니다',480,368,44,'#c8dfe9');
     tex.needsUpdate=true;
   }
-  // The left display visualises field reports. These are not remote locking controls.
-  var devices=[];
-  walkSign('현장 분리 상태  /  모형',1.38,.185,-1.57,1.962,-.262,0,room);
-  box(1.44,.978,.072,ink,-1.57,1.35,-.297,room);
-  [-1.91,-1.23].forEach(function(x,n){
-    walkSign(n?'예비 전원':'계통 전원',.58,.148,x,1.744,-.242,0,room,'#245369');
-    box(.49,.49,.035,slate,x,1.378,-.235,room);
-    var lever=new THREE.Group();room.add(lever);lever.position.set(x,1.39,-.187);
-    cyl(.078,.078,.084,rubber,x,1.39,-.201,room,24).rotation.x=Math.PI/2;
-    box(.08,.242,.058,amber,0,.085,.036,lever);
-    box(.05,.058,.151,pale,x,1.285,-.156,room);
-    var lock=new THREE.Group();room.add(lock);lock.position.set(x,1.182,-.091);
-    box(.165,.15,.083,M(0xb62212,.45,.15),0,0,0,lock);
-    mesh(new THREE.TorusGeometry(.052,.014,8,22),pale,0,.094,0,lock);
-    walkSign('투입 금지',.41,.133,0,-.146,.009,0,lock,'#ab3121');
-    devices.push({lever:lever,lock:lock});
+  // 왼쪽 화면: 어디에서 끊는지 보여 주는 배치도
+  walkSign('분리 지점  /  배치도',1.38,.185,-1.57,1.962,-.285,0,desk);
+  var plan=document.createElement('canvas');plan.width=1312;plan.height=820;
+  var planTex=new THREE.CanvasTexture(plan);planTex.colorSpace=THREE.SRGBColorSpace;planTex.anisotropy=4;
+  mesh(new THREE.PlaneGeometry(1.43,.893),new THREE.MeshBasicMaterial({map:planTex}),-1.57,1.41,-.289,desk);
+  var drawing=new Image();drawing.onload=function(){plan.getContext('2d').drawImage(drawing,0,0,1312,820);planTex.needsUpdate=true;};
+  drawing.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(isolationMap().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1312" height="820" '));
+
+  /* 특고압반실: 회선별 차단기반 둘과 01호기행 케이블 인출반(지점 A) */
+  var ral=M(0xc3c8c0,.44,.16,{emissive:0x5c625e,emissiveIntensity:.21}),door=M(0xd2d6cf,.40,.14,{emissive:0x666c67,emissiveIntensity:.21});
+  var dark=M(0x20292e,.5,.2),metal=M(0xb4bdc0,.28,.75),copper=M(0xb9713c,.30,.85),redPaint=M(0xb62212,.42,.12),glassy=M(0x0c171d,.08,.35);
+  box(8.06,.004,5.86,M(0x6d7c74,.42,.05),0,.0005,1.94,room);
+  box(4.95,.006,1.72,M(0x1f3a33,.88,0),0,.005,.55,gear);
+  [-.27,1.40].forEach(function(z){box(4.95,.0065,.045,amber,0,.0055,z,gear);});
+  function lampMat(c){return new THREE.MeshBasicMaterial({color:c});}
+  function dot(r,mat,x,y,z,parent){var o=cyl(r,r,.018,mat,x,y,z,parent,20);o.rotation.x=Math.PI/2;return o;}
+  var devices=[],poles=[],clamps=[];
+  [-1.6,0,1.6].forEach(function(x,n){
+    var g=new THREE.Group();g.position.set(x,0,-.62);gear.add(g);
+    box(1.54,2.26,.56,ral,0,1.13,-.02,g);box(1.54,.10,.60,dark,0,.05,0,g);
+    walkSign(['집전 1회선 차단기반','집전 2회선 차단기반','01호기행 케이블 · 지점 A'][n],1.40,.165,0,2.145,.272,0,g,n===2?'#7a4a12':'#13374b');
+    [-.72,.72].forEach(function(s){box(.012,2.1,.012,dark,s,1.10,.268,g);});
+    if(n===2)return cable(g);
+    // 위쪽 제어함: 보호계전기, 투입(적)·개방(녹) 표시등
+    box(1.40,.42,.03,door,0,1.815,.272,g);
+    box(.27,.19,.03,dark,-.46,1.83,.292,g);box(.20,.085,.01,lampMat(0x9be8c4),-.46,1.86,.310,g);
+    for(var k=0;k<4;k++)box(.03,.02,.012,metal,-.535+k*.05,1.775,.310,g);
+    var on=lampMat(0xff4a35),off=lampMat(0x1c5b3c);
+    dot(.036,on,.02,1.85,.296,g);dot(.036,off,.18,1.85,.296,g);
+    walkSign('투입',.11,.04,.02,1.785,.290,0,g,'#7f2118');walkSign('개방',.11,.04,.18,1.785,.290,0,g,'#17603f');
+    dot(.05,dark,.46,1.83,.296,g);var sel=box(.018,.085,.02,metal,.46,1.83,.312,g);sel.rotation.z=.6;
+    // 가운데 문: 접점을 눈으로 확인하는 창과 단로기 조작부, 단선 표시
+    box(1.40,.88,.03,door,0,1.135,.272,g);
+    box(.42,.30,.02,dark,.38,1.34,.290,g);box(.37,.25,.012,glassy,.38,1.34,.300,g);
+    var blade=new THREE.Group();blade.position.set(.27,1.34,.311);g.add(blade);
+    box(.22,.022,.008,copper,.11,0,0,blade);
+    dot(.018,copper,.27,1.34,.312,g);dot(.018,copper,.49,1.34,.312,g);
+    walkSign('개방 확인창',.30,.05,.38,1.145,.291,0,g,'#33474f');
+    box(.36,.52,.022,ral,-.28,1.16,.291,g);
+    walkSign('단로기',.22,.06,-.28,1.375,.304,0,g,'#33474f');
+    walkSign('닫힘',.10,.042,-.385,1.285,.304,0,g,'#7f2118');walkSign('열림',.10,.042,-.175,1.10,.304,0,g,'#17603f');
+    dot(.052,metal,-.28,1.16,.312,g);
+    var lever=new THREE.Group();lever.position.set(-.28,1.16,.335);g.add(lever);
+    box(.036,.23,.026,redPaint,0,.095,0,lever);cyl(.026,.026,.10,redPaint,0,.20,.052,lever,16).rotation.x=Math.PI/2;
+    // 자물쇠와 꼬리표
+    box(.055,.03,.05,metal,-.28,.985,.315,g);
+    var lock=new THREE.Group();lock.position.set(-.28,.935,.345);g.add(lock);
+    box(.078,.070,.034,redPaint,0,-.012,0,lock);mesh(new THREE.TorusGeometry(.026,.0075,8,20,Math.PI),metal,0,.024,0,lock);
+    box(.128,.176,.005,M(0xf6f4ec,.7,0,{emissive:0x77756e,emissiveIntensity:.2}),.012,-.150,.014,lock).rotation.z=.05;
+    walkSign('투입 금지',.120,.052,.014,-.098,.019,0,lock,'#b3231a').rotation.z=.05;
+    walkSign('작업자 표기',.112,.032,.011,-.175,.019,0,lock,'#4b565b').rotation.z=.05;
+    // 전압 표시기: 세 상
+    box(.30,.12,.02,dark,.42,.86,.290,g);
+    var volts=[0,1,2].map(function(k){var m=lampMat(0xffa63a);dot(.019,m,.335+k*.085,.875,.303,g);return m;});
+    walkSign('전압 표시',.20,.036,.42,.822,.302,0,g,'#33474f');
+    // 아래 케이블실
+    box(1.40,.52,.03,door,0,.40,.272,g);for(var k=0;k<6;k++)box(.62,.014,.012,dark,0,.26+k*.05,.290,g);
+    box(.03,.13,.03,metal,.60,.52,.295,g);box(.03,.15,.03,metal,-.62,1.13,.295,g);
+    devices.push({x:x,lever:lever,lock:lock,blade:blade,on:on,off:off,volts:volts});
   });
+  // 지점 A: 문을 연 케이블 인출반. 세 상의 종단접속부가 보인다.
+  function cable(g){
+    box(1.40,.42,.03,door,0,1.815,.272,g);
+    walkSign('검전 지점 A',.62,.13,0,1.83,.290,0,g,'#b3231a');
+    box(1.36,1.42,.012,dark,0,.86,.264,g);
+    [-.69,.69].forEach(function(s){box(.035,1.46,.05,ral,s,.86,.285,g);});
+    box(1.40,.04,.05,ral,0,1.585,.285,g);box(1.40,.04,.05,ral,0,.135,.285,g);
+    var leaf=box(.03,1.42,.66,door,.72,.86,.60,g);leaf.rotation.y=.10;
+    [-.34,0,.34].forEach(function(px,k){
+      box(.055,.42,.022,copper,px,1.33,.300,g);
+      [1.20,1.45].forEach(function(y){dot(.016,metal,px,y,.318,g);});
+      cyl(.030,.036,.055,metal,px,1.10,.312,g,16);
+      for(var j=0;j<5;j++)cyl(.050+.010*(j%2),.058+.010*(j%2),.030,redPaint,px,1.045-j*.052,.312,g,18);
+      cyl(.036,.036,.26,M(0x7a2018,.5,.05),px,.68,.312,g,16);cyl(.030,.030,.42,dark,px,.36,.312,g,14);
+      box(.12,.035,.045,metal,px,.52,.305,g);
+      dot(.022,lampMat([0x8a4b2a,0x9aa0a3,0x33383b][k]),px,1.52,.300,g);
+      poles.push(new THREE.Vector3(1.6+px,1.10,-.62+.33));
+      // 검전 뒤에 거는 단락접지선
+      var clamp=new THREE.Group();g.add(clamp);clamps.push(clamp);
+      box(.055,.075,.05,metal,px,1.255,.335,clamp);
+      tube([[px,1.215,.35],[px*.9,1.0,.43],[px*.45,.62,.45],[.05,.30,.36]],.011,M(0x2f9a5b,.45,.05),clamp);
+    });
+    box(1.22,.035,.022,copper,0,.215,.300,g);walkSign('접지 모선',.26,.05,-.46,.262,.300,0,g,'#17603f');
+  }
+  var closed=new THREE.Group();gear.add(closed);
+  box(1.40,1.46,.03,door,1.6,.86,-.29,closed);walkSign('접근 불가  ·  검전하지 못함',1.10,.20,1.6,1.12,-.270,0,closed,'#a63523');
+  // 특고압 검전기: 절연봉 끝의 검출부가 전압을 알린다
+  var arm=tech.userData.parts.elbowR,stick=new THREE.Group();arm.add(stick);stick.position.set(0,-.30,.03);
+  cyl(.013,.015,1.02,M(0xe8631c,.4,.05),0,-.40,0,stick,12);cyl(.030,.030,.012,dark,0,-.12,0,stick,18);
+  cyl(.024,.024,.11,M(0xf0c419,.4,.05),0,-.95,0,stick,14);cyl(.006,.006,.05,metal,0,-1.03,0,stick,8);
+  var sensor=lampMat(0x6cf0b8);cyl(.0255,.0255,.02,sensor,0,-.935,0,stick,14);
+  // 특고압반실에서만 쓰는 안면보호구와 절연장갑
+  var guard=[];
+  ['elbowL','elbowR'].forEach(function(id){
+    var h=new THREE.Group();tech.userData.parts[id].add(h);guard.push(h);
+    var rubberRed=M(0xb8391f,.62,0);
+    cyl(.058,.050,.17,rubberRed,0,-.215,.004,h,16);mesh(new THREE.SphereGeometry(.054,14,10),rubberRed,0,-.325,.012,h).scale.set(.9,1.25,.8);
+  });
+  var visor=new THREE.Group();tech.userData.head.add(visor);guard.push(visor);
+  var shield=mesh(new THREE.CylinderGeometry(.158,.150,.235,24,1,true,-1.15,2.3),new THREE.MeshStandardMaterial({color:0x9fd4c6,roughness:.08,metalness:.1,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false}),0,.055,.012,visor);shield.castShadow=false;
   var meter=document.createElement('canvas');meter.width=900;meter.height=564;
   var signal=new THREE.CanvasTexture(meter);signal.colorSpace=THREE.SRGBColorSpace;signal.anisotropy=4;
-  mesh(new THREE.PlaneGeometry(1.43,.893),new THREE.MeshBasicMaterial({map:signal}),1.57,1.41,-.289,room);
-  walkSign('전기팀 회신  /  모의 기록',1.38,.185,1.57,1.962,-.285,0,room);
+  mesh(new THREE.PlaneGeometry(1.43,.893),new THREE.MeshBasicMaterial({map:signal}),1.57,1.41,-.289,desk);
+  walkSign('전기팀 회신  /  모의 기록',1.38,.185,1.57,1.962,-.285,0,desk);
+  // 같은 기록을 특고압반실 게시판에도 띄운다
+  mesh(new THREE.PlaneGeometry(1.0,.627),new THREE.MeshBasicMaterial({map:signal}),-3.12,1.62,-.90,gear);
   var prev='';
   function report(step,unavailable){
     var cache=step+'/'+unavailable;
@@ -10992,40 +11742,41 @@ function buildControlSet(){
       c.textAlign='left';c.fillStyle='#365868';c.fillRect(36,151+i*131,828,3);
     }
     var mint='#83eed8',warn='#ffcc7c',dim='#b4cadb';
-    row(0,'분리 · 잠금',step>=1?'양쪽 확인':'미확인',step>=1?mint:dim);
-    row(1,'잔류전하',step>=2?'처리 보고':'미확인',step>=2?mint:dim);
-    row(2,'지정 지점 A',step>=3?(unavailable?'검전 불가':'무전압 확인'):'검전 대기',step>=3&&!unavailable?mint:warn);
-    row(3,'다른 구간','접근 통제',warn);
+    row(0,'1·2회선 잠금',step>=1?'확인':'미확인',step>=1?mint:dim);
+    row(1,'잔류전하',step>=2?'방전함':'미확인',step>=2?mint:dim);
+    row(2,'지점 A',step>=3?(unavailable?'검전 불가':'무전압 확인'):'검전 대기',step>=3&&!unavailable?mint:warn);
+    row(3,'발전기 안','미확인 · 통제',warn);
     signal.needsUpdate=true;
   }
-  return {field:field,room:room,crew:crew,tech:tech,key:key,draw:draw,footing:footing,floor:floor,
+  return {field:field,room:room,desk:desk,gear:gear,crew:crew,tech:tech,keys:keys,poles:poles,clamps:clamps,closed:closed,
+    stick:stick,sensor:sensor,guard:guard,draw:draw,footing:footing,floor:floor,
     sides:sides,devices:devices,report:report};
 }
 var powerScenes=[
-  ['화점','먼저 화재 위치를 확인합니다',9,
+  ['화점','먼저 화재 위치를 확인합니다',7,
    '지휘대가 발전기 번호와 화점, 인원 위치를 확인합니다. 파손된 전선과 떨어지는 부품을 경계하고 접근을 통제합니다.',
-   '날개가 멈춰도 전압이 남을 수 있습니다. 이 시연의 차량 위치와 통제선은 안전거리 기준이 아닙니다.'],
-  ['통제','통제선 밖에서 운영사에 요청합니다',12,
-   '“운영사, 01호기 화재입니다. 전기 담당자를 연결해 주세요. 전원 분리와 재투입 방지 후 확인된 범위를 회신 바랍니다.”',
-   '소방대가 화재 구역의 배전반을 직접 열지 않습니다. 지락 시에는 발과 발 사이, 금속부와 지면 사이에도 전압 차이가 생길 수 있습니다.'],
-  ['식별','도면으로 전원 경로를 찾습니다',12,
-   '운영사 전기 담당자가 01호기 번호와 단선도를 대조합니다. 주 회로 외에 예비 전원, 다른 회로의 역송전 가능성과 저장 에너지를 살핍니다.',
-   '이 설비는 두 전원으로 단순화한 예입니다. 실제 차단 범위와 조작 순서는 해당 설비의 도면과 비상계획으로 확인합니다.'],
-  ['개방','버튼은 계통 차단 명령만 보냅니다',12,
-   '담당자가 계통 연계 차단기에 개방 명령을 내립니다. 위쪽 선이 끊어져도 아래쪽 예비 전원은 아직 연결돼 있습니다.',
-   '제어실의 개방 응답은 검전 결과가 아닙니다. 신호가 돌아오지 않거나 설비 상태가 다르면 통제를 유지합니다.'],
-  ['잠금','다른 전원도 분리하고 재투입을 막습니다',16,
-   '전기팀이 안전하게 접근할 수 있는 분리 지점에서 모든 관련 전원과 단로기 개방 상태를 확인합니다. 잠금장치와 꼬리표를 적용하고 자동 재투입을 방지합니다.',
-   '왼쪽은 전기팀이 보고한 현장 상태를 나타내는 모형입니다. 제어실에서 버튼으로 현장 자물쇠를 거는 기능은 없습니다.'],
-  ['검전','잔류전하 처리와 검전을 구분합니다',17,
-   '전기팀이 설비 절차에 따라 잔류전하를 처리한 뒤 적합한 검전기로 지정 지점 A를 확인합니다. 유도·역송전 등으로 다시 전압이 생길 우려가 있으면 단락접지 조치도 필요합니다.',
-   '오른쪽은 현장 전기팀의 모의 회신입니다. 실제 측정 작업은 생략했습니다. 검전이 불가능한 경우와 비교해 보세요.'],
-  ['회신','확인한 범위만 지휘대에 전달합니다',12,
-   '“운영사 전기팀입니다. 01호기 지정 지점 A에서만 무전압 확인했습니다. 나머지 구간은 미확인입니다.” 지휘대가 확인자, 시각, 지점과 조치 내용을 복창하고 기록합니다.',
-   '검전 지점 밖의 화재 구역까지 전기가 끊겼다고 추정할 수 없습니다. 붕괴·낙하·연기 위험은 별도로 판단합니다.'],
+   '날개가 멈춰도 전압이 남을 수 있습니다. 이 시연의 차량 위치와 통제선은 안전거리 기준이 아닙니다.','현장 · 통제선 밖'],
+  ['통제','통제선 밖에서 운영사에 요청합니다',9,
+   '“운영사, 01호기 화재입니다. 전기 담당자를 연결해 주세요. 발전기 밖에서 전원을 분리하고 재투입을 막은 뒤, 확인된 범위를 회신 바랍니다.”',
+   '소방대가 화재 구역의 배전반을 직접 열지 않습니다. 지락 시에는 발과 발 사이, 금속부와 지면 사이에도 전압 차이가 생길 수 있습니다.','현장 · 통제선 밖'],
+  ['식별','발전기 밖에서 끊을 곳을 찾습니다',12,
+   'V100 계열은 고압 개폐장치가 <b>타워 바닥, 곧 발전기 안</b>에 있습니다. 전원 분리 스위치도 나셀과 타워 바닥에 있습니다. 점검할 때 쓰는 이 장치들을 불이 났을 때 조작하러 들어가지 않습니다. 전기 담당자가 단선도에서 01호기로 가는 <b>변전소 쪽 회선</b>을 찾습니다.',
+   '회선 두 개는 이해를 돕는 예입니다. 타워 바닥의 개폐장치를 밖에서 원격으로 여는 기능이 있는 단지도 있습니다. 실제 분리 지점은 해당 단지의 단선도와 비상계획으로 확인합니다.','변전소 제어실 · 발전기 밖'],
+  ['개방','제어실에서 회선 차단기를 엽니다',9,
+   '담당자가 01호기로 가는 집전 1회선과 2회선의 변전소 차단기에 차례로 개방 명령을 보냅니다. 같은 회선에 연결된 다른 발전기도 함께 전력망에서 떨어집니다.',
+   '화면의 개방 응답은 차단기 상태 신호이며 검전 결과가 아닙니다. 응답이 없거나 설비 상태와 다르면 통제를 유지합니다.','변전소 제어실 · 발전기 밖'],
+  ['잠금','변전소에서 단로기를 열고 잠급니다',12,
+   '전기팀이 변전소 특고압반 앞에서 회선마다 단로기를 열고, 열린 상태를 확인합니다. 손잡이에 자물쇠와 꼬리표를 달아 다시 투입하지 못하게 합니다.',
+   '잠금장치는 사람이 설비 앞에서 직접 답니다. 제어실 버튼으로는 걸 수 없습니다. 차단기만 열어 두면 원격이나 자동으로 다시 투입될 수 있습니다.','변전소 특고압반실 · 발전기 밖'],
+  ['검전','남은 전하를 없애고 지점 A를 검전합니다',13,
+   '01호기로 가는 케이블의 변전소 쪽 끝이 지점 A입니다. 보호구를 갖춘 전기팀이 잔류전하를 방전시키고 특고압 검전기로 세 상을 하나씩 확인합니다. 다시 전압이 생길 우려가 있으면 단락접지합니다.',
+   '지점 A가 무전압이어도 <b>발전기 안은 확인되지 않았습니다.</b> V100 사양서의 무정전전원장치는 전력망이 끊긴 뒤에도 안전 계통에 약 35분 전기를 공급합니다. 축전지와 콘덴서에는 그 뒤에도 전기가 남을 수 있습니다.','변전소 특고압반실 · 발전기 밖'],
+  ['회신','확인한 범위만 지휘대에 전달합니다',8,
+   '“운영사 전기팀입니다. 01호기로 가는 두 회선을 변전소에서 분리하고 잠갔습니다. 케이블 지점 A에서만 무전압을 확인했습니다. 발전기 내부는 미확인입니다.” 지휘대가 확인자, 시각, 지점과 조치 내용을 복창하고 기록합니다.',
+   '검전 지점 밖의 화재 구역까지 전기가 끊겼다고 추정할 수 없습니다. 붕괴·낙하·연기 위험은 별도로 판단합니다.','현장 · 통제선 밖'],
   ['종료','방수 여부는 별도로 판단합니다',0,
    '전기팀이 확인한 범위와 화점의 위치를 다시 대조합니다. 확인되지 않은 곳은 계속 전압이 걸린 상태로 보고 통제합니다.',
-   '무인 방수도 직사 물줄기와 젖은 장비를 통한 감전 위험이 있습니다. 이 모형은 드론의 활선 방수 적합성을 검증하지 않습니다.']
+   '무인 방수도 직사 물줄기와 젖은 장비를 통한 감전 위험이 있습니다. 이 모형은 드론의 활선 방수 적합성을 검증하지 않습니다.','현장 · 통제선 밖']
 ];
 var powerEnd=powerScenes.length-1;
 var powerSeconds=powerScenes.reduce(function(sum,s){return sum+s[2];},0);
@@ -11041,6 +11792,29 @@ function electricalSources(keys){
   return '<details class="electroRefs"><summary>근거 자료 보기</summary>'+keys.map(function(key){
     return '<a target="_blank" rel="noopener noreferrer" href="'+SRC[key][1]+'">'+SRC[key][0]+' ↗</a>';
   }).join('')+'<p>제319조는 정전 상태에서 전기작업을 할 때의 기준입니다. 소방대의 진입·방수 허가 기준으로 사용할 수 없습니다.</p></details>';
+}
+// 어디에서 끊는가: 초록은 발전기 밖의 분리 지점, 빨강은 화재 중 들어가지 않는 발전기 안
+function isolationMap(){
+  return `<svg viewBox="0 0 328 205" role="img" aria-label="전력망에서 단지 변전소, 집전 두 회선, 01호기로 이어지는 배치도. 변전소의 두 차단기에서 분리하고 잠급니다. 타워 바닥의 개폐장치와 나셀의 변압기, 축전지는 발전기 안에 있어 화재 중 들어가지 않습니다." style="width:100%;display:block;background:#081b2a;border-radius:12px;margin:10px 0">
+    <rect width="328" height="205" fill="#081b2a"/>
+    <path d="M0 163H328" stroke="#47606e" stroke-width="2"/>
+    <rect x="50" y="62" width="92" height="101" rx="7" fill="#0f3a3b" stroke="#77f3d9" stroke-width="2"/>
+    <rect x="198" y="8" width="126" height="155" rx="7" fill="#3a1a1c" stroke="#ff8a70" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M6 112H68M68 96V130M68 96H82M68 130H82M112 96H156V180H246V146M112 130H149V190H286V146" fill="none" stroke="#ffc569" stroke-width="3"/>
+    <path d="M82 96L108 82M82 130L108 116" stroke="#77f3d9" stroke-width="4" stroke-linecap="round"/>
+    <path d="M265 116V93M265 76V66" stroke="#9daebc" stroke-width="3"/>
+    <rect x="212" y="116" width="106" height="30" rx="4" fill="#5b2a26" stroke="#ff8a70"/>
+    <rect x="212" y="29" width="106" height="38" rx="4" fill="#5b2a26" stroke="#ff8a70"/>
+    <g font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">
+      <text x="25" y="101" font-size="11">전력망</text>
+      <text x="96" y="54" font-size="13" fill="#77f3d9">변전소 · 여기서 끊음</text>
+      <text x="96" y="76" font-size="11">차단기·단로기</text><text x="96" y="153" font-size="11" fill="#77f3d9">잠금 + 꼬리표</text>
+      <text x="261" y="23" font-size="11" fill="#ffb09d">01호기 안 · 진입 금지</text>
+      <text x="265" y="45" font-size="11">나셀 변압기</text><text x="265" y="60" font-size="11">분리 스위치</text>
+      <text x="265" y="87" font-size="11" fill="#ffd0c4">축전지 전원 잔류</text>
+      <text x="265" y="129" font-size="11">타워 바닥</text><text x="265" y="142" font-size="11">고압 개폐장치</text>
+      <text x="201" y="176" font-size="10.5" fill="#ffc569">땅속 1회선</text><text x="201" y="202" font-size="11" fill="#ffc569">2회선</text>
+    </g></svg>`;
 }
 // The contacts mark voltage differences, not current directions or safe distances.
 function contactIllustration(){
@@ -11063,8 +11837,8 @@ function powerFrame(wide){
     var shots=[
       [[0,1.15,.57],[-1.62,.88,4.88]],
       [[.05,1.10,0],[-1.28,.38,3.16]],
-      [[-1.19,1.09,-.08],[.07,.53,3.38]],
-      [[1.17,1.10,-.08],[-.06,.52,3.36]]];
+      [[-.98,1.14,-.05],[.78,.42,3.72]],
+      [[1.30,1.06,.16],[-2.45,.50,2.35]]];
     var shot=wide?[[0,1.14,1.34],[-1.52,2.55,12.42]]:shots[i-2];
     aim=a.room.position.clone().add(new v(...shot[0]));offset=new v(...shot[1]);
   }else if(a.field.visible){
@@ -11093,24 +11867,24 @@ function powerTime(t){
 function powerStep(i){
   var d=incident.demo,s=powerScenes[i],a=controlSet;
   d.i=i;d.sec=0;d.elapsed=powerScenes.slice(0,i).reduce(function(sum,row){return sum+row[2];},0);
-  a.room.visible=i>=2&&i<=5;a.field.visible=i===1||i===6;
+  a.room.visible=i>=2&&i<=5;a.desk.visible=i<4;a.gear.visible=i>=4;a.field.visible=i===1||i===6;
   var name={base:'하부 전기실',blade:'블레이드',nacelle:'나셀'}[d.fire],blocked=d.unavailable&&i>=6;
-  note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  배치 예시','운영사 제어실 · 단선도 확인','운영사 제어실 · 계통 개방','현장 조치 보고 · 분리 및 잠금 모형','현장 전기팀 → 제어실  /  모의 회신','소방대 · 무전 복창 및 기록',name+' 화재  /  방수 보류'][i];
+  note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  배치 예시','변전소 제어실(발전기 밖) · 단선도 확인','변전소 제어실(발전기 밖) · 회선 차단기 개방','변전소 특고압반실(발전기 밖) · 단로기 잠금','변전소 특고압반실(발전기 밖) · 지점 A 검전','소방대 · 무전 복창 및 기록',name+' 화재  /  방수 보류'][i];
   var title=blocked?(i===6?'검전 불가를 지휘대에 알립니다':'확인할 수 없어 통제를 유지합니다'):s[1];
   var body=blocked?'“전기팀 보고. 지정 지점 A에 안전하게 접근할 수 없어 검전하지 못했습니다.” 전원이 살아 있다고 보고 통제와 방수 보류를 유지합니다.':s[3];
   var last=i===powerEnd;
   board.innerHTML=caseBar('전원 차단 행동 시연')+
     '<div class="powerFlow">'+powerScenes.map(function(row,n){return '<span class="'+(n===i?'current':n<i?'done':'')+'">'+row[0]+'</span>';}).join('')+'</div>'+
-    '<div class="powerProgress"><i></i></div><div class="powerClock"><b>'+(i+1)+' / '+powerScenes.length+' · '+s[0]+'</b><span></span></div><h2>'+title+'</h2>'+
+    '<div class="powerProgress"><i></i></div><div class="powerClock"><b>'+(i+1)+' / '+powerScenes.length+' · '+s[0]+'</b><span></span></div><h2>'+title+'</h2><p class="powerWhere">'+s[5]+'</p>'+
     '<b id="switchStatus" role="status"></b>'+
     '<div class="drillActions"><button data-do="frame">전체 보기</button><button data-do="rewind">'+(last?'처음부터':'장면 반복')+'</button>'+
-    (!last?'<button class="primary" data-do="pause">'+(d.paused?'계속 재생':'일시 정지')+'</button>':'<button data-do="exit">종료</button>')+'</div>'+
-    '<p>'+body+'</p>'+
+    (!last?'<button class="primary" data-do="pause">'+(d.paused?'계속 재생':'일시 정지')+'</button><button data-do="next">다음 단계</button>':'<button data-do="exit">종료</button>')+'</div>'+
+    '<p>'+body+'</p>'+(i===2?isolationMap():'')+
     (i>=5?'<button class="powerAlt" data-do="branch">'+(d.unavailable?'검전 가능 사례 보기':'검전 불가 사례 보기')+'</button>':'')+
     '<div class="electroRisk">'+s[4]+'</div>'+
     (i===1?contactIllustration():last&&!blocked?'<p>격리 상태로 비교하려면 아래에서 화점 격리를 가정한 뒤 현장 대응에서 '+(scenario==='base'?'펌프차':'드론')+' 모의 방수를 선택하세요.</p><button class="primary" data-do="apply">화점 격리 가정 후 장비 시연</button>':'')+
     '<div class="context">교육용 모형입니다. 재생 시간은 실제 소요 시간과 다릅니다. 현장에서는 기종별 비상계획, 현장 지휘와 소속 기관 절차를 따르세요.</div>'+
-    electricalSources(['fireWind','powerRule','windLock','stored','arcWind','stepTouch','fireStream','remoteJet']);
+    electricalSources(['v100','switchV110','feeder','navarra','fireWind','powerRule','windLock','stored','arcWind','stepTouch','fireStream','remoteJet']);
   d.meter=board.querySelector('.powerProgress i');d.clock=board.querySelector('.powerClock span');d.status=ui('switchStatus');
   posePower();powerFrame(false);focusRecord();
 }
@@ -11121,36 +11895,59 @@ function posePower(){
   if(d.clock.textContent!==time)d.clock.textContent=time;
   var msg='화점 관찰 · 방수 보류';
   if(a.field.visible||a.room.visible){
-    var ff=a.field.visible,g=ff?a.crew:a.tech,parts=g.userData.parts;
-    var u=i===1?smooth(.35,4.7,t):i===2?smooth(.6,5.4,t):1;
-    var x=i===4?smooth(.3,3.5,t):i===5?1-smooth(.4,5,t):0;
-    var dist=ff?2.62:2.26;
-    g.position.set(ff?.17:.53-1.33*x,0,(ff?.06:.205)-(ff?dist:-dist)*(1-u)+.29*x);
-    demoStride(g,u*dist+1.36*(i===5?1-x:x),Math.max(4*u*(1-u),4*x*(1-x)),0,0,i===4?1.36:i===5?-1.36:0);
-    var hand=ff?smooth(i===1?4.65:.6,i===1?5.6:1.5,t)-smooth(10.25,11.5,t):
-      i===3?smooth(3.2,4.5,t)-smooth(5.5,6.58,t):0;
+    var ff=a.field.visible,g=ff?a.crew:a.tech,parts=g.userData.parts,gear=a.gear.visible&&a.room.visible;
+    a.guard.forEach(function(o){o.visible=gear;});
+    var hand=0,reach=-1.05,bend=-.748;
+    if(ff||!gear){
+      // 약 초속 1.2 m의 빠른 걸음으로 들어온다
+      var u=i===1?smooth(.2,2.35,t):i===2?smooth(.2,2.1,t):1,dist=ff?2.62:2.26;
+      g.position.set(ff?.17:.53,0,(ff?.06:.205)-(ff?dist:-dist)*(1-u));g.rotation.y=ff?0:Math.PI;
+      demoStride(g,u*dist,4*u*(1-u),0,0,0);
+      if(!ff)a.stick.visible=false;
+    }else{
+      // 걸음을 옮길 자리: 1회선 앞 → 2회선 앞 → 지점 A 앞
+      var from=i===4?-3.0:-.50,mid=i===4?-2.10:1.00,to=i===4?-.50:1.68;
+      var p=smooth(.15,i===4?1.0:1.75,t),phase=i===5&&!d.unavailable?clamp((t-5.2)/1.25,0,2.99):0,k=Math.floor(phase),
+        q=i===4?smooth(5.2,6.5,t):(Math.max(0,k-1)+(k?smooth(0,.32,phase-k):0))/2,side=mid-from,next=to-mid;
+      // 검전은 봉 길이만큼 물러서서, 상마다 옆으로 한 걸음씩 옮겨 가며 한다
+      g.position.set(from+side*p+next*q,0,i===4?.215:.215+.885*p);
+      var hit=i===5&&!d.unavailable?smooth(4.9,5.2,t)-smooth(8.9,9.3,t):0;
+      g.rotation.y=Math.PI-.30*hit;
+      demoStride(g,side*p+next*q,Math.max(4*p*(1-p),i===4?4*q*(1-q):k?.55*(1-smooth(.2,.4,phase-k)):0),0,0,-1.36);
+      a.stick.visible=i===5&&!d.unavailable&&t>1.6&&t<10.2;
+      if(i===5){hand=d.unavailable?0:hit;reach=-1.56;bend=-.10;}
+    }
+    if(ff){hand=i===1?smooth(2.4,3.1,t)-smooth(7.7,8.5,t):smooth(.4,1.0,t)-smooth(6.7,7.5,t);reach=-.51;bend=-2.27;}
+    else if(i===3)hand=Math.max(smooth(1.3,1.9,t)-smooth(2.6,3.1,t),smooth(3.7,4.2,t)-smooth(5.0,5.6,t));
+    else if(i===4)[[1.0,4.7],[6.4,10.2]].forEach(function(w){var h=smooth(w[0],w[0]+.45,t)-smooth(w[1]-.5,w[1],t);if(h>hand){hand=h;reach=-1.22+.24*smooth(w[0]+1.2,w[0]+2.1,t);bend=-.42;}});
     var arm=parts.armR,elbow=parts.elbowR;
-    arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,ff?-.51:-1.05,hand);
-    elbow.rotation.x=THREE.MathUtils.lerp(elbow.rotation.x,ff?-2.27:-.748,hand);
+    arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,reach,hand);
+    elbow.rotation.x=THREE.MathUtils.lerp(elbow.rotation.x,bend,hand);
     arm.rotation.z*=1-hand;
-    g.userData.head.rotation.y=ff?-.27*hand:i===5?-.71*(1-x):.44*u;
-    if(ff)msg=i===1?(t<4.7?'통제선 외부로 이동':'무전 · 전기 담당자에게 격리 요청'):
-      d.unavailable?'접근 불가 · 전압 미확인':t<6?'무전 수신 · 지정 지점 A만 확인':'지휘대 복창 · 다른 구간 통제 유지';
+    g.userData.head.rotation.y=ff?-.27*hand:gear?-.16:.44*(i===2?smooth(.2,2.1,t):1);
+    if(ff)msg=i===1?(t<2.4?'통제선 밖으로 이동':'무전 · 발전기 밖 전원 분리 요청'):
+      d.unavailable?'접근 불가 · 전압 미확인':t<4?'무전 수신 · 지점 A만 확인':'지휘대 복창 · 발전기 안은 통제 유지';
     else{
-      var cut=i>3||(i===3&&t>=4.8),both=i>4||(i===4&&t>=6);
-      var locks=i>4||(i===4&&t>=12),discharged=i===5&&t>=5,reported=i===5&&t>=11;
+      var opened=i>3?2:i===3?(t>=4.6?2:t>=2.3?1:0):0;
+      var turned=[0,1].map(function(n){return i>4?1:i===4?smooth(n?7.0:1.6,n?7.8:2.4,t):0;});
+      var locked=[0,1].map(function(n){return i>4||(i===4&&t>=(n?8.8:3.4));});
+      var both=locked[0]&&locked[1],discharged=i===5&&t>=4.4&&!d.unavailable,reported=i===5&&t>=9.2;
       a.devices.forEach(function(v,n){
-        v.lever.rotation.z=-1.57*(i>4?1:i===4?smooth(4+n,5+n,t):0);
-        v.lock.visible=i>4||(i===4&&t>=9+n*3);
+        v.lever.rotation.z=-1.57*turned[n];v.blade.rotation.z=.95*turned[n];v.lock.visible=locked[n];
+        v.on.color.setHex(0x54201a);v.off.color.setHex(0x4dff9d);
+        v.volts.forEach(function(m){m.color.setHex(turned[n]>.5?0x3a3226:0xffa63a);});
       });
-      a.draw(reported?(d.unavailable?5:3):discharged?6:locks?2:both?4:cut?1:0);
-      a.report(reported?3:discharged?2:locks?1:0,d.unavailable);
-      a.key.position.z=-.321-.018*(smooth(4.28,4.66,t)-smooth(5.18,5.6,t))*(i===3?1:0);
-      msg=i===2?(t<5?'01호기 단선도 대조':'계통과 예비 전원 · 두 경로 확인'):
-        i===3?(cut?'개방 응답 · 예비 전원은 연결 상태':'개방 대상과 설비 번호 확인'):
-        i===4?(locks?'양쪽 잠금·표지 및 재투입 방지 보고':t>=9?'계통 잠금 확인 · 예비 측 회신 대기':both?'두 전원 분리 보고 · 잠금 확인 중':'분리 지점별 개방 확인 중'):
-        reported?(d.unavailable?'검전 불가 · 통제 유지':'지점 A만 무전압 확인 · 그 밖은 미확인'):
-        discharged?'잔류전하 처리 보고 · 검전 회신 대기':'저장 에너지 확인 · 잔류전하 처리 중';
+      a.closed.visible=!!d.unavailable;
+      a.clamps.forEach(function(c,n){c.visible=i===5&&!d.unavailable&&t>=10.3+n*.35;});
+      a.draw(opened);
+      a.report(reported?3:discharged?2:both?1:0,d.unavailable);
+      a.keys.forEach(function(key,n){var s=n?4.2:1.9;key.position.z=-.321-.018*(i===3?smooth(s,s+.25,t)-smooth(s+.45,s+.8,t):0);});
+      msg=i===2?(t<4?'01호기 단선도 대조':'발전기 밖 분리 지점 · 변전소 두 회선'):
+        i===3?['1회선 개방 명령','1회선 개방 응답 · 2회선은 아직 연결','두 회선 개방 응답 · 검전 전'][opened]:
+        i===4?(both?'두 회선 잠금·꼬리표 확인':t>=6.4?'2회선 단로기 개방 · 잠금 중':locked[0]?'1회선 잠금 · 2회선으로 이동':t>=2.4?'1회선 단로기 열림 확인':'1회선 단로기 여는 중'):
+        d.unavailable?'검전 불가 · 통제 유지':
+        reported?(t>=10.3?'지점 A 무전압 · 단락접지 설치':'지점 A 무전압 확인 · 발전기 안은 미확인'):
+        discharged?'검전기로 세 상을 하나씩 확인 중':'절연 보호구 확인 · 잔류전하 방전 중';
     }
   }else if(i===powerEnd)msg=d.unavailable?'검전 불가 · 통제 유지':'검전 회신은 방수 허가가 아닙니다';
   if(d.status.textContent!==msg)d.status.textContent=msg;
@@ -11162,6 +11959,7 @@ function tickElectric(dt){
   if(d.sec>=powerScenes[d.i][2])powerStep(d.i+1);
   else posePower();
 }
+/* gfx-electric:end */
 function recordView(kind){
   var f=incident.file;
   clearRecord();
@@ -11224,6 +12022,7 @@ board.onclick=function(e){
     if(k==='frame')powerFrame(!demo.wide);
     if(k==='branch'){demo.unavailable=!demo.unavailable;demo.paused=false;powerStep(5);}
     if(k==='rewind'){demo.paused=false;if(demo.i===powerEnd){demo.unavailable=false;powerStep(0);}else powerStep(demo.i);}
+    if(k==='next'&&demo.i<powerEnd)powerStep(demo.i+1);
     if(k==='pause'){demo.paused=!demo.paused;btn.textContent=demo.paused?'계속 재생':'일시 정지';}
     if(k==='apply'&&demo.i===powerEnd&&!demo.unavailable)closeRecord(true);
     return;
@@ -15446,6 +16245,7 @@ window.Wind3D={
 };
 // 페이지가 처음 시작할 때의 호출만 셰이더 준비를 거친다.
 starting=!!document.getElementById('loading');queueMicrotask(function(){starting=false;});
+finishMaterials();
 animate();
 })();
 </script>
@@ -15529,7 +16329,7 @@ var UNITS=[
   p:'<p>날개가 서 있어도 전력망에서 들어오는 전기, 예비전원과 저장된 전기가 남아 있을 수 있습니다. 비상정지는 기계를 멈추는 기능이지, 설비 전체의 전원을 끊는 기능이 아닙니다.</p>',
   warn:'확인되지 않은 곳은 전기가 흐르는 것으로 봅니다.'},
  {t:'전기 담당자의 확인 순서',see:function(W){W.visitStop(6);},
-  p:'<p>전원 차단은 운영사의 전기 담당자가 도면과 절차에 따라 합니다. 소방대는 직접 조작하지 않고, 끝난 단계와 확인된 구간을 회신받습니다.</p>',
+  p:'<p>전원 차단은 운영사의 전기 담당자가 도면과 절차에 따라 합니다. V100 계열은 고압 개폐장치가 <b>타워 바닥, 곧 발전기 안</b>에 있습니다. 불이 나면 그 안에 들어가 끊지 않고, <b>발전기 밖</b>의 변전소에서 01호기로 가는 회선을 분리합니다. 소방대는 직접 조작하지 않고, 끝난 단계와 확인된 구간을 회신받습니다.</p>',
   flow:['담당자에게 요청','호기·도면 확인','모든 전원 분리','잠금·표지','잔류전하 처리','지정 지점 검전','확인 범위 회신'],
   look:'순서 가운데 하나라도 빠지면 어떤 일이 생길지 이야기해 보세요.'},
  {t:'보폭전압과 접촉전압',see:function(W){W.setView('outside');W.manualCamera();W.flyTo([13,6.5,16],[4,1,1]);},
@@ -15538,7 +16338,7 @@ var UNITS=[
  {t:'회신받을 때 물어볼 것',see:function(W){W.goCam('base');},
   p:'<ul><li><b>누가</b> 확인했나요?</li><li><b>언제</b> 확인했나요?</li><li><b>어느 호기, 어느 지점</b>인가요?</li><li>확인하지 <b>못한 구간</b>은 어디인가요?</li><li>다시 전기가 들어오지 않게 <b>잠갔나요</b>?</li></ul>',
   warn:'한 지점의 검전 결과가 다른 구간의 안전이나 방수 허가를 뜻하지 않습니다.',
-  links:[['90초 시연으로 이어 보기','electric']]}],
+  links:[['70초 시연으로 이어 보기','electric']]}],
  quiz:[
  {q:'날개가 완전히 멈췄습니다. 알 수 있는 것은?',a:['모든 전원이 차단됐다','회전이 멈췄다는 것뿐이다','물을 뿌려도 된다'],k:1,why:'정지와 전원 차단은 다릅니다. 전력망 전원, 예비전원과 저장된 전기가 남아 있을 수 있습니다.'},
  {q:'차단기를 연 다음 검전 전에 필요한 조치로 맞는 것은?',a:['잠금·표지와 잔류전하 처리','바로 문을 열고 진입','차단기를 다시 넣어 시험'],k:0,why:'다시 전기가 들어오지 않게 잠그고 표지를 달고, 남은 전하를 처리한 뒤 검전합니다.'},

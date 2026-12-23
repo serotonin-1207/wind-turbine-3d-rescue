@@ -36,6 +36,33 @@ with sync_playwright() as p:
     assert js("rotor.rotation.z===window.stopped&&!rotorOn&&fireFX.position.distanceTo(wingIgnition())<.001")
     q.locator("#windSpeed").fill("0")
     wait("windLoad.value===0&&weather.omega===0")
+    # 정온: 풍속 옆 버튼으로 일정하게 돌리고 멈춘다
+    q.locator("#windClose").tap()
+    run=q.locator("#windRun")
+    run.tap()
+    assert js("!rotorOn&&!spinDemo"),"화재 중에는 돌지 않는다"
+    js("setScenario('none');setRotor(false)")
+    assert run.inner_text()=="돌리기"
+    reading=q.locator("#windText").inner_text()
+    run.tap()
+    wait("spinDemo&&Math.abs(spinRate-DEMO_SPIN)<.01")
+    js("window.stopped=rotor.rotation.z")
+    wait("rotor.rotation.z<window.stopped-.3")
+    assert run.inner_text()=="시연 멈춤" and q.locator("#windText").inner_text()==reading
+    run.tap()
+    assert js("window.stopped=rotor.rotation.z,!rotorOn&&!spinDemo")
+    q.wait_for_timeout(400)
+    assert js("rotor.rotation.z===window.stopped") and run.inner_text()=="돌리기"
+    run.tap()
+    q.locator("#windChip").tap()
+    q.locator("#windSpeed").fill("26")
+    wait("weather.gale&&spinRate===0&&!spinning()")
+    q.locator("#windSpeed").fill("12")
+    wait("weather.speed===12")
+    js("setRotor(false);toggleSpin()")
+    assert js("rotorOn&&!spinDemo&&spinShown==='멈추기'"),"바람이 충분하면 바람대로 돈다"
+    js("setScenario('blade')")
+    print("Run button OK",flush=True)
     observation['station']=100
     q.locator("#windAuto").tap()
     wait("ui('windStatus').textContent.includes('실패') && weather.speed===7")
