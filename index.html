@@ -1612,7 +1612,7 @@ function windBoot(p,t){var f=document.getElementById('bootFill'),s=document.getE
   <div id="statusWalk"><b id="walkHeight"></b><span id="walkText" role="status"></span></div>
   <div id="goChoices" hidden><button id="goFirst"></button><button id="goSecond"></button></div>
   <div id="walkActions"><button id="act"></button><button id="other"></button><button id="backWalk"></button></div>
-  <div id="airChoices" hidden><span>게임 전용 하강 · 실제 구조 절차와 다름</span>
+  <div id="airChoices" hidden><span>체험용 · 실제 탈출·구조 방법 아님</span>
     <div><button id="glideBtn">P · 낙하산</button><button id="lineBtn">G · 로프</button></div></div>
   <div id="walkTrack"><div></div></div>
 </section>
@@ -1725,7 +1725,6 @@ var WindPhysics=(()=>{var Rt=Object.defineProperty;var Ee=Object.getOwnPropertyD
 var errBox=document.getElementById('err');
 window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='오류: '+(e.message||'알 수 없는 오류');});
 if(!window.THREE){errBox.style.display='block';errBox.textContent='3D 라이브러리를 불러오지 못했습니다.';return;}
-var gameExtras=new URLSearchParams(location.search).get('mode')==='game';
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- renderer / scene ---------- */
@@ -1805,10 +1804,9 @@ scene.add(sun); scene.add(sun.target);
 scene.add(new THREE.HemisphereLight(0xc4d6f2,0x9a8a74,.44));
 var fill=new THREE.DirectionalLight(0x95caff,.12);fill.position.set(80,45,-75);scene.add(fill);
 var rim=new THREE.DirectionalLight(0xffe2bd,.09);rim.position.set(40,74,70);scene.add(rim);
-var isoKey=new THREE.DirectionalLight(0xfff2df,1.55); isoKey.position.set(16,30,24);
-isoKey.target.position.set(0,10,0); isoKey.visible=false; scene.add(isoKey); scene.add(isoKey.target);
-var isoFill=new THREE.DirectionalLight(0xc4dcee,0.85); isoFill.position.set(-22,16,-14);
-isoFill.target.position.set(0,10,0); isoFill.visible=false; scene.add(isoFill); scene.add(isoFill.target);
+// 부품 분리 화면의 두 조명. 장면에 더하지 않고, 그때만 fill과 rim 자리를 빌려 쓴다.
+var isoKey=new THREE.DirectionalLight(0xfff2df,1.55); isoKey.position.set(16,20,24);
+var isoFill=new THREE.DirectionalLight(0xc4dcee,0.85); isoFill.position.set(-22,6,-14);
 
 /* deterministic random: the same weathering and planting every load */
 var seedState=1879048193;
@@ -6816,6 +6814,49 @@ interiorLights[2].position.set(0,31,0);
 interiorLights[3].position.set(0,16,0);
 interiorLights[4].position.set(0,4.2,0);
 interiorLights.forEach(function(l){l.visible=false;scene.add(l);});
+/* 켜진 점조명의 개수가 바뀌면 화면의 모든 셰이더를 다시 만드느라 몇 초씩 멈춘다.
+   그래서 화면에는 늘 같은 개수의 조명 자리만 두고, 원래 조명은 그리기 직전에 값만 넘겨준다. */
+var LAMP_LAYER=30,lampSlots=[],lampSources=[],lampLit=[];
+(function(){
+  for(var i=0;i<6;i++){
+    var s=new THREE.PointLight(0xffffff,0,1,2);s.name='lampSlot';s.matrixAutoUpdate=false;
+    lampSlots.push(s);scene.add(s);
+  }
+  // 꺼졌거나 빛이 닿지 않는 자리는 재질 계산을 건너뛴다.
+  THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace(
+    /#pragma unroll_loop_start\s*(for \( int i = 0; i < NUM_POINT_LIGHTS; i \+\+ \) \{)([\s\S]*?)(RE_Direct\([^;]*;)\s*\}\s*#pragma unroll_loop_end/,
+    function(all,head,body,direct){
+      return '#if NUM_POINT_LIGHT_SHADOWS > 0\n'+all+'\n#else\n'+head+
+        '\npointLight=pointLights[i];getPointLightInfo(pointLight,geometryPosition,directLight);\nif(directLight.visible){'+direct+'}\n}\n#endif';
+    });
+})();
+function lampSource(l){l.layers.set(LAMP_LAYER);lampSources.push(l);return l;}
+[fireLight,undersideLight].concat(interiorLights).forEach(lampSource);
+function lampOn(l){
+  if(!(l.intensity>0))return false;
+  for(var o=l;o;o=o.parent)if(!o.visible)return false;
+  return true;
+}
+scene.onBeforeRender=function(){
+  lampLit=lampSources.filter(lampOn);
+  if(lampLit.length>lampSlots.length)lampLit.sort(function(a,b){return b.intensity-a.intensity;});
+  lampSlots.forEach(function(s,i){
+    var l=lampLit[i];
+    if(!l){s.intensity=0;return;}
+    s.color.copy(l.color);s.intensity=l.intensity;s.distance=l.distance;s.decay=l.decay;
+    s.matrixWorld.copy(l.matrixWorld);
+  });
+  if(iso.active){lendLight(fill,isoKey);lendLight(rim,isoFill);}
+};
+var lentLights=[];
+function lendLight(to,from){
+  lentLights.push([to,to.color.getHex(),to.intensity,to.position.clone()]);
+  to.color.copy(from.color);to.intensity=from.intensity;to.position.copy(from.position);to.updateMatrixWorld();
+}
+scene.onAfterRender=function(){
+  lentLights.forEach(function(s){s[0].color.setHex(s[1]);s[0].intensity=s[2];s[0].position.copy(s[3]);s[0].updateMatrixWorld();});
+  lentLights.length=0;
+};
 liftCage.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
 let towerExhibit=false;
 function setView(mode,showLift=false){
@@ -8702,7 +8743,6 @@ function frameIso(instant){
 function syncIsoTop(){
   var top=iso.stack[iso.stack.length-1];
   iso.active=!!top;
-  isoKey.visible=iso.active; isoFill.visible=iso.active;
   if(!top){
     iso.part=null;iso.title='';iso.clone=null;iso.group=null;iso.orig=null;
     iso.sizeScaled=null;iso.fitPoints=null;
@@ -10145,7 +10185,7 @@ function swingGlass(){
     setSeg(b.tube,b.base,mid);setSeg(b.rod,mid,b.end);
   });
 }
-var bodyLight=new THREE.PointLight(0xfff3da,0,6,1.7);rooms.add(bodyLight);
+var bodyLight=lampSource(new THREE.PointLight(0xfff3da,0,6,1.7));rooms.add(bodyLight);
 // Soft contact under the boots where large-scene shadow maps lack resolution.
 var bootShade=(function(){
   var c=document.createElement('canvas');c.width=c.height=96;
@@ -10190,8 +10230,8 @@ function walkMode(mode){
   upperDeck.visible=upper;
   passage.visible=true;
   // Third-person cutaway keeps the near wall out of the camera without hiding the far wall.
-  lining.side=mode==='yard'||walk.first?THREE.DoubleSide:THREE.BackSide;
-  lining.needsUpdate=true;
+  var wall=mode==='yard'||walk.first?THREE.DoubleSide:THREE.BackSide;
+  if(lining.side!==wall){lining.side=wall;lining.needsUpdate=true;}
   deckConfig(upper);
   shellG.visible=yawG.visible=hatchG.visible=floorHatch.visible=!upper;
   skyRoof.visible=upper;
@@ -10344,7 +10384,7 @@ function walkUI(){
     txt=abs(walk.z-.12)<1.26?'‘승강장으로’를 누르세요.':'계단 옆 통로를 따라 승강장으로 돌아가세요.';
   if(walk.drop){
     var dd=walk.drop;
-    where=dd.glide?'낙하산 · 게임 전용':'로프 · 가상 체험';
+    where=dd.glide?'낙하산 · 가상 체험':'로프 · 가상 체험';
     txt=dd.paused?'일시 정지':dd.route.length?'지붕 가장자리로 이동 중':
       dd.glide?'← → 좌우 이동 · ↑ ↓ 속도 조절':'↑ ↓ 속도 조절 · 드래그로 둘러보기';
     a=dd.paused?'F · 계속':'F · 일시 정지';b='';back='B · 지붕 복귀';no=false;
@@ -10352,7 +10392,7 @@ function walkUI(){
     where='지상 도착';txt=walk.landed+' 착지 완료 · 방향키로 걷기';
     a=b='';back='B · 지붕 다시 체험';
   }
-  var flightMenu=gameExtras&&m==='roof'&&!walk.busy&&walk.glass===walk.glassGoal;
+  var flightMenu=m==='roof'&&!walk.busy&&walk.glass===walk.glassGoal;
   if(ui('airChoices').hidden===flightMenu)ui('airChoices').hidden=!flightMenu;
   if(walk.busy){txt=walk.busy.label;a=b=back='';}
   function set(id,t){if(ui(id).textContent!==t)ui(id).textContent=t;}
@@ -10374,7 +10414,7 @@ function walkUI(){
       }
     }
     txt=txt.replace(/W로/g,'스틱을 위로 밀어').replace(/S로/g,'스틱을 아래로 밀어')
-      .replace(/방향키/g,'스틱').replace(/Q·E 또는 드래그/g,'오른쪽 드래그').replace(/Q\/E로/g,'오른쪽 드래그로');
+      .replace(/방향키로/g,'스틱으로').replace(/방향키/g,'스틱').replace(/← → 좌우 이동 · ↑ ↓ 속도 조절/,'스틱 좌우 이동 · 위아래 속도').replace(/↑ ↓ 속도 조절/,'스틱 위아래로 속도 조절').replace(/Q·E 또는 드래그/g,'오른쪽 드래그').replace(/Q\/E로/g,'오른쪽 드래그로');
     a=a.replace(/^F · /,'');b=b.replace(/^R · /,'');back=back.replace(/^B · /,'');
   }
   set('pov',(touchPad?'':'V · ')+(walk.first?'3인칭':'1인칭'));
@@ -10959,7 +10999,7 @@ function doWalk(k){
     walkUI();return;
   }
   if(walk.landed&&k==='b'){replayRoof();return;}
-  if(gameExtras&&m==='roof'&&(k==='g'||k==='p')){launchDrop(k==='p');return;}
+  if(m==='roof'&&(k==='g'||k==='p')){launchDrop(k==='p');return;}
   if(k==='v'){var yaw=walk.yaw,pitch=walk.pitch,auto=walk.auto,inspecting=walk.inspect;
     walk.first=!walk.first;walkMode(m);
     walk.yaw=m==='ladder'?(walk.first?2.356:0):inspecting?0:yaw;
@@ -11942,28 +11982,75 @@ function bootDone(){
   dispatchEvent(new Event('windready'));
   setTimeout(warmXray,250);
 }
-/* 투시로 바꾸는 순간 멈추지 않도록, 내부 조명이 켜진 상태의 셰이더를 재질 하나씩 뒤에서 만들어 둔다.
-   조명 수가 셰이더의 조건이므로 setView('xray')와 같은 조명만 켜고 준비한 뒤 바로 되돌린다. */
-var xrayReady=false,xrayHurry=false,xrayQueue=null;
+/* 장면을 바꾸는 순간 멈추지 않도록, 아직 보이지 않는 곳까지 뒤에서 미리 준비한다.
+   먼저 투시·내부·대원 체험의 셰이더를 하나씩 만들고(warmXray), 이어서 모형과 질감을 조금씩 올린다(warmStep). */
+var xrayReady=false,xrayHurry=false,xrayQueue=null,warmParts=null,warmCam=null,liningInside=null;
 function listXray(){
   // 단면 재질까지 만들어진 투시 상태의 물체와 재질을 적어 두고 곧바로 되돌린다.
-  var queue=[],seen=new Set(),hold=undersideLight.visible;
-  restoreSection();applySection('xray');
-  scene.traverse(function(o){
-    if(!o.isMesh||!o.material)return;
-    [].concat(o.material).forEach(function(m){
+  var queue=[],seen=new Set(),hold=undersideLight.visible,parts=[],shown=new Set();
+  scene.traverseVisible(function(o){if(o.isMesh)shown.add(o);});
+  function add(o,material){
+    [].concat(material).forEach(function(m){
       var key=m.uuid+(o.isInstancedMesh?'i':'')+(o.instanceColor?'c':'')+(o.receiveShadow?'s':'');
       if(!seen.has(key)){seen.add(key);queue.push([o,m,(m.clippingPlanes||[]).length]);}
     });
+  }
+  restoreSection();applySection('xray');
+  scene.traverse(function(o){
+    if(!o.isMesh||!o.material)return;
+    if(!shown.has(o)||o.userData.fullMaterial)parts.push([o,o.material]);
+    add(o,o.material);
   });
   restoreSection();applySection(viewMode);undersideLight.visible=hold;
+  // 대원 체험에서만 쓰는 재질: 가까운 난간을 잘라 보이는 것과, 안쪽 면만 보이는 타워 벽.
+  cutLandingRails(true);
+  ladderG.traverse(function(o){if(o.isMesh&&o.userData.walkCut)add(o,o.material);});
+  cutLandingRails(false);
+  cabinWalls.children.forEach(function(o){add(o,o.userData.section);});
+  liningInside=lining.clone();liningInside.side=THREE.BackSide;cloneFinish(lining,liningInside);
+  passage.traverse(function(o){if(o.isMesh&&o.material===lining)add(o,liningInside);});
   queue.sort(function(a,b){return a[2]-b[2];});
+  warmParts=parts;
   return queue;
+}
+/* 화면에 나오지 않는 먼 곳을 보는 카메라로 몇 개씩 그려, 모형과 질감이 그래픽 장치에 미리 올라가게 한다. */
+var WARM_LAYER=29;
+function warmStep(){
+  if(!warmParts||!xrayReady||document.hidden||camTween)return;
+  if(!renderer.info.programs.every(function(p){return !p.isReady||p.isReady();}))return;
+  if(!warmCam){
+    warmCam=new THREE.PerspectiveCamera(1,1,.1,1);warmCam.position.y=-9000;warmCam.lookAt(0,-9001,0);
+    warmCam.layers.set(WARM_LAYER);warmCam.updateMatrixWorld();
+    scene.children.forEach(function(o){if(o.isLight&&!o.layers.isEnabled(LAMP_LAYER))o.layers.enable(WARM_LAYER);});
+  }
+  var saved=[],hidden=[],verts=0;
+  while(warmParts.length&&verts<45000&&saved.length<14){
+    var part=warmParts.pop(),o=part[0],g=o.geometry;
+    if(!g||!g.attributes.position)continue;
+    for(var up=o;up.parent;up=up.parent);
+    if(up!==scene)continue;
+    verts+=g.attributes.position.count;
+    saved.push([o,o.material,o.layers.mask,o.frustumCulled]);
+    o.material=part[1];o.layers.enable(WARM_LAYER);o.frustumCulled=false;
+    for(up=o;up;up=up.parent)if(!up.visible){hidden.push(up);up.visible=true;}
+  }
+  if(saved.length){
+    var target=renderer.getRenderTarget(),auto=renderer.autoClear,back=scene.background,shade=renderer.shadowMap.needsUpdate;
+    renderer.shadowMap.needsUpdate=false;scene.background=null;renderer.autoClear=false;
+    renderer.setRenderTarget(ultra&&detailPass?detailPass.target:null);
+    try{renderer.render(scene,warmCam);}catch(e){warmParts=[];}
+    renderer.setRenderTarget(target);renderer.autoClear=auto;scene.background=back;renderer.shadowMap.needsUpdate=shade;
+  }
+  hidden.forEach(function(o){o.visible=false;});
+  saved.forEach(function(s){s[0].material=s[1];s[0].layers.mask=s[2];s[0].frustumCulled=s[3];});
+  if(!warmParts.length)warmParts=null;
 }
 function warmXray(){
   if(!renderer.compile){xrayReady=true;return;}
-  function idle(){return viewMode==='outside'&&scenario==='none'&&!walk.active&&!iso.active&&!incident&&!buildMode.active&&!document.hidden;}
-  if(!idle()){if(viewMode==='outside')setTimeout(warmXray,900);else xrayReady=true;return;}
+  // 조명 자리의 개수가 늘 같으므로 어느 장면에서든 이어서 준비할 수 있다. 건설 과정은 따로 그리므로 기다린다.
+  function idle(){return !buildMode.active&&!document.hidden;}
+  if(!xrayQueue&&(viewMode!=='outside'||walk.active)){xrayReady=true;return;}
+  if(!idle()){setTimeout(warmXray,900);return;}
   var queue=xrayQueue||listXray();xrayQueue=null;
   // 잘린 면의 개수도 셰이더 조건이다. 점 하나를 그려 개수를 맞춘 뒤 준비한다.
   var dot=new THREE.Scene(),spot=new THREE.Mesh(new THREE.PlaneGeometry(.001,.001),new THREE.MeshBasicMaterial()),tiny=new THREE.WebGLRenderTarget(1,1);
@@ -11973,10 +12060,23 @@ function warmXray(){
     var auto=renderer.autoClear;renderer.setRenderTarget(tiny);renderer.render(dot,camera);renderer.autoClear=auto;
   }
   (function next(){
-    if(!queue.length){xrayReady=true;tiny.dispose();return;}
+    if(!queue.length){
+      // 마지막으로 전원 차단 시연의 변전소 방을, 손이 쉬는 때에 미리 짓는다.
+      if(!controlSet&&!softwareRenderer&&!xrayHurry){
+        if(!idle()||walk.active||iso.active||incident||camTween){xrayReady=true;setTimeout(next,1200);return;}
+        controlSet=buildControlSet();controlSet.field.visible=controlSet.room.visible=false;
+        var extra=[];
+        [controlSet.field,controlSet.room].forEach(function(g){g.traverse(function(o){
+          if(!o.isMesh||!o.material)return;
+          extra.push([o,o.material]);[].concat(o.material).forEach(function(m){queue.push([o,m,(m.clippingPlanes||[]).length]);});
+        });});
+        warmParts=extra.concat(warmParts||[]);
+        setTimeout(next,60);return;
+      }
+      xrayReady=true;tiny.dispose();return;
+    }
     if(idle()){
-      var target=renderer.getRenderTarget(),t0=performance.now(),count=-1,under=undersideLight.visible;
-      interiorLights.forEach(function(l){l.visible=true;});undersideLight.visible=false;
+      var target=renderer.getRenderTarget(),t0=performance.now(),count=-1;
       // 새 셰이더는 한 번에 하나만 맡겨 화면이 끊기지 않게 한다. 사용자가 기다릴 때만 서두른다.
       var had=renderer.info.programs.length;
       while(queue.length&&performance.now()-t0<(xrayHurry?12:4)&&(xrayHurry||renderer.info.programs.length===had)){
@@ -11988,8 +12088,7 @@ function warmXray(){
         q[0].material=was;
       }
       renderer.setRenderTarget(target);
-      interiorLights.forEach(function(l){l.visible=false;});undersideLight.visible=under;
-    }else if(viewMode!=='outside'){xrayReady=true;return;}
+    }
     setTimeout(next,xrayHurry?16:had!==undefined&&renderer.info.programs.length>had?170:20);
   })();
 }
@@ -12065,6 +12164,7 @@ function animate(){
     scene.fog.near=Math.max(44,camera.position.distanceTo(controls.target)*.80);
     scene.fog.far=scene.fog.near+440;
     if(viewMode==='xray')updateSlices();
+    if(warmParts&&frameNo%2)warmStep();
     drawTraining();
     if(frameNo===1)bootDone();
     if(labelsOn&&!iso.active&&!walk.active){
