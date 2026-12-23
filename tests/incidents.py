@@ -91,6 +91,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.route("**/index.html",lambda r:r.fulfill(body=html,content_type="text/html; charset=utf-8"))
+    page.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     page.goto("https://localhost/index.html",timeout=120000)
     print(page.evaluate("checkCases()"))
     assert not errors,errors

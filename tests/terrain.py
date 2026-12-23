@@ -47,6 +47,7 @@ with sync_playwright() as pw:
     q.on("pageerror",lambda error: errors.append(str(error)))
     q.set_default_timeout(90000)
     q.route("**/index.html",lambda r:r.fulfill(body=html,content_type="text/html; charset=utf-8"))
+    q.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     q.goto("https://localhost/index.html",timeout=130000)
     q.locator("#loading").wait_for(state="detached")
     q.evaluate("startSlope()")

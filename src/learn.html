@@ -1,0 +1,35 @@
+<aside id="lesson" hidden aria-labelledby="lessonTitle"></aside>
+<button id="learnBack" hidden></button>
+<div id="coach" hidden><i id="coachRing" aria-hidden="true"></i><section id="coachCard" role="dialog" aria-labelledby="coachTitle"></section></div>
+<div id="learnToast" role="status" hidden></div>
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+ <div class="wHead"><small>개인 제작 교육용 모형</small><h1 id="welcomeTitle" tabindex="-1">풍력발전기 3D 화재·구조 훈련</h1>
+ <p>높이 95 m 풍력발전기의 안팎을 살펴보고, 불이 났을 때 무엇을 확인해야 하는지 배웁니다.</p></div>
+ <button class="wMain" id="wLearn"><strong id="wLearnTitle">학습 과정 시작하기</strong><span id="wLearnNote">6단원 · 단원마다 6~8분</span></button>
+ <div class="wPair"><button id="wCoach"><strong>1분 사용법</strong><span>화면 조작 익히기</span></button><button id="wFree"><strong>바로 둘러보기</strong><span>3D 화면으로 가기</span></button></div>
+ <h2>골라서 보기</h2>
+ <div class="wGrid">
+  <button data-go="inside"><strong>내부 탐방</strong><span>주축부터 전기실까지 8곳</span></button>
+  <button data-go="fire"><strong>화재 상황</strong><span>나셀 화재와 연기 방향</span></button>
+  <button data-go="build"><strong>건설 과정</strong><span>기초부터 완공까지 35단계</span></button>
+  <button data-go="cases"><strong>실제 사고 사례</strong><span>기록을 읽고 판단하기</span></button>
+  <button data-go="walk"><strong>대원 체험</strong><span>출입문에서 지붕까지 걷기</span></button>
+  <button data-go="words"><strong>용어 사전</strong><span>낱말을 3D로 확인하기</span></button>
+ </div>
+ <button class="wReal" data-go="yg"><strong>실제 사고라면 안전한 곳에서 바로 119</strong><span>영광군 단지별 연락처 보기</span></button>
+ <label class="wSkip"><input type="checkbox" id="wSkip"> 다음부터 이 화면을 건너뛰기</label>
+</dialog>
+<dialog id="hub" aria-labelledby="hubTitle"></dialog>
+<dialog id="words" aria-labelledby="wordsTitle">
+ <header><h2 id="wordsTitle">용어 사전</h2><button class="lClose" data-close aria-label="닫기">✕</button></header>
+ <input id="wordFind" type="search" placeholder="낱말이나 설명으로 찾기" aria-label="용어 찾기" autocomplete="off">
+ <div id="wordKinds" class="lChips"></div>
+ <p id="wordCount" role="status"></p><div id="wordList"></div>
+</dialog>
+<dialog id="sheets" aria-labelledby="sheetsTitle">
+ <header><h2 id="sheetsTitle">수업 활동지 인쇄</h2><button class="lClose" data-close aria-label="닫기">✕</button></header>
+ <p>단원별 학습 목표, 관찰 활동과 확인 문제를 A4 용지에 맞춰 인쇄합니다. 인쇄 창에서 PDF로 저장할 수도 있습니다.</p>
+ <div class="lChips" id="sheetUnits"></div>
+ <div class="lRow"><button class="lMain" data-print="student">활동지 인쇄</button><button data-print="answer">정답과 해설 인쇄</button></div>
+</dialog>
+<div id="printSheet" aria-hidden="true"></div>

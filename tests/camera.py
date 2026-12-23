@@ -44,6 +44,7 @@ with sync_playwright() as playwright:
     page = browser.new_page(reduced_motion="reduce")
     page.route("**/index.html", lambda route: route.fulfill(
         body=html, content_type="text/html; charset=utf-8"))
+    page.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     page.goto("https://localhost/index.html", timeout=120000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

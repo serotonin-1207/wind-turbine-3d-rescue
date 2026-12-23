@@ -114,6 +114,7 @@ with sync_playwright() as playwright:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda msg: errors.append(msg.text[:600]) if msg.type == "error" else None)
+    page.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     page.goto("https://localhost/index.html", timeout=120000)
     print(page.evaluate("testEffects()"))
     for width, height in [(320,640),(390,844),(844,390),(1280,720)]:

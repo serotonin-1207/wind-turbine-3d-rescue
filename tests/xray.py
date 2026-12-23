@@ -13,6 +13,7 @@ with sync_playwright() as pw:
     q.on("pageerror", lambda e: errors.append(str(e)))
     q.route("**/*", lambda r: r.fulfill(body=html, content_type="text/html; charset=utf-8")
             if r.request.is_navigation_request() else r.abort())
+    q.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     q.goto("https://example.test/index.html?view=xray")
     q.locator("#loading").wait_for(state="detached")
 

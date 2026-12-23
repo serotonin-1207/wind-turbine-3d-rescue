@@ -9,6 +9,7 @@ with sync_playwright() as w:
  errors=[]
  q.on("pageerror",lambda e:errors.append(str(e)))
  q.set_default_timeout(65000)
+ q.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
  q.goto(source.as_uri()+'?view=construction',timeout=125000)
  q.locator('#loading').wait_for(state='detached')
  assert q.locator('#build').is_visible()

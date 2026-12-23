@@ -3,7 +3,30 @@
 풍력발전기 내부·외부를 3D로 살펴보며 화재 진압과 구조를 훈련하는 페이지입니다.
 
 - 공개 페이지: https://serotonin-1207.github.io/wind-turbine-3d-rescue/
-- 3D 훈련장은 `index.html` 한 파일로 실행됩니다. 웹에서 영광군 바람 자료를 자동으로 조회합니다.
+- 3D 훈련장은 `index.html` 한 파일로 실행됩니다. `share.jpg`는 링크를 공유할 때 보이는 미리보기 이미지입니다. 웹에서 영광군 바람 자료를 자동으로 조회합니다.
+
+## 처음 접속과 학습 과정
+
+- 처음 열면 시작 화면에서 **학습 과정**, **1분 사용법**, **바로 둘러보기** 가운데 고릅니다. **다음부터 이 화면을 건너뛰기**를 고르면 바로 3D 화면이 열립니다. **교육 자료 → 처음 화면 · 사용법**에서 다시 볼 수 있습니다. `?view=` 링크로 들어오면 시작 화면 없이 해당 장면을 엽니다.
+- **학습 과정**은 6단원 27단계입니다. 단계마다 3D 화면이 관련 위치로 이동하고, 단원 끝에 확인 문제 3개가 나옵니다. 종합 평가는 12문제이며 틀린 단원으로 돌아가 복습할 수 있습니다.
+
+| 단원 | 내용 | 바로 열기 |
+| --- | --- | --- |
+| 1 | 구조 한눈에 보기 | [`?learn=u1`](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?learn=u1) |
+| 2 | 출입구와 통로 | [`?learn=u2`](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?learn=u2) |
+| 3 | 화재 위치별 위험 | [`?learn=u3`](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?learn=u3) |
+| 4 | 멈춤과 전원 차단 | [`?learn=u4`](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?learn=u4) |
+| 5 | 신고와 초기 대응 | [`?learn=u5`](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?learn=u5) |
+| 6 | 실제 사고에서 배우기 | [`?learn=u6`](https://serotonin-1207.github.io/wind-turbine-3d-rescue/?learn=u6) |
+
+- **교육 자료**에서 용어 사전(35개)을 찾아보고, 단원별 **활동지**와 **정답·해설**을 A4로 인쇄하거나 PDF로 저장할 수 있습니다.
+- 진도와 점수는 이용자의 브라우저에만 저장되며 서버로 보내지 않습니다. 자기 학습용이며 공식 교육 이수나 자격을 뜻하지 않습니다.
+- **화면 설정 → 시간대**에서 낮, 해질녘, 야간을 바꿉니다. 밝기와 별, 먼 산은 연출이며 특정 날짜의 실제 하늘이 아닙니다. 부품 확대, 사고 사례와 건설 과정은 관찰하기 쉽도록 낮 조명을 사용합니다.
+- 화면이 계속 느리면 균형 화질을 권하는 안내가 나옵니다. 사용자가 누를 때만 바뀝니다.
+
+### 학습 내용 고치기
+
+본문과 문제, 용어는 `src/content.js`, 화면은 `src/learn.html`·`src/learn.css`·`src/learn.js`에 있습니다. 고친 뒤 `python tools/build.py`를 실행하면 `index.html`에 합쳐집니다. `index.html`의 `learn-*` 표시 구간은 직접 고치지 마세요. 다음 실행에서 덮어씁니다. `python tests/learn.py`로 시작 화면부터 종합 평가까지 검사합니다.
 
 ## 영광군 바람과 모바일 조작
 

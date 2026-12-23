@@ -12,6 +12,7 @@ with sync_playwright() as pw:
         if phone:
             q.add_init_script("Object.defineProperty(document,'fullscreenEnabled',{value:false})")
         url=Path('index.html').resolve().as_uri()
+        q.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
         q.goto(url+'?view=construction&step=26',timeout=125000)
         q.locator('#loading').wait_for(state='detached')
         q.locator('#bMotion').fill('714')

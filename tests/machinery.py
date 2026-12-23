@@ -59,6 +59,7 @@ with sync_playwright() as w:
     q.on('pageerror',lambda err:(print(err,flush=True),errors.append(str(err))))
     q.on('console',lambda event:errors.append(event.text[:170]) if event.type=='error' else None)
     q.route('**/index.html*',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8'))
+    q.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     q.goto('https://localhost/index.html?view=construction&step=5',timeout=95000)
     q.locator('#loading').wait_for(state='detached',timeout=80000)
     assert q.locator('#bList').input_value()=='4'

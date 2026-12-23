@@ -16,6 +16,7 @@ with sync_playwright() as p:
     q.on('pageerror',lambda e:errors.append(str(e)))
     q.route("**/index.html",lambda r:r.fulfill(body=html,content_type="text/html; charset=utf-8"))
     q.route("**/yeonggwang.json",lambda r:r.fulfill(json=observation,headers={"Access-Control-Allow-Origin":"*"}))
+    q.add_init_script("localStorage.setItem('wind.welcome','skip')")  # 시작 화면은 learn.py에서 검사
     q.goto("https://example.test/index.html",timeout=135000)
     q.locator("#loading").wait_for(state="detached")
     def js(s):return q.evaluate("s=>probe(s)",s)
