@@ -12695,18 +12695,18 @@ function treeModel(kind,level){
    if(level===2){
      // Twigs, petioles and individual bent blades, visible from above and below.
      // All bases share their parent motion. Each blade tip also flutters.
-     const n=pine?13:15;
+     const n=pine?10:12;
      for(let j=0;j<n;j++){
        const t=a+j*2.39996+rand()*.48;
        const reach=r*(.52+rand()*.87),rise=h*(rand()*1.7-.59);
        const tip=center.clone().add(point(t,reach,rise));
        const b0=bend,b1=bend+.07;
        wood(center,tip,.0019,.0006,b0,b1,phase,3);
-       for(let k=0;k<17;k++){
-         const u=.08+.92*(k+rand())/17;
+       for(let k=0;k<12;k++){
+         const u=.08+.92*(k+rand())/12;
          const leafAt=center.clone().lerp(tip,u);
          const az=t+(k%2?1:-1)*(.57+.96*rand());
-         const len=(pine?.019:.018)+.021*rand();
+         const len=(pine?.024:.023)+.026*rand();
          const v=lum*(.48+.77*rand()+.54*u+.31*(sin(t)-cos(t))+.34*rise/h);
          const tilt=pine?-.49+.98*rand():-.67+1.58*rand();
          blade(leafAt,az,len,len*(pine?.166:.342),tilt,v,b0+.07*u,phase);
@@ -12842,7 +12842,7 @@ function woodland(land,training){
      g.globalAlpha=.63;g.drawImage(stamp,-h*.88,-rad,h*1.76,2*rad);g.restore()
    }
  }
- for(let j=0;j<(softwareRenderer||coarsePointer?3280:4980);j++){
+ for(let j=0;j<(softwareRenderer||coarsePointer?2050:2900);j++){
    const a=rng()*tau,r=24+335*rng()**.83,x=r*cos(a),z=r*sin(a),d=limit(x,z);
    if(d<8||r<40||(training&&z>5&&z<145&&Math.abs(x-.635*z)<10)||valleyNoise(.023*x+7,.023*z)<.55-rng()*.34)continue;
    const cell=Math.floor(x/6)+','+Math.floor(z/6);
@@ -12851,12 +12851,12 @@ function woodland(land,training){
    const h=(k<2?11.2:8.3)*(.55+.78*rng())*(.82+.56*valleyNoise(.042*x,.042*z));
    plantAt(x,z,k,h,h*(.84+rng()*.48))
  }
- for(let j=0;j<1340;j++){
+ for(let j=0;j<800;j++){
    const a=rng()*tau,r=16+rng()*148,x=r*cos(a),z=r*sin(a);
    if(limit(x,z)<3||valleyNoise(x*.066,z*.066)<.47)continue;
    const h=.6+2.38*rng();plantAt(x,z,4,h,h*(1.07+rng()*.72))
  }
- for(let j=0;j<2800;j++){
+ for(let j=0;j<1700;j++){
    const a=rng()*tau,r=10+rng()*86,x=r*cos(a),z=r*sin(a),d=limit(x,z);
    if(d<1.4||d>15&&rng()<.79)continue;
    const h=.19+.56*rng()**2;plantAt(x,z,5,h,h*1.22)
@@ -12873,6 +12873,8 @@ function woodland(land,training){
    o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
    wood.add(o);slots.set(id,o);return o
  }
+ // 가까이 갈 때 처음 만들면 화면이 멈칫하므로 거리별 모형을 준비 화면에서 모두 만들어 둔다.
+ if(training)for(let kind=0;kind<6;kind++)for(let lod=0;lod<(kind===5?2:3);lod++)slot(kind,lod).visible=false;
  const last=at(1e4,1e4,1e4),lastOrientation=new THREE.Quaternion();
  const visibleSpace=new THREE.Frustum(),viewProjection=new THREE.Matrix4(),bounds=new THREE.Sphere();
  let lastQuality,lastAngle,lastAspect,lastFov;
