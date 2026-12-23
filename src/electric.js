@@ -2,7 +2,7 @@
    근거: V100-1.8 사양서 3.2·3.8·5.9·5.10절, V100/110 사양서 5.9.2절, 산업안전보건기준에 관한 규칙 제319조.
    고압 개폐장치는 발전기 안(타워 바닥)에 있다. 불이 났을 때는 밖의 변전소에서 분리하는 예를 보여 준다.
    무대는 셋이다: 통제선 밖(field), 변전소 제어실(room+desk), 변전소 특고압반실(room+gear). 실제 조작 도면이 아니다. */
-var controlSet;
+var controlSet,substationHall;
 function buildControlSet(){
   var field=new THREE.Group(),room=new THREE.Group();
   scene.add(field,room);
@@ -347,7 +347,7 @@ function powerTime(t){
 function powerStep(i){
   var d=incident.demo,s=powerScenes[i],a=controlSet;
   d.i=i;d.sec=0;d.elapsed=powerScenes.slice(0,i).reduce(function(sum,row){return sum+row[2];},0);
-  a.room.visible=i>=2&&i<=5;a.desk.visible=i<4;a.gear.visible=i>=4;a.field.visible=i===1||i===6;
+  a.room.visible=i>=2&&i<=5;substationHall.visible=!a.room.visible;a.desk.visible=i<4;a.gear.visible=i>=4;a.field.visible=i===1||i===6;
   var name={base:'하부 전기실',blade:'블레이드',nacelle:'나셀'}[d.fire],blocked=d.unavailable&&i>=6;
   note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  배치 예시','변전소 제어실(발전기 밖) · 단선도 확인','변전소 제어실(발전기 밖) · 회선 차단기 개방','변전소 특고압반실(발전기 밖) · 단로기 잠금','변전소 특고압반실(발전기 밖) · 지점 A 검전','소방대 · 무전 복창 및 기록',name+' 화재  /  방수 보류'][i];
   var title=blocked?(i===6?'검전 불가를 지휘대에 알립니다':'확인할 수 없어 통제를 유지합니다'):s[1];

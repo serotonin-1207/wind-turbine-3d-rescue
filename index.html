@@ -819,6 +819,11 @@ body.ui-hidden:has(#jetPanel.preview:not([hidden])) #alert.show{display:block!im
 #jetPanel button{padding:7px 11px;background:#294557;color:white;font:inherit;min-height:34px;border:0;border-radius:7px}
 #jetPanel button:hover{background:#366571}
 #jetPanel [data-shot=stop]{background:#9df0df;color:#092b3b}
+#alert .alertGo{display:inline-block;margin-left:10px;padding:5px 12px;border:0;border-radius:8px;background:#fff2ec;color:#7a1a0c;font:inherit;font-weight:800;pointer-events:auto;cursor:pointer}
+body:has(#jetPanel:not([hidden])) #alert .alertGo{display:none}
+@media(max-width:780px){body:has(#jetPanel:not([hidden])) #info{display:none}}
+#jetState{display:block;margin-top:5px;color:#eafcff;font-size:14px}
+#fireRow button{flex:1}#fireRow [aria-pressed=true]{background:#ffb199;color:#3a1008;font-weight:800}
 [data-tgl=isolation][hidden]{display:none!important}
 #jetPanel [hidden],#jetPanel[hidden],body:is(.iso,.walking,.ui-hidden,.route-open,.picker-open,.rescue-on) #jetPanel,
 body:has(#jetPanel:not([hidden])) #camHint,body:has(#tour:not([hidden])) #jetPanel{display:none}
@@ -845,14 +850,21 @@ body:has(#equipmentMenu):has(.menuBtn[aria-expanded=true]) #jetPanel{display:non
 #planSeg #casesMenu{color:#aafbf2;border:1px solid #529f9b;background:#113f4c;font-weight:800}
 #planSeg #electricMenu{color:#ffdb9d;background:#433622;border:1px solid #aa8045;font-weight:800}
 #quick,body.move-on #quick{width:132px;grid-template-columns:1fr;padding:5px}
-#quick #embark{min-height:37px;display:flex;justify-content:center;align-items:center;gap:8px}
-#embark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#quick>button{width:100%;margin:0;min-height:37px;display:flex;justify-content:center;align-items:center;gap:7px;font-size:14px}
+#quick #embark{min-height:37px}
+#quick #quickPower{background:#ffce6b;color:#33240a}#quick #quickFire{background:#ff8f73;color:#3a1008}
+#quick #quickFire[aria-pressed=true]{background:#2c5a78;color:#e9f8ff}
+#quick svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:780px),(max-height:560px){
  #quick,body.move-on #quick{width:108px}
- #quick #embark{min-height:32px;font-size:13px;gap:4px}
+ #quick>button,#quick #embark{min-height:32px;font-size:13px;gap:4px;padding:4px 5px}
+ #quick svg{width:15px;height:15px}
+}
+@media(max-height:560px){
+ #quick,body.move-on #quick{width:324px;grid-template-columns:repeat(3,1fr)}
 }
 @media(min-width:781px) and (min-height:561px){
- body:not(.walking):not(.move-on):not(.iso) #keyGuide{top:calc(var(--top) + 79px);max-height:calc(100dvh - var(--foot) - var(--top) - 140px)}
+ body:not(.walking):not(.move-on):not(.iso) #keyGuide{top:calc(var(--top) + 163px);max-height:calc(100dvh - var(--foot) - var(--top) - 224px)}
 }
 #incidentPanel .powerFlow{display:flex;justify-content:space-between;font-size:13px;color:#b1c7d5;font-weight:700}
 .powerFlow .current{color:#ffce82}
@@ -1570,6 +1582,8 @@ function windBoot(p,t){var f=document.getElementById('bootFill'),s=document.getE
 <div id="sceneNote" hidden></div>
 <nav id="quick" aria-label="체험">
   <button id="embark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="M6 12l2-4 5-1 3 5 4 1M13 7l-2 7 4 3 1 5M11 14l-2 5-5 2"/></svg>대원 체험</button>
+  <button id="quickPower" title="발전기 밖 변전소에서 전원을 끊는 70초 시연"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg>전원 차단</button>
+  <button id="quickFire" aria-pressed="false" title="펌프차와 드론으로 불길을 잡는 시연"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9z"/></svg><span>화재 진압</span></button>
 </nav>
 <header id="walkTop"><div><b>소방대원 체험</b> <span id="walkPlace"></span></div><div><button id="walkOptions" aria-label="이동 설정" aria-expanded="false" aria-controls="walkPrefs"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="pov">V · 1인칭</button><button id="leave">종료</button></div></header>
 <div id="walkNav">
@@ -1632,6 +1646,8 @@ function windBoot(p,t){var f=document.getElementById('bootFill'),s=document.getE
 </section>
 <div id="jetPanel" hidden>
   <span role="status"></span>
+  <b id="jetState" role="status" hidden></b>
+  <div id="fireRow" hidden><button data-fire="base">하부 · 펌프차</button><button data-fire="nacelle">나셀 · 드론</button><button data-fire="blade">날개 · 드론</button></div>
   <div><button data-shot="source">방수포</button><button data-shot="arc">물줄기 전체</button><button data-shot="impact">낙수 지점</button><button data-shot="compare">높이 비교</button><button data-shot="stop">방수 종료</button></div>
 </div>
 <div id="camHint">드래그로 회전 · 휠로 확대 · 부품 선택 후 확대 보기</div>
@@ -1744,7 +1760,7 @@ renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.97;
 renderer.localClippingEnabled=true;
 wrap.appendChild(renderer.domElement);
 
@@ -1769,7 +1785,7 @@ var skyDone,scansReady=[],skyReady=[new Promise(function(r){skyDone=r;})];
 var air={haze:{value:new THREE.Color().setRGB(.399,.521,.658)},gain:{value:new THREE.Vector3(1.15,1.15,1.15)},
   stars:{value:0},ridge:{value:new THREE.Color().setRGB(.215,.318,.405)},lit:{value:1},hot:{value:1}};
 var SUN_DIR=new THREE.Vector3(-126,114,96).normalize();
-var sun=new THREE.DirectionalLight(0xffe7c9,3.36);
+var sun=new THREE.DirectionalLight(0xffe9d0,4.35);
 sun.position.copy(SUN_DIR).multiplyScalar(175); sun.castShadow=true;
 function shadowSize(){
   var size=Math.min(renderer.capabilities.maxTextureSize,softwareRenderer?512:coarsePointer?(ultra?2048:1024):(ultra?4096:1536));
@@ -1786,9 +1802,9 @@ sun.shadow.camera.left=-82;sun.shadow.camera.right=82;
 sun.shadow.camera.top=98;sun.shadow.camera.bottom=-28;
 sun.shadow.camera.near=35;sun.shadow.camera.far=360; sun.shadow.bias=-0.00012;
 scene.add(sun); scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xc9ddff,0xd6ab87,1.07));
-var fill=new THREE.DirectionalLight(0x95caff,.28);fill.position.set(80,45,-75);scene.add(fill);
-var rim=new THREE.DirectionalLight(0xffe2bd,.23);rim.position.set(40,74,70);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xc4d6f2,0x9a8a74,.44));
+var fill=new THREE.DirectionalLight(0x95caff,.12);fill.position.set(80,45,-75);scene.add(fill);
+var rim=new THREE.DirectionalLight(0xffe2bd,.09);rim.position.set(40,74,70);scene.add(rim);
 var isoKey=new THREE.DirectionalLight(0xfff2df,1.55); isoKey.position.set(16,30,24);
 isoKey.target.position.set(0,10,0); isoKey.visible=false; scene.add(isoKey); scene.add(isoKey.target);
 var isoFill=new THREE.DirectionalLight(0xc4dcee,0.85); isoFill.position.set(-22,16,-14);
@@ -2069,12 +2085,12 @@ var MAT={
   blade:surfMat(0xf9fcff,0.35,0.06,SURF.composite,{vertexColors:true,bumpScale:.002}),
   steel:surfMat(0x9aa9b1,0.30,0.92,SURF.brushed),
   darkSteel:surfMat(0x46525a,0.46,0.84,SURF.cast),
-  castIron:surfMat(0x376067,0.56,0.62,SURF.cast),
-  genBlue:surfMat(0x2f507c,0.46,0.55,SURF.paintedMetal),
-  copper:surfMat(0x9c6539,0.34,1.0,SURF.brushed),
-  yellow:surfMat(0xd9a21f,0.40,0.24,null),
-  orange:surfMat(0xc65a24,0.52,0.16,SURF.paintedMetal),
-  red:surfMat(0xa83227,0.48,0.20,SURF.paintedMetal),
+  castIron:surfMat(0x69716f,0.60,0.50,SURF.cast),
+  genBlue:surfMat(0x59666e,0.48,0.50,SURF.paintedMetal),
+  copper:surfMat(0x8a6248,0.34,1.0,SURF.brushed),
+  yellow:surfMat(0xdb9a06,0.44,0.05,null),
+  orange:surfMat(0xad5a30,0.52,0.16,SURF.paintedMetal),
+  red:surfMat(0x92352b,0.48,0.20,SURF.paintedMetal),
   cabinet:surfMat(0xb2bcbf,0.50,0.42,SURF.paintedMetal),
   cabinetD:surfMat(0x5d6a71,0.54,0.48,SURF.paintedMetal),
   black:surfMat(0x23282c,0.72,0.28,SURF.rubber),
@@ -2362,18 +2378,18 @@ box(1.06,.15,.25,MAT.darkSteel,.95,59.84,-.84,liftGuides);
 box(1.06,.15,.25,MAT.darkSteel,.95,.15,-.84,liftGuides);
 var liftCage=new THREE.Group();liftCage.position.set(.95,7,-.35);liftG.add(liftCage);
 var cageGlass=M(0x93cdde,.22,.12,{transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
-box(.98,.085,.98,MAT.orange,0,1.06,0,liftCage);
+box(.98,.085,.98,MAT.cabinet,0,1.06,0,liftCage);
 box(.98,.09,.98,MAT.darkSteel,0,-1.055,0,liftCage);
 [-1,1].forEach(function(sd){
   box(.92,2,.025,cageGlass,0,0,.455*sd,liftCage);
-  box(.92,.17,.045,MAT.orange,0,-.91,.46*sd,liftCage);
+  box(.92,.17,.045,MAT.cabinet,0,-.91,.46*sd,liftCage);
   box(.92,.035,.035,MAT.darkSteel,0,-.21,.46*sd,liftCage);
   [-1,1].forEach(function(k){box(.047,2.1,.047,MAT.steel,.45*k,0,.46*sd,liftCage);});
 });
 box(.042,2,.91,cageGlass,.45,0,0,liftCage);
 var liftGate=new THREE.Group();liftCage.add(liftGate);
 box(.032,1.8,.9,cageGlass,-.45,-.02,0,liftGate);
-[-.91,.82].forEach(function(y){box(.045,.064,.91,MAT.orange,-.45,y,0,liftGate);});
+[-.91,.82].forEach(function(y){box(.045,.064,.91,MAT.yellow,-.45,y,0,liftGate);});
 for(var rail=0;rail<4;rail++)box(.04,.028,.86,MAT.darkSteel,-.45,-.51+rail*.29,0,liftGate);
 box(.078,.278,.108,MAT.yellow,.372,-.088,.397,liftCage);
 [-1,1].forEach(function(sd){cyl(.026,.026,.04,sd>0?MAT.red:MAT.black,.331,sd*.068-.088,.397,liftCage,12).rotation.z=Math.PI/2;});
@@ -2417,12 +2433,33 @@ var baseG=new THREE.Group(); interior.add(baseG);
 var pitCover=new THREE.Shape();pitCover.absarc(0,0,2.26,0,Math.PI*2,false);shaftHole(pitCover);
 mesh(new THREE.ExtrudeGeometry(pitCover,{depth:.09,bevelEnabled:false,curveSegments:36}),MAT.grate,0,.374,0,baseG).rotation.x=Math.PI/2;
 box(1.03,.055,1.06,MAT.darkSteel,liftX,.17,liftZ,baseG);
+function cabinetTrim(g,w,h,d){
+  var f=d/2+.041,iw=w*.86,ih=h*.8;
+  // 양쪽 문 틈, 문틀 단차, 경첩 넷, 회전 손잡이와 열쇠 구멍
+  box(.007,ih-.03,.006,MAT.black,0,0,f,g);
+  [-1,1].forEach(function(s){
+    box(iw,.016,.018,MAT.cabinet,0,s*ih/2,f,g);box(.016,ih,.018,MAT.cabinet,s*iw/2,0,f,g);
+    [-.36,.36].forEach(function(k){cyl(.013,.013,.085,MAT.steel,s*(iw/2-.012),ih*k,f+.012,g,10);});
+  });
+  box(.034,.17,.022,MAT.steel,.05,-h*.03,f+.012,g);box(.024,.12,.026,MAT.black,.05,-h*.02,f+.032,g);
+  cyl(.011,.011,.014,MAT.darkSteel,.05,-h*.095,f+.024,g,10).rotation.x=Math.PI/2;
+  // 표시창, 누름단추 줄, 이름표
+  box(.21,.145,.016,MAT.black,-w*.21,h*.335,f+.004,g);
+  box(.175,.11,.006,M(0x24434d,.12,.1,{emissive:0x2f6d78,emissiveIntensity:.35}),-w*.21,h*.335,f+.015,g);
+  for(var i=0;i<4;i++){cyl(.020,.020,.014,MAT.steel,-w*.02+i*.062,h*.345,f+.006,g,14).rotation.x=Math.PI/2;
+    cyl(.014,.014,.022,[MAT.black,MAT.red,MAT.white,MAT.black][i],-w*.02+i*.062,h*.345,f+.012,g,12).rotation.x=Math.PI/2;}
+  box(.24,.05,.005,MAT.white,-w*.2,h*.245,f+.002,g);
+  // 아래 받침 틀과 위쪽 인양 고리
+  box(w*.98,.09,d*.96,MAT.black,0,-h/2+.045,0,g);
+  [-1,1].forEach(function(s){var e=mesh(new THREE.TorusGeometry(.034,.009,7,16),MAT.steel,s*w*.4,h/2+.034,0,g);e.rotation.y=.5;});
+}
 function cabinet(w,h,d,x,z,ry,mat){
   var g=new THREE.Group(); g.position.set(x,h/2+0.35,z); g.rotation.y=ry||0; baseG.add(g);
   box(w,h,d,mat||MAT.cabinet,0,0,0,g);
   box(w*0.86,h*0.8,0.04,MAT.cabinetD,0,0,d/2+0.02,g);
   for(var i=0;i<4;i++)box(w*0.6,0.05,0.03,MAT.black,0,h*0.28-i*0.16,d/2+0.05,g);
-  var lamp=mesh(new THREE.SphereGeometry(0.055,10,8),M(0x35d07f,0.3,0,{emissive:0x1d9e57,emissiveIntensity:1.6}),w*0.3,h*0.38,d/2+0.06,g);
+  cabinetTrim(g,w,h,d);
+  var lamp=mesh(new THREE.SphereGeometry(0.030,12,9),M(0x35d07f,0.3,0,{emissive:0x1d9e57,emissiveIntensity:1.6}),w*0.3,h*0.38,d/2+0.06,g);
   lamp.castShadow=false;
   return g;
 }
@@ -2470,7 +2507,7 @@ for(var ym=0;ym<6;ym++){var ma=ym/6*Math.PI*2+0.4;
   cyl(.298,.298,.9,MAT.genBlue,ax,.72,az,yawG,24);
   cyl(.33,.33,.085,MAT.steel,ax,.32,az,yawG,24);
   for(var k=0;k<6;k++)cyl(.318,.318,.027,MAT.darkSteel,ax,.54+k*.09,az,yawG,24);
-  cyl(.31,.31,.105,MAT.yellow,ax,1.19,az,yawG,24);
+  cyl(.31,.31,.105,MAT.darkSteel,ax,1.19,az,yawG,24);
   cyl(0.16,0.16,0.3,MAT.steel,Math.cos(ma)*1.25,0.15,Math.sin(ma)*1.25,yawG,12);}
 tag(yawG,'yaw');
 // bedplate frame
@@ -2501,7 +2538,7 @@ tag(shaftG,'shaft');
 // gearbox
 var gearG=new THREE.Group(); gearG.position.set(0,0.35,0.7); nacelle.add(gearG);
 var gb=cyl(1.25,1.25,1.9,MAT.castIron,0,0,0,gearG,28); gb.rotation.x=Math.PI/2;
-var gb2=box(1.68,2.29,1.51,M(0x256a75,0.5,0.55),0,.39,-1.30,gearG);
+var gb2=box(1.68,2.29,1.51,MAT.castIron,0,.39,-1.30,gearG);
 for(var gi=0;gi<10;gi++){var ga=gi/10*Math.PI*2;box(0.18,0.5,1.7,MAT.darkSteel,Math.cos(ga)*1.28,Math.sin(ga)*1.28,0,gearG);}
 cyl(0.34,0.34,0.8,MAT.steel,0,1.45,-0.4,gearG,14); // oil filter / breather
 tube([[0.8,-0.8,0.6],[1.45,-1.2,-0.6],[1.3,-0.4,-2.2]],0.09,MAT.cable,gearG);
@@ -2531,6 +2568,7 @@ box(1.5,0.9,2.2,MAT.darkSteel,0,-1.25,0,genG);
 tag(genG,'generator');
 // side cabinets, hydraulic unit, cooling radiator at rear
 var sideG=new THREE.Group(); nacelle.add(sideG);
+var nacelleCabs;
 function nCab(x,z,ry){
   var g=new THREE.Group(); g.position.set(x,-0.35,z); g.rotation.y=ry; sideG.add(g);
   box(0.55,1.95,1.25,MAT.cabinet,0,0,0,g);
@@ -2539,10 +2577,10 @@ function nCab(x,z,ry){
   var l=mesh(new THREE.SphereGeometry(0.05,8,8),M(0xffc21c,0.3,0,{emissive:0xa87400,emissiveIntensity:1.4}),x>0?-0.33:0.33,0.82,0.4,g);l.castShadow=false;
   return g;
 }
-nCab(-1.62,1.9,0); nCab(-1.62,0.4,0); nCab(1.62,-1.4,0); nCab(1.62,-3.0,0);
+nacelleCabs=[];nacelleCabs.push(nCab(-1.62,1.9,0),nCab(-1.62,0.4,0),nCab(1.62,-1.4,0),nCab(1.62,-3.0,0));
 // hydraulic power unit
 var hyd=new THREE.Group(); hyd.position.set(1.55,-0.75,2.2); sideG.add(hyd);
-box(0.7,1.1,1.3,M(0x7a4a21,0.55,0.4),0,0,0,hyd);
+box(0.7,1.1,1.3,MAT.cabinetD,0,0,0,hyd);
 cyl(0.26,0.26,0.85,MAT.darkSteel,0,0.85,-0.3,hyd,16).rotation.x=Math.PI/2;
 tube([[0,0.5,0.5],[-0.7,1.0,1.6],[-0.4,0.6,2.8]],0.06,MAT.cable,hyd);
 tag(sideG,'cabinets');
@@ -2566,7 +2604,7 @@ function makeFreeCooler(parent,x,y,z){
 }
 var radG=new THREE.Group();nacelle.add(radG);
 var coolerBank=makeFreeCooler(radG,0,2.97,-5.19);
-var waterSupply=M(0x187da7,.33,.33),waterReturn=M(0xc45636,.4,.28);
+var waterSupply=M(0x2a647e,.44,.22),waterReturn=M(0x97503b,.48,.20);
 var waterBranches=[];
 (function(){
   // Two gearbox oil circuits transfer heat to one water branch.
@@ -4764,6 +4802,36 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   function coatOf(c,r,m){var x=paint(c,r,m);x.userData.fleet=true;return x;}
   var white=coatOf(0xf0f3f2,.26,.10),trim=paint(0x1b2023,.62,.08),pane=coatOf(0x13212a,.08,.42),chrome=coatOf(0xc3cacd,.20,.90);
   var lampW=coatOf(0xe9f3f6,.10,.25),lampR=paint(0xa3140f,.16,.10),lampA=paint(0xd87a16,.18,.08);
+  // 위에서 볼 때 앞뒤 모서리가 둥글게 감기고, 보닛과 지붕이 살짝 부풀게 굽힌다
+  function bow(x,z){var a=Math.min(1,Math.abs(x)/.93),t=smooth(1.55,2.28,z),r=smooth(-1.95,-2.28,z);return -.17*Math.pow(a,3.2)*t+.07*Math.pow(a,4)*r;}
+  function shapeUp(g,cab){
+    var p=g.attributes.position;
+    for(var i=0;i<p.count;i++){
+      var x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.min(1,Math.abs(x)/.93),t=smooth(1.5,2.28,z);
+      p.setX(i,x*(1-.045*t*t)*(1-.035*smooth(.86,.45,y)));
+      p.setZ(i,z+bow(x,z));
+      if(cab?y>1.765:y>1.0)p.setY(i,y+(cab?.030:.034)*(1-a*a)-(z>.9&&y<1.3?.018*Math.exp(-Math.pow((Math.abs(x)-.60)/.07,2)):0));
+    }
+    return smoothNormals(g,.62);
+  }
+  function smoothNormals(g,limit){
+    var p=g.attributes.position,n=p.count,face=[],map={},out=new Float32Array(n*3),A=new V(),B=new V(),C=new V();
+    for(var i=0;i<n;i+=3){
+      A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1).sub(A);C.fromBufferAttribute(p,i+2).sub(A);
+      var f=B.clone().cross(C),u=f.clone().normalize();
+      for(var k=0;k<3;k++){var q=i+k,key=[p.getX(q),p.getY(q),p.getZ(q)].map(function(v){return Math.round(v*2000);}).join();face[q]=[f,u];(map[key]=map[key]||[]).push(q);}
+    }
+    Object.values(map).forEach(function(list){list.forEach(function(q){
+      var s=new V();list.forEach(function(o){if(face[o][1].dot(face[q][1])>Math.cos(limit))s.add(face[o][0]);});
+      s.normalize().toArray(out,q*3);
+    });});
+    g.setAttribute('normal',new THREE.BufferAttribute(out,3));return g;
+  }
+  function curved(w,h,d,mat,y,z){
+    var b=new THREE.BoxGeometry(w,h,d,18,2,1).toNonIndexed(),p=b.attributes.position;
+    for(var i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+bow(p.getX(i),p.getZ(i)+z));
+    return mesh(smoothNormals(b,.5),mat,0,y,z,car);
+  }
   function profile(pts,width,mat,bevel,arches){
     var s=new THREE.Shape();
     if(arches){
@@ -4773,8 +4841,8 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     }
     pts.forEach(function(p,i){if(i||arches)s.lineTo(p[0],p[1]);else s.moveTo(p[0],p[1]);});
     s.closePath();
-    var g=new THREE.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel*.8,bevelOffset:-bevel*.8,bevelSegments:3,curveSegments:16});
-    g.translate(0,0,-(width-2*bevel)/2);g.rotateY(-Math.PI/2);return mesh(g,mat,0,0,0,car);
+    var g=new THREE.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel*.8,bevelOffset:-bevel*.8,bevelSegments:4,curveSegments:18,steps:16});
+    g.translate(0,0,-(width-2*bevel)/2);g.rotateY(-Math.PI/2);return mesh(shapeUp(g,!arches),mat,0,0,0,car);
   }
   // 앞쪽이 +z다. 아래 몸체와 보닛, 적재함 바닥까지 한 덩어리로 만든다.
   profile([[2.27,.62],[2.28,.93],[2.20,1.09],[1.72,1.19],[1.16,1.235],[-.60,1.235],[-.60,.90],[-2.26,.90]],1.86,white,.055,true);
@@ -4787,7 +4855,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   // 위로 갈수록 좁아지는 객실
   function lean(y){return 1-Math.max(0,y-1.235)*.30;}
   var roof=profile([[1.18,1.22],[.50,1.76],[.30,1.815],[-.30,1.815],[-.50,1.77],[-.58,1.22]],1.70,white,.05,false);
-  (function(p){for(var i=0;i<p.count;i++)p.setX(i,p.getX(i)*lean(p.getY(i)));p.needsUpdate=true;roof.geometry.computeVertexNormals();})(roof.geometry.attributes.position);
+  (function(p){for(var i=0;i<p.count;i++)p.setX(i,p.getX(i)*lean(p.getY(i)));p.needsUpdate=true;smoothNormals(roof.geometry,.62);})(roof.geometry.attributes.position);
   function quad(list,mat){
     var pos=[];for(var i=2;i<list.length;i++)pos.push(...list[0],...list[i-1],...list[i]);
     var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
@@ -4809,8 +4877,16 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
       mesh(new THREE.TorusGeometry(.475,.036,8,28,Math.PI),trim,s*.915,.41,z,car).rotation.y=Math.PI/2;
       box(.03,.20,.24,blackM,s*.84,.32,z-.47,car);
     });
-    box(.32,.17,.05,lampW,s*.71,.945,2.290,car);box(.35,.20,.045,trim,s*.71,.945,2.280,car);[-.075,.075].forEach(function(dx){cyl(.052,.052,.012,chrome,s*.71+dx,.945,2.318,car,18).rotation.x=Math.PI/2;});
-    box(.10,.13,.05,lampA,s*.905,.955,2.225,car);cyl(.05,.05,.04,lampW,s*.66,.62,2.31,car,16).rotation.x=Math.PI/2;
+    // 전조등: 검은 틀 안의 반사경과 볼록 렌즈, 주간등, 투명 덮개
+    var eye=new THREE.Group();eye.position.set(s*.695,.955,2.236);eye.rotation.y=s*.25;car.add(eye);
+    box(.37,.205,.09,trim,0,0,-.01,eye);box(.335,.17,.02,chrome,0,0,.030,eye);
+    [-.078,.078].forEach(function(dx){
+      cyl(.064,.050,.03,trim,dx,.006,.045,eye,26).rotation.x=Math.PI/2;
+      mesh(new THREE.TorusGeometry(.058,.008,8,28),chrome,dx,.006,.060,eye);
+      mesh(new THREE.SphereGeometry(.050,20,12,0,Math.PI*2,0,Math.PI/2),pane,dx,.006,.050,eye).rotation.x=Math.PI/2;
+    });
+    box(.30,.014,.012,M(0xf7fbff,.2,0,{emissive:0xdfeeff,emissiveIntensity:.55}),0,-.073,.052,eye);
+    box(.055,.13,.05,lampA,s*.212,0,-.012,eye);cyl(.045,.045,.04,chrome,s*.66,.62,2.285,car,20).rotation.x=Math.PI/2;
     box(.10,.32,.05,lampR,s*.875,1.07,-2.265,car);box(.10,.07,.052,lampW,s*.875,.98,-2.267,car);
     // 반사띠와 이름
     box(.006,.09,2.9,paint(0xd9e23a,.34,.05),s*.934,.74,.02,car);box(.007,.028,2.9,paint(0x12405a,.4,.05),s*.934,.675,.02,car);
@@ -4820,8 +4896,9 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   quad([[.74,1.33,-.578],[-.74,1.33,-.578],[-.68,1.70,-.525],[.68,1.70,-.525]],pane);
   [-1,1].forEach(function(s){var w=box(.62,.014,.016,trim,s*.34,1.285,1.14,car);w.rotation.z=s*.10;});
   // 앞 그릴과 범퍼, 번호판
-  box(1.06,.21,.05,trim,0,.955,2.282,car);[.895,.955,1.015].forEach(function(y){box(1.02,.018,.02,chrome,0,y,2.310,car);});
-  box(1.84,.21,.16,trim,0,.62,2.25,car);box(1.0,.05,.03,zinc,0,.56,2.335,car);box(1.80,.17,.13,trim,0,.60,-2.25,car);
+  box(.98,.22,.05,blackM,0,.955,2.276,car);[.875,.925,.985,1.035].forEach(function(y){box(.97,.016,.030,trim,0,y,2.302,car);});for(var i=0;i<17;i++)box(.012,.20,.02,trim,-.46+i*.0575,.955,2.300,car);
+  [.845,1.066].forEach(function(y){box(1.02,.018,.045,chrome,0,y,2.302,car);});cyl(.045,.045,.02,chrome,0,.955,2.320,car,26).rotation.x=Math.PI/2;
+  curved(1.86,.25,.17,trim,.62,2.245);curved(1.50,.075,.05,blackM,.655,2.325);box(1.0,.05,.03,zinc,0,.56,2.335,car);box(1.80,.17,.13,trim,0,.60,-2.25,car);
   sign(.40,.10,'#f4f6f4','#1c2529',['점검 01'],0,.655,2.334,0,car);sign(.40,.10,'#f4f6f4','#1c2529',['점검 01'],0,.64,-2.318,Math.PI,car);
   // 바퀴
   [[-1,1.5],[1,1.5],[-1,-1.5],[1,-1.5]].forEach(function(q){
@@ -4870,6 +4947,77 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   });
   inst(new THREE.CylinderGeometry(.034,.040,1.47,10),MAT.darkSteel,posts).castShadow=false;
   inst(new THREE.SphereGeometry(.044,10,6),MAT.steel,caps).castShadow=false;
+})();
+
+/* ================= 단지 변전소 제어동 =================
+   전원 차단 시연의 무대와 같은 자리에 서 있다. 시연을 시작하면 이 건물 대신 앞이 열린 내부가 보인다.
+   실제 변전소는 발전기에서 멀리 떨어져 있다. 여기서는 한 화면에서 찾을 수 있게 가까이 두었다. */
+substationHall=new THREE.Group();
+(function(){
+  var hall=substationHall;hall.name='변전소 제어동';hall.position.set(40,0,9);scene.add(hall);
+  function paint(c,r,m,o){var x=M(c,r,m,o);x.userData.site=true;return x;}
+  var wall=surfMat(0xd9d6cb,.86,.02,SURF.concrete,{bumpScale:.02}),band=surfMat(0x6f7d84,.80,.04,SURF.concrete,{bumpScale:.02});
+  var trim=paint(0x4b565c,.48,.45),door=paint(0x5c6f78,.44,.38),pane=paint(0x18262d,.09,.35),white=paint(0xdfe3e2,.42,.2),black=paint(0x1c2023,.7,.1);
+  function sign(w,h,bg,fg,lines,x,y,z,turn){var s=plate(w,h,bg,fg,lines);s.position.set(x,y,z);s.rotation.y=turn||0;s.castShadow=false;hall.add(s);return s;}
+  var Z=1.86,W=8.5,D=6.3,H=3.75,F=Z+D/2,B=Z-D/2,S=W/2;
+  box(W+1.5,.42,D+1.9,MAT.concrete,0,-.09,Z+.1,hall);
+  box(W,H,D,wall,0,H/2+.1,Z,hall);
+  box(W+.03,.62,D+.03,band,0,.41,Z,hall);
+  // 옥상 난간벽, 물끊기, 홈통
+  box(W+.24,.16,D+.24,white,0,H+.14,Z,hall);
+  [[W+.24,.30,.16,0,F+.04],[W+.24,.30,.16,0,B-.04]].forEach(function(q){box(q[0],q[1],q[2],wall,q[3],H+.36,q[4],hall);});
+  [-1,1].forEach(function(s){box(.16,.30,D+.24,wall,s*(S+.04),H+.36,Z,hall);box(.24,.035,D+.34,trim,s*(S+.04),H+.525,Z,hall);});
+  [F+.04,B-.04].forEach(function(z){box(W+.34,.035,.24,trim,0,H+.525,z,hall);});
+  [-S+.18,S-.18].forEach(function(x){cyl(.052,.052,H-.2,white,x,H/2+.05,F+.07,hall,14);[.6,2,3.3].forEach(function(y){box(.15,.03,.07,trim,x,y,F+.05,hall);});});
+  // 벽 줄눈
+  [-2.83,-1.41,1.41,2.83].forEach(function(x){box(.016,H-.75,.008,band,x,H/2+.42,F+.003,hall);});
+  // 양여닫이 장비 반입문
+  function leaf(x,w,y,h){
+    box(w,h,.05,door,x,y+h/2,F+.03,hall);box(w-.24,h*.36,.012,trim,x,y+h*.27,F+.058,hall);
+    for(var i=0;i<7;i++)box(w-.30,.018,.02,black,x,y+h*.13+i*h*.043,F+.066,hall);
+    [.2,.5,.8].forEach(function(k){cyl(.018,.018,.13,MAT.steel,x-w/2+.01,y+h*k,F+.066,hall,8);});
+  }
+  box(2.16,2.62,.05,trim,-2.05,1.42,F+.012,hall);leaf(-2.56,.99,.14,2.5);leaf(-1.54,.99,.14,2.5);
+  [-2.13,-1.97].forEach(function(x){box(.03,.20,.05,MAT.steel,x,1.28,F+.09,hall);});
+  // 사람 출입문과 카드 단말, 차양
+  box(1.10,2.30,.05,trim,.62,1.26,F+.012,hall);leaf(.62,.96,.14,2.16);
+  box(.30,.42,.012,pane,.62,1.86,F+.064,hall);box(.028,.17,.06,MAT.steel,.98,1.16,F+.09,hall);box(.09,.14,.04,black,1.32,1.36,F+.03,hall);
+  box(1.5,.07,.85,trim,.62,2.62,F+.42,hall);[0,1.24].forEach(function(x){strut(x,2.6,F+.78,x,3.05,F+.02);});
+  function strut(x,y,z,x2,y2,z2){tube([[x,y,z],[(x+x2)/2,(y+y2)/2,(z+z2)/2],[x2,y2,z2]],.014,MAT.steel,hall);}
+  // 방범창
+  function windowAt(x,z,turn){
+    var g=new THREE.Group();g.position.set(x,2.08,z);g.rotation.y=turn;hall.add(g);
+    box(1.34,1.04,.06,white,0,0,.01,g);box(1.22,.92,.02,pane,0,0,.035,g);box(.045,.92,.03,white,0,0,.045,g);
+    box(1.46,.05,.14,trim,0,-.55,.06,g);for(var i=0;i<9;i++)cyl(.009,.009,1.0,MAT.steel,-.58+i*.145,0,.10,g,6);
+    [-.42,0,.42].forEach(function(y){box(1.26,.022,.012,MAT.steel,0,y,.10,g);});
+  }
+  windowAt(2.75,F,0);[.55,3.3].forEach(function(z){windowAt(-S,z,-Math.PI/2);});windowAt(S,.7,Math.PI/2);
+  // 환기 루버와 냉방 실외기
+  [[S+.01,3.2],[S+.01,4.35]].forEach(function(q){box(.05,.72,.92,trim,q[0],2.65,q[1]-.3,hall);for(var i=0;i<8;i++)box(.05,.022,.84,white,q[0]+.025,2.36+i*.083,q[1]-.3,hall).rotation.z=-.5;});
+  [2.7,3.85].forEach(function(z){
+    box(.36,.74,.92,white,S+.42,.60,z,hall);box(.42,.07,.98,MAT.concrete,S+.42,.17,z,hall);
+    var fan=cyl(.27,.27,.012,black,S+.606,.62,z+.08,hall,26);fan.rotation.z=Math.PI/2;
+    [.09,.17,.255].forEach(function(r){mesh(new THREE.TorusGeometry(r,.006,5,24),MAT.steel,S+.616,.62,z+.08,hall).rotation.y=Math.PI/2;});
+    tube([[S+.3,.9,z-.4],[S+.12,1.1,z-.42],[S+.06,1.5,z-.42],[S+.02,1.9,z-.42]],.028,white,hall);
+  });
+  // 지중 케이블 트렌치 덮개: 발전기 쪽으로 이어진다
+  for(var i=0;i<8;i++)box(.80,.055,.66,MAT.concrete,-S-.62-i*.83,.03,2.2,hall);
+  box(.16,1.5,.36,trim,-S-.07,.86,2.2,hall);
+  sign(.42,.32,'#ffd21f','#15181a',['고압','위험'],-S-.156,1.12,2.2,-Math.PI/2);
+  // 이름과 경고판, 외등, 피뢰침, 통신 안테나
+  sign(2.9,.46,'#12405a','#ffffff',['단지 변전소 제어동'],-.75,3.30,F+.02);
+  sign(.62,.42,'#f7f9f8','#b3231a',['관계자 외','출입금지'],-.42,1.72,F+.02);sign(.50,.38,'#ffd21f','#15181a',['특고압','위험'],-3.42,1.72,F+.02);
+  sign(1.7,.34,'#12405a','#ffffff',['단지 변전소'],-S-.02,3.28,1.9,-Math.PI/2);
+  [-.42,2.75].forEach(function(x){box(.22,.10,.16,black,x,2.96,F+.10,hall);box(.18,.02,.12,M(0xfff3d6,.4,0,{emissive:0xffe2a8,emissiveIntensity:.5}),x,2.90,F+.10,hall);});
+  [[-S,F],[S,F],[-S,B],[S,B]].forEach(function(q){cyl(.012,.016,1.2,MAT.steel,q[0],H+1.1,q[1],hall,8);});
+  cyl(.026,.03,2.3,MAT.steel,2.9,H+1.5,B+.7,hall,10);
+  [1.8,2.1,2.4].forEach(function(y,i){box(.62-.12*i,.012,.012,MAT.steel,2.9,H+y,B+.7,hall);});
+  // 소화기함과 차량 막이
+  box(.46,.62,.24,paint(0xb3231a,.38,.1),3.86,.52,F+.16,hall);
+  [-3.35,-.75].forEach(function(x){cyl(.075,.075,.92,MAT.yellow,x,.52,F+.86,hall,16);[.42,.72].forEach(function(y){cyl(.077,.077,.10,black,x,y,F+.86,hall,16);});});
+  box(6.4,.05,3.4,MAT.asphalt,-.8,.0,F+2.4,hall);
+  stainDisc(40,11,6.2,.34,scene,.02);
+  tag(hall,'substation');
 })();
 /* gfx-yard:end */
 
@@ -4923,7 +5071,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   var gbar=box(1.7,0.14,0.06,MAT.copper,-0.2,1.15,-1.92,baseG);
   for(var gb2=0;gb2<6;gb2++){
     tube([[-0.9+gb2*0.28,1.15,-1.9],[-0.9+gb2*0.28,0.55,-1.6],[-0.7+gb2*0.24,0.4,-0.9]],
-      0.032,M(0x2e8b57,0.6,0.3),baseG);}
+      0.032,M(0x4f7d3d,0.66,0.05),baseG);}
   box(2.6,0.1,0.7,MAT.darkSteel,0,0.4,1.15,baseG); /* cable trench cover */
   for(var ct=0;ct<5;ct++)box(0.44,0.04,0.6,MAT.grate,-1.05+ct*0.53,0.47,1.15,baseG);
   var fpanel=box(0.55,0.75,0.16,MAT.red,1.62,1.85,0.9,baseG); fpanel.rotation.y=-0.9;
@@ -4949,11 +5097,11 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   cyl(0.2,0.2,0.95,MAT.white,-1.35,-0.4,-0.6,gearG,16);                        /* oil filter canister */
   box(0.08,0.7,0.16,M(0xffb03a,0.2,0,{transparent:true,opacity:0.75,emissive:0x8a4d00,emissiveIntensity:0.5}),
     1.02,-0.35,1.35,gearG);                                                    /* oil sight glass */
-  tube([[1.2,-0.8,0.9],[1.75,-1.15,-0.8],[1.55,-0.5,-2.6]],0.07,M(0x2a6fb0,0.55,0.3),gearG);
-  tube([[-1.2,-0.8,0.9],[-1.75,-1.15,-0.8],[-1.55,-0.5,-2.6]],0.07,M(0xb03a2a,0.55,0.3),gearG);
+  tube([[1.2,-0.8,0.9],[1.75,-1.15,-0.8],[1.55,-0.5,-2.6]],0.07,M(0x2b3f50,0.60,0.12),gearG);
+  tube([[-1.2,-0.8,0.9],[-1.75,-1.15,-0.8],[-1.55,-0.5,-2.6]],0.07,M(0x5f2e28,0.62,0.10),gearG);
   // Brake is on the gearbox side. Two composite discs and a glass-fibre
   // tube connect it to the generator, behind the disc in the -Z direction.
-  var guardMetal=M(0xe69819,.44,.39);
+  var guardMetal=M(0xc08f2c,.48,.35);
   cyl(.209,.209,.53,MAT.cabinetD,0,0,-.183,brakeRotor,36).rotation.x=Math.PI/2;
   [.064,-.452].forEach(function(z){
     cyl(.34,.34,.053,MAT.darkSteel,0,0,z,brakeRotor,36).rotation.x=Math.PI/2;
@@ -4975,7 +5123,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     adopt(genG,box(0.1,0.62,0.06,MAT.black,Math.cos(ca3)*0.72,0.35+Math.sin(ca3)*0.72,-5.52,nacelle))
       .rotation.z=ca3+Math.PI/2;}
   [-0.3,0,0.3].forEach(function(x){adopt(genG,cyl(0.09,0.11,0.22,MAT.black,x,1.95,-3.5,nacelle,10));});
-  adopt(genG,tube([[0.9,-0.4,-4.4],[1.5,-1.1,-4.2],[1.6,-1.35,-3.6]],0.04,M(0x2e8b57,0.6,0.3),nacelle));
+  adopt(genG,tube([[0.9,-0.4,-4.4],[1.5,-1.1,-4.2],[1.6,-1.35,-3.6]],0.04,M(0x4f7d3d,0.66,0.05),nacelle));
   /* converter / control cabinets: screens, e-stops, cable glands */
   [[-1.62,1.9],[-1.62,0.4],[1.62,-1.4],[1.62,-3.0]].forEach(function(c,i){
     var inward=c[0]>0?-1:1;
@@ -4988,7 +5136,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   });
   /* yaw brakes: calipers gripping the ring gear + grease pots */
   for(var yb=0;yb<6;yb++){var ya2=yb/6*Math.PI*2+0.25;
-    var cal=box(0.34,0.5,0.5,MAT.red,Math.cos(ya2)*1.72,-1.95,Math.sin(ya2)*1.72,nacelle);
+    var cal=box(0.34,0.5,0.5,MAT.castIron,Math.cos(ya2)*1.72,-1.95,Math.sin(ya2)*1.72,nacelle);
     cal.rotation.y=-ya2; adopt(yawG,cal);
     adopt(yawG,cyl(0.09,0.09,0.22,MAT.yellow,Math.cos(ya2)*1.45,-1.55,Math.sin(ya2)*1.45,nacelle,10));}
   /* hydraulic accumulators + valve block + colour-coded hoses */
@@ -4996,8 +5144,8 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
     accumulator(1.55+x,-.02,2.95,sideG);
     cyl(0.07,0.07,0.3,MAT.steel,1.55+x,-0.42,2.95,sideG,9);});
   box(0.62,0.3,0.5,MAT.steel,1.55,-0.62,2.95,sideG);
-  tube([[1.4,-0.5,2.8],[0.7,0.5,3.2],[0.35,0.9,3.7]],0.045,M(0xb03a2a,0.6,0.2),sideG);
-  tube([[1.7,-0.5,2.8],[1.1,0.2,1.6],[1.3,-0.4,0.2]],0.045,M(0x2a6fb0,0.6,0.2),sideG);
+  tube([[1.4,-0.5,2.8],[0.7,0.5,3.2],[0.35,0.9,3.7]],0.045,M(0x5f2e28,0.62,0.10),sideG);
+  tube([[1.7,-0.5,2.8],[1.1,0.2,1.6],[1.3,-0.4,0.2]],0.045,M(0x2b3f50,0.60,0.12),sideG);
   /* crane end stops + chain fall */
   [-5.35,4.55].forEach(function(z){box(0.34,0.4,0.22,MAT.red,0,1.95,z,craneG);});
   tube([[0.14,1.55,1.2],[0.2,0.7,1.25],[0.14,0.15,1.2]],0.022,MAT.darkSteel,craneG);
@@ -5091,7 +5239,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   valveWheel(gearG,1.32,-0.95,1.1,Math.PI/2);
   gauge(gearG,-1.3,0.75,0.95,-Math.PI/2);
   liftingEye(gearG,-0.7,1.55,0.2); liftingEye(gearG,0.7,1.55,-1.4);
-  tube([[1.28,0.9,-1.9],[1.6,0.2,-1.2],[1.45,-0.7,-0.2]],0.05,M(0x2a6fb0,0.5,0.4),gearG);
+  tube([[1.28,0.9,-1.9],[1.6,0.2,-1.2],[1.45,-0.7,-0.2]],0.05,M(0x2b3f50,0.60,0.12),gearG);
   /* generator: end cover bolts, terminal box, earth braid, nameplate, fan grille */
   boltRing(genG,0,0,1.38,0.88,18,'z');
   boltRing(genG,0,0,-1.38,0.88,18,'z');
@@ -5118,7 +5266,7 @@ tube([[0,0,0],[0,TOWER_H+3,0]],0.03,M(0xffffff,0.6,0,{transparent:true,opacity:0
   /* yaw: motor nameplates, grease pots, brake caliper bolts */
   nameplate(yawG,'요 드라이브',0,0.75,1.78,0,0.8);
   for(var ym2=0;ym2<6;ym2++){var ma2=ym2/6*Math.PI*2+0.4;
-    cyl(0.09,0.11,0.24,MAT.yellow,Math.cos(ma2)*1.25,1.32,Math.sin(ma2)*1.25,yawG,10);
+    cyl(0.030,0.034,0.05,MAT.steel,Math.cos(ma2)*1.25,1.31,Math.sin(ma2)*1.25,yawG,12);
     boltRing(yawG,Math.cos(ma2)*1.25,0.28,Math.sin(ma2)*1.25,0.24,8,'y');}
   /* cabinets: cable looms, trunking, labels, cooling fans */
   tube([[-1.45,0.75,1.9],[-1.2,1.15,1.15],[-1.45,0.75,0.4]],0.06,MAT.cable,sideG);
@@ -5315,7 +5463,7 @@ function journal(parent,x,y,z0,z1,r,ratio){
   spinDrive(axle,ratio);
 }
 (function(){
-  var brass=surfMat(0xd99539,.31,.74,SURF.brushed,{bumpScale:.002}),steel=surfMat(0xa6b5c5,.28,.83,SURF.brushed,{bumpScale:.002});
+  var brass=surfMat(0x9c9484,.30,.86,SURF.brushed,{bumpScale:.002}),steel=surfMat(0xa6b5c5,.28,.83,SURF.brushed,{bumpScale:.002});
   var cage=new THREE.Group();gearCore.add(cage);
   var ring=gearSolid(1.05,54,.345,MAT.castIron,0,true);
   ring.rotation.z=Math.PI/54;ring.position.z=.45;fixedRing.add(ring);
@@ -5346,7 +5494,7 @@ function journal(parent,x,y,z0,z1,r,ratio){
   var armature=new THREE.Group();genCore.add(armature);
   cyl(.59,.59,2.53,steel,0,0,0,armature,36).rotation.x=Math.PI/2;
   cyl(.235,.235,3.35,MAT.steel,0,0,0,armature,28).rotation.x=Math.PI/2;
-  var copper=M(0xce672f,.34,.45);
+  var copper=M(0x9a5636,.42,.55);
   for(var j=0;j<24;j++){
     var theta=j*Math.PI/12,co=Math.cos(theta),si=Math.sin(theta);
     box(.025,.043,2.32,j===0||j===1?MAT.yellow:brass,.59*co,.59*si,0,armature).rotation.z=theta;
@@ -5635,7 +5783,7 @@ var fxNoise={value:(function(){
   tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;return tex;
 })()};
 
-var fxGL='uniform float tm,lit,hot;uniform sampler2D tex;varying vec2 q;varying vec4 r;varying float age;varying vec3 lv;\n';
+var fxGL='uniform float steamFX;uniform float tm,lit,hot;uniform sampler2D tex;varying vec2 q;varying vec4 r;varying float age;varying vec3 lv;\n';
 function fxLayer(root,geo,order,uniforms,vertex,fragment,add){
   var mat=new THREE.ShaderMaterial({uniforms:Object.assign({tm:fxClock,tex:fxNoise,lit:air.lit,hot:air.hot},uniforms),
     vertexShader:fxGL+vertex,fragmentShader:fxGL+'float noiseAt(vec2 p){return texture2D(tex,p).r;}\nvoid main(){float glow=1.;'+fragment+'\n gl_FragColor=sRGBTransferEOTF(gl_FragColor);gl_FragColor.rgb*=glow;\n #include <colorspace_fragment>\n}',
@@ -5750,7 +5898,7 @@ var weather=(function(){
     get omega(){return velocity>=25||desired>=25?0:Math.min(1.32,velocity*.11)}};
 })();
 
-var plume={sizeFX:{value:1},driftFX:{value:1},airDir:windFlow,airLoad:windLoad};
+var plume={steamFX:{value:0},sizeFX:{value:1},driftFX:{value:1},airDir:windFlow,airLoad:windLoad};
 var plumeVS=`
 uniform float sizeFX,driftFX,airLoad;
 uniform vec3 airDir;
@@ -5796,7 +5944,10 @@ fxPuffs(fireFX,96,10,plume,fireVS+`
   float soot=1.-smoothstep(.05,.62,age);
   vec3 base=mix(vec3(.50,.50,.52),vec3(.215,.198,.19),soot);
   vec3 c=base*(.36+.86*direct)*mix(.42,1.,lit);
-  float under=(1.-smoothstep(.0,.20,age))*clamp(.72-.6*q.y,0.,1.3)*(.55+.9*n);
+  // 물이 닿으면 검은 연기에 흰 수증기가 섞인다
+  float wet=steamFX*smoothstep(.25,.75,r.y+.35*steamFX);
+  c=mix(c,vec3(.80,.83,.86)*(.42+.72*direct)*mix(.42,1.,lit),wet*.86);
+  float under=(1.-.8*steamFX)*(1.-smoothstep(.0,.20,age))*clamp(.72-.6*q.y,0.,1.3)*(.55+.9*n);
   c+=vec3(1.05,.36,.075)*under*(.78+.22*sin(tm*9.+r.x*30.));
   gl_FragColor=vec4(c,alpha*mix(.93,.62,smoothstep(.2,.9,age)));
 `);
@@ -5862,6 +6013,38 @@ fxPuffs(fireFX,170,14,plume,fireVS+`
   float spark=(1.-smoothstep(.15,1.,length(q)))*(1.-smoothstep(.62,1.,age))*(.62+.38*sin(tm*(11.+17.*r.y)+r.x*40.));
   gl_FragColor=vec4(mix(vec3(1.,.83,.42),vec3(.92,.20,.03),cool),spark);glow=2.2*hot;
 `,true);
+// 물이 닿은 자리의 흰 수증기: 불길 옆에서 솟아 뭉게뭉게 퍼진다
+fxPuffs(fireFX,30,15,plume,fireVS+`
+  age=fract(r.x+tm*(.20+.13*r.z));
+  p=side*(.35+1.5*age)*(.4+r.z)+wind*(age*age*4.2);p.y+=-.5+age*(4.6+4.2*r.w);
+  p*=sizeFX*.45+.55;span=vec2(.9+3.9*age)*(.7+.6*r.w)*step(r.x,.15+steamFX);
+`+faceCam,`
+  float turn=r.w*6.283+tm*.12*(r.y-.5),cs=cos(turn),sn=sin(turn);
+  vec2 k=mat2(cs,sn,-sn,cs)*q*.34+vec2(r.y*2.7,r.w*3.1-tm*.02);
+  float n=.62*noiseAt(k)+.38*noiseAt(k*2.6+.3),d=length(q);
+  float alpha=smoothstep(.02,.72,1.-d+(n-.5)*1.5)*(1.-smoothstep(.70,1.,d))*smoothstep(0.,.08,age)*(1.-smoothstep(.35,1.,age));
+  vec3 nn=normalize(vec3(q,sqrt(max(.05,1.-d*d))));
+  float sunny=clamp(.45+.55*dot(nn,lv),0.,1.)*(.72+.56*n);
+  gl_FragColor=vec4(vec3(.90,.93,.96)*(.40+.72*sunny)*mix(.36,1.,lit),alpha*.62*steamFX);
+`);
+// 젖은 바닥: 물이 떨어져 고이며 번지고, 잔물결에 하늘이 비친다. 진압이 끝나도 한동안 남는다.
+var wetGround={value:0},wetRoot;
+(function(){
+  var root=new THREE.Object3D();root.name='젖은 바닥';scene.add(root);root.position.set(4.35,.4,.62);wetRoot=root;
+  var g=new THREE.PlaneGeometry(1,1);
+  fxLayer(root,g,8,{wetFX:wetGround,sunFX:plume.sunFX},`
+    uniform float wetFX;uniform vec3 sunFX;
+    void main(){q=uv*2.-1.;r=vec4(0.);age=wetFX;lv=normalize(cameraPosition-(modelMatrix*vec4(q.x*3.9,0.,-q.y*3.1,1.)).xyz);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(q.x*3.9,0.,-q.y*3.1,1.);}`,`
+    float edge=length(q*vec2(1.,1.05))+.52*(noiseAt(q*.31+.2)-.5)+.20*(noiseAt(q*1.1)-.5);
+    float wet=1.-smoothstep(age*.80-.06,age*.80+.05,edge),pool=1.-smoothstep(age*.52-.12,age*.52+.04,edge);
+    if(wet<.01)discard;
+    float ripple=noiseAt(q*1.7+vec2(tm*.05,-tm*.04))-.5;
+    float fres=.05+.72*pow(1.-clamp(lv.y+ripple*.10,0.,1.),3.2);
+    vec3 c=mix(vec3(.045,.050,.052),vec3(.60,.70,.80)*mix(.12,1.,lit),pool*fres);
+    gl_FragColor=vec4(c,wet*mix(.42,.42+.5*fres,pool));
+  `);
+})();
 /* gfx-fire:end */
 function placeFire(name){
   fireFX.visible=name!=='none';fireLight.intensity=0;
@@ -5912,7 +6095,7 @@ function buildJet(air){
       vec3 c=mix(vec3(.32,.64,.83),vec3(1.),clamp(n+.32*(1.-r.x)+.18*age,0.,1.));
       gl_FragColor=vec4(c,alpha);glow=mix(.12,1.,lit);
     `);
-  fxPuffs(root,880,15,u,arcGL+`
+  fxPuffs(root,1500,15,u,arcGL+`
     void main(){
       r=seed;age=fract(r.x+tm*(.61+.1*r.w));q=uv*2.-1.;
       float a=r.y*6.283185+age*1.48;
@@ -5923,15 +6106,15 @@ function buildJet(air){
       vec4 eye=viewMatrix*vec4(p,1.);
       vec2 tangent=(viewMatrix*vec4(arc(age+.01)-arc(age),0.)).xy;
       tangent=normalize(tangent+vec2(.00001));
-      float size=(.018+age*(.064+.125*r.w))*(.48+.9*r.z)*step(age,front);
-      eye.xy+=size*(position.x*vec2(-tangent.y,tangent.x)+position.y*tangent*(2.9-1.67*age));
+      float size=(.010+age*(.016+.034*r.w*r.w))*(.45+.9*r.z)*step(age,front);
+      eye.xy+=size*(position.x*vec2(-tangent.y,tangent.x)+position.y*tangent*(6.5-3.4*age));
       gl_Position=projectionMatrix*eye;
     }`,`
       float d=length(q);
-      gl_FragColor=vec4(.8+.2*r.z,.943,1.,(1.-smoothstep(.05,1.,d))*(.26+.55*r.w));glow=mix(.12,1.,lit);
+      gl_FragColor=vec4(.8+.2*r.z,.943,1.,(1.-smoothstep(.05,1.,d))*(.20+.42*r.w));glow=mix(.12,1.,lit);
     `);
   // Rebound droplets, surface mist and a wet ring are gated by the arriving front.
-  fxPuffs(root,330,16,u,arcGL+`
+  fxPuffs(root,620,16,u,arcGL+`
     void main(){
       r=seed;age=fract(r.x+tm*(.85+.72*r.z));q=uv*2.-1.;
       float a=6.283185*r.y;
@@ -5940,22 +6123,22 @@ function buildJet(air){
       p=landing+rebound(p-landing);
       p.y-=(1.-ground)*age*age*2.48;
       vec4 eye=viewMatrix*vec4(p,1.);
-      eye.xy+=position.xy*vec2(.075,.17)*(.44+r.z)*step(1.+age*.35,front);
+      eye.xy+=position.xy*vec2(.021,.15)*(.40+r.z)*step(1.+age*.35,front);
       gl_Position=projectionMatrix*eye;
     }`,`
       gl_FragColor=vec4(.91,.97,1.,(1.-smoothstep(.12,1.,length(q)))*(1.-age));glow=mix(.12,1.,lit);
     `);
-  fxPuffs(root,34,17,u,arcGL+`
+  fxPuffs(root,46,17,u,arcGL+`
     void main(){
       r=seed;age=fract(r.x+tm*(.46+.32*r.z));q=uv*2.-1.;
       vec3 p=landing+age*rebound(vec3(2.6*r.y-1.12,1.66*r.w,2.7*r.z-1.35));
-      vec2 span=vec2(1.55,1.31)*(.5+age)*step(1.+age*.5,front);
+      vec2 span=vec2(1.9,1.6)*(.45+1.1*age)*step(1.+age*.5,front);
       vec4 eye=viewMatrix*vec4(p,1.);
       eye.xy+=position.xy*span;
       gl_Position=projectionMatrix*eye;
     }`,`
       float f=length(q)+.69*(noiseAt(q*.4+r.y-age*.15)-.5);
-      gl_FragColor=vec4(.83,.94,1.,.31*(1.-smoothstep(.05,.91,f))*(1.-age));glow=mix(.12,1.,lit);
+      gl_FragColor=vec4(.83,.94,1.,.27*(1.-smoothstep(.0,.95,f))*(1.-age));glow=mix(.12,1.,lit);
     `);
   if(!air)fxLayer(root,new THREE.PlaneGeometry(1,1),9,u,arcGL+`
     void main(){
@@ -5998,6 +6181,7 @@ function stepSoot(){
   var on=scenario!=='none'&&!iso.active&&!buildMode.active;
   gfxSoot.value.set(fireFX.position.x,fireFX.position.y,fireFX.position.z,on?.35+.65*smooth(0,22,elapsed-sootSince):0);
 }
+var KNOCK={base:[19,.86],nacelle:[34,.50],blade:[30,.46]},soak=0,soakAt=0,knockTold='';
 function updateFX(t){
   fxClock.value=t;
   gfxTime.value=t;stepSoot();
@@ -6007,7 +6191,15 @@ function updateFX(t){
   if(scenario!=='none'){
     var active=waterOn?truckJet:droneWaterOn?airJet:null;
     var hit=active?smooth(1,2,active.u.front.value):0;
-    plume.sizeFX.value=originalFlame*(1-.28*hit);
+    // 물이 닿는 동안 불길이 서서히 준다. 높은 곳의 불은 끝까지 잡히지 않는다.
+    var hold=KNOCK[scenario],step=clamp(t-soakAt,0,.2);
+    soak=clamp(soak+(hit?hit*step/hold[0]:-step/40),0,1);soakAt=t;
+    var damp=hold[1]*(1-Math.pow(1-soak,1.6));
+    plume.sizeFX.value=originalFlame*(1-Math.max(.28*hit,damp));
+    plume.steamFX.value=hit*(.35+.65*soak);
+    if(active)tellKnock(hit);
+    // 물이 닿은 뒤부터 바닥이 젖어 번진다
+    if(scenario==='base')wetGround.value=clamp(wetGround.value+(hit?hit*step/16:-step/90),0,1);
   }
 }
 /* ---------- part data (training content) ---------- */
@@ -6080,6 +6272,9 @@ var PARTS={
   baseElec:{k:'타워 내부',name:'하부 전기실',loc:'타워 하단 · 배전반과 제어 설비',
     desc:'하부의 배전반, 케이블 단자와 제어 설비를 관찰합니다. V100 계열은 고압 개폐장치가 이곳, 타워 바닥에 있습니다. 불이 나면 이 안에 들어가지 않고 발전기 밖에서 전원을 분리합니다. 이 모형에서 건식 변압기는 나셀 뒤쪽의 분리된 구획에 있습니다.',
     haz:['전기설비 접촉 및 아크 위험','연기가 타워 상부로 이동할 가능성'],src:['v100','oshaWind']},
+  substation:{k:'발전기 밖',name:'단지 변전소 제어동',loc:'모형에서는 타워 동쪽 약 40 m · 실제로는 더 멀리 떨어져 있음',
+    desc:'발전기들이 만든 전기를 모아 전력망으로 보내는 곳입니다. 01호기로 가는 회선의 차단기와 제어실이 이 건물 안에 있습니다. 불이 나면 전기 담당자가 발전기 안이 아니라 이곳에서 회선을 끊고 잠급니다.<br><button data-power class="localOpen">안에서 하는 전원 차단 시연 보기 · 70초</button>',
+    note:'한 화면에서 찾을 수 있게 실제보다 가까이 두었습니다. 영광 단지의 실제 위치와 배치는 운영사에 확인하세요.',src:['feeder','switchV110']},
   door:{k:'외부 구조',name:'출입문',loc:'타워 하부 · 유일한 지상 출입구',
     desc:'타워 내부로 들어가는 유일한 문입니다. 내부 화재 시 이 문이 연기 배출구이자 진입구가 되므로, 개방 시 백드래프트·연기 분출에 주의해야 합니다.',
     haz:['문 개방 순간 연기·화염 분출 가능','내부 압력·굴뚝 효과로 연기 흐름 급변'],
@@ -6220,6 +6415,7 @@ var LABELS=[
   {part:'feeders',text:'전력 케이블',pos:new THREE.Vector3(-.27,58.4,-.86),ext:false},
   {part:'ladder',text:'사다리·리프트',pos:new THREE.Vector3(0,28,0),ext:false},
   {part:'baseElec',text:'하부 전기실',pos:new THREE.Vector3(0,3.25,0.6),ext:false},
+  {part:'substation',text:'변전소 · 전원 차단 장소',pos:new THREE.Vector3(40,5.6,11),ext:true},
   {part:'door',text:'출입문',pos:new THREE.Vector3(0,3.6,2.7),ext:true},
   {part:'droneWater',text:'계류 드론 · 가상 배치',pos:new THREE.Vector3(9,TOWER_H+10.6,-24),ext:true,need:'droneWater'},
   {part:'droneRescue',text:'정찰·전달 드론 · 정지 후 접근',pos:new THREE.Vector3(7.5,TOWER_H+13,-20),ext:true,need:'droneRescue'},
@@ -6461,7 +6657,7 @@ function setView(mode,showLift=false){
   [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].forEach(function(g){g.visible=internalsVisible;});
   interiorLights.forEach(function(l,i){
     l.visible=internalsVisible;
-    l.intensity=[36,17,17,17,20][i];
+    l.intensity=[30,11,11,11,13][i];
   });
   if(!internalsVisible&&selection.root&&
      [interior,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG].some(function(g){return isDescendant(selection.root,g);}))
@@ -6695,7 +6891,7 @@ function setScenario(name){
   toggleDroneWater(false);toggleDroneRescue(false);toggleWater(false);
   clearSelection();
   clearTimeout(alertTimer);
-  scenario=name;
+  scenario=name;soak=0;plume.steamFX.value=wetGround.value=0;if(name==='base')wetRoot.position.y=groundYAt(4.35,.62)+.014;
   setIsolation(false);
   document.querySelectorAll('#scenSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.scen===name);});
   var on=name!=='none';
@@ -6703,6 +6899,7 @@ function setScenario(name){
   placeFire(name);
   if(on){
     showAlert(SCEN[name].alert,0);
+    var go=document.createElement('button');go.type='button';go.className='alertGo';go.textContent='진압하기';go.onclick=function(){startSuppression(name);};alertEl.append(go);
     setRotor(false);
     goCam(SCEN[name].cam);
     renderInfo(SCEN[name],false);
@@ -6902,10 +7099,52 @@ function displayJet(){
   jetView('arc');
 }
 jetPanel.onclick=function(e){
+  var f=e.target.closest('button[data-fire]');if(f){startSuppression(f.dataset.fire);return;}
   var b=e.target.closest('button[data-shot]');if(!b)return;
   if(b.dataset.shot==='stop'){if(droneWaterOn)toggleDroneWater(false);else toggleWater(false);}
   else jetView(b.dataset.shot);
 };
+// 진압이 얼마나 되었는지 한 줄로 알린다.
+function tellKnock(hit){
+  var high=scenario!=='base',text=!hit?'물줄기가 화점으로 가는 중':
+    soak<.35?'불길에 물이 닿았습니다 · 수증기 발생':
+    soak<.92?(high?'불길이 약해졌지만 안쪽은 계속 탑니다':'불길이 줄고 있습니다'):
+    high?'높은 곳은 완전히 끄기 어렵습니다 · 주변 산불 차단이 우선':'큰 불길이 잡혔습니다 · 잔불과 재발화 감시';
+  if(text===knockTold)return;
+  knockTold=text;ui('jetState').textContent=text;
+}
+var suppressing=false;
+function startSuppression(kind){
+  if(incident||walk.active||ropeOn){showAlert('진행 중인 시연을 먼저 종료하세요.',3000);return;}
+  kind=kind||(scenario==='none'?'base':scenario);
+  if(viewMode==='outside'&&!suppressing){
+    suppressing=true;
+    whenXrayReady(function(){try{startSuppression(kind);}finally{suppressing=false;}},'진압 장면을 준비하고 있습니다 · 잠시 후 시작');
+    return;
+  }
+  if(viewMode==='inside')setView('outside');
+  if(scenario!==kind)setScenario(kind);
+  if(kind==='base'){if(!waterOn)toggleWater(true);}
+  else if(!droneWaterOn)toggleDroneWater(true);
+  syncFireButton();
+}
+function syncFireButton(){
+  var b=ui('quickFire'),on=(waterOn||droneWaterOn)&&scenario!=='none';
+  b.setAttribute('aria-pressed',String(on));b.querySelector('span').textContent=on?'진압 멈춤':'화재 진압';
+  ui('fireRow').hidden=ui('jetState').hidden=!on;
+  document.querySelectorAll('#fireRow button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.fire===scenario));});
+  if(!on)knockTold='';
+}
+ui('quickFire').onclick=function(){
+  if((waterOn||droneWaterOn)&&scenario!=='none'){toggleWater(false);toggleDroneWater(false);}
+  else startSuppression();
+};
+ui('quickPower').onclick=function(){
+  if(walk.active||ropeOn){showAlert('진행 중인 시연을 먼저 종료하세요.',3000);return;}
+  toggleWater(false);toggleDroneWater(false);if(iso.active)return;
+  startElectric();
+};
+document.addEventListener('click',function(e){if(e.target.closest('[data-power]'))ui('quickPower').click();});
 function parkMonitor(){
   truckMonitor.position.y=2.808;
   truckMonitor.rotation.y=-Math.PI/2;truckBarrel.rotation.x=0;
@@ -6916,7 +7155,7 @@ function toggleWater(on){
   if(on&&droneWaterOn)toggleDroneWater(false);
   if(on&&droneRescueOn)toggleDroneRescue(false);
   waterOn=truckJet.root.visible=on;
-  document.querySelector('[data-tgl="water"]').classList.toggle('on',on);
+  document.querySelector('[data-tgl="water"]').classList.toggle('on',on);syncFireButton();
   if(on){
     truckMonitor.position.y=2.886;
     truckJet.start=elapsed;updateJet(truckJet,elapsed);
@@ -6931,7 +7170,7 @@ function toggleDroneWater(on){
   if(on&&waterOn)toggleWater(false);
   if(on&&droneRescueOn)toggleDroneRescue(false);
   droneWaterOn=sprayDroneG.visible=airJet.root.visible=on;
-  document.querySelector('[data-tgl="droneWater"]').classList.toggle('on',on);
+  document.querySelector('[data-tgl="droneWater"]').classList.toggle('on',on);syncFireButton();
   if(on){
     if(rotorOn)setRotor(false);
     stationDrone(scenario==='blade'?FIRE_POS.blade:FIRE_POS.nacelle);
@@ -7256,6 +7495,65 @@ function partDetails(roots){
     tube([[bx,.79,bz],[bx*1.01,.62,bz*1.01],[bx*.96,.45,bz*.96]],.021,black,yawG);
   }
 }
+// 실물 기어박스·발전기·요 장치처럼 플랜지 볼트, 축받이 덮개, 보강 리브, 배관 이음쇠를 더한다.
+function machineDetails(){
+  if(softwareRenderer)return;
+  var X=Math.PI/2,steel=MAT.steel,dark=MAT.darkSteel,iron=MAT.castIron,black=MAT.black;
+  function round(parent,r,n,cx,cy,z,size,mat){
+    var im=new THREE.InstancedMesh(new THREE.CylinderGeometry(size,size,size*.9,6),mat||steel,n),o=new THREE.Object3D();
+    for(var i=0;i<n;i++){var a=(i+.5)/n*Math.PI*2;o.position.set(cx+Math.cos(a)*r,cy+Math.sin(a)*r,z);o.rotation.set(X,0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix);}
+    im.castShadow=false;parent.add(im);
+  }
+  // 기어박스: 두 플랜지와 볼트 줄, 뒤쪽 평행축 단의 축받이 덮개와 리브, 오일 배관 연결부
+  [.62,-.62].forEach(function(z){
+    var f=mesh(new THREE.TorusGeometry(1.285,.05,8,80),iron,0,0,z,gearG);f.scale.z=1.5;
+    round(gearG,1.305,40,0,0,z+.085,.024);
+  });
+  [[0,0,.42],[0,.84,.34]].forEach(function(q){
+    cyl(q[2],q[2],.075,iron,q[0],q[1],-2.09,gearG,44).rotation.x=X;cyl(q[2]*.68,q[2]*.76,.06,dark,q[0],q[1],-2.145,gearG,44).rotation.x=X;
+    round(gearG,q[2]*.87,12,q[0],q[1],-2.135,.020);
+  });
+  [-.62,-.31,.31,.62].forEach(function(x){box(.045,.62,.09,iron,x,-.42,-2.09,gearG);});
+  [-1,1].forEach(function(s){for(var i=0;i<4;i++)box(.07,2.1,.05,iron,s*.865,.39,-1.93+i*.42,gearG);
+    // 토크암과 고무 완충받침
+    box(.52,.34,.62,iron,s*1.45,-.32,.28,gearG);
+    for(var i=0;i<5;i++)cyl(.21-.008*(i%2),.21-.008*(i%2),.052,i%2?dark:black,s*1.52,-.55-.052*i,.28,gearG,28);
+    box(.56,.06,.60,dark,s*1.52,-.84,.28,gearG);
+    [-1,1].forEach(function(k){cyl(.036,.036,.52,steel,s*1.52+.21*k,-.60,.28+.23*k,gearG,12);cyl(.058,.058,.045,steel,s*1.52+.21*k,-.33,.28+.23*k,gearG,6);});
+  });
+  // 오일 여과기 두 통과 차압계
+  [-.17,.17].forEach(function(x){cyl(.12,.12,.52,MAT.cabinetD,x-.35,1.62,-1.15,gearG,26);cyl(.135,.135,.05,steel,x-.35,1.88,-1.15,gearG,26);cyl(.032,.032,.06,steel,x-.35,1.93,-1.15,gearG,6);});
+  box(.56,.10,.24,steel,-.35,1.95,-1.15,gearG);
+  // 발전기: 양 끝 플랜지 볼트, 냉각 덕트, 단자함 덮개 나사, 받침 볼트
+  [1.34,-1.34].forEach(function(z){round(genG,1.0,28,0,0,z+(z>0?.03:-.03),.024);});
+  box(.66,.30,1.5,MAT.cabinetD,0,1.63,-.55,genG);for(var i=0;i<9;i++)box(.60,.015,.05,black,0,1.785,-1.16+i*.15,genG);
+  [-1,1].forEach(function(s){[-.85,.85].forEach(function(z){
+    box(.30,.09,.36,iron,s*.86,-1.0,z,genG);cyl(.034,.034,.20,steel,s*.90,-.92,z,genG,12);cyl(.056,.056,.045,steel,s*.90,-.84,z,genG,6);
+    for(var i=0;i<4;i++)cyl(.105,.105,.028,i%2?dark:black,s*.86,-1.07-i*.028,z,genG,24);
+  });});
+  // 요 구동기: 팬 덮개 통풍 구멍, 감속기 단, 플랜지 볼트와 캘리퍼 볼트
+  for(var i=0;i<6;i++){
+    var a=i/6*Math.PI*2+.4,cx=Math.cos(a)*1.25,cz=Math.sin(a)*1.25;
+    cyl(.27,.31,.05,dark,cx,1.265,cz,yawG,30);
+    for(var j=0;j<14;j++){var b=j/14*Math.PI*2,h=box(.105,.008,.016,black,cx+Math.cos(b)*.165,1.293,cz+Math.sin(b)*.165,yawG);h.rotation.y=-b;h.castShadow=false;}
+    [[.24,.20],[.27,.09]].forEach(function(q){cyl(q[0],q[0],.085,iron,cx,q[1],cz,yawG,28);});
+    var c=i/6*Math.PI*2+.25;
+    [-.13,.13].forEach(function(u){[-.13,.13].forEach(function(v){
+      cyl(.036,.036,.035,steel,Math.cos(c)*(1.72+u)-Math.sin(c)*v,.415,Math.sin(c)*(1.72+u)+Math.cos(c)*v,yawG,6);
+    });});
+  }
+  // 나셀 전기반: 문짝, 경첩, 손잡이, 바닥 틀, 위로 나가는 케이블 덕트
+  nacelleCabs.forEach(function(g,k){
+    var s=g.position.x>0?-1:1,f=s*.325;
+    box(.012,1.56,.008,black,f,0,0,g);
+    [-.485,.485].forEach(function(z){box(.018,1.60,.018,MAT.cabinet,f,0,z,g);[-.58,0,.58].forEach(function(y){cyl(.014,.014,.10,steel,f+s*.012,y,z*.97,g,10);});});
+    [-.80,.80].forEach(function(y){box(.018,.018,.98,MAT.cabinet,f,y,0,g);});
+    [-.07,.07].forEach(function(z){box(.022,.18,.035,steel,f+s*.012,-.12,z,g);box(.026,.12,.022,black,f+s*.030,-.10,z,g);});
+    box(.60,.07,1.28,black,0,-.975,0,g);
+    box(.20,.42,.26,MAT.cabinetD,0,1.15,k%2?.3:-.3,g);
+    box(.008,.13,.13,MAT.yellow,f+s*.006,-.42,-.27,g);
+  });
+}
 // 타이어 트레드. 바퀴 중심과 반지름은 각 차량 모형의 값이다.
 function tyreTread(car,wheels,lugs){
   if(softwareRenderer)return;
@@ -7298,6 +7596,20 @@ var gfxSurface=`
   vec2 gS=gO.xy+gO.z*vec2(.49,.85);
   float gPx=length(fwidth(gP));
   float g1=gn(gS*.17),g2=gn(gS*1.13+.31);
+  if(gPx<.05){
+    // 미세 요철: 얇은 철판의 울렁임, 도장의 오렌지껍질 무늬, 주물과 고무의 거친 결 (단위 m)
+    float metalK=smoothstep(.3,.7,metalnessFactor),coat=clamp(gfxA.x,0.,1.)*(1.-step(.9,gfxB.x));
+    float raw_=(1.-coat)*(1.-step(.01,gfxB.y))*(1.-step(.9,gfxB.x));
+    float fine=1.-smoothstep(.0007,.0042,gPx),mid=1.-smoothstep(.008,.05,gPx);
+    float grit=smoothstep(.22,.55,roughnessFactor);
+    float high=mid*(.0026*gn(gS*.37+.11)*coat+.0011*gn(gS*.61+.4)*raw_)
+      +fine*(.00011*gn(gS*5.3)*coat+raw_*(.00052*gn(gS*4.1)+.00026*gn(gS*9.7+.2))*mix(.25,1.,grit));
+    vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+    vec3 r1=cross(sy,normal),r2=cross(normal,sx);
+    float det=dot(sx,r1)*faceDirection;
+    vec3 slope_=sign(det)*(dFdx(high)*r1+dFdy(high)*r2);
+    normal=normalize(abs(det)*normal-slope_);
+  }
   {
     // 둥글린 모서리는 화면에서 법선이 빠르게 변한다. 그 자리의 도장이 닳아 금속이 드러난다.
     float bend=length(fwidth(nonPerturbedNormal))/max(gPx,1e-5);
@@ -7361,7 +7673,7 @@ var gfxLight=`
       float fres=clamp((.045+.80*pow(1.-nv,5.))*min(gfxA.x,1.)+.30*max(0.,gfxA.x-1.),0.,1.);
       vec3 sky=vec3(0.);
       #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
-        sky=getIBLRadiance(gV,nonPerturbedNormal,.07);
+        sky=getIBLRadiance(gV,normal,.07);
       #endif
       outgoingLight=outgoingLight*(1.-fres)+sky*fres*1.15;
       #if NUM_DIR_LIGHTS>0
@@ -7432,6 +7744,7 @@ function finishMaterials(){
     each(car,function(m){
       if(printed(m))return;
       var gloss=m.roughness<.4&&m.metalness<.36;
+      if(gloss&&m.color.r+m.color.g+m.color.b<.09&&m.roughness<.22){finish(m,[1.6,0,.05,0]);return;}
       finish(m,[gloss?1:0,gloss?0:.35,m.roughness>.7?.5:.16,0],[0,0,0,m.metalness>.5?.6:0]);
     });
   });
@@ -7439,6 +7752,7 @@ function finishMaterials(){
   scene.traverse(function(o){
     if(!o.isMesh||Array.isArray(o.material)||!o.material.userData.site)return;
     var m=o.material,gloss=m.roughness<.3;
+    if(m.roughness<.1&&!m.transparent){finish(m,[1.7,0,.05,0]);return;}
     finish(m,[gloss?.9:.2,gloss?.12:.75,gloss?.18:.45,0],[0,0,m.roughness>.4&&m.roughness<.5?.35:0,.2]);
   });
   each(turbine,function(m){
@@ -7448,7 +7762,7 @@ function finishMaterials(){
   });
 }
 /* gfx-surface:end */
-partDetails([hubG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,frameG,ladderG,liftG,baseG]);vehicleDetails();
+machineDetails();partDetails([hubG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,frameG,ladderG,liftG,baseG]);vehicleDetails();
 bevelParts([shellG,hubG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,frameG,ladderG,liftG,baseG,internals,doorG,truck]);
 hatchLid.traverse(function(o){if(o.isMesh)o.userData.keepSeparate=true;});
 [shellG,hubG,doorG,hatchG,yawG,shaftG,gearG,brakeG,genG,sideG,radG,transformerG,craneG,
@@ -10842,6 +11156,7 @@ var physics=(function(C){
     boxAt('작업 차량',-13,.8,14,1.64,1.6,3.85,.4);
     boxAt('전기 설비',-14,1.45,9,5,2.96,2.8,.5);
     boxAt('컨테이너',-11,1.35,-8,6.14,2.65,2.65,-.35);
+    boxAt('변전소 제어동',40,2.0,10.86,8.6,4.0,6.4,0);
     fenceRuns.forEach(function(run){
       var n=Math.ceil((run[1]-run[0])*16.5/1.1),step=(run[1]-run[0])/n,r=16.5*Math.cos(step/2);
       for(var j=0;j<n;j++){
@@ -11114,7 +11429,7 @@ function setupPass(){
               ao+=smoothstep(.08,.84,cavity)*(1.-smoothstep(1.5,5.,max(abs(a),abs(b))/tol));
               axis=mat2(.362,.932,-.932,.362)*axis;
             }
-            rgb*=1.-.096*ao*(1.-smoothstep(68.,180.,z));
+            rgb*=1.-.125*ao*(1.-smoothstep(68.,180.,z));
             // 바퀴 밑, 장비 사이처럼 넓게 가려진 곳
             float wide=clamp(1.05*focus/z,7.,86.),shade=0.;
             axis=vec2(.31,.95);
@@ -11126,7 +11441,7 @@ function setupPass(){
               shade+=smoothstep(.10,.95,(a+b)/(tol+abs(a)+abs(b)))*(1.-smoothstep(1.2,3.4,max(abs(a),abs(b))/tol));
               axis=mat2(-.737,.676,-.676,-.737)*axis;
             }
-            rgb*=1.-.088*shade*(1.-smoothstep(60.,150.,z));
+            rgb*=1.-.120*shade*(1.-smoothstep(60.,150.,z));
           }
           // Smooth high-contrast silhouette edges along the local tangent.
           vec3 luma=vec3(.213,.715,.072);
@@ -11151,7 +11466,12 @@ function setupPass(){
             }
           }
           rgb+=halo*.021;
-          rgb=max(vec3(0.),mix(vec3(dot(rgb,luma)),rgb,1.07));
+          // 렌즈처럼 가는 결은 살짝 또렷하게, 색은 사진 수준으로 차분하게
+          float lum0=dot(luma,texture2D(imageMap,sp).rgb),near4=.25*(l+r+b+t);
+          rgb*=1.+clamp((lum0-near4)/(lum0+near4+.04),-.12,.12)*.85*(1.-smoothstep(.10,.30,length(grad)));
+          rgb=max(vec3(0.),mix(vec3(dot(rgb,luma)),rgb,.93));
+          float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+          rgb*=1.+grain*.022;
           vec2 p=sp*2.-1.;
           rgb*=1.-.057*dot(p,p);
           gl_FragColor=vec4(rgb,1.);
@@ -11207,7 +11527,7 @@ function orientHead(angle){
   scoutDrone.rotation.y=angle-.35;
 }
 var DAYTIMES={
-  day:{sun:[0xffe7c9,3.36],dir:[-126,114,96],hemi:[0xc9ddff,0xd6ab87,1.07],env:.7,haze:[.399,.521,.658],ridge:[.215,.318,.405],gain:[1.15,1.15,1.15],stars:0,lit:1,exposure:1.02,fill:.28,leaf:[1,1,1]},
+  day:{sun:[0xffe9d0,4.35],dir:[-126,114,96],hemi:[0xc4d6f2,0x9a8a74,.44],env:.86,haze:[.399,.521,.658],ridge:[.215,.318,.405],gain:[1.15,1.15,1.15],stars:0,lit:1,exposure:.97,fill:.12,leaf:[1,1,1]},
   dusk:{sun:[0xff9455,2.5],dir:[-150,46,66],hemi:[0x8ea3d6,0x8c6450,.62],env:.34,haze:[.46,.262,.205],ridge:[.105,.082,.118],gain:[.80,.45,.40],stars:.12,lit:.42,exposure:1.06,fill:.16,leaf:[.62,.42,.34]},
   night:{sun:[0x9db9ff,1.05],dir:[-96,130,70],hemi:[0x5f7fc0,0x1c2430,.52],env:.12,haze:[.0125,.0205,.036],ridge:[.0035,.006,.011],gain:[.016,.026,.05],stars:1,lit:.06,exposure:1.28,fill:.05,leaf:[.07,.10,.15]}
 };
@@ -11281,7 +11601,10 @@ function warmUp(){
     setupPass();
     if(detailPass)renderer.setRenderTarget(detailPass.target);
     var job=renderer.compileAsync(scene,camera);
-    renderer.setRenderTarget(null);return job;
+    renderer.setRenderTarget(null);
+    // 투시·내부 주소로 바로 들어온 때에는 이미 그 상태이므로 건드리지 않는다.
+    if(viewMode==='outside'&&scenario==='none')try{xrayQueue=listXray();}catch(e){xrayQueue=null;}
+    return job;
   }).catch(function(){}).then(go);
 }
 function bootDone(){
@@ -11289,32 +11612,67 @@ function bootDone(){
   windBoot(100,'준비가 끝났습니다');el.classList.add('done');
   setTimeout(function(){el.remove();},460);
   dispatchEvent(new Event('windready'));
-  setTimeout(warmXray,900);
+  setTimeout(warmXray,250);
 }
 /* 투시로 바꾸는 순간 멈추지 않도록, 내부 조명이 켜진 상태의 셰이더를 재질 하나씩 뒤에서 만들어 둔다.
    조명 수가 셰이더의 조건이므로 setView('xray')와 같은 조명만 켜고 준비한 뒤 바로 되돌린다. */
-function warmXray(){
-  if(!renderer.compile)return;
-  var queue=[],seen=new Set();
+var xrayReady=false,xrayHurry=false,xrayQueue=null;
+function listXray(){
+  // 단면 재질까지 만들어진 투시 상태의 물체와 재질을 적어 두고 곧바로 되돌린다.
+  var queue=[],seen=new Set(),hold=undersideLight.visible;
+  restoreSection();applySection('xray');
   scene.traverse(function(o){
     if(!o.isMesh||!o.material)return;
     [].concat(o.material).forEach(function(m){
-      if(m.lights===false||m.isShaderMaterial||m.isMeshBasicMaterial)return;
       var key=m.uuid+(o.isInstancedMesh?'i':'')+(o.instanceColor?'c':'')+(o.receiveShadow?'s':'');
-      if(!seen.has(key)){seen.add(key);queue.push(o);}
+      if(!seen.has(key)){seen.add(key);queue.push([o,m,(m.clippingPlanes||[]).length]);}
     });
   });
+  restoreSection();applySection(viewMode);undersideLight.visible=hold;
+  queue.sort(function(a,b){return a[2]-b[2];});
+  return queue;
+}
+function warmXray(){
+  if(!renderer.compile){xrayReady=true;return;}
+  function idle(){return viewMode==='outside'&&scenario==='none'&&!walk.active&&!iso.active&&!incident&&!buildMode.active&&!document.hidden;}
+  if(!idle()){if(viewMode==='outside')setTimeout(warmXray,900);else xrayReady=true;return;}
+  var queue=xrayQueue||listXray();xrayQueue=null;
+  // 잘린 면의 개수도 셰이더 조건이다. 점 하나를 그려 개수를 맞춘 뒤 준비한다.
+  var dot=new THREE.Scene(),spot=new THREE.Mesh(new THREE.PlaneGeometry(.001,.001),new THREE.MeshBasicMaterial()),tiny=new THREE.WebGLRenderTarget(1,1);
+  spot.frustumCulled=false;dot.add(spot);
+  function clips(n){
+    spot.material=new THREE.MeshBasicMaterial({clippingPlanes:n?Array(n).fill(clipPlane):null});
+    var auto=renderer.autoClear;renderer.setRenderTarget(tiny);renderer.render(dot,camera);renderer.autoClear=auto;
+  }
   (function next(){
-    if(!queue.length)return;
-    if(viewMode==='outside'&&!walk.active&&!iso.active&&!incident&&!buildMode.active&&!document.hidden){
-      var o=queue.shift(),target=renderer.getRenderTarget();
+    if(!queue.length){xrayReady=true;tiny.dispose();return;}
+    if(idle()){
+      var target=renderer.getRenderTarget(),t0=performance.now(),count=-1,under=undersideLight.visible;
       interiorLights.forEach(function(l){l.visible=true;});undersideLight.visible=false;
-      if(ultra&&detailPass)renderer.setRenderTarget(detailPass.target);
-      try{renderer.compile(o,camera,scene);}catch(e){queue=[];}
+      // 새 셰이더는 한 번에 하나만 맡겨 화면이 끊기지 않게 한다. 사용자가 기다릴 때만 서두른다.
+      var had=renderer.info.programs.length;
+      while(queue.length&&performance.now()-t0<(xrayHurry?12:4)&&(xrayHurry||renderer.info.programs.length===had)){
+        var q=queue.shift(),was=q[0].material;
+        if(q[2]!==count)clips(count=q[2]);
+        renderer.setRenderTarget(ultra&&detailPass?detailPass.target:null);
+        q[0].material=q[1];
+        try{renderer.compile(q[0],camera,scene);}catch(e){queue=[];}
+        q[0].material=was;
+      }
       renderer.setRenderTarget(target);
-      interiorLights.forEach(function(l){l.visible=false;});undersideLight.visible=true;
-    }else if(viewMode!=='outside')return;
-    setTimeout(next,24);
+      interiorLights.forEach(function(l){l.visible=false;});undersideLight.visible=under;
+    }else if(viewMode!=='outside'){xrayReady=true;return;}
+    setTimeout(next,xrayHurry?16:had!==undefined&&renderer.info.programs.length>had?170:20);
+  })();
+}
+// 셰이더가 모두 준비된 다음에 시작한다. 그동안 화면은 계속 움직인다.
+function whenXrayReady(run,text){
+  var until=performance.now()+14000,told=false;
+  (function wait(){
+    var ok=xrayReady&&renderer.info.programs.every(function(p){return !p.isReady||p.isReady();});
+    if(ok||softwareRenderer||performance.now()>until){if(told)alertEl.classList.remove('show');run();return;}
+    if(!told){told=xrayHurry=true;showAlert(text,0);}
+    setTimeout(wait,120);
   })();
 }
 function animate(){
@@ -11500,7 +11858,7 @@ function closeRecord(apply){
   fitOverview();renderer.setSize(innerWidth,innerHeight);
   ui('resetScene').click();setLabels(old.labels);toggleZone(old.zone);toggleDisc(old.disc);
   if(old.demo){
-    controlSet.field.visible=controlSet.room.visible=false;
+    controlSet.field.visible=controlSet.room.visible=false;substationHall.visible=true;
     var assume=apply===true&&old.demo.i===powerEnd&&!old.demo.unavailable;
     orientHead(old.demo.heading||0);
     if(assume||old.demo.prior!=='none')setScenario(old.demo.fire);
@@ -11522,7 +11880,7 @@ function caseBar(caption){
    근거: V100-1.8 사양서 3.2·3.8·5.9·5.10절, V100/110 사양서 5.9.2절, 산업안전보건기준에 관한 규칙 제319조.
    고압 개폐장치는 발전기 안(타워 바닥)에 있다. 불이 났을 때는 밖의 변전소에서 분리하는 예를 보여 준다.
    무대는 셋이다: 통제선 밖(field), 변전소 제어실(room+desk), 변전소 특고압반실(room+gear). 실제 조작 도면이 아니다. */
-var controlSet;
+var controlSet,substationHall;
 function buildControlSet(){
   var field=new THREE.Group(),room=new THREE.Group();
   scene.add(field,room);
@@ -11867,7 +12225,7 @@ function powerTime(t){
 function powerStep(i){
   var d=incident.demo,s=powerScenes[i],a=controlSet;
   d.i=i;d.sec=0;d.elapsed=powerScenes.slice(0,i).reduce(function(sum,row){return sum+row[2];},0);
-  a.room.visible=i>=2&&i<=5;a.desk.visible=i<4;a.gear.visible=i>=4;a.field.visible=i===1||i===6;
+  a.room.visible=i>=2&&i<=5;substationHall.visible=!a.room.visible;a.desk.visible=i<4;a.gear.visible=i>=4;a.field.visible=i===1||i===6;
   var name={base:'하부 전기실',blade:'블레이드',nacelle:'나셀'}[d.fire],blocked=d.unavailable&&i>=6;
   note.textContent=['01호기 · '+name+' 화재  /  전원 미확인','소방대 · 통제선 외부  /  배치 예시','변전소 제어실(발전기 밖) · 단선도 확인','변전소 제어실(발전기 밖) · 회선 차단기 개방','변전소 특고압반실(발전기 밖) · 단로기 잠금','변전소 특고압반실(발전기 밖) · 지점 A 검전','소방대 · 무전 복창 및 기록',name+' 화재  /  방수 보류'][i];
   var title=blocked?(i===6?'검전 불가를 지휘대에 알립니다':'확인할 수 없어 통제를 유지합니다'):s[1];
@@ -13012,7 +13370,7 @@ function tickLeaves(dt,building){
  skyShell.frustumCulled=false;skyShell.renderOrder=-100;skyShell.userData.keepIso=true;
  scene.add(skyShell);world.add(skyShell.clone());
  for(const space of [scene,world]){
-   space.environment=map;space.environmentRotation.y=-1.8;space.environmentIntensity=.7;
+   space.environment=map;space.environmentRotation.y=-1.8;space.environmentIntensity=space===scene?.86:.7;
  }
  skyDone();
  });

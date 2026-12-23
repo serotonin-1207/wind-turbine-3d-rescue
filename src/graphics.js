@@ -102,6 +102,65 @@ function partDetails(roots){
     tube([[bx,.79,bz],[bx*1.01,.62,bz*1.01],[bx*.96,.45,bz*.96]],.021,black,yawG);
   }
 }
+// 실물 기어박스·발전기·요 장치처럼 플랜지 볼트, 축받이 덮개, 보강 리브, 배관 이음쇠를 더한다.
+function machineDetails(){
+  if(softwareRenderer)return;
+  var X=Math.PI/2,steel=MAT.steel,dark=MAT.darkSteel,iron=MAT.castIron,black=MAT.black;
+  function round(parent,r,n,cx,cy,z,size,mat){
+    var im=new THREE.InstancedMesh(new THREE.CylinderGeometry(size,size,size*.9,6),mat||steel,n),o=new THREE.Object3D();
+    for(var i=0;i<n;i++){var a=(i+.5)/n*Math.PI*2;o.position.set(cx+Math.cos(a)*r,cy+Math.sin(a)*r,z);o.rotation.set(X,0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix);}
+    im.castShadow=false;parent.add(im);
+  }
+  // 기어박스: 두 플랜지와 볼트 줄, 뒤쪽 평행축 단의 축받이 덮개와 리브, 오일 배관 연결부
+  [.62,-.62].forEach(function(z){
+    var f=mesh(new THREE.TorusGeometry(1.285,.05,8,80),iron,0,0,z,gearG);f.scale.z=1.5;
+    round(gearG,1.305,40,0,0,z+.085,.024);
+  });
+  [[0,0,.42],[0,.84,.34]].forEach(function(q){
+    cyl(q[2],q[2],.075,iron,q[0],q[1],-2.09,gearG,44).rotation.x=X;cyl(q[2]*.68,q[2]*.76,.06,dark,q[0],q[1],-2.145,gearG,44).rotation.x=X;
+    round(gearG,q[2]*.87,12,q[0],q[1],-2.135,.020);
+  });
+  [-.62,-.31,.31,.62].forEach(function(x){box(.045,.62,.09,iron,x,-.42,-2.09,gearG);});
+  [-1,1].forEach(function(s){for(var i=0;i<4;i++)box(.07,2.1,.05,iron,s*.865,.39,-1.93+i*.42,gearG);
+    // 토크암과 고무 완충받침
+    box(.52,.34,.62,iron,s*1.45,-.32,.28,gearG);
+    for(var i=0;i<5;i++)cyl(.21-.008*(i%2),.21-.008*(i%2),.052,i%2?dark:black,s*1.52,-.55-.052*i,.28,gearG,28);
+    box(.56,.06,.60,dark,s*1.52,-.84,.28,gearG);
+    [-1,1].forEach(function(k){cyl(.036,.036,.52,steel,s*1.52+.21*k,-.60,.28+.23*k,gearG,12);cyl(.058,.058,.045,steel,s*1.52+.21*k,-.33,.28+.23*k,gearG,6);});
+  });
+  // 오일 여과기 두 통과 차압계
+  [-.17,.17].forEach(function(x){cyl(.12,.12,.52,MAT.cabinetD,x-.35,1.62,-1.15,gearG,26);cyl(.135,.135,.05,steel,x-.35,1.88,-1.15,gearG,26);cyl(.032,.032,.06,steel,x-.35,1.93,-1.15,gearG,6);});
+  box(.56,.10,.24,steel,-.35,1.95,-1.15,gearG);
+  // 발전기: 양 끝 플랜지 볼트, 냉각 덕트, 단자함 덮개 나사, 받침 볼트
+  [1.34,-1.34].forEach(function(z){round(genG,1.0,28,0,0,z+(z>0?.03:-.03),.024);});
+  box(.66,.30,1.5,MAT.cabinetD,0,1.63,-.55,genG);for(var i=0;i<9;i++)box(.60,.015,.05,black,0,1.785,-1.16+i*.15,genG);
+  [-1,1].forEach(function(s){[-.85,.85].forEach(function(z){
+    box(.30,.09,.36,iron,s*.86,-1.0,z,genG);cyl(.034,.034,.20,steel,s*.90,-.92,z,genG,12);cyl(.056,.056,.045,steel,s*.90,-.84,z,genG,6);
+    for(var i=0;i<4;i++)cyl(.105,.105,.028,i%2?dark:black,s*.86,-1.07-i*.028,z,genG,24);
+  });});
+  // 요 구동기: 팬 덮개 통풍 구멍, 감속기 단, 플랜지 볼트와 캘리퍼 볼트
+  for(var i=0;i<6;i++){
+    var a=i/6*Math.PI*2+.4,cx=Math.cos(a)*1.25,cz=Math.sin(a)*1.25;
+    cyl(.27,.31,.05,dark,cx,1.265,cz,yawG,30);
+    for(var j=0;j<14;j++){var b=j/14*Math.PI*2,h=box(.105,.008,.016,black,cx+Math.cos(b)*.165,1.293,cz+Math.sin(b)*.165,yawG);h.rotation.y=-b;h.castShadow=false;}
+    [[.24,.20],[.27,.09]].forEach(function(q){cyl(q[0],q[0],.085,iron,cx,q[1],cz,yawG,28);});
+    var c=i/6*Math.PI*2+.25;
+    [-.13,.13].forEach(function(u){[-.13,.13].forEach(function(v){
+      cyl(.036,.036,.035,steel,Math.cos(c)*(1.72+u)-Math.sin(c)*v,.415,Math.sin(c)*(1.72+u)+Math.cos(c)*v,yawG,6);
+    });});
+  }
+  // 나셀 전기반: 문짝, 경첩, 손잡이, 바닥 틀, 위로 나가는 케이블 덕트
+  nacelleCabs.forEach(function(g,k){
+    var s=g.position.x>0?-1:1,f=s*.325;
+    box(.012,1.56,.008,black,f,0,0,g);
+    [-.485,.485].forEach(function(z){box(.018,1.60,.018,MAT.cabinet,f,0,z,g);[-.58,0,.58].forEach(function(y){cyl(.014,.014,.10,steel,f+s*.012,y,z*.97,g,10);});});
+    [-.80,.80].forEach(function(y){box(.018,.018,.98,MAT.cabinet,f,y,0,g);});
+    [-.07,.07].forEach(function(z){box(.022,.18,.035,steel,f+s*.012,-.12,z,g);box(.026,.12,.022,black,f+s*.030,-.10,z,g);});
+    box(.60,.07,1.28,black,0,-.975,0,g);
+    box(.20,.42,.26,MAT.cabinetD,0,1.15,k%2?.3:-.3,g);
+    box(.008,.13,.13,MAT.yellow,f+s*.006,-.42,-.27,g);
+  });
+}
 // 타이어 트레드. 바퀴 중심과 반지름은 각 차량 모형의 값이다.
 function tyreTread(car,wheels,lugs){
   if(softwareRenderer)return;
@@ -144,6 +203,20 @@ var gfxSurface=`
   vec2 gS=gO.xy+gO.z*vec2(.49,.85);
   float gPx=length(fwidth(gP));
   float g1=gn(gS*.17),g2=gn(gS*1.13+.31);
+  if(gPx<.05){
+    // 미세 요철: 얇은 철판의 울렁임, 도장의 오렌지껍질 무늬, 주물과 고무의 거친 결 (단위 m)
+    float metalK=smoothstep(.3,.7,metalnessFactor),coat=clamp(gfxA.x,0.,1.)*(1.-step(.9,gfxB.x));
+    float raw_=(1.-coat)*(1.-step(.01,gfxB.y))*(1.-step(.9,gfxB.x));
+    float fine=1.-smoothstep(.0007,.0042,gPx),mid=1.-smoothstep(.008,.05,gPx);
+    float grit=smoothstep(.22,.55,roughnessFactor);
+    float high=mid*(.0026*gn(gS*.37+.11)*coat+.0011*gn(gS*.61+.4)*raw_)
+      +fine*(.00011*gn(gS*5.3)*coat+raw_*(.00052*gn(gS*4.1)+.00026*gn(gS*9.7+.2))*mix(.25,1.,grit));
+    vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+    vec3 r1=cross(sy,normal),r2=cross(normal,sx);
+    float det=dot(sx,r1)*faceDirection;
+    vec3 slope_=sign(det)*(dFdx(high)*r1+dFdy(high)*r2);
+    normal=normalize(abs(det)*normal-slope_);
+  }
   {
     // 둥글린 모서리는 화면에서 법선이 빠르게 변한다. 그 자리의 도장이 닳아 금속이 드러난다.
     float bend=length(fwidth(nonPerturbedNormal))/max(gPx,1e-5);
@@ -207,7 +280,7 @@ var gfxLight=`
       float fres=clamp((.045+.80*pow(1.-nv,5.))*min(gfxA.x,1.)+.30*max(0.,gfxA.x-1.),0.,1.);
       vec3 sky=vec3(0.);
       #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
-        sky=getIBLRadiance(gV,nonPerturbedNormal,.07);
+        sky=getIBLRadiance(gV,normal,.07);
       #endif
       outgoingLight=outgoingLight*(1.-fres)+sky*fres*1.15;
       #if NUM_DIR_LIGHTS>0
@@ -278,6 +351,7 @@ function finishMaterials(){
     each(car,function(m){
       if(printed(m))return;
       var gloss=m.roughness<.4&&m.metalness<.36;
+      if(gloss&&m.color.r+m.color.g+m.color.b<.09&&m.roughness<.22){finish(m,[1.6,0,.05,0]);return;}
       finish(m,[gloss?1:0,gloss?0:.35,m.roughness>.7?.5:.16,0],[0,0,0,m.metalness>.5?.6:0]);
     });
   });
@@ -285,6 +359,7 @@ function finishMaterials(){
   scene.traverse(function(o){
     if(!o.isMesh||Array.isArray(o.material)||!o.material.userData.site)return;
     var m=o.material,gloss=m.roughness<.3;
+    if(m.roughness<.1&&!m.transparent){finish(m,[1.7,0,.05,0]);return;}
     finish(m,[gloss?.9:.2,gloss?.12:.75,gloss?.18:.45,0],[0,0,m.roughness>.4&&m.roughness<.5?.35:0,.2]);
   });
   each(turbine,function(m){

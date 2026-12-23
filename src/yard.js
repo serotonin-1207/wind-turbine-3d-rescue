@@ -160,6 +160,36 @@
   function coatOf(c,r,m){var x=paint(c,r,m);x.userData.fleet=true;return x;}
   var white=coatOf(0xf0f3f2,.26,.10),trim=paint(0x1b2023,.62,.08),pane=coatOf(0x13212a,.08,.42),chrome=coatOf(0xc3cacd,.20,.90);
   var lampW=coatOf(0xe9f3f6,.10,.25),lampR=paint(0xa3140f,.16,.10),lampA=paint(0xd87a16,.18,.08);
+  // 위에서 볼 때 앞뒤 모서리가 둥글게 감기고, 보닛과 지붕이 살짝 부풀게 굽힌다
+  function bow(x,z){var a=Math.min(1,Math.abs(x)/.93),t=smooth(1.55,2.28,z),r=smooth(-1.95,-2.28,z);return -.17*Math.pow(a,3.2)*t+.07*Math.pow(a,4)*r;}
+  function shapeUp(g,cab){
+    var p=g.attributes.position;
+    for(var i=0;i<p.count;i++){
+      var x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.min(1,Math.abs(x)/.93),t=smooth(1.5,2.28,z);
+      p.setX(i,x*(1-.045*t*t)*(1-.035*smooth(.86,.45,y)));
+      p.setZ(i,z+bow(x,z));
+      if(cab?y>1.765:y>1.0)p.setY(i,y+(cab?.030:.034)*(1-a*a)-(z>.9&&y<1.3?.018*Math.exp(-Math.pow((Math.abs(x)-.60)/.07,2)):0));
+    }
+    return smoothNormals(g,.62);
+  }
+  function smoothNormals(g,limit){
+    var p=g.attributes.position,n=p.count,face=[],map={},out=new Float32Array(n*3),A=new V(),B=new V(),C=new V();
+    for(var i=0;i<n;i+=3){
+      A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1).sub(A);C.fromBufferAttribute(p,i+2).sub(A);
+      var f=B.clone().cross(C),u=f.clone().normalize();
+      for(var k=0;k<3;k++){var q=i+k,key=[p.getX(q),p.getY(q),p.getZ(q)].map(function(v){return Math.round(v*2000);}).join();face[q]=[f,u];(map[key]=map[key]||[]).push(q);}
+    }
+    Object.values(map).forEach(function(list){list.forEach(function(q){
+      var s=new V();list.forEach(function(o){if(face[o][1].dot(face[q][1])>Math.cos(limit))s.add(face[o][0]);});
+      s.normalize().toArray(out,q*3);
+    });});
+    g.setAttribute('normal',new THREE.BufferAttribute(out,3));return g;
+  }
+  function curved(w,h,d,mat,y,z){
+    var b=new THREE.BoxGeometry(w,h,d,18,2,1).toNonIndexed(),p=b.attributes.position;
+    for(var i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+bow(p.getX(i),p.getZ(i)+z));
+    return mesh(smoothNormals(b,.5),mat,0,y,z,car);
+  }
   function profile(pts,width,mat,bevel,arches){
     var s=new THREE.Shape();
     if(arches){
@@ -169,8 +199,8 @@
     }
     pts.forEach(function(p,i){if(i||arches)s.lineTo(p[0],p[1]);else s.moveTo(p[0],p[1]);});
     s.closePath();
-    var g=new THREE.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel*.8,bevelOffset:-bevel*.8,bevelSegments:3,curveSegments:16});
-    g.translate(0,0,-(width-2*bevel)/2);g.rotateY(-Math.PI/2);return mesh(g,mat,0,0,0,car);
+    var g=new THREE.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel*.8,bevelOffset:-bevel*.8,bevelSegments:4,curveSegments:18,steps:16});
+    g.translate(0,0,-(width-2*bevel)/2);g.rotateY(-Math.PI/2);return mesh(shapeUp(g,!arches),mat,0,0,0,car);
   }
   // 앞쪽이 +z다. 아래 몸체와 보닛, 적재함 바닥까지 한 덩어리로 만든다.
   profile([[2.27,.62],[2.28,.93],[2.20,1.09],[1.72,1.19],[1.16,1.235],[-.60,1.235],[-.60,.90],[-2.26,.90]],1.86,white,.055,true);
@@ -183,7 +213,7 @@
   // 위로 갈수록 좁아지는 객실
   function lean(y){return 1-Math.max(0,y-1.235)*.30;}
   var roof=profile([[1.18,1.22],[.50,1.76],[.30,1.815],[-.30,1.815],[-.50,1.77],[-.58,1.22]],1.70,white,.05,false);
-  (function(p){for(var i=0;i<p.count;i++)p.setX(i,p.getX(i)*lean(p.getY(i)));p.needsUpdate=true;roof.geometry.computeVertexNormals();})(roof.geometry.attributes.position);
+  (function(p){for(var i=0;i<p.count;i++)p.setX(i,p.getX(i)*lean(p.getY(i)));p.needsUpdate=true;smoothNormals(roof.geometry,.62);})(roof.geometry.attributes.position);
   function quad(list,mat){
     var pos=[];for(var i=2;i<list.length;i++)pos.push(...list[0],...list[i-1],...list[i]);
     var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
@@ -205,8 +235,16 @@
       mesh(new THREE.TorusGeometry(.475,.036,8,28,Math.PI),trim,s*.915,.41,z,car).rotation.y=Math.PI/2;
       box(.03,.20,.24,blackM,s*.84,.32,z-.47,car);
     });
-    box(.32,.17,.05,lampW,s*.71,.945,2.290,car);box(.35,.20,.045,trim,s*.71,.945,2.280,car);[-.075,.075].forEach(function(dx){cyl(.052,.052,.012,chrome,s*.71+dx,.945,2.318,car,18).rotation.x=Math.PI/2;});
-    box(.10,.13,.05,lampA,s*.905,.955,2.225,car);cyl(.05,.05,.04,lampW,s*.66,.62,2.31,car,16).rotation.x=Math.PI/2;
+    // 전조등: 검은 틀 안의 반사경과 볼록 렌즈, 주간등, 투명 덮개
+    var eye=new THREE.Group();eye.position.set(s*.695,.955,2.236);eye.rotation.y=s*.25;car.add(eye);
+    box(.37,.205,.09,trim,0,0,-.01,eye);box(.335,.17,.02,chrome,0,0,.030,eye);
+    [-.078,.078].forEach(function(dx){
+      cyl(.064,.050,.03,trim,dx,.006,.045,eye,26).rotation.x=Math.PI/2;
+      mesh(new THREE.TorusGeometry(.058,.008,8,28),chrome,dx,.006,.060,eye);
+      mesh(new THREE.SphereGeometry(.050,20,12,0,Math.PI*2,0,Math.PI/2),pane,dx,.006,.050,eye).rotation.x=Math.PI/2;
+    });
+    box(.30,.014,.012,M(0xf7fbff,.2,0,{emissive:0xdfeeff,emissiveIntensity:.55}),0,-.073,.052,eye);
+    box(.055,.13,.05,lampA,s*.212,0,-.012,eye);cyl(.045,.045,.04,chrome,s*.66,.62,2.285,car,20).rotation.x=Math.PI/2;
     box(.10,.32,.05,lampR,s*.875,1.07,-2.265,car);box(.10,.07,.052,lampW,s*.875,.98,-2.267,car);
     // 반사띠와 이름
     box(.006,.09,2.9,paint(0xd9e23a,.34,.05),s*.934,.74,.02,car);box(.007,.028,2.9,paint(0x12405a,.4,.05),s*.934,.675,.02,car);
@@ -216,8 +254,9 @@
   quad([[.74,1.33,-.578],[-.74,1.33,-.578],[-.68,1.70,-.525],[.68,1.70,-.525]],pane);
   [-1,1].forEach(function(s){var w=box(.62,.014,.016,trim,s*.34,1.285,1.14,car);w.rotation.z=s*.10;});
   // 앞 그릴과 범퍼, 번호판
-  box(1.06,.21,.05,trim,0,.955,2.282,car);[.895,.955,1.015].forEach(function(y){box(1.02,.018,.02,chrome,0,y,2.310,car);});
-  box(1.84,.21,.16,trim,0,.62,2.25,car);box(1.0,.05,.03,zinc,0,.56,2.335,car);box(1.80,.17,.13,trim,0,.60,-2.25,car);
+  box(.98,.22,.05,blackM,0,.955,2.276,car);[.875,.925,.985,1.035].forEach(function(y){box(.97,.016,.030,trim,0,y,2.302,car);});for(var i=0;i<17;i++)box(.012,.20,.02,trim,-.46+i*.0575,.955,2.300,car);
+  [.845,1.066].forEach(function(y){box(1.02,.018,.045,chrome,0,y,2.302,car);});cyl(.045,.045,.02,chrome,0,.955,2.320,car,26).rotation.x=Math.PI/2;
+  curved(1.86,.25,.17,trim,.62,2.245);curved(1.50,.075,.05,blackM,.655,2.325);box(1.0,.05,.03,zinc,0,.56,2.335,car);box(1.80,.17,.13,trim,0,.60,-2.25,car);
   sign(.40,.10,'#f4f6f4','#1c2529',['점검 01'],0,.655,2.334,0,car);sign(.40,.10,'#f4f6f4','#1c2529',['점검 01'],0,.64,-2.318,Math.PI,car);
   // 바퀴
   [[-1,1.5],[1,1.5],[-1,-1.5],[1,-1.5]].forEach(function(q){
@@ -266,4 +305,75 @@
   });
   inst(new THREE.CylinderGeometry(.034,.040,1.47,10),MAT.darkSteel,posts).castShadow=false;
   inst(new THREE.SphereGeometry(.044,10,6),MAT.steel,caps).castShadow=false;
+})();
+
+/* ================= 단지 변전소 제어동 =================
+   전원 차단 시연의 무대와 같은 자리에 서 있다. 시연을 시작하면 이 건물 대신 앞이 열린 내부가 보인다.
+   실제 변전소는 발전기에서 멀리 떨어져 있다. 여기서는 한 화면에서 찾을 수 있게 가까이 두었다. */
+substationHall=new THREE.Group();
+(function(){
+  var hall=substationHall;hall.name='변전소 제어동';hall.position.set(40,0,9);scene.add(hall);
+  function paint(c,r,m,o){var x=M(c,r,m,o);x.userData.site=true;return x;}
+  var wall=surfMat(0xd9d6cb,.86,.02,SURF.concrete,{bumpScale:.02}),band=surfMat(0x6f7d84,.80,.04,SURF.concrete,{bumpScale:.02});
+  var trim=paint(0x4b565c,.48,.45),door=paint(0x5c6f78,.44,.38),pane=paint(0x18262d,.09,.35),white=paint(0xdfe3e2,.42,.2),black=paint(0x1c2023,.7,.1);
+  function sign(w,h,bg,fg,lines,x,y,z,turn){var s=plate(w,h,bg,fg,lines);s.position.set(x,y,z);s.rotation.y=turn||0;s.castShadow=false;hall.add(s);return s;}
+  var Z=1.86,W=8.5,D=6.3,H=3.75,F=Z+D/2,B=Z-D/2,S=W/2;
+  box(W+1.5,.42,D+1.9,MAT.concrete,0,-.09,Z+.1,hall);
+  box(W,H,D,wall,0,H/2+.1,Z,hall);
+  box(W+.03,.62,D+.03,band,0,.41,Z,hall);
+  // 옥상 난간벽, 물끊기, 홈통
+  box(W+.24,.16,D+.24,white,0,H+.14,Z,hall);
+  [[W+.24,.30,.16,0,F+.04],[W+.24,.30,.16,0,B-.04]].forEach(function(q){box(q[0],q[1],q[2],wall,q[3],H+.36,q[4],hall);});
+  [-1,1].forEach(function(s){box(.16,.30,D+.24,wall,s*(S+.04),H+.36,Z,hall);box(.24,.035,D+.34,trim,s*(S+.04),H+.525,Z,hall);});
+  [F+.04,B-.04].forEach(function(z){box(W+.34,.035,.24,trim,0,H+.525,z,hall);});
+  [-S+.18,S-.18].forEach(function(x){cyl(.052,.052,H-.2,white,x,H/2+.05,F+.07,hall,14);[.6,2,3.3].forEach(function(y){box(.15,.03,.07,trim,x,y,F+.05,hall);});});
+  // 벽 줄눈
+  [-2.83,-1.41,1.41,2.83].forEach(function(x){box(.016,H-.75,.008,band,x,H/2+.42,F+.003,hall);});
+  // 양여닫이 장비 반입문
+  function leaf(x,w,y,h){
+    box(w,h,.05,door,x,y+h/2,F+.03,hall);box(w-.24,h*.36,.012,trim,x,y+h*.27,F+.058,hall);
+    for(var i=0;i<7;i++)box(w-.30,.018,.02,black,x,y+h*.13+i*h*.043,F+.066,hall);
+    [.2,.5,.8].forEach(function(k){cyl(.018,.018,.13,MAT.steel,x-w/2+.01,y+h*k,F+.066,hall,8);});
+  }
+  box(2.16,2.62,.05,trim,-2.05,1.42,F+.012,hall);leaf(-2.56,.99,.14,2.5);leaf(-1.54,.99,.14,2.5);
+  [-2.13,-1.97].forEach(function(x){box(.03,.20,.05,MAT.steel,x,1.28,F+.09,hall);});
+  // 사람 출입문과 카드 단말, 차양
+  box(1.10,2.30,.05,trim,.62,1.26,F+.012,hall);leaf(.62,.96,.14,2.16);
+  box(.30,.42,.012,pane,.62,1.86,F+.064,hall);box(.028,.17,.06,MAT.steel,.98,1.16,F+.09,hall);box(.09,.14,.04,black,1.32,1.36,F+.03,hall);
+  box(1.5,.07,.85,trim,.62,2.62,F+.42,hall);[0,1.24].forEach(function(x){strut(x,2.6,F+.78,x,3.05,F+.02);});
+  function strut(x,y,z,x2,y2,z2){tube([[x,y,z],[(x+x2)/2,(y+y2)/2,(z+z2)/2],[x2,y2,z2]],.014,MAT.steel,hall);}
+  // 방범창
+  function windowAt(x,z,turn){
+    var g=new THREE.Group();g.position.set(x,2.08,z);g.rotation.y=turn;hall.add(g);
+    box(1.34,1.04,.06,white,0,0,.01,g);box(1.22,.92,.02,pane,0,0,.035,g);box(.045,.92,.03,white,0,0,.045,g);
+    box(1.46,.05,.14,trim,0,-.55,.06,g);for(var i=0;i<9;i++)cyl(.009,.009,1.0,MAT.steel,-.58+i*.145,0,.10,g,6);
+    [-.42,0,.42].forEach(function(y){box(1.26,.022,.012,MAT.steel,0,y,.10,g);});
+  }
+  windowAt(2.75,F,0);[.55,3.3].forEach(function(z){windowAt(-S,z,-Math.PI/2);});windowAt(S,.7,Math.PI/2);
+  // 환기 루버와 냉방 실외기
+  [[S+.01,3.2],[S+.01,4.35]].forEach(function(q){box(.05,.72,.92,trim,q[0],2.65,q[1]-.3,hall);for(var i=0;i<8;i++)box(.05,.022,.84,white,q[0]+.025,2.36+i*.083,q[1]-.3,hall).rotation.z=-.5;});
+  [2.7,3.85].forEach(function(z){
+    box(.36,.74,.92,white,S+.42,.60,z,hall);box(.42,.07,.98,MAT.concrete,S+.42,.17,z,hall);
+    var fan=cyl(.27,.27,.012,black,S+.606,.62,z+.08,hall,26);fan.rotation.z=Math.PI/2;
+    [.09,.17,.255].forEach(function(r){mesh(new THREE.TorusGeometry(r,.006,5,24),MAT.steel,S+.616,.62,z+.08,hall).rotation.y=Math.PI/2;});
+    tube([[S+.3,.9,z-.4],[S+.12,1.1,z-.42],[S+.06,1.5,z-.42],[S+.02,1.9,z-.42]],.028,white,hall);
+  });
+  // 지중 케이블 트렌치 덮개: 발전기 쪽으로 이어진다
+  for(var i=0;i<8;i++)box(.80,.055,.66,MAT.concrete,-S-.62-i*.83,.03,2.2,hall);
+  box(.16,1.5,.36,trim,-S-.07,.86,2.2,hall);
+  sign(.42,.32,'#ffd21f','#15181a',['고압','위험'],-S-.156,1.12,2.2,-Math.PI/2);
+  // 이름과 경고판, 외등, 피뢰침, 통신 안테나
+  sign(2.9,.46,'#12405a','#ffffff',['단지 변전소 제어동'],-.75,3.30,F+.02);
+  sign(.62,.42,'#f7f9f8','#b3231a',['관계자 외','출입금지'],-.42,1.72,F+.02);sign(.50,.38,'#ffd21f','#15181a',['특고압','위험'],-3.42,1.72,F+.02);
+  sign(1.7,.34,'#12405a','#ffffff',['단지 변전소'],-S-.02,3.28,1.9,-Math.PI/2);
+  [-.42,2.75].forEach(function(x){box(.22,.10,.16,black,x,2.96,F+.10,hall);box(.18,.02,.12,M(0xfff3d6,.4,0,{emissive:0xffe2a8,emissiveIntensity:.5}),x,2.90,F+.10,hall);});
+  [[-S,F],[S,F],[-S,B],[S,B]].forEach(function(q){cyl(.012,.016,1.2,MAT.steel,q[0],H+1.1,q[1],hall,8);});
+  cyl(.026,.03,2.3,MAT.steel,2.9,H+1.5,B+.7,hall,10);
+  [1.8,2.1,2.4].forEach(function(y,i){box(.62-.12*i,.012,.012,MAT.steel,2.9,H+y,B+.7,hall);});
+  // 소화기함과 차량 막이
+  box(.46,.62,.24,paint(0xb3231a,.38,.1),3.86,.52,F+.16,hall);
+  [-3.35,-.75].forEach(function(x){cyl(.075,.075,.92,MAT.yellow,x,.52,F+.86,hall,16);[.42,.72].forEach(function(y){cyl(.077,.077,.10,black,x,y,F+.86,hall,16);});});
+  box(6.4,.05,3.4,MAT.asphalt,-.8,.0,F+2.4,hall);
+  stainDisc(40,11,6.2,.34,scene,.02);
+  tag(hall,'substation');
 })();

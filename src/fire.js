@@ -27,7 +27,10 @@ fxPuffs(fireFX,96,10,plume,fireVS+`
   float soot=1.-smoothstep(.05,.62,age);
   vec3 base=mix(vec3(.50,.50,.52),vec3(.215,.198,.19),soot);
   vec3 c=base*(.36+.86*direct)*mix(.42,1.,lit);
-  float under=(1.-smoothstep(.0,.20,age))*clamp(.72-.6*q.y,0.,1.3)*(.55+.9*n);
+  // 물이 닿으면 검은 연기에 흰 수증기가 섞인다
+  float wet=steamFX*smoothstep(.25,.75,r.y+.35*steamFX);
+  c=mix(c,vec3(.80,.83,.86)*(.42+.72*direct)*mix(.42,1.,lit),wet*.86);
+  float under=(1.-.8*steamFX)*(1.-smoothstep(.0,.20,age))*clamp(.72-.6*q.y,0.,1.3)*(.55+.9*n);
   c+=vec3(1.05,.36,.075)*under*(.78+.22*sin(tm*9.+r.x*30.));
   gl_FragColor=vec4(c,alpha*mix(.93,.62,smoothstep(.2,.9,age)));
 `);
@@ -93,3 +96,35 @@ fxPuffs(fireFX,170,14,plume,fireVS+`
   float spark=(1.-smoothstep(.15,1.,length(q)))*(1.-smoothstep(.62,1.,age))*(.62+.38*sin(tm*(11.+17.*r.y)+r.x*40.));
   gl_FragColor=vec4(mix(vec3(1.,.83,.42),vec3(.92,.20,.03),cool),spark);glow=2.2*hot;
 `,true);
+// 물이 닿은 자리의 흰 수증기: 불길 옆에서 솟아 뭉게뭉게 퍼진다
+fxPuffs(fireFX,30,15,plume,fireVS+`
+  age=fract(r.x+tm*(.20+.13*r.z));
+  p=side*(.35+1.5*age)*(.4+r.z)+wind*(age*age*4.2);p.y+=-.5+age*(4.6+4.2*r.w);
+  p*=sizeFX*.45+.55;span=vec2(.9+3.9*age)*(.7+.6*r.w)*step(r.x,.15+steamFX);
+`+faceCam,`
+  float turn=r.w*6.283+tm*.12*(r.y-.5),cs=cos(turn),sn=sin(turn);
+  vec2 k=mat2(cs,sn,-sn,cs)*q*.34+vec2(r.y*2.7,r.w*3.1-tm*.02);
+  float n=.62*noiseAt(k)+.38*noiseAt(k*2.6+.3),d=length(q);
+  float alpha=smoothstep(.02,.72,1.-d+(n-.5)*1.5)*(1.-smoothstep(.70,1.,d))*smoothstep(0.,.08,age)*(1.-smoothstep(.35,1.,age));
+  vec3 nn=normalize(vec3(q,sqrt(max(.05,1.-d*d))));
+  float sunny=clamp(.45+.55*dot(nn,lv),0.,1.)*(.72+.56*n);
+  gl_FragColor=vec4(vec3(.90,.93,.96)*(.40+.72*sunny)*mix(.36,1.,lit),alpha*.62*steamFX);
+`);
+// 젖은 바닥: 물이 떨어져 고이며 번지고, 잔물결에 하늘이 비친다. 진압이 끝나도 한동안 남는다.
+var wetGround={value:0},wetRoot;
+(function(){
+  var root=new THREE.Object3D();root.name='젖은 바닥';scene.add(root);root.position.set(4.35,.4,.62);wetRoot=root;
+  var g=new THREE.PlaneGeometry(1,1);
+  fxLayer(root,g,8,{wetFX:wetGround,sunFX:plume.sunFX},`
+    uniform float wetFX;uniform vec3 sunFX;
+    void main(){q=uv*2.-1.;r=vec4(0.);age=wetFX;lv=normalize(cameraPosition-(modelMatrix*vec4(q.x*3.9,0.,-q.y*3.1,1.)).xyz);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(q.x*3.9,0.,-q.y*3.1,1.);}`,`
+    float edge=length(q*vec2(1.,1.05))+.52*(noiseAt(q*.31+.2)-.5)+.20*(noiseAt(q*1.1)-.5);
+    float wet=1.-smoothstep(age*.80-.06,age*.80+.05,edge),pool=1.-smoothstep(age*.52-.12,age*.52+.04,edge);
+    if(wet<.01)discard;
+    float ripple=noiseAt(q*1.7+vec2(tm*.05,-tm*.04))-.5;
+    float fres=.05+.72*pow(1.-clamp(lv.y+ripple*.10,0.,1.),3.2);
+    vec3 c=mix(vec3(.045,.050,.052),vec3(.60,.70,.80)*mix(.12,1.,lit),pool*fres);
+    gl_FragColor=vec4(c,wet*mix(.42,.42+.5*fres,pool));
+  `);
+})();
