@@ -81,8 +81,8 @@ window.testMenu=function(){
     press('isoNext');settle();
   }
   check(partIndex()===0,'wrap to start');
-  press('isoPrev');settle();check(partIndex()===23,'wrap to last');
-  press('isoList');check(pickerEl.querySelector('[aria-current=true]').dataset.index==='23','selected');
+  press('isoPrev');settle();check(partIndex()===24,'wrap to last');
+  press('isoList');check(pickerEl.querySelector('[aria-current=true]').dataset.index==='24','selected');
   select(4);
   const child=iso.clone.children.find(o=>o.userData.detailName);
   enterIsolation('gearbox',child,makePartClone(child),'detail');settle();
@@ -95,7 +95,7 @@ window.testMenu=function(){
   check(!iso.active&&same(pos,camera.position)&&same(target,controls.target),'return camera');
   check(infoEl.innerHTML===info,'return info');
   press('resetScene');
-  return 'PASS: all 24 parts, five lessons, details, wrap, return camera and info';
+  return 'PASS: all 25 parts, five lessons, details, wrap, return camera and info';
 };
 """
 with sync_playwright() as playwright:

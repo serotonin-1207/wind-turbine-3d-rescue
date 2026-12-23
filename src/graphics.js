@@ -1,7 +1,7 @@
 /* ================= 표면과 모서리 =================
    모든 재질이 셰이더 하나를 함께 쓰고 재질마다 값만 다르게 준다. 그래서 준비 시간이 거의 늘지 않는다.
    gfxA = 투명 도장막, 모서리 닳음, 쌓인 먼지, 빗물 자국 / gfxB = 천, 피부, 기름, 어두운 금속 밝히기 */
-var gfxSoot={value:new THREE.Vector4(0,-99,0,0)};
+var gfxSoot={value:new THREE.Vector4(0,-99,0,0)},gfxEmber={value:1};
 // 칼로 자른 듯한 상자와 원통의 모서리를 둥글린다. 치수와 위치는 그대로다.
 var bevelCache={};
 function chamferCylinder(p){
@@ -197,7 +197,7 @@ var gfxVertex=`#include <worldpos_vertex>
   #endif
   gO=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
   gP=(modelMatrix*gW).xyz;`;
-var gfxPars='varying vec3 gP,gO;uniform sampler2D gNoise;uniform vec4 gfxA,gfxB,gfxSoot;uniform float gfxTime;\nfloat gn(vec2 p){return texture2D(gNoise,p).r;}\n';
+var gfxPars='varying vec3 gP,gO;uniform sampler2D gNoise;uniform vec4 gfxA,gfxB,gfxSoot;uniform float gfxTime,gfxEmber;\nfloat gn(vec2 p){return texture2D(gNoise,p).r;}\n';
 var gfxSurface=`
   vec3 gUp=inverseTransformDirection(normal,viewMatrix);
   vec2 gS=gO.xy+gO.z*vec2(.49,.85);
@@ -277,7 +277,7 @@ var gfxSurface=`
     float away=length(gone);
     float char_=gfxSoot.w*(1.-smoothstep(1.,5.2,away+3.4*(g1-.5)+1.6*(g2-.5)));
     diffuseColor.rgb*=1.-.94*char_;roughnessFactor=mix(roughnessFactor,.97,char_);metalnessFactor*=1.-char_;
-    totalEmissiveRadiance+=vec3(2.1,.33,.04)*gfxSoot.w*smoothstep(.55,.70,g2+.05*sin(gfxTime*3.+gP.x*5.))*(1.-smoothstep(.2,1.8,away));
+    totalEmissiveRadiance+=vec3(2.1,.33,.04)*gfxSoot.w*gfxEmber*smoothstep(.55,.70,g2+.05*sin(gfxTime*3.+gP.x*5.))*(1.-smoothstep(.2,1.8,away));
   }
 `;
 var gfxLight=`
@@ -318,7 +318,7 @@ function finish(m,a,b){
   m.customProgramCacheKey=function(){return old+'|gfx';};
   m.onBeforeCompile=function(s,r){
     before.call(m,s,r);
-    s.uniforms.gfxA=A;s.uniforms.gfxB=B;s.uniforms.gfxSoot=gfxSoot;s.uniforms.gfxTime=gfxTime;s.uniforms.gNoise=fxNoise;
+    s.uniforms.gfxA=A;s.uniforms.gfxB=B;s.uniforms.gfxSoot=gfxSoot;s.uniforms.gfxEmber=gfxEmber;s.uniforms.gfxTime=gfxTime;s.uniforms.gNoise=fxNoise;
     s.vertexShader=gfxVertexPars+s.vertexShader.replace('#include <worldpos_vertex>',gfxVertex);
     s.fragmentShader=gfxPars+s.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>',gfxSurface+'\n#include <clearcoat_normal_fragment_begin>')
       .replace('#include <opaque_fragment>',gfxLight);
@@ -353,9 +353,9 @@ function finishMaterials(){
   }
   scene.traverse(function(o){if(o.userData.parts&&o.userData.body)person(o);});
   // 펌프차 앞유리에도 하늘이 비치게 한다
-  truck.traverse(function(o){if(o.isMesh&&o.material.transparent&&o.material.userData.fleet&&!o.material.map)finish(o.material,[1.5,0,0,0]);});
+  [truck,crusher].forEach(function(car){car.traverse(function(o){if(o.isMesh&&o.material.transparent&&o.material.userData.fleet&&!o.material.map)finish(o.material,[1.5,0,0,0]);});});
   scene.traverse(function(o){if(o.isMesh&&o.renderOrder===3&&o.material.opacity===.213)finish(o.material,[1.5,0,0,0]);});
-  [truck,ambulance].forEach(function(car){
+  [truck,ambulance,crusher].forEach(function(car){
     each(car,function(m){
       if(printed(m))return;
       var gloss=m.roughness<.4&&m.metalness<.36;

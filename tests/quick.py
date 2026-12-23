@@ -39,21 +39,42 @@ with sync_playwright() as p:
         page.wait_for_function("probe('truckJet.u.front.value>1.9&&soak>.05')")
         assert '전원 미확인' in page.locator('#jetPanel').inner_text()
         first = page.evaluate("probe('plume.sizeFX.value')")
-        page.evaluate("probe('soak=.96;0')")
+        page.evaluate("probe('soak=.6;0')")
+        page.wait_for_function("document.querySelector('#jetState').textContent.includes('줄고')")
+        assert 0 < page.evaluate("probe('burnNow')") < .6
+        page.evaluate("probe('soak=.99;0')")
+        page.wait_for_function("probe('fireOut')")
         page.wait_for_function("document.querySelector('#jetState').textContent.includes('재발화 감시')")
+        assert '꺼졌습니다' in page.locator('#alert').inner_text()
         assert page.evaluate("probe('plume.sizeFX.value')") < first * .5
+        assert page.evaluate("probe('burnNow+fireLight.intensity')") == 0
 
-        # 높은 곳은 약해질 뿐 완전히 꺼지지 않는다
+        # 물을 멈춰도 꺼진 불은 되살아나지 않고, 다시 누르면 처음부터 시작한다
+        page.locator('#jetPanel [data-shot=stop]').click()
+        page.wait_for_timeout(500)
+        assert page.evaluate("probe('fireOut&&soak===1&&burnNow===0')")
+        page.locator('.alertGo').click()
+        page.wait_for_function("probe('waterOn&&!fireOut&&burnNow>.5')")
+
+        # 끄다 말면 불길이 다시 커진다
+        page.evaluate("probe('soak=.6;toggleWater(false);0')")
+        page.wait_for_timeout(1500)
+        assert page.evaluate("probe('soak<.6&&!fireOut')")
+        page.evaluate("probe('toggleWater(true);0')")
+
+        # 드론 방수로 높은 곳의 불도 꺼지며, 실제로는 어렵다는 안내가 나온다
         page.locator('[data-fire=nacelle]').click()
         page.wait_for_function("probe('droneWaterOn&&!waterOn&&scenario===\"nacelle\"')")
-        page.evaluate("probe('airJet.u.front.value=2;soak=1;0')")
-        page.wait_for_timeout(700)
-        assert page.evaluate("probe('plume.sizeFX.value/originalFlame')") > .4
+        page.wait_for_function("probe('airJet.u.front.value>1.9')")
+        page.evaluate("probe('soak=.99;0')")
+        page.wait_for_function("probe('fireOut')")
+        page.wait_for_function("document.querySelector('#jetState').textContent.includes('실제 높은 곳')")
         page.locator('#jetPanel [data-shot=stop]').click()
         assert page.locator('#quickFire').get_attribute('aria-pressed') == 'false'
         assert not page.locator('#jetPanel').is_visible()
+        assert '다시 보기' in page.locator('.alertGo').inner_text()
         page.locator('.alertGo').click()
-        page.wait_for_function("probe('droneWaterOn')")
+        page.wait_for_function("probe('droneWaterOn&&!fireOut')")
         page.evaluate("probe('toggleDroneWater(false);setScenario(\"none\");0')")
 
         # 전원 차단: 시연 동안 건물 대신 내부가 보이고, 닫으면 건물이 돌아온다

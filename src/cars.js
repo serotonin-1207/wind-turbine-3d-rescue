@@ -15,10 +15,10 @@ function carKit(car,name){
       var c=new THREE.CatmullRomCurve3(pts.map(function(p){return new THREE.Vector3().fromArray(p);}),false,'centripetal');
       return kit.add(mat,new THREE.TubeGeometry(c,pts.length*5,r,7));
     },
-    done:function(){
+    done:function(cast){
       bins.forEach(function(list,mat){
         var o=mesh(THREE.BufferGeometryUtils.mergeGeometries(list,false),mat,0,0,0,car);
-        o.name=name;o.userData.keepSeparate=true;o.castShadow=false;
+        o.name=name;o.userData.keepSeparate=true;o.castShadow=!!cast&&!mat.transparent;
         if(mat.transparent)o.renderOrder=3;
       });
     }
