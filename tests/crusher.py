@@ -31,21 +31,26 @@ with sync_playwright() as p:
         out.push([Math.hypot(v.x,v.z),Math.abs((v.x-10)*Math.cos(.1)-(v.z-58)*Math.sin(.1))])}return out})()""")
     assert all(r > 16.6 for r, _ in gap) and all(lane > 3.52 for _, lane in gap), gap
 
-    # 접은 상태에서는 다리가 차 폭 안에 있고 붐이 운전실 위에 놓인다
-    assert probe("crush.k===0&&crush.legs.every(l=>l.arm.position.x===0&&l.leg.position.y===0)&&crush.boom.rotation.x>-.01")
+    # 크기는 경남소방 영상의 제원(길이 11.87 m, 폭 3.0 m)과 맞고, 접은 붐은 지붕 위에 눕는다
+    size = probe("""(()=>{crusher.updateMatrixWorld(true);const inv=crusher.matrixWorld.clone().invert(),b=new THREE.Box3();
+      crusher.traverse(o=>{if(!o.isMesh||o.userData.noIso)return;for(let q=o;q;q=q.parent)if(q===crush.turn)return;
+        o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)))});
+      const low=new THREE.Box3().setFromObject(crush.turn);return [b.max.z-b.min.z,b.min.y,low.min.y]})()""")
+    assert 11.6 < size[0] < 12.1 and -.02 < size[1] < .1 and size[2] > 2.9, size
+    assert probe("crush.k===0&&crush.ext===0&&Math.abs(crush.low.rotation.x+Math.PI)<1e-6&&Math.abs(crush.wrist.quaternion.w-1)<1e-6")
 
-    # 순서: 다리가 바닥에 닿은 뒤에 붐이 움직인다
+    # 순서: 붐을 들어 올린 뒤에 돌리고, 그다음에 뻗는다. 움직이는 동안 차체보다 아래로 내려오지 않는다
     order = probe("""(()=>{setScenario('base');toggleWater(true,'crusher');const save=crush.k,log=[];
       for(let k=0;k<=1.0001;k+=.02){crush.k=Math.min(1,k);poseCrusher();crusher.updateMatrixWorld(true);
-        const foot=new THREE.Vector3(1.1,0,0);foot.y=0;
-        log.push([crush.k,Math.max(...crush.legs.map(l=>l.drop+l.leg.position.y)),Math.abs(crush.boom.rotation.x),crush.ext,crush.turn.rotation.y])}
+        log.push([crush.k,new THREE.Box3().setFromObject(crush.turn).min.y,Math.PI+crush.low.rotation.x,crush.ext,crush.turn.rotation.y])}
       crush.k=save;poseCrusher();return log})()""")
-    for k, up, lift, ext, turn in order:
-        if lift > .01 or abs(turn) > .01 or ext > .01:
-            assert up < .08, ('다리가 뜬 채 붐이 움직임', k, up)
+    for k, bottom, lift, ext, turn in order:
+        assert bottom > 2.8, ('붐이 차체를 뚫고 내려옴', k, bottom)
+        if abs(turn) > .01:
+            assert lift > .5, ('눕힌 채로 돌림', k, lift)
         if ext > .05:
-            assert lift > .1, ('눕힌 채로 뻗음', k)
-    assert order[-1][1] < 1e-6 and order[-1][3] < 9.2, order[-1]
+            assert lift > 1.2, ('덜 일으킨 채로 뻗음', k, lift)
+    assert order[-1][3] <= 3.4 and abs(order[-1][4]) <= .5236, order[-1]
 
     # 물은 다 펼친 뒤에만 나오고, 노즐 축이 물줄기가 떠나는 방향과 같다
     page.wait_for_function("probe('crush.k>.3')")
@@ -56,7 +61,7 @@ with sync_playwright() as p:
       e=crush.jet.u.landing.value.clone();e.y+=4*crush.jet.u.lift.value;
       return [d.dot(e.sub(s).normalize()),s.distanceTo(crush.jet.u.landing.value),s.y,Math.hypot(s.x,s.z)]})()""")
     assert aim[0] > .999, ('노즐이 화점을 겨누지 않음', aim)
-    assert 3 < aim[1] < 7 and aim[3] > 3.2, aim
+    assert 6 < aim[1] < 11 and aim[3] > 3.2, aim
     assert probe("waterOn&&!truckJet.root.visible&&!airJet.root.visible&&crush.jet.root.visible")
     page.wait_for_function("probe('soak>.03')")
     probe("soak=.99;0")
@@ -66,7 +71,7 @@ with sync_playwright() as p:
     page.locator('#fireRow [data-fire=base]').click()
     page.wait_for_function("probe('waterOn&&!crush.on&&truckJet.root.visible&&!crush.jet.root.visible')")
     page.wait_for_function("probe('crush.k===0')")
-    assert probe("crush.legs.every(l=>l.arm.position.x===0)&&Math.abs(crush.wrist.rotation.y-Math.PI)<1e-6")
+    assert probe("crush.ext===0&&Math.abs(crush.low.rotation.x+Math.PI)<1e-6&&Math.abs(crush.wrist.quaternion.w-1)<1e-6")
     page.locator('#fireRow [data-fire=crusher]').click()
     page.wait_for_function("probe('crush.on&&crush.k>.05')")
     assert page.locator('#fireRow [aria-pressed=true]').inner_text() == '하부 · 파괴방수차'

@@ -1,223 +1,263 @@
 /* ================= 무인파괴방수차 =================
-   제조사 영상(진우에스엠씨 JWF K210A, 천안서북소방서 차량)의 앞·옆·뒤·위 모습을 보고 비례를 맞췄다.
-   좌표는 차량 기준(m). 앞이 +z, 바닥이 y=0. 뒤쪽 선회대에 3단 붐, 굴절 붐, 파괴노즐이 이어진다. */
+   로젠바우어 판터 6x6에 굴절 붐과 파괴노즐(HRET)을 단 차량. 앞모습은 사용자가 준 인천공항 2019년식 사진,
+   옆·뒤·붐은 경남소방·부산소방의 같은 기종 영상, 크기는 경남소방 영상 자막(길이 11.87 m, 폭 3.0 m, 높이 3.77 m)을 따랐다.
+   좌표는 차량 기준(m). 앞이 +z, 바닥이 y=0. 붐은 운전실 뒤에서 뒤로 누웠다가 위로 펴지고, 윗붐은 앞으로 뻗는다. */
 var crusher=new THREE.Group();crusher.name='무인파괴방수차';
-crusher.position.set(-4.2,.096,22.9);crusher.rotation.y=-.1;scene.add(crusher);
-var crush={k:0,on:false,legs:[],ext:0,socket:new THREE.Object3D(),spot:new THREE.Vector3(.4,.36,6.4)};
-box(6.8,.125,12.4,MAT.concrete,-4.2,.032,22.9,scene).rotation.y=-.1;
+crusher.position.set(-4.2,.096,23.3);crusher.rotation.y=Math.PI-.1;scene.add(crusher);
+var crush={k:0,on:false,ext:0,socket:new THREE.Object3D(),spot:new THREE.Vector3(.4,.36,6.4),L1:5.9,L2:7.65,off:.38,base:new THREE.Vector3(0,3.14,2.5)};
+box(6.8,.125,13,MAT.concrete,-4.2,.032,23.3,scene).rotation.y=-.1;
 (function buildCrusher(){
-  var C=carMaterials(),paint=coat('e03a10',.25,.18),red=coat('ae0619',.22,.1),steel=coat('9aa1a6',.42,.45),pale=coat('c9ced1',.34,.35),
-    coal=coat('39414a',.42,.22),lime=coat('d9f21e',.35,.05),orange=coat('e8590c',.3,.2),hose=coat('17191b',.72,.02);
-  var K=carKit(crusher,'파괴방수차 차체');
+  var C=carMaterials(),paint=coat('c9101a',.22,.14),grey=coat('343a40',.44,.22),dark=coat('1d2125',.40,.24),steel=coat('9aa1a6',.42,.45),
+    boomC=coat('2a3036',.41,.38),lime=coat('d9f21e',.35,.05),hose=coat('17191b',.72,.02),white=coat('eef0ee',.33,.08);
+  var tint=M(0x8fa7ae,.05,.1,{transparent:true,opacity:.36,depthWrite:false,envMap:ENV_TEX,envMapIntensity:1.25});tint.userData.fleet=true;finish(tint,[1.5,0,0,0]);
+  var K=carKit(crusher,'파괴방수차 차체'),i,j;
   function decal(p,m,w,h,x,y,z,ry,rx){var o=badge(p,m,w,h,x,y,z,ry,rx);o.userData.keepSeparate=true;return o;}
-  // 바닥 그늘
+  function shape(pts){return new THREE.Shape(pts.map(function(p){return new THREE.Vector2(p[0],p[1]);}));}
+  // 옆면 판: (z,y) 윤곽을 바깥면이 x=s*X가 되게 세운다
+  function side(mat,pts,X,d){[-1,1].forEach(function(s){K.add(mat,new THREE.ExtrudeGeometry(shape(pts),{depth:d,bevelEnabled:false}),s>0?X:-X+d,0,0,0,-Math.PI/2);});}
+  // 정면 판: (x,y) 윤곽을 z에 붙인다. 앞면이 살짝 뒤로 기울어 있다.
+  function face(mat,pts,z,d,rx){K.add(mat,new THREE.ExtrudeGeometry(shape(pts),{depth:d,bevelEnabled:false}),0,0,z,rx||0);}
+  // 운전실 껍질: 높이마다 [y, 반폭, 앞 끝, 모서리 물러남, 뒤 끝]
+  function shell(mat,rows){
+    var pos=[],idx=[],n=0;
+    rows.forEach(function(r,i){
+      var ring=[],a,t;
+      for(a=0;a<4;a++){t=a/4;ring.push([-r[1],r[4]+(r[2]-r[3]-r[4])*t]);}
+      for(a=0;a<=24;a++){t=a/12-1;ring.push([r[1]*t,r[2]-r[3]*Math.pow(Math.abs(t),3.4)]);}
+      for(a=3;a>=0;a--){t=a/4;ring.push([r[1],r[4]+(r[2]-r[3]-r[4])*t]);}
+      n=ring.length;ring.forEach(function(p){pos.push(p[0],r[0],p[1]);});
+      if(i)for(a=1;a<n;a++){var b=i*n+a;idx.push(b-n-1,b-n,b,b-n-1,b,b-1);}
+    });
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();K.add(mat,g,0,0,0);
+  }
   var shade=marking(128,128,function(c){var t=c.createRadialGradient(64,64,6,64,64,64);t.addColorStop(0,'#101822ed');t.addColorStop(.64,'#101822ad');t.addColorStop(1,'#10182200');c.fillStyle=t;c.fillRect(0,0,128,128);});
   shade.color.setHex(0x010101);shade.roughness=1;shade.metalness=0;
-  decal(crusher,shade,4.0,12.6,0,.013,0,0,-Math.PI/2).userData.noIso=true;
-  // 글자와 띠
+  decal(crusher,shade,4.4,13,0,.013,0,0,-Math.PI/2).userData.noIso=true;
   function plate(w,h,bg,text,size,color,italic){return marking(w,h,function(c){if(bg){c.fillStyle=bg;c.fillRect(0,0,w,h);}writing(c,text,w/2,h*.54,size,color,italic);});}
-  function chequer(n){return marking(n*96,84,function(c,w,h){c.fillStyle='#a60018';c.fillRect(0,0,w,h);c.fillStyle='#ebff24';
-    for(var j=0;j<2;j++)for(var k=-1;k<=n;k++){var x=k*96+j*54,y=j*h/2;c.beginPath();c.moveTo(x,y);c.lineTo(x+50,y);c.lineTo(x+64,y+h/2);c.lineTo(x+14,y+h/2);c.fill();}});}
-  function hazard(w,h,step,a,b){return marking(w,h,function(c){c.fillStyle=a;c.fillRect(0,0,w,h);c.strokeStyle=b;c.lineWidth=step*.5;
-    for(var i=-h;i<w+h;i+=step){c.beginPath();c.moveTo(i,h+9);c.lineTo(i+h,-9);c.stroke();}});}
-  var bandS=chequer(4),bandL=chequer(9),post=hazard(80,440,74,'#17181a','#e8ff1c'),beam=hazard(300,64,58,'#b80c1f','#eeff26'),rearBand=hazard(640,120,96,'#b80c1f','#eeff26');
-  [bandS,bandL,post,beam,rearBand].forEach(function(m){m.transparent=false;m.depthWrite=true;});
-  var number=marking(512,300,function(c){numberMark(c,256,158,230);});
-  var station=plate(640,110,null,'영광소방서',84,'#fff'),front=plate(560,110,null,'전남광주소방',80,'#fff'),visor=plate(900,80,null,'전남광주소방      119',52,'#fff');
-  var warn=plate(260,64,'#e8ff1c','머리 조심',44,'#16181a'),ground=plate(170,230,'#e8ff1c','지반',62,'#16181a');
-  // 뼈대, 연료통, 하부 상자
-  K.box(C.black,.92,.27,9.7,0,.80,-.05);
+  function hazard(w,h,step,a,b,back){var m=marking(w,h,function(c){c.fillStyle=a;c.fillRect(0,0,w,h);c.strokeStyle=b;c.lineWidth=step*.5;
+    for(var i=-h*2;i<w+h*2;i+=step){c.beginPath();c.moveTo(back?i+h:i,h+9);c.lineTo(back?i:i+h,-9);c.stroke();}});m.transparent=false;m.depthWrite=true;return m;}
+
+  /* ---- 차체: 붉은 윗몸, 짙은 회색 아랫몸, 안으로 꺾인 어깨, 붐이 눕는 지붕 골 ---- */
+  var cut=shape([[-1.49,1.62],[1.49,1.62],[1.49,2.72],[1.31,3.14],[1.17,3.20],[1.12,2.94],[-1.12,2.94],[-1.17,3.20],[-1.31,3.14],[-1.49,2.72]]);
+  K.add(paint,new THREE.ExtrudeGeometry(cut,{depth:8.72,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1}),0,0,-5.72);
+  side(grey,[[3.30,2.06],[2.40,1.76],[-5.72,1.76],[-5.80,1.40],[-5.40,.98],[-3.86,.80],[-3.80,1.10],[-3.56,1.42],[-3.22,1.55],[-.90,1.55],[-.56,1.42],[-.34,1.10],[-.30,.56],[2.88,.56],[2.95,1.05],[3.16,1.42],[3.48,1.56],[4.02,1.56],[4.32,1.42],[4.52,1.05],[4.60,1.30],[4.60,1.76],[4.05,1.80]],1.505,.10);
+  K.box(C.black,2.7,.95,8.3,0,1.24,-1.45);K.box(C.black,1.1,.34,10.6,0,.80,-.2);
+  K.box(dark,2.22,.02,8.6,0,2.955,-1.4);
+  // 바퀴 아치 안쪽
+  [[3.75,1.2],[-2.05,3.1]].forEach(function(r){K.box(C.well,2.96,.03,r[1]+.2,0,1.60,r[0]);});
+  /* ---- 운전실 ---- */
+  shell(dark,[[.60,1.26,5.12,.30,4.55],[.80,1.42,5.52,.34,4.58],[1.02,1.485,5.74,.38,4.60],[1.30,1.495,5.86,.40,4.60]]);
+  shell(C.black,[[1.30,1.49,5.85,.40,4.40],[1.38,1.475,5.83,.40,3.30],[1.52,1.465,5.77,.42,3.10],[1.72,1.45,5.66,.42,3.04]]);
+  shell(tint,[[1.72,1.45,5.655,.42,3.04],[2.10,1.405,5.44,.42,3.04],[2.55,1.335,5.17,.40,3.04],[2.96,1.245,4.90,.36,3.04]]);
+  shell(paint,[[2.95,1.262,4.945,.36,3.04],[3.06,1.225,4.89,.34,3.04],[3.12,1.14,4.76,.32,3.04],[3.14,.02,4.0,0,3.04]]);
+  // 창틀과 문
+  function post(r,a,b){[-1,1].forEach(function(s){K.tube(dark,r,[[s*a[0],a[1],a[2]],[s*(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],[s*b[0],b[1],b[2]]]);});}
+  post(.050,[1.452,1.70,5.20],[1.252,2.97,4.50]);post(.040,[1.458,1.72,4.10],[1.252,2.97,4.00]);post(.055,[1.46,1.72,3.10],[1.252,2.97,3.08]);post(.030,[1.462,1.73,5.18],[1.462,1.73,3.06]);
   [-1,1].forEach(function(s){
-    K.round(paint,.36,.62,1.72,.03,s*1.05,.77,2.12);K.round(paint,.36,.50,.44,.03,s*1.05,.72,-.12);K.round(paint,.36,.56,1.10,.03,s*1.05,.86,-3.62);
-    [2.52,1.74,-.12,-3.62].forEach(function(z){K.round(C.chrome,.03,.09,.12,.01,s*1.235,.86,z);K.round(C.black,.03,.035,.07,.008,s*1.25,.86,z);});
-    K.box(C.seam,.008,.60,.009,s*1.232,.77,2.13);
-    for(var z of [2.75,1.40,-3.35])K.round(C.amber,.018,.044,.108,.008,s*1.236,.53,z);
-    decal(crusher,bandS,1.70,.15,s*1.236,1.08-.03,2.12,s*Math.PI/2);
+    // 문 아래쪽, 이음선, 손잡이, 오름대
+    K.round(grey,.05,.50,.62,.02,s*1.475,1.10,4.90,0,-s*.05);K.box(C.seam,.012,.012,1.10,s*1.486,1.74,4.64);
+    K.round(C.black,.03,.05,.20,.01,s*1.482,1.60,4.28);K.tube(C.chrome,.014,[[s*1.43,1.95,4.17],[s*1.50,2.0,4.17],[s*1.42,2.62,4.12],[s*1.36,2.66,4.12]]);
+    K.round(C.alu,.34,.035,.52,.01,s*1.30,.50,4.86);K.round(C.black,.30,.03,.44,.01,s*1.24,.74,4.90);
+    // 거울
+    K.tube(grey,.036,[[s*1.18,2.98,4.72],[s*1.42,2.99,5.02],[s*1.64,2.88,5.16],[s*1.70,2.74,5.18]]);K.tube(C.black,.018,[[s*1.36,2.30,4.98],[s*1.56,2.24,5.12],[s*1.68,2.30,5.17]]);
+    K.round(grey,.26,.62,.17,.07,s*1.72,2.46,5.17,0,s*.12);K.round(C.mirror,.205,.40,.012,.004,s*1.715,2.54,5.08,0,s*.12);K.round(C.mirror,.205,.12,.012,.004,s*1.715,2.25,5.08,0,s*.12);
   });
-  // 운전실: 둥근 모서리, 검은 앞유리, 가로 그릴, 범퍼
-  K.round(paint,2.44,1.05,1.94,.05,0,1.505,4.13);K.round(paint,2.35,1.02,1.72,.07,0,2.50,4.02);K.round(C.black,2.36,.20,1.62,.05,0,.96,4.12);
-  shellPatch(crusher,[[1.02,5.10,1.19,.05],[1.10,5.135,1.205,.07],[1.60,5.16,1.21,.08],[1.94,5.14,1.205,.08],[2.02,5.09,1.19,.07]],paint).userData.keepSeparate=true;
-  var pane=coat('0d1417',.13,.25);finish(pane,[.42,0,.04,0]);
-  var glass=shellPatch(crusher,[[2.03,5.115,1.17,.10],[2.40,5.03,1.16,.11],[2.80,4.93,1.14,.11],[2.90,4.90,1.13,.11]],pane);glass.userData.keepSeparate=true;
-  shellPatch(crusher,[[2.84,4.99,1.13,.10],[2.92,5.00,1.13,.10],[3.03,4.93,1.10,.10]],C.black).userData.keepSeparate=true;
-  decal(crusher,visor,1.75,.13,0,2.935,5.018);
-  decal(crusher,front,.86,.17,0,1.885,5.168);
-  // 검은 V자 그릴과 위아래 체커 띠, 와이퍼
-  var face=new THREE.Shape([[-.98,1.67],[0,1.61],[.98,1.67],[.80,1.27],[0,1.21],[-.80,1.27]].map(function(p){return new THREE.Vector2(p[0],p[1]);}));
-  K.add(C.seam,new THREE.ExtrudeGeometry(face,{depth:.02,bevelEnabled:false}),0,0,5.158);
-  for(var i=0;i<5;i++)[-1,1].forEach(function(s){K.round(C.black,.90-.040*i,.034,.05,.010,s*(.45-.02*i),1.590-.078*i,5.186,.40,0,s*.06);});
-  [-1,1].forEach(function(s){decal(crusher,bandS,.98,.095,s*.49,1.715,5.184).rotation.z=s*.061;decal(crusher,bandS,.82,.085,s*.41,1.175,5.176).rotation.z=s*.075;});
-  K.round(C.chrome,.34,.085,.03,.012,0,1.47,5.222);K.add(C.chrome,new THREE.CylinderGeometry(.088,.088,.03,6),0,1.48,5.230,Math.PI/2);
-  [-1,1].forEach(function(s){K.tube(C.black,.011,[[s*.42+.35,2.05,5.150],[s*.42+.10,2.12,5.130],[s*.42-.38,2.20,5.105]]);K.rod(C.black,.024,.03,'z',s*.42+.35,2.04,5.145,12);});
-  K.round(paint,2.46,.40,.36,.07,0,.80,4.98);K.round(C.black,1.5,.13,.20,.03,0,.55,5.02);
-  decal(crusher,plate(300,90,'#fbf9ed','영광 119',58,'#202329'),.46,.14,0,.80,5.166);
-  [-1,1].forEach(function(s){
-    // 전조등
-    K.round(C.black,.42,.22,.06,.03,s*.95,.82,5.145);roundLamp(K,C,s*.86,.83,5.14,.078);roundLamp(K,C,s*1.04,.83,5.13,.064);
-    K.round(C.red,.13,.075,.03,.012,s*.43,.80,5.17);K.round(C.lens,.16,.05,.03,.012,s*.95,.665,5.155);K.round(C.amber,.05,.15,.05,.012,s*1.19,.83,5.06);
-    K.add(C.black,new THREE.TorusGeometry(.045,.013,8,20),s*.56,.56,5.12,0,Math.PI/2);
-    // 옆 유리, 문 이음선, 손잡이, 발판
-    K.round(C.seam,.012,.62,.98,.04,s*1.178,2.50,4.22);K.round(C.glass,.014,.55,.90,.04,s*1.184,2.50,4.22);
-    K.round(C.seam,.012,.50,.34,.03,s*1.178,2.52,3.44);K.round(C.glass,.014,.44,.28,.03,s*1.184,2.52,3.44);
-    [[3.70,1.72,.009,1.32],[4.82,1.72,.009,1.30]].forEach(function(r){K.box(C.seam,.008,r[3],r[2],s*1.222,r[1],r[0]);});
-    K.box(C.seam,.008,.009,1.12,s*1.222,1.07,4.26);
-    K.round(C.black,.05,.045,.17,.012,s*1.235,1.66,3.86);
-    K.tube(C.chrome,.014,[[s*1.215,1.35,3.60],[s*1.275,1.42,3.60],[s*1.275,2.30,3.60],[s*1.215,2.38,3.60]]);
-    for(var j=0;j<3;j++)K.round(j?C.black:C.alu,.30,.03,.46,.01,s*1.03,.42+.21*j,4.62-.02*j);
-    decal(crusher,bandS,1.30,.13,s*1.226,1.42,4.24,s*Math.PI/2);
-    // 큰 주황 거울
-    K.tube(C.black,.020,[[s*1.10,2.86,4.86],[s*1.34,2.88,5.06],[s*1.46,2.80,5.08]]);K.tube(C.black,.018,[[s*1.18,1.96,4.84],[s*1.36,1.94,5.02],[s*1.46,2.02,5.06]]);
-    K.round(paint,.24,.66,.14,.05,s*1.50,2.44,5.08);K.round(C.mirror,.19,.58,.012,.004,s*1.50,2.44,5.005);
-    // 앞바퀴 펜더
-    var arch=[];for(j=0;j<=16;j++){var t=j*Math.PI/16;arch.push([s*1.16,.50+.60*Math.sin(t),3.86+.63*Math.cos(t)]);}K.tube(C.black,.055,arch);
-  });
-  K.tube(C.black,.016,[[-1.05,2.98,4.95],[-1.32,3.02,5.22],[-1.46,2.90,5.32]]);var cone=new THREE.SphereGeometry(.13,20,12);cone.scale(1,.5,1);K.add(C.black,cone,-1.48,2.84,5.33);
-  // 지붕 경광등
-  [-1,1].forEach(function(s){
-    K.round(C.black,.52,.05,.25,.02,s*.68,3.06,4.42);K.round(s<0?truckBeaconMat:truckBlueMat,.48,.15,.21,.05,s*.68,3.16,4.42);K.round(C.chrome,.05,.16,.215,.01,s*.68,3.16,4.42);
-    K.rod(C.black,.012,.22,'y',s*1.02,3.12,4.02,8);var bulb=new THREE.SphereGeometry(.06,14,10);K.add(C.lens,bulb,s*1.02,3.24,4.02);
-  });
-  // 적재함: 앞 칸, 스태빌라이저 틈, 뒤 칸, 낮은 뒤 갑판
-  K.round(paint,2.48,1.98,2.20,.03,0,2.03,2.09);K.round(coal,2.10,1.86,.72,.02,0,1.98,.62);K.round(paint,2.48,1.90,1.82,.03,0,2.07,-.68);
-  K.round(paint,2.48,.90,3.52,.03,0,1.62,-3.36);
-  [[2.20,2.09],[1.82,-.68]].forEach(function(r){K.box(C.alu,2.36,.02,r[0]-.06,0,3.032,r[1]);[-1,1].forEach(function(s){K.round(C.alu,.07,.09,r[0],.02,s*1.215,3.05,r[1]);K.box(red,.006,.018,r[0],s*1.252,3.05,r[1]);});});
-  K.box(C.alu,2.38,.02,3.46,0,2.078,-3.36);[-1,1].forEach(function(s){K.round(C.alu,.07,.12,3.52,.02,s*1.215,2.09,-3.36);K.box(red,.006,.020,3.52,s*1.252,2.10,-3.36);});
-  for(i=0;i<7;i++)for(var x of [-.86,-.43,0,.43,.86]){if(i!==3)K.round(coal,.055,.006,.18,.002,x,3.045,2.98-i*.60);}
-  for(i=0;i<5;i++)for(x of [-.95,.95])K.round(coal,.055,.006,.24,.002,x,2.092,-1.90-i*.62);
-  [[.55,2.35],[-.55,1.55],[0,-.70]].forEach(function(r){K.rod(C.alu,.25,.06,'y',r[0],3.07,r[1],28);K.rod(C.chrome,.03,.04,'y',r[0],3.11,r[1],12);});
-  K.round(pale,.34,.22,.78,.04,.82,3.15,-.70);
-  // 조명탑(접힘)
-  K.rod(C.alu,.045,1.15,'z',-.92,3.13,2.2);K.round(C.black,.10,.13,.34,.02,-.92,3.17,1.58);[1.50,1.66].forEach(function(z){K.round(C.lens,.03,.09,.12,.01,-.98,3.17,z);});
-  // 측면 셔터, 표식
-  [-1,1].forEach(function(s){
-    var a=s*Math.PI/2;
-    [[2.06,1.78],[-.66,1.46]].forEach(function(r,n){
-      K.round(C.seam,.02,1.40,r[1]+.10,.01,s*1.238,1.98,r[0]);K.add(C.alu,rollShutter(r[1],1.32),s*1.252,1.98,r[0],0,a);
-      [-1,1].forEach(function(e){K.round(C.alu,.03,1.40,.035,.006,s*1.25,1.98,r[0]+e*(r[1]/2+.02));});
-      K.round(C.alu,.03,.05,r[1]+.08,.006,s*1.252,2.67,r[0]);K.rod(C.chrome,.012,r[1]*.6,'z',s*1.285,1.38,r[0]);
-      [-.36,.36].forEach(function(e){K.round(C.black,.03,.05,.09,.01,s*1.262,1.355,r[0]+e*r[1]);});
+  // 실내: 뒷벽, 좌석 셋, 계기판, 운전대, 화면
+  face(dark,[[-1.43,1.70],[1.43,1.70],[1.225,2.95],[-1.225,2.95]],3.07,.05);K.box(C.black,2.76,.05,2.1,0,1.52,4.2);K.box(dark,2.44,.02,1.45,0,2.945,3.77);K.round(dark,2.50,.30,.55,.08,0,1.70,5.02,.12);K.round(coal2(),.62,.34,.40,.06,0,1.80,4.80);
+  function coal2(){return coat('454c52',.6,.1);}
+  [[-.72,3.62],[.72,3.62],[0,4.02]].forEach(function(r){var seat=coat('3a4047',.8,.02);
+    K.round(seat,.50,.16,.50,.05,r[0],1.74,r[1]+.12);K.round(seat,.48,.68,.14,.05,r[0],2.10,r[1]-.16,-.12);K.round(seat,.26,.17,.10,.04,r[0],2.53,r[1]-.22);K.box(coat('e8590c',.3,.2),.05,.50,.012,r[0]+.12,2.16,r[1]-.075,-.12);});
+  K.add(C.black,new THREE.TorusGeometry(.21,.020,10,32),0,2.0,4.66,-1.0);K.rod(C.black,.03,.30,'y',0,1.88,4.74);
+  K.round(C.black,.30,.20,.03,.01,.52,2.02,4.86,-.25);K.round(C.black,.24,.17,.03,.01,-.50,2.0,4.88,-.25);
+  /* ---- 앞면: 사진의 붉은 범퍼, 둥근 전조등, 2호 표지, 빗금 모서리 ---- */
+  // 앞면 껍질의 z를 높이와 x로 구한다
+  function nose(x,y){
+    var r=[[.60,1.26,5.12,.30],[.80,1.42,5.52,.34],[1.02,1.485,5.74,.38],[1.30,1.495,5.86,.40],[1.38,1.475,5.83,.40],[1.52,1.465,5.77,.42],[1.72,1.45,5.66,.42],[2.10,1.405,5.44,.42],[2.55,1.335,5.17,.40],[2.96,1.245,4.90,.36]],a=0;
+    while(a<r.length-2&&y>r[a+1][0])a++;
+    var t=(y-r[a][0])/(r[a+1][0]-r[a][0]),v=[1,2,3].map(function(c){return r[a][c]+(r[a+1][c]-r[a][c])*t;});
+    return v[1]-v[2]*Math.pow(Math.min(1,Math.abs(x)/v[0]),3.4);
+  }
+  // 앞면 곡면을 따라 붙는 판. 윤곽은 왼쪽 위부터 [x,y] 네 점.
+  function skin(mat,q,lift,both,uvs){
+    (both?[1,-1]:[1]).forEach(function(s){
+      var pos=[],uv=[],idx=[],N=12,R=6;
+      for(var a=0;a<=R;a++)for(var b=0;b<=N;b++){
+        var u=b/N,v=a/R,x=(q[0][0]*(1-u)+q[1][0]*u)*(1-v)+(q[3][0]*(1-u)+q[2][0]*u)*v,y=(q[0][1]*(1-u)+q[1][1]*u)*(1-v)+(q[3][1]*(1-u)+q[2][1]*u)*v;
+        pos.push(s*x,y,nose(x,y)+lift);uv.push(s>0?u:1-u,1-v);
+        if(a&&b){var c=a*(N+1)+b,d=c-N-1;if(s>0)idx.push(d-1,c-1,c,d-1,c,d);else idx.push(d-1,c,c-1,d-1,d,c);}
+      }
+      var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+      if(uvs){var o=mesh(g,mat,0,0,0,crusher);o.castShadow=false;o.userData.keepSeparate=true;}else K.add(mat,g,0,0,0);
     });
-    decal(crusher,number,1.18,.69,s*1.272,2.02,2.06,a);
-    decal(crusher,station,1.30,.22,s*1.247,2.85,2.06,a);
-    decal(crusher,bandL,1.80,.15,s*1.247,2.86,-.68,a);
-    decal(crusher,bandL,3.30,.15,s*1.247,1.30,-3.36,a);
-    // 뒤 갑판 아래 상자와 송수구
-    K.box(C.seam,.008,.62,.009,s*1.243,1.62,-3.0);K.round(C.chrome,.03,.09,.13,.01,s*1.25,1.72,-3.16);
-    K.round(pale,.02,.34,.40,.01,s*1.245,.90,-3.62);K.rod(C.chrome,.075,.10,'x',s*1.27,.88,-3.62,22);K.rod(C.black,.055,.115,'x',s*1.275,.88,-3.62,18);
+  }
+  skin(paint,[[-.74,1.285],[.74,1.285],[.74,1.035],[-.74,1.035]],.030);
+  [1.23,1.165,1.10].forEach(function(y){K.round(paint,1.06,.030,.026,.010,.18,y,nose(0,y)+.034);});
+  [-.36,0,.36].forEach(function(x){K.box(C.seam,.007,.24,.006,x,1.16,nose(0,1.16)+.032,-.42);});
+  skin(paint,[[.74,1.285],[1.02,1.225],[1.00,.90],[.74,1.035]],.026,true);
+  skin(paint,[[.70,1.04],[1.00,.92],[.92,.63],[.66,.63]],.026,true);
+  skin(dark,[[-.68,1.02],[.68,1.02],[.60,.66],[-.60,.66]],.022);
+  var two=plate(256,190,'#c5121f','2',168,'#fff');two.transparent=false;two.depthWrite=true;two.side=THREE.DoubleSide;decal(crusher,two,.40,.27,0,.865,nose(0,1.0)+.012,0,.30);K.round(paint,.46,.33,.05,.02,0,.865,nose(0,1.0)-.022,-.30+.60);
+  var haz=hazard(300,190,96,'#c5121f','#eeff26');skin(haz,[[1.10,1.20],[1.47,1.26],[1.45,.95],[1.10,.87]],.024,true,true);
+  [-1,1].forEach(function(s){
+    // 전조등, 안개등, 비스듬한 LED 줄, 작업등
+    roundLamp(K,C,s*.82,.915,nose(.82,.915)+.005,.092);
+    [[.98,.735],[1.12,.755]].forEach(function(r){roundLamp(K,C,s*r[0],r[1],nose(r[0],r[1])-.004,.045);});roundLamp(K,C,s*1.03,1.045,nose(1.03,1.045)-.008,.040);
+    for(i=0;i<9;i++){var x=.80+i*.062;K.round(C.lens,.050,.020,.02,.006,s*x,1.345-.0042*i*(1),nose(x,1.34)+.012);}
+    K.round(C.black,.62,.055,.02,.01,s*1.03,1.338,nose(1.03,1.338)+.002,0,s*.42);
+    K.round(C.black,.17,.12,.06,.02,s*.36,.885,nose(.36,.885)+.025);K.round(C.lens,.12,.075,.02,.01,s*.36,.885,nose(.36,.885)+.058);K.round(C.amber,.10,.018,.02,.005,s*.36,.975,nose(.36,.975)+.034);
+    K.rod(C.alu,.028,.13,'y',s*.62,.55,5.05,12);
+  });
+  // 검은 앞판의 글자, 번호판, 와이퍼
+  skin(plate(560,96,null,'영광소방서',74,'#f4f6f6'),[[-1.34,1.50],[-.96,1.50],[-.96,1.435],[-1.34,1.435]],.010,false,true);
+  skin(plate(560,80,null,'ROSENBAUER',58,'#cfd4d6'),[[.42,1.59],[.92,1.59],[.92,1.52],[.42,1.52]],.010,false,true);
+  var no=plate(330,76,'#f4f3ea','영광 119',58,'#1b1e22');no.transparent=false;no.depthWrite=true;skin(no,[[-.24,1.605],[.24,1.605],[.24,1.495],[-.24,1.495]],.014,false,true);
+  [[-1.18,-.52],[.36,-.34],[1.10,.42]].forEach(function(r){
+    var z=function(x,y){return nose(Math.abs(x),y)+.030;};K.rod(C.black,.030,.05,'z',r[0],1.655,z(r[0],1.655),14);
+    K.tube(C.black,.013,[[r[0],1.66,z(r[0],1.66)],[(r[0]+r[1])/2,1.74,z((r[0]+r[1])/2,1.74)],[r[1],1.80,z(r[1],1.80)]]);
+    K.tube(C.black,.009,[[r[1]-.34*Math.sign(r[0]-r[1])*-1,1.775,z(r[1],1.775)],[r[1],1.805,z(r[1],1.805)],[r[1]+.34*Math.sign(r[0]-r[1])*-1,1.835,z(r[1],1.835)]]);
+  });
+  // 범퍼 방수포: 회색 받침, 검은 목, 붉은 덮개
+  var bz=nose(0,1.3)-.05;
+  K.round(paint,.28,.26,.20,.03,-.62,1.16,bz-.05);K.round(grey,.38,.11,.26,.03,-.62,1.345,bz);K.rod(C.black,.055,.16,'y',-.64,1.44,bz+.02,18);
+  K.round(paint,.50,.16,.17,.03,-.62,1.575,bz+.07,0,.10,-.10);K.round(C.seam,.012,.12,.13,.01,-.366,1.55,bz+.045,0,.10,-.10);K.rod(C.black,.056,.09,'x',-.345,1.548,bz+.045,18);
+  // 지붕 앞: 붉은 경광 띠, 흰 작업등
+  [-1,1].forEach(function(s){
+    K.round(s<0?truckBeaconMat:truckBlueMat,.56,.085,.14,.03,s*.62,3.165,4.62,0,s*.06);K.round(C.black,.60,.03,.18,.01,s*.62,3.125,4.62,0,s*.06);
+    K.rod(C.alu,.014,.18,'y',s*1.02,3.22,4.36,8);K.round(white,.19,.13,.10,.02,s*1.02,3.34,4.38);K.round(C.lens,.155,.095,.02,.01,s*1.02,3.34,4.435);
+    K.tube(C.alu,.013,[[s*1.10,3.13,4.42],[s*1.13,3.23,4.30],[s*1.13,3.24,3.40],[s*1.10,3.15,3.20]]);
+  });
+  /* ---- 옆면 세부 ---- */
+  var mark=marking(700,270,function(c){writing(c,'119',185,140,205,'#fff',true);writing(c,'영광소방서',566,192,50,'#fff');}),name=plate(420,70,null,'PANTHER 6x6',48,'#e7eaea');
+  [-1,1].forEach(function(s){
+    var X=s*1.504,a=s*Math.PI/2;
+    // 문·수납함 이음선
+    [[2.05,1.55,1.78],[1.18,1.55,1.78],[-2.62,2.18,1.0],[-4.30,2.18,1.0]].forEach(function(r){K.box(C.seam,.010,r[2],.010,X,r[1],r[0]);});
+    K.box(C.seam,.010,.010,.88,X,2.44,1.615);K.box(C.seam,.010,.010,1.42,X,1.16,.42);
+    [[2.90,.95],[-.10,.95]].forEach(function(r){K.box(C.seam,.010,.70,.010,X,r[1],r[0]);});
+    [[1.30,1.50],[.42,1.30],[-4.42,2.0],[-2.74,2.0]].forEach(function(r){K.round(C.black,.025,.05,.15,.01,s*1.512,r[1],r[0]);});
+    // 세로 통풍구
+    [[2.72,2.42,.74],[-2.38,2.42,.60]].forEach(function(r){K.round(C.black,.03,r[2],.17,.01,s*1.497,r[1],r[0]);for(var j=0;j<6;j++)K.round(grey,.03,.022,.13,.006,s*1.512,r[1]-r[2]/2+.07+j*(r[2]-.14)/5,r[0],0,0,s*.5);});
+    // 반사띠, 어깨 작업등, 차폭등
+    K.box(lime,.006,.055,8.0,s*1.5085,1.800,-1.68);
+    [2.2,.75,-.95,-2.9,-4.9].forEach(function(z){K.round(C.black,.05,.09,.24,.015,s*1.43,2.90,z,0,0,s*.40);K.round(C.lens,.03,.06,.19,.01,s*1.462,2.915,z,0,0,s*.40);});
+    [2.6,.2,-4.6].forEach(function(z){K.round(C.amber,.02,.04,.11,.008,s*1.515,.70+(z<-4?.42:0),z);});
+    decal(crusher,mark,2.10,.81,s*1.5125,2.30,-.75,a);decal(crusher,name,.62,.10,s*1.5135,1.63,2.32,a);
+    // 아래 발판과 수납함 난간
+    K.round(C.alu,.10,.05,3.0,.01,s*1.44,.54,1.30);for(var j=0;j<4;j++)K.rod(C.black,.022,.08,'y',s*1.44,.49,.1+j*.8,10);
+    // 뒤쪽 아래 상자와 송수구
+    K.round(C.alu,.02,.30,.62,.01,s*1.507,1.30,-4.62);[-.16,.16].forEach(function(e){K.rod(C.chrome,.070,.10,'x',s*1.55,1.30,-4.62+e,20);K.rod(C.black,.050,.115,'x',s*1.55,1.30,-4.62+e,16);});
     // 바퀴
-    [[3.86,true],[-1.30,false],[-2.62,false]].forEach(function(w){
-      var z=w[0],f=w[1],h=.50;
-      if(!f)K.rod(C.rubber,.495,.29,'x',s*.70,h,z,40);
-      K.rod(C.rubber,.50,.31,'x',s*1.045,h,z,48);K.rod(C.seam,.335,.02,'x',s*1.196,h,z,36);
-      K.add(C.alu,new THREE.TorusGeometry(.305,.028,10,40),s*1.198,h,z,0,Math.PI/2);
-      K.rod(f?C.alu:steel,.275,.02,'x',s*(f?1.20:1.13),h,z,36);K.rod(f?C.chrome:C.alu,.135,f?.09:.16,'x',s*(f?1.225:1.19),h,z,28);K.rod(C.black,.075,.05,'x',s*1.27,h,z,20);
-      for(var j=0;j<10;j++){var t=j*Math.PI/5;K.rod(C.chrome,.018,.045,'x',s*(f?1.215:1.145),h+.20*Math.cos(t),z+.20*Math.sin(t),8);
-        K.rod(C.seam,.030,.012,'x',s*(f?1.212:1.142),h+.245*Math.cos(t+.31),z+.245*Math.sin(t+.31),10);}
-      if(!f){var arch=[];for(j=0;j<=14;j++){t=j*Math.PI/14;arch.push([s*1.20,.50+.575*Math.pow(Math.sin(t),.6),z+.60*Math.cos(t)]);}K.tube(C.black,.035,arch);}
-      K.round(C.rubber,.34,.40,.03,.01,s*1.03,.40,z-.62);
+    [3.75,-1.15,-2.95].forEach(function(z){
+      var h=.672;K.rod(C.rubber,.672,.44,'x',s*1.235,h,z,52);K.rod(C.seam,.42,.02,'x',s*1.452,h,z,40);
+      K.add(dark,new THREE.TorusGeometry(.375,.034,10,44),s*1.448,h,z,0,Math.PI/2);K.rod(dark,.35,.02,'x',s*1.40,h,z,40);
+      K.rod(grey,.215,.10,'x',s*1.42,h,z,30);K.rod(C.black,.125,.06,'x',s*1.475,h,z,24);K.rod(C.chrome,.03,.02,'x',s*1.508,h,z,10);
+      for(var j=0;j<14;j++){var t=j*Math.PI/7;K.rod(C.chrome,.015,.04,'x',s*1.425,h+.285*Math.cos(t),z+.285*Math.sin(t),7);}
+      K.round(C.rubber,.46,.42,.03,.01,s*1.25,.58,z-(z>0?.84:z<-2?.86:.0)-(z>-2&&z<0?-.80:0));
     });
   });
-  K.rod(C.black,.08,2.0,'x',0,.50,3.86);[-1.30,-2.62].forEach(function(z){K.rod(C.black,.09,2.0,'x',0,.50,z);var d=new THREE.SphereGeometry(.22,20,14);K.add(C.black,d,0,.50,z);});
-  K.rod(C.black,.05,4.6,'z',0,.56,1.2);K.rod(C.rubber,.15,.9,'x',.1,.46,.95,24);
-  // 뒤: 조작반, 후미등, 사다리, 빗금띠
-  decal(crusher,rearBand,2.40,.40,0,1.02,-5.135,Math.PI);
-  K.round(pale,.78,.52,.02,.01,.62,1.70,-5.125);K.round(C.black,.34,.22,.02,.01,.62,1.76,-5.14);K.round(coal,.60,.07,.02,.01,.62,1.52,-5.14);
-  for(i=0;i<6;i++)K.rod(i===5?C.red:C.chrome,.017,.03,'z',.38+i*.095,1.525,-5.155,10);
+  K.rod(C.black,.09,2.2,'x',0,.672,3.75);[-1.15,-2.95].forEach(function(z){K.rod(C.black,.10,2.2,'x',0,.672,z);});
+  [3.75,-1.15,-2.95].forEach(function(z){K.add(C.black,new THREE.SphereGeometry(.24,20,14),0,.672,z);});
+  /* ---- 뒷면: 통풍 살, 사다리, 등화, 흙받이 ---- */
+  face(dark,[[-1.38,1.86],[-1.10,1.55],[1.10,1.55],[1.38,1.86],[1.38,2.62],[1.20,2.96],[-1.20,2.96],[-1.38,2.62]],-5.765,.03);
+  for(i=0;i<13;i++)K.round(grey,i<3?2.0+.2*i:2.62,.040,.06,.010,0,1.66+i*.088,-5.775,-.55);
+  K.round(paint,.50,1.30,.05,.02,0,2.26,-5.785);decal(crusher,number(),.44,.26,0,2.52,-5.813,Math.PI);
+  function number(){return marking(512,300,function(c){writing(c,'119',256,158,215,'#fff',true);});}
+  var tail=hazard(640,110,100,'#c5121f','#eeff26');decal(crusher,tail,2.60,.22,0,1.32,-5.815,Math.PI);K.round(dark,2.90,.50,.36,.05,0,1.26,-5.62);
   [-1,1].forEach(function(s){
-    K.round(C.black,.30,.13,.05,.02,s*.98,.72,-5.14);[C.red,C.amber,C.lens].forEach(function(m,n){K.round(m,.075,.09,.05,.01,s*(1.08-.10*n),.72,-5.16);});
-    K.tube(C.chrome,.022,[[-.62+s*.19,.95,-5.16],[-.62+s*.19,1.02,-5.24],[-.62+s*.19,2.72,-5.24],[-.62+s*.19,2.86,-5.12],[-.62+s*.19,2.84,-4.86],[-.62+s*.19,2.10,-4.80]]);
+    K.round(C.black,.12,.62,.05,.02,s*1.42,2.36,-5.76);[C.red,C.red,C.amber,C.lens].forEach(function(m,n){K.round(m,.085,.12,.05,.012,s*1.42,2.58-.145*n,-5.775);});
+    K.round(C.black,.34,.13,.05,.02,s*1.18,1.13,-5.80);[C.red,C.amber,C.lens].forEach(function(m,n){K.round(m,.085,.085,.04,.01,s*(1.29-.11*n),1.13,-5.82);});
+    K.tube(C.black,.024,[[.76+s*.20,1.10,-5.80],[.76+s*.20,1.16,-5.87],[.76+s*.20,3.42,-5.87],[.76+s*.20,3.52,-5.82],[.76+s*.20,3.50,-5.55],[.76+s*.20,2.96,-5.45]]);
+    K.round(C.black,.10,.12,.18,.02,s*.42,.92,-5.62);
   });
-  for(i=0;i<5;i++)K.round(C.alu,.38,.032,.05,.008,-.62,1.06+i*.255,-5.24);
-  K.round(C.black,2.34,.20,.10,.02,0,.72,-5.08);K.round(C.alu,2.2,.10,.08,.02,0,.46,-5.08);[-.7,.7].forEach(function(x){K.round(C.black,.09,.44,.05,.01,x,.60,-5.05);K.box(C.black,.08,.10,.5,x,.74,-4.84);});
+  for(i=0;i<8;i++)K.rod(C.alu,.017,.40,'x',.76,1.24+i*.29,-5.87,10);
+  // 지붕: 뚜껑, 난간, 송풍구, 안테나
+  [[.62,.5],[-.62,-.6],[.62,-2.1]].forEach(function(r){K.rod(grey,.22,.05,'y',r[0],2.985,r[1],28);K.rod(C.chrome,.028,.05,'y',r[0],3.01,r[1],10);});
+  K.round(grey,1.9,.16,1.25,.03,0,3.02,-4.86);for(i=0;i<7;i++)K.round(C.black,1.70,.02,.09,.005,0,3.105,-5.32+i*.155);
+  [-1,1].forEach(function(s){K.tube(C.alu,.015,[[s*1.18,3.18,1.7],[s*1.20,3.33,1.6],[s*1.20,3.34,-4.4],[s*1.18,3.19,-4.5]]);for(var j=0;j<5;j++)K.rod(C.alu,.011,.15,'y',s*1.195,3.26,1.2-j*1.3,8);});
+  K.rod(C.alu,.028,.62,'y',-.92,3.30,-3.9,12);K.round(C.black,.13,.15,.16,.03,-.92,3.64,-3.9);K.rod(C.black,.007,.75,'y',.98,3.50,3.35,6);
   K.done(true);
-  var wheels=[];[-1,1].forEach(function(s){[3.86,-1.30,-2.62].forEach(function(z){wheels.push({x:s*1.045,y:.50,z:z,r:.50,width:.31});});});tyreTread(crusher,wheels,36);
+  var wheels=[];[-1,1].forEach(function(s){[3.75,-1.15,-2.95].forEach(function(z){wheels.push({x:s*1.235,y:.672,z:z,r:.672,width:.44});});});tyreTread(crusher,wheels,30);
 
-  // 스태빌라이저 네 개: 옆으로 밀려 나온 뒤 다리가 내려와 바닥을 누른다
-  [[.62,1.62,1],[-4.72,1.46,1]].forEach(function(r){[-1,1].forEach(function(s){
-    var arm=new THREE.Group(),leg=new THREE.Group();arm.position.set(0,0,r[0]);crusher.add(arm);arm.add(leg);
-    var k=carKit(arm,'스태빌라이저'),y=r[1];
-    k.round(steel,1.62,.22,.20,.015,s*.30,y+.02,0);k.round(orange,.24,1.50,.30,.02,s*1.10,y-.02,0);k.round(C.black,.26,.05,.32,.01,s*1.10,y+.75,0);
-    k.round(C.red,.02,.09,.09,.008,s*1.226,y+.48,0);k.done(true);
-    decal(arm,post,.22,1.16,s*1.224,y-.12,0,s*Math.PI/2);
-    decal(arm,ground,.16,.20,s*1.228,y+.62,0,s*Math.PI/2);
-    [1,-1].forEach(function(e){decal(arm,beam,.92,.13,s*.52,y+.03,e*.104,e>0?0:Math.PI);decal(arm,warn,.30,.10,s*.80,y+.03,e*.107,e>0?0:Math.PI);});
-    var l=carKit(leg,'스태빌라이저 다리');l.round(steel,.15,1.36,.17,.01,s*1.10,y-.06,0);l.rod(C.chrome,.055,.14,'y',s*1.10,y-.79,0,16);l.rod(coal,.19,.05,'y',s*1.10,y-.87,0,28);l.done(true);
-    crush.legs.push({arm:arm,leg:leg,s:s,drop:y-.895});
-  });});
-
-  // 선회대와 기둥
-  var turn=crush.turn=new THREE.Group();turn.position.set(0,2.09,-2.9);crusher.add(turn);
+  /* ---- 붐: 선회대 → 뒤로 눕는 아랫붐(트러스) → 앞으로 뻗는 윗붐 → 늘어나는 속붐 → 파괴노즐과 방수포 ---- */
+  var turn=crush.turn=new THREE.Group();turn.position.copy(crush.base);crusher.add(turn);
   var t=carKit(turn,'선회대');
-  t.rod(coal,.64,.10,'y',0,.05,0,48);t.rod(steel,.58,.16,'y',0,.17,0,48);for(i=0;i<20;i++){var q=i*Math.PI/10;t.rod(C.chrome,.018,.04,'y',.60*Math.cos(q),.115,.60*Math.sin(q),6);}
-  t.round(steel,.78,.46,.92,.03,0,.46,-.08);
-  [-1,1].forEach(function(s){t.round(steel,.09,1.10,.62,.03,s*.33,1.02,-.36,-.34);t.round(pale,.02,.40,.36,.01,s*.40,.52,-.05);t.rod(C.black,.10,.05,'x',s*.385,1.40,-.55,24);});
-  t.round(C.black,.24,.34,.36,.03,.50,.52,.12);t.round(C.alu,.26,.20,.30,.02,-.52,.42,.10);t.tube(hose,.045,[[-.42,.30,.35],[-.52,.80,.05],[-.40,1.30,-.42],[-.30,1.52,-.30]]);t.done(true);
-  // 붐: 단마다 겹쳐 있다가 밀려 나온다. 회전축이 원점이고 +z로 뻗는다.
-  var boom=crush.boom=new THREE.Group();boom.position.set(0,1.42,-.55);turn.add(boom);crush.sect=[];
-  [[.46,.58,5.7,0],[.35,.45,5.4,.24],[.25,.34,5.1,.46]].forEach(function(r,n){
-    var g=new THREE.Group();boom.add(g);crush.sect.push(g);
-    var k=carKit(g,'붐 '+(n+1)+'단'),L=r[2],z=L/2+r[3]-(n?0:.12);
-    k.round(n?pale:steel,r[0],r[1],L,.03,0,0,z);
-    k.round(coal,r[0]+.03,r[1]+.03,.12,.015,0,0,z+L/2-.06);
-    [-1,1].forEach(function(s){k.box(lime,.004,.055,L-.5,s*(r[0]/2+.003),r[1]/2-.07,z);});
-    // 옆으로 지나는 송수관
-    k.rod(C.alu,.055-.007*n,L-.3,'z',-(r[0]/2+.075),-.05+.05*n,z);
-    for(var j=0;j<4;j++)k.round(C.black,.11,.13,.05,.01,-(r[0]/2+.05),-.05+.05*n,z-L/2+.5+j*(L-1)/3);
-    if(!n){k.rod(C.black,.13,.56,'x',0,0,0,24);k.round(coal,.30,.10,.9,.02,0,r[1]/2+.05,1.0);}
-    k.done(true);
+  t.rod(dark,.50,.10,'y',0,-.15,0,40);for(i=0;i<16;i++){var q=i*Math.PI/8;t.rod(C.chrome,.014,.03,'y',.45*Math.cos(q),-.09,.45*Math.sin(q),6);}
+  [-1,1].forEach(function(s){t.round(boomC,.07,.44,.62,.02,s*.40,.02,-.06);t.rod(C.chrome,.075,.05,'x',s*.44,0,0,22);});
+  t.round(dark,.26,.22,.34,.03,.62,-.05,.10);t.tube(hose,.036,[[-.52,-.14,.22],[-.60,.10,.10],[-.50,.18,-.30],[-.42,.05,-.70]]);t.done(true);
+  var low=crush.low=new THREE.Group();turn.add(low);
+  var a=carKit(low,'아랫붐'),L=crush.L1;
+  a.rod(boomC,.10,.72,'x',0,0,0,24);a.rod(boomC,.10,.74,'x',0,-crush.off,L,24);
+  [-1,1].forEach(function(s){
+    [.13,-.13].forEach(function(y){a.round(boomC,.075,.075,L,.012,s*.30,y,L/2);});
+    for(var j=0;j<11;j++){var z=.28+j*.51,up=j%2?1:-1,rod=new THREE.CylinderGeometry(.019,.019,.565,8);a.add(boomC,rod,s*.30,0,z+.25,Math.PI/2+up*.45);a.round(boomC,.05,.20,.04,.008,s*.30,0,z);}
+    a.round(boomC,.085,crush.off+.32,.34,.03,s*.32,-crush.off/2,L-.03);
+    a.rod(hose,.032,L-.3,'z',s*.215,.10,L/2,10);
   });
-  var side=marking(1024,120,function(c){writing(c,'영광소방서',250,64,74,'#1f4fae');writing(c,'119',560,62,88,'#d3131f',true);writing(c,'21 M',820,64,74,'#1f4fae');});
-  [-1,1].forEach(function(s){decal(crush.sect[0],side,2.9,.33,s*.2335,-.04,2.35,s*Math.PI/2);});
-  // 기복 실린더
-  crush.lift=new THREE.Group();crush.lift.position.set(0,.36,.40);turn.add(crush.lift);crush.rod=new THREE.Group();crush.lift.add(crush.rod);
-  var c1=carKit(crush.lift,'기복 실린더');c1.rod(coal,.10,1.0,'z',0,0,.50,24);c1.rod(C.black,.12,.08,'z',0,0,1.0,24);c1.done(true);
-  var c2=carKit(crush.rod,'기복 실린더 봉');c2.rod(C.chrome,.055,1.3,'z',0,0,-.65,20);c2.rod(steel,.10,.2,'x',0,0,0,20);c2.done(true);
-  // 굴절 붐과 파괴노즐
-  var jib=crush.jib=new THREE.Group();crush.sect[2].add(jib);jib.position.set(0,0,5.62);
-  var a=carKit(jib,'굴절 붐');
-  a.rod(coal,.17,.42,'x',0,0,0,28);a.round(steel,.24,.28,1.25,.04,0,.02,.62);a.round(steel,.17,.19,.85,.03,0,.0,1.45);
-  var hump=new THREE.SphereGeometry(.19,22,14);hump.scale(.62,.75,2.0);a.add(pale,hump,0,.17,.62);
-  a.rod(coal,.05,.72,'z',0,-.20,.46,18);a.rod(C.chrome,.028,.52,'z',0,-.18,1.02,14);
-  a.tube(hose,.062,[[-.17,-.02,-.62],[-.19,.30,-.50],[-.17,.62,-.05],[-.10,.55,.42],[-.05,.24,.66]]);
-  for(i=0;i<3;i++)a.tube(i%2?C.red:hose,.014,[[.13,.02+.03*i,-.40],[.19,.26+.03*i,-.10],[.16,.24,.32],[.10,.14,.70]]);
-  a.rod(coal,.12,.32,'x',0,0,1.90,24);
-  // 위쪽 소형 방수포
-  a.rod(coal,.045,.20,'y',.02,.20,1.72,14);a.rod(C.black,.038,.36,'z',.02,.32,1.86,14);a.rod(C.chrome,.05,.05,'z',.02,.32,2.04,14);a.round(C.black,.09,.07,.12,.02,-.09,.17,1.62);
-  a.done(true);
-  var wrist=crush.wrist=new THREE.Group();wrist.position.set(0,0,1.90);jib.add(wrist);
-  var n=carKit(wrist,'파괴노즐');
-  n.rod(steel,.10,.22,'z',0,0,.12,20);n.rod(orange,.078,.88,'z',0,0,.62,24);n.add(orange,new THREE.CylinderGeometry(.155,.078,.16,24),0,0,1.10,Math.PI/2);
-  n.rod(steel,.165,.15,'z',0,0,1.24,28);for(i=0;i<16;i++){q=i*Math.PI/8;n.add(C.seam,new THREE.SphereGeometry(.020,8,6),.163*Math.cos(q),.163*Math.sin(q),1.21+(i%2)*.06);}
-  for(i=0;i<5;i++){q=i*Math.PI*2/5;var tooth=new THREE.ConeGeometry(.055,.24,4);n.add(C.chrome,tooth,.105*Math.cos(q),.105*Math.sin(q),1.42,Math.PI/2,0,0);}
-  n.done(true);
-  crush.socket.position.z=1.5;wrist.add(crush.socket);
+  a.rod(C.alu,.055,L-.4,'z',0,.06,L/2,16);for(i=0;i<5;i++)a.round(boomC,.62,.05,.07,.01,0,.15,.6+i*1.15);a.done(true);
+  crush.lift=new THREE.Group();crush.lift.position.set(0,-.04,-.62);turn.add(crush.lift);crush.rod=new THREE.Group();crush.lift.add(crush.rod);
+  var c1=carKit(crush.lift,'기복 실린더');c1.rod(dark,.075,.58,'z',0,0,.29,20);c1.done(true);
+  var c2=carKit(crush.rod,'기복 실린더 봉');c2.rod(C.chrome,.042,1.25,'z',0,0,-.62,16);c2.rod(steel,.075,.16,'x',0,0,0,16);c2.done(true);
+  var up=crush.up=new THREE.Group();up.position.set(0,-crush.off,L);low.add(up);
+  var b=carKit(up,'윗붐'),U=6.55;
+  b.round(boomC,.36,.34,U,.03,0,0,U/2-.10);b.rod(C.chrome,.075,.80,'x',0,0,0,22);b.round(dark,.40,.38,.14,.02,0,0,U-.14);
+  [-1,1].forEach(function(s){b.box(steel,.006,.022,U-.6,s*.183,-.145,U/2);b.rod(hose,.026,U-.5,'z',s*.13,.196,U/2,10);for(var j=0;j<6;j++)b.round(C.black,.07,.05,.05,.01,s*.13,.19,.5+j*1.1);});
+  b.tube(hose,.050,[[-.30,-.10,-.55],[-.36,.24,-.35],[-.30,.34,.10],[-.22,.22,.55]]);b.round(dark,.24,.10,1.3,.02,0,.21,1.2);b.done(true);
+  var brand=marking(1024,110,function(c){writing(c,'영광소방서',210,58,66,'#fff');writing(c,'119',480,56,82,'#fff',true);writing(c,'STINGER',800,58,60,'#c9d0d4');});
+  [-1,1].forEach(function(s){decal(up,brand,2.5,.26,s*.187,.03,3.2,s*Math.PI/2);});
+  var tele=crush.tele=new THREE.Group();up.add(tele);
+  var d=carKit(tele,'속붐');d.round(steel,.27,.25,6.2,.02,0,0,U-3.2);d.rod(C.alu,.035,3.4,'z',.10,-.165,U-1.6,12);
+  // 붐 머리: 빗금 덮개, 조명, 호스 고리
+  var hz=U+.05;d.round(dark,.46,.42,1.02,.05,0,.02,hz+.42);d.round(boomC,.34,.30,.40,.04,.04,.02,hz+1.02);
+  d.tube(hose,.050,[[-.10,.18,hz+.05],[-.14,.52,hz+.12],[-.12,.60,hz+.50],[-.08,.36,hz+.86]]);
+  d.round(white,.15,.11,.08,.02,-.24,.30,hz+.92);d.round(C.lens,.12,.08,.02,.008,-.24,.30,hz+.966);
+  for(i=0;i<3;i++)d.tube(i%2?C.red:hose,.012,[[.16,.02+.04*i,hz+.70],[.25,.16+.03*i,hz+.95],[.18,.20,hz+1.15]]);
+  // 파괴노즐: 짧은 통, 흰 보호 고리, 안쪽의 뾰족한 관
+  var px=-.27,py=-.02,pz=hz+1.0;
+  d.rod(dark,.085,.62,'z',px,py,pz-.05,22);d.rod(steel,.055,.40,'z',px,py,pz+.40,18);
+  for(i=0;i<4;i++){q=i*Math.PI/2+.4;d.rod(white,.010,.34,'z',px+.088*Math.cos(q),py+.088*Math.sin(q),pz+.42,8);}
+  d.add(white,new THREE.TorusGeometry(.095,.022,12,30),px,py,pz+.60);d.add(white,new THREE.TorusGeometry(.092,.014,10,30),px,py,pz+.26);
+  d.add(C.chrome,new THREE.CylinderGeometry(.002,.042,.20,14),px,py,pz+.56,Math.PI/2);for(i=0;i<8;i++){q=i*Math.PI/4;d.add(C.seam,new THREE.SphereGeometry(.009,6,5),px+.054*Math.cos(q),py+.054*Math.sin(q),pz+.46+(i%2)*.05);}
+  // 방수포 받침
+  d.rod(boomC,.13,.20,'x',.17,.06,hz+1.18,24);d.rod(boomC,.085,.26,'y',.17,.20,hz+1.18,20);d.done(true);
+  var chev=marking(700,250,function(c,w,h){c.fillStyle='#15181b';c.fillRect(0,0,w,h);c.fillStyle='#eeff26';for(var i=0;i<7;i++){var x=20+i*98;c.beginPath();c.moveTo(x,18);c.lineTo(x+44,18);c.lineTo(x+88,h/2);c.lineTo(x+44,h-18);c.lineTo(x,h-18);c.lineTo(x+44,h/2);c.fill();}});
+  chev.transparent=false;chev.depthWrite=true;
+  var chevL=marking(700,250,function(c,w,h){c.translate(w,0);c.scale(-1,1);c.drawImage(chev.map.image,0,0);});chevL.transparent=false;chevL.depthWrite=true;
+  decal(tele,chevL,.90,.32,.233,.02,hz+.42,Math.PI/2);decal(tele,chev,.90,.32,-.233,.02,hz+.42,-Math.PI/2);
+  var wrist=crush.wrist=new THREE.Group();wrist.position.set(.17,.36,hz+1.18);tele.add(wrist);
+  var n=carKit(wrist,'방수포');
+  n.rod(boomC,.105,.26,'x',0,0,0,22);n.rod(dark,.080,.34,'z',0,0,.18,22);n.add(dark,new THREE.CylinderGeometry(.118,.080,.12,26),0,0,.40,Math.PI/2);n.rod(C.black,.120,.16,'z',0,0,.53,28);n.add(C.chrome,new THREE.TorusGeometry(.098,.012,10,28),0,0,.612);
+  n.rod(C.seam,.090,.012,'z',0,0,.606,24);n.add(C.alu,new THREE.SphereGeometry(.045,14,10),0,0,.60);
+  // 카메라와 조명
+  n.round(dark,.20,.19,.22,.03,-.02,.235,.12);n.round(C.black,.15,.13,.03,.02,-.02,.24,.235);n.add(C.lens,new THREE.SphereGeometry(.038,14,10),-.05,.25,.245);n.round(steel,.05,.10,.10,.01,.12,.13,.10);n.round(dark,.09,.22,.10,.02,.17,.05,.24);
+  n.tube(hose,.012,[[.10,.22,.02],[.20,.10,-.10],[.14,-.14,-.12]]);n.done(true);
+  crush.socket.position.z=.64;wrist.add(crush.socket);
   tag(crusher,'crusher');
 })();
 crush.jet=buildJet(false);crush.jet.crush=true;
-// 물이 닿을 곳에 맞춰 선회각, 붐 각도와 길이, 노즐 각도를 계산한다. 모두 선회대를 지나는 한 수직면 안에서 푼다.
+// 아랫붐 각도는 정해 두고, 윗붐의 각도와 길이를 화점까지의 거리에 맞춘다. 마지막에 방수포가 화점을 겨눈다.
+crush.target=new THREE.Vector3();
 function aimCrusher(){
-  var F=crush.jet.u.landing.value.copy(scenario==='none'?crush.spot:fireFX.position),h=.22,base=crusher.position;
-  var rot=crusher.rotation.y,tx=base.x-2.9*Math.sin(rot),tz=base.z-2.9*Math.cos(rot),D=Math.hypot(F.x-tx,F.z-tz);
-  var world=Math.atan2(F.x-tx,F.z-tz),yaw=world-rot;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
-  var gap=4.2,oy=F.y+2.5,down=Math.atan2(F.y+4*h-oy,gap),arm=-.12;
-  var eu=D-gap-1.5*Math.cos(down)-1.9*Math.cos(arm),ey=oy-1.5*Math.sin(down)-1.9*Math.sin(arm);
-  var du=eu+.55,dy=ey-(base.y+2.09+1.42);
-  crush.aim={yaw:yaw,pitch:Math.atan2(dy,du),ext:clamp(Math.hypot(du,dy)-5.62,0,9.2),arm:arm,down:down,h:h};
+  var F=crush.jet.u.landing.value.copy(scenario==='none'?crush.spot:fireFX.position),h=scenario==='none'?.35:.45,rot=crusher.rotation.y,b=crush.base;
+  var tx=crusher.position.x+b.z*Math.sin(rot),tz=crusher.position.z+b.z*Math.cos(rot),D=Math.hypot(F.x-tx,F.z-tz);
+  var yaw=Math.atan2(F.x-tx,F.z-tz)-rot;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+  var th=1.17,u=D-(scenario==='none'?6.4:8.4)-crush.L1*Math.cos(th)-crush.off*Math.sin(th)-.8,al=-.34;
+  if(u<crush.L2*Math.cos(al))al=-Math.acos(clamp(u/crush.L2,.5,1));
+  crush.target.copy(F);crush.target.y+=4*h;
+  crush.aim={yaw:clamp(yaw,-.52,.52),low:th,up:al,ext:clamp(u/Math.cos(al)-crush.L2,0,3.4),h:h};
 }
+var crushQ=new THREE.Quaternion();
 function poseCrusher(){
-  var k=crush.k,a=crush.aim||{yaw:0,pitch:0,ext:0,arm:0,down:0};
+  var k=crush.k,a=crush.aim||{yaw:0,low:Math.PI/2,up:0,ext:0};
   var p=function(x,y){return smooth(x,y,k);};
-  crush.legs.forEach(function(l){l.arm.position.x=l.s*1.35*p(0,.17);l.leg.position.y=-l.drop*p(.13,.27);});
-  var up=.72*p(.24,.44),pitch=up+(a.pitch-up)*p(.66,.92),jib=(a.arm-a.pitch)*p(.70,.96),turned=p(.46,.64);
-  crush.turn.rotation.y=a.yaw*p(.40,.70);crush.boom.rotation.x=-pitch;
-  var e=crush.ext=a.ext*p(.68,.97);crush.sect[1].position.z=e*.5;crush.sect[2].position.z=e;
-  crush.jib.rotation.x=-jib;
-  crush.wrist.rotation.set(-(a.down-a.arm)*p(.74,1),Math.PI*(1-turned),0);crush.wrist.position.x=.30*(1-turned);
-  // 실린더가 붐 아랫면을 따라간다
-  var c=Math.cos(pitch),s=Math.sin(pitch),y=1.42+1.75*s-.30*c-.36,z=-.55+1.75*c+.30*s-.40;
-  crush.lift.rotation.x=-Math.atan2(y,z);crush.rod.position.z=Math.hypot(y,z);
+  var th=Math.PI+(a.low-Math.PI)*p(0,.52),al=.16*p(.04,.30)+(a.up-.16)*p(.42,.84);
+  crush.turn.rotation.y=a.yaw*p(.30,.62);crush.low.rotation.x=-th;crush.up.rotation.x=th-al;
+  crush.tele.position.z=crush.ext=a.ext*p(.56,.92);
+  // 기복 실린더가 아랫붐을 따라간다
+  var y=1.35*Math.sin(th)+.04,z=1.35*Math.cos(th)+.62;crush.lift.rotation.x=-Math.atan2(y,z);crush.rod.position.z=Math.hypot(y,z);
+  var w=p(.72,1);crush.wrist.quaternion.identity();
+  if(w>0&&crush.aim){crusher.updateMatrixWorld(true);crush.wrist.lookAt(crush.target);crushQ.copy(crush.wrist.quaternion);crush.wrist.quaternion.identity().slerp(crushQ,w);}
 }
-// 켜면 스태빌라이저 → 붐 → 노즐 순서로 펼치고, 다 펼친 뒤에 물이 나온다. 끄면 거꾸로 접는다.
+// 켜면 붐을 들어 펴고 돌린 뒤 노즐을 맞추고, 다 펼친 뒤에 물이 나온다. 끄면 거꾸로 접는다.
 function stepCrusher(dt,t){
   if(iso.active)return;
   var goal=crush.on?1:0;
@@ -229,7 +269,7 @@ function stepCrusher(dt,t){
   poseCrusher();
   if(crush.on&&crush.k===1){
     var u=crush.jet.u;crusher.updateMatrixWorld(true);crush.socket.getWorldPosition(u.outlet.value);
-    u.ground.value=scenario==='none'?1:0;u.lift.value=crush.aim.h;u.front.value=Math.min(2,(t-crush.jet.start)*1.3);
+    u.ground.value=scenario==='none'?1:0;u.lift.value=crush.aim.h;u.front.value=Math.min(2,(t-crush.jet.start)*1.1);
   }else crush.jet.u.front.value=0;
   crush.jet.root.visible=crush.on&&crush.k===1;
 }
