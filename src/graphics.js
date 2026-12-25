@@ -187,7 +187,7 @@ function vehicleDetails(){
     [2.567,-1.99].forEach(function(z){T.push({x:s*.987,y:.464,z:z,r:.462,width:.348});});
     [1.66,-1.64].forEach(function(z){A.push({x:s*.874,y:.364,z:z,r:.36,width:.216});});
   });
-  tyreTread(truck,T,40);tyreTread(ambulance,A,44);
+  tyreTread(truck,T,44);tyreTread(ambulance,A,44);
 }
 var gfxVertexPars='varying vec3 gP,gO;\n';
 var gfxVertex=`#include <worldpos_vertex>
@@ -200,7 +200,28 @@ var gfxVertex=`#include <worldpos_vertex>
 var gfxPars='varying vec3 gP,gO;uniform sampler2D gNoise;uniform vec4 gfxA,gfxB,gfxSoot;uniform float gfxTime,gfxEmber;\nfloat gn(vec2 p){return texture2D(gNoise,p).r;}\n';
 var gfxSurface=`
   vec3 gUp=inverseTransformDirection(normal,viewMatrix);
-  vec2 gS=gO.xy+gO.z*vec2(.49,.85);
+  #ifdef GFX_CAR
+    // 차량: 면이 바라보는 쪽으로 무늬를 편다. 그늘은 차체를 칸으로 나눈 입체 지도에서 읽는다.
+    vec3 gQ=(gInvA*vec4(gP,1.)).xyz;bool gInA=all(lessThan(abs(gQ-gMidA),gHalfA)),gIn=gInA;
+    if(!gInA){gQ=(gInvB*vec4(gP,1.)).xyz;gIn=all(lessThan(abs(gQ-gMidB),gHalfB));}
+    vec3 gF=abs(cross(dFdx(gQ),dFdy(gQ)));
+    vec2 gS=gF.x>gF.y&&gF.x>gF.z?gQ.zy:gF.y>gF.z?gQ.xz:gQ.xy;
+    float gAO=1.,gSO=1.;
+    if(gIn){
+      vec3 wn=inverseTransformDirection(nonPerturbedNormal,viewMatrix),wr=reflect(normalize(gP-cameraPosition),wn);
+      vec3 ln=normalize(mat3(gInA?gInvA:gInvB)*wn),lr=normalize(mat3(gInA?gInvA:gInvB)*wr);
+      // 고른 차량의 칸 안 자리로 옮긴다 (미터)
+      vec3 at=gInA?gQ-gMidA+gHalfA:gQ-gMidB+gHalfB+vec3(3.6,0.,0.);
+      float hid=.27*gVol(at+ln*.085,0.)+.27*gVol(at+ln*.16,1.)+.25*gVol(at+ln*.34,2.)+.21*gVol(at+ln*.70,3.);
+      gAO=1.-.94*hid;
+      gAO*=1.-.62*max(0.,-ln.y)*(1.-smoothstep(.5,1.7,gQ.y));
+      gAO*=mix(1.,.74,(1.-smoothstep(.02,.75,gQ.y))*(1.-abs(ln.y)));
+      gSO=1.-.92*max(gVol(at+ln*.10+lr*.22,1.),.9*gVol(at+ln*.12+lr*.58,2.));
+      gSO*=mix(1.,.55,(1.-smoothstep(-.35,.05,lr.y))*(1.-smoothstep(.1,1.1,gQ.y)));
+    }
+  #else
+    vec2 gS=gO.xy+gO.z*vec2(.49,.85);
+  #endif
   float gPx=length(fwidth(gP));
   float g1=gn(gS*.17),g2=gn(gS*1.13+.31);
   if(gPx<.05){
@@ -211,6 +232,11 @@ var gfxSurface=`
     float grit=smoothstep(.22,.55,roughnessFactor);
     float high=mid*(.0026*gn(gS*.37+.11)*coat+.0011*gn(gS*.61+.4)*raw_)
       +fine*(.00011*gn(gS*5.3)*coat+raw_*(.00052*gn(gS*4.1)+.00026*gn(gS*9.7+.2))*mix(.25,1.,grit));
+    #ifdef GFX_CAR
+      // 넓은 도장 판은 아주 완만하게만 울렁인다
+      high=coat*(.00042*sin(gS.x*4.1+1.3*sin(gS.y*2.7))*sin(gS.y*5.3+.8*sin(gS.x*3.1)))
+        +raw_*fine*(.00040*gn(gS*4.1)+.00022*gn(gS*9.7+.2))*mix(.2,1.,grit);
+    #endif
     vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
     vec3 r1=cross(sy,normal),r2=cross(normal,sx);
     float det=dot(sx,r1)*faceDirection;
@@ -230,7 +256,16 @@ var gfxSurface=`
     float dust=gfxA.z*smoothstep(.45,.95,gUp.y)*(.22+.95*g2);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.275,.235),dust*.50);
     roughnessFactor=mix(roughnessFactor,.95,dust*.75);metalnessFactor*=1.-.65*dust;
+    #ifdef GFX_CAR
+      if(gIn){
+        // 바퀴가 튀긴 흙먼지: 아래쪽과 고무에 옅게 앉는다
+        float low=(1.-smoothstep(.25,1.15,gQ.y+.16*(g1-.5)))*(.55+.35*g1)*(roughnessFactor>.7?.13:.24);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.205,.19),low*.52);
+        roughnessFactor=mix(roughnessFactor,.88,low*.6);
+      }
+    #endif
   }
+  #ifndef GFX_CAR
   if(gfxB.x>.9){
     // 겉감: 능직 결, 격자 보강사, 몸을 따라 비스듬히 잡힌 잔주름 (높이 단위 m)
     vec2 cs=vec2(gO.x+gO.z*.8,gO.y);
@@ -279,6 +314,7 @@ var gfxSurface=`
     diffuseColor.rgb*=1.-.94*char_;roughnessFactor=mix(roughnessFactor,.97,char_);metalnessFactor*=1.-char_;
     totalEmissiveRadiance+=vec3(2.1,.33,.04)*gfxSoot.w*gfxEmber*smoothstep(.55,.70,g2+.05*sin(gfxTime*3.+gP.x*5.))*(1.-smoothstep(.2,1.8,away));
   }
+  #endif
 `;
 var gfxLight=`
   {
@@ -286,17 +322,33 @@ var gfxLight=`
     float nv=clamp(dot(nonPerturbedNormal,gV),0.,1.);
     if(gfxA.x>0.){
       float fres=clamp((.045+.80*pow(1.-nv,5.))*min(gfxA.x,1.)+.30*max(0.,gfxA.x-1.),0.,1.);
+      #ifdef GFX_CAR
+        fres=clamp((.055+.88*pow(1.-nv,5.))*min(gfxA.x,1.)+.10*max(0.,gfxA.x-1.),0.,1.);
+      #endif
       vec3 sky=vec3(0.);
       #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
         sky=getIBLRadiance(gV,normal,.07);
       #endif
+      #ifdef GFX_CAR
+        sky*=gSO;
+        if(opacity<.98){
+          // 유리: 비스듬히 볼수록 속이 덜 보이고 풍경이 더 비친다
+          float a1=opacity+(1.-opacity)*fres;
+          outgoingLight=(outgoingLight*opacity*(1.-fres)+sky*fres)/a1;diffuseColor.a=a1;
+        }else outgoingLight=outgoingLight*(1.-fres)+sky*fres*1.1;
+      #else
       outgoingLight=outgoingLight*(1.-fres)+sky*fres*1.15;
+      #endif
       #if NUM_DIR_LIGHTS>0
         float lum=dot(reflectedLight.directDiffuse,vec3(1.))/max(.02,dot(diffuseColor.rgb,vec3(1.)));
         float glint=pow(max(0.,dot(nonPerturbedNormal,normalize(directionalLights[0].direction+gV))),720.);
         outgoingLight+=directionalLights[0].color*glint*1.5*gfxA.x*clamp(lum*1.6,0.,1.);
       #endif
     }
+    #ifdef GFX_CAR
+    // 거울 면의 햇빛 반짝임이 저장 범위를 넘으면 색이 깨진다
+    outgoingLight=min(outgoingLight,vec3(16.));
+    #else
     if(gfxB.x>0.)outgoingLight+=diffuseColor.rgb*pow(1.-nv,2.4)*.42*gfxB.x*(reflectedLight.indirectDiffuse+.35*reflectedLight.directDiffuse)/max(vec3(.05),diffuseColor.rgb);
     #if NUM_DIR_LIGHTS>0
       if(gfxB.y>0.){
@@ -306,22 +358,120 @@ var gfxLight=`
         outgoingLight+=diffuseColor.rgb*vec3(.36,.075,.035)*band*gfxB.y*directionalLights[0].color*.13;
       }
     #endif
+    #endif
   }
   #include <opaque_fragment>`;
 var gfxDone=new Set(),gfxTime={value:0};
-function finish(m,a,b){
+/* 차량 그늘 지도: 차체를 5 cm 칸으로 나눠 채워진 칸을 적어 둔다. 칸을 네 단계로 뭉갠 값을 읽으면
+   문틈, 바퀴집, 거울 밑처럼 빛이 덜 드는 곳을 화면 크기와 상관없이 알 수 있다. */
+var carVol=(function(){
+  function empty(){var x=new THREE.Data3DTexture(new Uint8Array(1),1,1,1);x.format=THREE.RedFormat;x.needsUpdate=true;return x;}
+  // 두 차량을 한 지도에 나란히 담는다. 칸 80개 너비마다 한 대씩이고 사이에 빈 칸을 둔다.
+  return {gVolT:{value:empty()},gInvA:{value:new THREE.Matrix4()},gInvB:{value:new THREE.Matrix4()},
+    gMidA:{value:new THREE.Vector3(0,1.7,0)},gHalfA:{value:new THREE.Vector3(1.6,1.75,4.3)},
+    gMidB:{value:new THREE.Vector3(0,1.95,0)},gHalfB:{value:new THREE.Vector3(2.0,2.0,6.3)}};
+})();
+var carPars=`#define GFX_CAR
+uniform highp sampler3D gVolT;uniform mat4 gInvA,gInvB;uniform vec3 gMidA,gHalfA,gMidB,gHalfB;
+float gVol(vec3 q,float lod){return min(1.,textureLod(gVolT,q*vec3(.125,.25,.078125),lod).r*exp2(lod));}
+`;
+function fillCarVolume(data,shift,car,mid,half,skip){
+  var cell=.05,n=[half.x,half.y,half.z].map(function(v){return Math.round(v*2/cell);});
+  car.updateMatrixWorld(true);
+  var inv=car.matrixWorld.clone().invert(),m=new THREE.Matrix4(),v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],e1=new THREE.Vector3(),e2=new THREE.Vector3();
+  (function walk(o){
+    if(!o.visible||o===skip||o.userData.noIso)return;
+    if(o.isMesh&&!o.material.transparent&&o.name!=='타이어 트레드'){
+      m.multiplyMatrices(inv,o.matrixWorld);
+      var p=o.geometry.attributes.position,ix=o.geometry.index,count=ix?ix.count:p.count;
+      for(var i=0;i<count;i+=3){
+        for(var c=0;c<3;c++){
+          var w=v[c].fromBufferAttribute(p,ix?ix.getX(i+c):i+c).applyMatrix4(m);
+          w.set((w.x-mid.x+half.x)/cell,(w.y-mid.y+half.y)/cell,(w.z-mid.z+half.z)/cell);
+        }
+        // 가장 긴 변을 따라 촘촘히, 그 옆으로는 높이만큼만 찍는다
+        var d=[v[0].distanceToSquared(v[1]),v[1].distanceToSquared(v[2]),v[2].distanceToSquared(v[0])],s=d[0]>=d[1]&&d[0]>=d[2]?0:d[1]>=d[2]?1:2;
+        var a=v[s];e1.subVectors(v[(s+1)%3],a);e2.subVectors(v[(s+2)%3],a);
+        var long=Math.sqrt(d[s]),high=long>1e-6?m1.crossVectors(e1,e2).length()/long:0,nu=Math.ceil(long*1.3),nv=Math.ceil(high*1.3);
+        for(var j=0;j<=nv;j++)for(var k=0,b=nv?j/nv:0,lim=Math.ceil(nu*(1-b));k<=lim;k++){
+          var u=nu?Math.min(k/nu,1-b):0;
+          var x=a.x+e1.x*u+e2.x*b|0,y=a.y+e1.y*u+e2.y*b|0,z=a.z+e1.z*u+e2.z*b|0;
+          if(x>=0&&y>=0&&z>=0&&x<n[0]&&y<n[1]&&z<n[2])data[x+shift+160*(y+80*z)]=255;
+        }
+      }
+    }
+    o.children.forEach(walk);
+  })(car);
+}
+var m1=new THREE.Vector3();
+function buildCarVolumes(){
+  if(softwareRenderer)return;
+  var data=new Uint8Array(160*80*256);
+  fillCarVolume(data,0,truck,carVol.gMidA.value,carVol.gHalfA.value);
+  fillCarVolume(data,72,crusher,carVol.gMidB.value,carVol.gHalfB.value,crush.turn);
+  var tex=new THREE.Data3DTexture(data,160,80,256);
+  tex.format=THREE.RedFormat;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=true;tex.unpackAlignment=1;tex.needsUpdate=true;
+  carVol.gVolT.value=tex;
+}
+function syncCars(){
+  [['truck',truck,'gInvA'],['crusher',crusher,'gInvB']].forEach(function(r){
+    var o=iso.active&&iso.part===r[0]&&iso.clone?iso.clone:r[1];
+    carVol[r[2]].value.copy(o.matrixWorld).invert();
+  });
+}
+/* 크기는 하늘 반사 지도와 같아야 한다. 다르면 차량 셰이더를 모두 새로 만들게 된다.
+   차량에 비치는 풍경: 두 소방차와 구급차 사이에서 실제 장면을 여섯 방향으로 찍어 반사에 쓴다.
+   한 프레임에 한 면씩 찍고, 낮·해질녘·야간이 바뀌면 다시 찍는다. */
+var carView={step:-1,cube:null,pmrem:null,map:null,mats:new Set(),shown:''};
+function readyCarView(){
+  var sky=scene.environment&&scene.environment.image;
+  if(softwareRenderer||coarsePointer||!sky||!sky.width)return;
+  carView.size=Math.pow(2,Math.floor(Math.log2(sky.width/4)));
+  carView.pmrem=new THREE.PMREMGenerator(renderer);carView.pmrem.compileCubemapShader();
+}
+function carViewStep(){
+  if(softwareRenderer||coarsePointer||!carView.pmrem||!ultra||!detailPass||walk.active||iso.active||incident||buildMode.active||viewMode!=='outside'||camTween)return;
+  if(carView.step<0){
+    if(carView.shown===dayShown||scenario!=='none'||waterOn||droneWaterOn||!xrayReady||warmParts)return;
+    if(!carView.cube){
+      var rt=new THREE.WebGLCubeRenderTarget(carView.size,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+      carView.cube=new THREE.CubeCamera(.3,900,rt);carView.cube.position.set(8.5,1.75,13.5);
+      carView.cube.coordinateSystem=renderer.coordinateSystem;carView.cube.updateCoordinateSystem();carView.cube.updateMatrixWorld(true);
+    }
+    carView.step=0;
+  }
+  var rt2=carView.cube.renderTarget,back=renderer.getRenderTarget();
+  if(carView.step<6){
+    var hid=[truck,crusher,ambulance,p1,p2,rulerG].filter(function(o){return o&&o.visible;}),shade=renderer.shadowMap.needsUpdate;
+    hid.forEach(function(o){o.visible=false;});renderer.shadowMap.needsUpdate=false;
+    rt2.texture.generateMipmaps=carView.step===5;
+    try{renderer.setRenderTarget(rt2,carView.step);renderer.render(scene,carView.cube.children[carView.step]);}
+    finally{renderer.setRenderTarget(back);hid.forEach(function(o){o.visible=true;});renderer.shadowMap.needsUpdate=shade;}
+    carView.step++;return;
+  }
+  var made=carView.pmrem.fromCubemap(rt2.texture,carView.map);renderer.setRenderTarget(back);
+  carView.map=made;carView.step=-1;carView.shown=dayShown;
+  carView.mats.forEach(function(m){m.envMap=made.texture;m.envMapIntensity=1;});
+}
+function finish(m,a,b,car){
   if(!m||!m.isMeshStandardMaterial||gfxDone.has(m)||softwareRenderer)return;
   gfxDone.add(m);
   var before=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m),old=before===THREE.Material.prototype.onBeforeCompile?'':key();
   var A={value:new THREE.Vector4().fromArray(a)},B={value:new THREE.Vector4().fromArray(b||[0,0,0,0])};
   m.userData.gfx=[a,b];
-  m.customProgramCacheKey=function(){return old+'|gfx';};
+  if(car)carView.mats.add(m);
+  m.customProgramCacheKey=function(){return old+(car?'|gfxcar':'|gfx');};
   m.onBeforeCompile=function(s,r){
     before.call(m,s,r);
     s.uniforms.gfxA=A;s.uniforms.gfxB=B;s.uniforms.gfxSoot=gfxSoot;s.uniforms.gfxEmber=gfxEmber;s.uniforms.gfxTime=gfxTime;s.uniforms.gNoise=fxNoise;
     s.vertexShader=gfxVertexPars+s.vertexShader.replace('#include <worldpos_vertex>',gfxVertex);
     s.fragmentShader=gfxPars+s.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>',gfxSurface+'\n#include <clearcoat_normal_fragment_begin>')
       .replace('#include <opaque_fragment>',gfxLight);
+    if(car){
+      Object.assign(s.uniforms,carVol);
+      s.fragmentShader=carPars+s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gSO*mix(1.,gAO,.5);reflectedLight.directDiffuse*=mix(1.,gAO,.30);`);
+    }
   };
   m.needsUpdate=true;
 }
@@ -353,14 +503,14 @@ function finishMaterials(){
   }
   scene.traverse(function(o){if(o.userData.parts&&o.userData.body)person(o);});
   // 펌프차 앞유리에도 하늘이 비치게 한다
-  [truck,crusher].forEach(function(car){car.traverse(function(o){if(o.isMesh&&o.material.transparent&&o.material.userData.fleet&&!o.material.map)finish(o.material,[1.5,0,0,0]);});});
+  [truck,crusher].forEach(function(car){car.traverse(function(o){if(o.isMesh&&o.material.transparent&&o.material.userData.fleet&&!o.material.map)finish(o.material,[1.5,0,0,0],null,true);});});
   scene.traverse(function(o){if(o.isMesh&&o.renderOrder===3&&o.material.opacity===.213)finish(o.material,[1.5,0,0,0]);});
   [truck,ambulance,crusher].forEach(function(car){
     each(car,function(m){
-      if(printed(m))return;
+      if(m.map){finish(m,[.8,0,.10,0],null,true);return;}
       var gloss=m.roughness<.4&&m.metalness<.36;
-      if(gloss&&m.color.r+m.color.g+m.color.b<.09&&m.roughness<.22){finish(m,[1.6,0,.05,0]);return;}
-      finish(m,[gloss?1:0,gloss?0:.35,m.roughness>.7?.5:.16,0],[0,0,0,m.metalness>.5?.6:0]);
+      if(gloss&&m.color.r+m.color.g+m.color.b<.09&&m.roughness<.22){finish(m,[1.6,0,.05,0],null,true);return;}
+      finish(m,[gloss?1:0,gloss?0:.35,m.roughness>.7?.5:.16,0],[0,0,0,m.metalness>.5?.6:0],true);
     });
   });
   // 발전기 주변 시설: 도장은 하늘이 비치고, 철재는 닳고 먼지가 앉는다
