@@ -3,7 +3,7 @@
 #learnTab em{font-style:normal;font-size:12px;margin-left:6px;opacity:.78;font-variant-numeric:tabular-nums}
 #learnTab em:empty{display:none}
 .dayRow{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#bottom .tgl .dayRow button{text-align:center;padding-inline:4px}
+#bottom .tgl .dayRow button{grid-column:auto;text-align:center;padding-inline:4px}
 #bottom .tgl .dayRow button.on,#lesson .lDay button.on{background:#8be6d9;color:#092d32}
 #welcome,#hub,#words,#sheets,#lesson,#coachCard{color:#eef6f9;background:#102334;word-break:keep-all;line-height:1.6;font-size:15px}
 #welcome button,#hub button,#words button,#sheets button,#lesson button,#coachCard button,#learnBack{color:#eef6f9;background:#254658;border-radius:11px;padding:10px 14px;min-height:44px;font-size:15px;font-weight:750;cursor:pointer;border:1px solid transparent;font-family:inherit}

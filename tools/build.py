@@ -23,7 +23,7 @@ def build(page):
         page, count = pattern.subn(lambda _: block, page)
         assert count == 1, f'{name} 표시 구간은 하나여야 합니다: {count}'
     # 3D 본체 안에 들어가는 코드
-    for name, file in (('gfx-people', 'people.js'), ('gfx-fire', 'fire.js'), ('gfx-surface', 'graphics.js'), ('gfx-cars', 'cars.js'), ('gfx-crusher', 'crusher.js'), ('gfx-yard', 'yard.js'), ('gfx-electric', 'electric.js')):
+    for name, file in (('gfx-people', 'people.js'), ('gfx-fire', 'fire.js'), ('gfx-surface', 'graphics.js'), ('gfx-cars', 'cars.js'), ('gfx-crusher', 'crusher.js'), ('gfx-yard', 'yard.js'), ('gfx-electric', 'electric.js'), ('gfx-sound', 'sound.js')):
         pattern = re.compile(rf'/\* {name}:start \*/.*?/\* {name}:end \*/', re.S)
         block = f'/* {name}:start */\n{read(file)}\n/* {name}:end */'
         page, count = pattern.subn(lambda _: block, page)
